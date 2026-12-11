@@ -2,6 +2,8 @@
 
 This tool (`build.py`) implements a reproducible, hash-bound overlay builder for Minecraft Bedrock add-on packages. It applies audited compatibility overlays (behavior pack manifests and scripts) onto original vendor archives locked by `server-addons/economy/config/compatibility-lock.json` without modifying original archives.
 
+This candidate also permits the Grave vendor overlay to replace `entities/grave_inventory.json` for the approved one-second immobility timer. The builder hashes that entity file with the rest of the overlay and leaves other Grave assets unchanged.
+
 ## Candidate Artifact Qualification Notice
 
 > [!IMPORTANT]

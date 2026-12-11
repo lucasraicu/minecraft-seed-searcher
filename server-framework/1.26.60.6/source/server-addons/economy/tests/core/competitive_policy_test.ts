@@ -8,7 +8,7 @@ describe('Versioned competition clock and retained promises',()=>{
   for(const [month,day] of [[3,7],[3,8],[10,31],[11,1]]){
    const warning=at(month,day,21,45),invitation=at(month,day,21,55),cutoff=at(month,day,22);
    assert.equal(eveningWindow(warning-1).huntPaused,false);assert.equal(eveningWindow(warning).huntPaused,true);assert.equal(eveningWindow(warning).wildernessPeace,false);
-   assert.equal(eveningWindow(invitation).invitationAt,invitation);assert.equal(eveningWindow(cutoff-1).wildernessPeace,false);assert.equal(eveningWindow(cutoff).wildernessPeace,true);
+   assert.equal(eveningWindow(warning).invitationAt,warning);assert.equal(eveningWindow(invitation).invitationAt,warning);assert.equal(eveningWindow(cutoff-1).wildernessPeace,false);assert.equal(eveningWindow(cutoff).wildernessPeace,true);
    const midnight=eveningWindow(cutoff).resumesAt;assert.equal(eveningWindow(midnight).huntPaused,false);assert.equal(eveningWindow(midnight).wildernessPeace,false);
   }
  });
@@ -30,10 +30,15 @@ describe('Versioned competition clock and retained promises',()=>{
   assert.equal(competitionWeek(cutoff).weekKey,'2026-10-25');assert.equal(competitionWeek(at(11,1,0)).weekKey,'2026-11-01');
   assert.equal(competitionWeek(at(11,1,0)).cutoffAt,at(11,7,22));
  });
- it('retains the two funded promise versions and refuses unknown versions',()=>{
+ it('retains v1 and v2, verifies v3 backing, and refuses unknown promise versions',()=>{
   const old=personalCycleTerms(1),next=personalCycleTerms(2);
   assert.equal(old.reserveCoins,old.ascensionCoins+old.civicSurvivalCoins);assert.equal(next.reserveCoins,next.ascensionCoins+next.civicSurvivalCoins);
   assert.equal(next.civicSurvivalCoins-next.civicHunterCoins,25);assert.equal(next.ascensionCoins+next.civicHunterCoins+50,175);
-  assert.throws(()=>personalCycleTerms(3 as never),/Unknown/);assert.throws(()=>bountyScheduleForTerms(at(10,28,12),0 as never),/Unknown/);
+  const active=personalCycleTerms(3);
+  assert.equal(active.ascensionCoins,200);assert.equal(active.civicHunterCoins,25);
+  assert.equal(active.survivalTopUpCoins,25);
+  assert.equal(active.reserveCoins,active.ascensionCoins+active.civicHunterCoins+active.survivalTopUpCoins);
+  assert.deepEqual(bountyScheduleForTerms(at(10,28,12),3),bountyScheduleForTerms(at(10,28,12),2));
+  assert.throws(()=>personalCycleTerms(4 as never),/Unknown/);assert.throws(()=>bountyScheduleForTerms(at(10,28,12),0 as never),/Unknown/);
  });
 });

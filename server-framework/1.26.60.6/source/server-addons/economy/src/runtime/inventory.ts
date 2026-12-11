@@ -1,3 +1,4 @@
+import {gameplayPlayers} from './map_surveyor_identity.js';
 import {displaySampleIdentity} from './display_sample_identity.js';
 import {canFitCheckout} from '../core/inventory_capacity.js';
 import {
@@ -37,7 +38,7 @@ export class MinecraftInventory implements InventoryPort<ItemStack> {
       throw new Error('Invalid holderId: account ID must be a non-empty string');
     }
     const matching: Player[] = [];
-    for (const p of world.getAllPlayers()) {
+    for (const p of gameplayPlayers()) {
       if (p.getDynamicProperty('bedrock_econ:account_id') === holderId) {
         matching.push(p);
       }

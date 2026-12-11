@@ -3,8 +3,14 @@
  * your progress. Anyone can read it; only the owner can break it. Floating
  * text above it (a TextPrimitive) shows the owner and their progress.
  *
+ * Vanilla lectern conversion (`minecraft:lectern` -> `ba:advancement_lectern`)
+ * coordinates with Land Claim permission authority regardless of pack load order.
+ *
  * Lecterns are stored in the world property "ba2:lecterns" ({ "<dim>|x,y,z": { id, name } }).
- * v1 lecterns ("ba:lectern:x,y,z", no dimension) are imported on load. The text
+ * v1 lecterns ("ba:lectern:x,y,z", no dimension) are imported on load; a v1 key is
+ * deleted only after the consolidated store has been written and read back with the
+ * same owner. Malformed or conflicting v1 keys are kept. If the consolidated store is
+ * unreadable it is never overwritten and lecterns are locked until it is repaired. The text
  * used to be a name-tagged entity (ba:floating_text, v1's "ba:lt:x,y,z" tags):
  * any still in a world are removed as they load.
  */
@@ -22,46 +28,199 @@ const LECTERN = "ba:advancement_lectern";
 const OLD_TEXT_ENTITY = "ba:floating_text";
 const STORE = "ba2:lecterns";
 const V1_PREFIX = "ba:lectern:";
+const LANDCLAIM_CHECK_EVENT = "landclaim:lectern_convert_check";
+const LANDCLAIM_CHECK_ACK_EVENT = "landclaim:lectern_convert_ack";
 /** Height of the text's centre over the lectern block (a TextPrimitive is centred on its location). */
 const TEXT_OFFSET = { above: 2, below: -0.5 };
-const DIRECTION ={ north: 0, west: 1, south: 2, east: 3 };
+const DIRECTION = { north: 0, west: 1, south: 2, east: 3 };
 
 /** @type {Map<string, { id: string, name: string, dim?: string }>} "<dim>|x,y,z" -> owner */
 let lecterns = new Map();
+/**
+ * Set when "ba2:lecterns" exists but cannot be read or validated. While set, the
+ * stored bytes and every v1 key are left untouched, nothing writes the store, and
+ * ownership, conversion, reading and breaking of advancement lecterns are refused
+ * because no owner can be authenticated.
+ */
+let storeFault = null;
+/** Bytes of "ba2:lecterns" as last loaded or written and read back by this script. */
+let persistedBytes;
+/**
+ * Coordinates ("x,y,z") whose only ownership evidence is an unreadable v1 key. They stay
+ * locked (no conversion, reading or breaking) until staff resolve the evidence.
+ */
+let unresolved = new Set();
 
 const posKey = (l) => `${Math.floor(l.x)},${Math.floor(l.y)},${Math.floor(l.z)}`;
 const keyOf = (dimId, l) => `${dimId}|${posKey(l)}`;
+const POS_PATTERN = /^-?\d+,-?\d+,-?\d+$/;
+const STORE_KEY_PATTERN = /^[^|]+\|-?\d+,-?\d+,-?\d+$/;
+const STORE_UNAVAILABLE = "Advancement lectern records are unavailable. Ask staff for help.";
 
-function save() {
-  world.setDynamicProperty(STORE, JSON.stringify(Object.fromEntries(lecterns)));
+const isOwnerRecord = (v) =>
+  !!v && typeof v === "object" && !Array.isArray(v) && typeof v.id === "string" && v.id !== "" &&
+  (v.name === undefined || typeof v.name === "string");
+
+/** Parses the consolidated store. Returns a Map, or throws with a reason when malformed. */
+function parseStore(raw) {
+  if (raw === undefined) return new Map();
+  if (typeof raw !== "string") throw new Error(`store is ${typeof raw}`);
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("store is not an object");
+  const map = new Map();
+  for (const [key, owner] of Object.entries(parsed)) {
+    if (!STORE_KEY_PATTERN.test(key)) throw new Error(`bad key ${JSON.stringify(key)}`);
+    if (!isOwnerRecord(owner)) throw new Error(`bad owner at ${key}`);
+    map.set(key, owner);
+  }
+  return map;
+}
+
+/** Enters fault mode: nothing writes the store again this session and lecterns lock. */
+function fence(reason) {
+  storeFault = { reason };
+  log.warn(`Advancement lectern store "${STORE}" fenced (${reason}); lecterns are locked until it is repaired.`);
+}
+
+/**
+ * Writes the store only over the exact bytes this script last verified, then reads it
+ * back. Returns the persisted map, or null if it did not persist. Changed, unreadable
+ * or ambiguous stored bytes fence the store instead of being overwritten.
+ */
+function writeStore(next) {
+  if (storeFault) return null;
+  const bytes = JSON.stringify(Object.fromEntries(next));
+  let current;
+  try {
+    current = world.getDynamicProperty(STORE);
+  } catch (e) {
+    fence(`unreadable before write: ${e}`);
+    return null;
+  }
+  if (current !== persistedBytes) {
+    fence("stored bytes changed outside this script");
+    return null;
+  }
+  let writeError;
+  try {
+    world.setDynamicProperty(STORE, bytes);
+  } catch (e) {
+    writeError = e;
+  }
+  let after;
+  try {
+    after = world.getDynamicProperty(STORE);
+  } catch (e) {
+    fence(`unreadable after write: ${e}`);
+    return null;
+  }
+  if (after === bytes) {
+    persistedBytes = bytes;
+    return parseStore(after);
+  }
+  if (after === persistedBytes) {
+    // Cleanly not written: the previous verified bytes are intact.
+    log.warn(`Advancement lectern store write failed: ${writeError ?? "not persisted"}`);
+    return null;
+  }
+  fence("ambiguous readback after write");
+  return null;
+}
+
+/** Locked: the store is fenced or this coordinate has unresolved legacy evidence. */
+function isLocked(location) {
+  return !!storeFault || unresolved.has(posKey(location));
+}
+
+/** Persists a change to the owner map; on failure memory stays as it was and false is returned. */
+function commit(next) {
+  if (!writeStore(next)) return false;
+  lecterns = next;
+  return true;
 }
 
 function load() {
+  lecterns = new Map();
+  storeFault = null;
+  persistedBytes = undefined;
+  unresolved = new Set();
+  let raw;
   try {
-    lecterns = new Map(Object.entries(JSON.parse(String(world.getDynamicProperty(STORE) ?? "{}"))));
-  } catch {
+    raw = world.getDynamicProperty(STORE);
+    lecterns = parseStore(raw);
+    persistedBytes = raw;
+  } catch (e) {
+    // Fail closed: keep the raw bytes and every legacy key for staff recovery.
     lecterns = new Map();
+    fence(`unreadable: ${String(e?.message ?? e)}`);
+    return;
   }
+
+  let ids;
+  try {
+    ids = world.getDynamicPropertyIds().filter((prop) => prop.startsWith(V1_PREFIX));
+  } catch (e) {
+    log.warn(`Could not list v1 advancement lecterns: ${e}`);
+    return;
+  }
+  if (!ids.length) return;
+
   // v1 lecterns didn't record a dimension: keep them under "?" and match any.
+  // A v1 key is removed only once the persisted store is read back with the same owner.
+  const next = new Map(lecterns);
+  const candidates = [];
   let imported = 0;
-  for (const prop of world.getDynamicPropertyIds()) {
-    if (!prop.startsWith(V1_PREFIX)) continue;
+  let kept = 0;
+  for (const prop of ids) {
+    const pos = prop.slice(V1_PREFIX.length);
+    let v1;
     try {
-      const v1 = JSON.parse(String(world.getDynamicProperty(prop)));
-      const key = `?|${prop.slice(V1_PREFIX.length)}`;
-      if (v1?.playerId && !lecterns.has(key)) {
-        lecterns.set(key, { id: v1.playerId, name: v1.playerName ?? "" });
-        imported++;
-      }
+      v1 = JSON.parse(String(world.getDynamicProperty(prop)));
     } catch {
-      // Malformed v1 entry.
+      v1 = undefined;
     }
-    world.setDynamicProperty(prop, undefined);
+    if (!POS_PATTERN.test(pos) || !v1 || typeof v1.playerId !== "string" || v1.playerId === "" ||
+        (v1.playerName !== undefined && typeof v1.playerName !== "string")) {
+      kept++; // Malformed v1 entry: preserved as evidence.
+      // Without a verified consolidated owner here, nobody can be authenticated: lock it.
+      if (POS_PATTERN.test(pos) && ![...lecterns.keys()].some((k) => k.endsWith(`|${pos}`))) unresolved.add(pos);
+      continue;
+    }
+    const key = `?|${pos}`;
+    const existing = next.get(key);
+    if (existing && existing.id !== v1.playerId) {
+      kept++; // Conflicting evidence: the consolidated store wins, the v1 key stays.
+      continue;
+    }
+    if (!existing) {
+      next.set(key, { id: v1.playerId, name: v1.playerName ?? "" });
+      imported++;
+    }
+    candidates.push({ prop, key, id: v1.playerId });
   }
+
+  let persisted = lecterns;
   if (imported) {
-    save();
+    persisted = writeStore(next);
+    // Keep the imports in memory so these lecterns stay protected this session; the
+    // v1 keys remain and the import is retried on the next load.
+    lecterns = next;
+    if (!persisted) {
+      log.warn(`Could not persist ${imported} v1 advancement lectern(s); legacy keys kept for retry.`);
+      return;
+    }
     log.debug(`Imported ${imported} advancement lectern(s) from v1`);
   }
+  for (const { prop, key, id } of candidates) {
+    if (persisted.get(key)?.id !== id) continue;
+    try {
+      world.setDynamicProperty(prop, undefined);
+    } catch (e) {
+      kept++; // Retried on the next load.
+      log.warn(`Could not remove migrated v1 lectern key ${prop}: ${e}`);
+    }
+  }
+  if (kept) log.warn(`Kept ${kept} v1 advancement lectern key(s) that were malformed, conflicting or not yet removed.`);
 }
 
 function ownerAt(dimId, location) {
@@ -69,8 +228,14 @@ function ownerAt(dimId, location) {
 }
 
 function removeOwner(dimId, location) {
-  const changed = lecterns.delete(keyOf(dimId, location)) | lecterns.delete(`?|${posKey(location)}`);
-  if (changed) save();
+  if (storeFault) return;
+  const next = new Map(lecterns);
+  const changed = next.delete(keyOf(dimId, location)) | next.delete(`?|${posKey(location)}`);
+  if (changed && !commit(next)) {
+    // The block is gone; forget it in memory. The persisted row is harmless and is
+    // replaced if a new advancement lectern is made here.
+    lecterns = next;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -218,10 +383,11 @@ function removeOldTextEntities(dim, location) {
 function removeStaleShapes() {
   let shapes;
   try {
-    shapes = world.primitiveShapesManager.getShapes();
+    shapes = world.primitiveShapesManager?.getShapes?.();
   } catch {
     return;
   }
+  if (!shapes) return;
   const ours = new Set();
   for (const key of lecterns.keys()) {
     const [x, y, z] = key.split("|")[1].split(",").map(Number);
@@ -235,34 +401,126 @@ function removeStaleShapes() {
 
 // ---------------------------------------------------------------------------
 
-/** Places the book on a vanilla lectern, turning it into an advancement lectern. */
-function placeBook(player, block) {
-  const dir = DIRECTION[block.permutation.getState("minecraft:cardinal_direction")] ?? 0;
-  block.setPermutation(BlockPermutation.resolve(LECTERN, { "ba:direction": dir }));
-  lecterns.set(keyOf(block.dimension.id, block.location), { id: player.id, name: player.name });
-  save();
-  if (getSetting("floatingText")) showText(block.dimension, block.location, { id: player.id, name: player.name });
+let nextRequestSeq = 1;
+const pendingConversions = new Map();
+const reportUnavailable = (player) => {
+  if (player.isValid) player.sendMessage("Couldn’t verify lectern access. Try again.");
+};
+
+/** Places the book on a verified vanilla lectern, turning it into an advancement lectern. */
+function placeBook(player, dimId, location, slotIndex = player?.selectedSlotIndex) {
+  if (!player?.isValid || player.dimension?.id !== dimId) return false;
+  if (Math.hypot(player.location.x - location.x, player.location.y - location.y, player.location.z - location.z) > 7) {
+    return false;
+  }
+  const block = player.dimension.getBlock(location);
+  if (!block || block.typeId !== "minecraft:lectern") return false;
   const inv = player.getComponent("minecraft:inventory")?.container;
-  if (inv && inv.getItem(player.selectedSlotIndex)?.typeId === BOOK) inv.setItem(player.selectedSlotIndex, undefined);
+  const held = inv?.getItem(slotIndex);
+  if (!held || held.typeId !== BOOK) return false;
+  if (isLocked(block.location)) {
+    player.sendMessage(STORE_UNAVAILABLE);
+    return false;
+  }
+
+  // Record ownership first: a lectern is converted only once its owner is persisted.
+  const next = new Map(lecterns);
+  next.set(keyOf(dimId, block.location), { id: player.id, name: player.name });
+  if (!commit(next)) {
+    player.sendMessage(storeFault ? STORE_UNAVAILABLE : "Couldn’t save lectern ownership. Try again.");
+    return false;
+  }
+  const dir = DIRECTION[block.permutation?.getState?.("minecraft:cardinal_direction")] ?? 0;
+  block.setPermutation(BlockPermutation.resolve(LECTERN, { "ba:direction": dir }));
+  if (getSetting("floatingText")) showText(block.dimension, block.location, { id: player.id, name: player.name });
+  if ((held.amount ?? 1) > 1) {
+    held.amount -= 1;
+    inv.setItem(slotIndex, held);
+  } else {
+    inv.setItem(slotIndex, undefined);
+  }
   player.sendMessage({ translate: "ba.lectern.placed" });
+  return true;
+}
+
+function requestLecternConversion(player, block) {
+  const reqId = `lc_lec_${nextRequestSeq++}`;
+  const loc = { x: Math.floor(block.location.x), y: Math.floor(block.location.y), z: Math.floor(block.location.z) };
+  const dimId = block.dimension.id;
+  const slotIndex = player.selectedSlotIndex;
+  const entry = { player, dimId, loc, slotIndex };
+
+  if (typeof system.sendScriptEvent !== "function" || typeof system.afterEvents?.scriptEventReceive?.subscribe !== "function") {
+    reportUnavailable(player);
+    return;
+  }
+
+  pendingConversions.set(reqId, entry);
+  try {
+    system.sendScriptEvent(LANDCLAIM_CHECK_EVENT, JSON.stringify({
+      version: 1,
+      id: reqId,
+      player: player.id,
+      target: { ...loc, dimension: dimId }
+    }));
+  } catch {
+    pendingConversions.delete(reqId);
+    reportUnavailable(player);
+    return;
+  }
+
+  if (!pendingConversions.has(reqId)) return;
+  const scheduleTimeout = typeof system.runTimeout === "function" ? (fn) => system.runTimeout(fn, 10) : (fn) => system.run(fn);
+  scheduleTimeout(() => {
+    const pending = pendingConversions.get(reqId);
+    if (!pending) return;
+    pendingConversions.delete(reqId);
+    reportUnavailable(pending.player);
+  });
 }
 
 const reading = new Set();
 
 export function startLecterns() {
   load();
+  pendingConversions.clear();
+
+  system.afterEvents?.scriptEventReceive?.subscribe?.((event) => {
+    if (event.sourceType !== "Server" || event.sourceEntity || event.sourceBlock) return;
+    if (event.id !== LANDCLAIM_CHECK_ACK_EVENT) return;
+    try {
+      const ack = JSON.parse(event.message);
+      const pending = typeof ack?.id === "string" ? pendingConversions.get(ack.id) : undefined;
+      if (!pending) return;
+      pendingConversions.delete(ack.id);
+      if (ack.allowed === true) {
+        guard("place lectern book", () => placeBook(pending.player, pending.dimId, pending.loc, pending.slotIndex));
+      } else if (pending.player.isValid) {
+        pending.player.sendMessage("Land Claim did not allow you to place a book on this lectern.");
+      }
+    } catch {}
+  });
 
   onBefore("playerInteractWithBlock", (ev) => {
+    if (ev.cancel) return;
     const { player, block } = ev;
     if (block.typeId === "minecraft:lectern" && ev.itemStack?.typeId === BOOK) {
       ev.cancel = true;
       if (!ev.isFirstEvent) return;
-      system.run(() => guard("place lectern book", () => placeBook(player, block)));
+      if (isLocked(block.location)) {
+        system.run(() => player.sendMessage(STORE_UNAVAILABLE));
+        return;
+      }
+      system.run(() => guard("request lectern conversion", () => requestLecternConversion(player, block)));
       return;
     }
     if (block.typeId !== LECTERN) return;
     ev.cancel = true;
     if (!ev.isFirstEvent || reading.has(player.id)) return;
+    if (isLocked(block.location)) {
+      system.run(() => player.sendMessage(STORE_UNAVAILABLE));
+      return;
+    }
     const owner = ownerAt(block.dimension.id, block.location);
     if (!owner) return;
     reading.add(player.id);
@@ -274,6 +532,13 @@ export function startLecterns() {
 
   onBefore("playerBreakBlock", (ev) => {
     if (ev.block.typeId !== LECTERN) return;
+    if (isLocked(ev.block.location)) {
+      // No owner can be authenticated: nobody may break (and collect) the lectern.
+      ev.cancel = true;
+      const player = ev.player;
+      system.run(() => player.sendMessage(STORE_UNAVAILABLE));
+      return;
+    }
     const owner = ownerAt(ev.block.dimension.id, ev.block.location);
     if (!owner || owner.id === ev.player.id) return;
     ev.cancel = true;

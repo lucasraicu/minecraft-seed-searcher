@@ -1,3 +1,4 @@
+import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
 import {world,system,type Player} from '@minecraft/server';
 import type {BankState} from '../runtime/bank.js';
 import {BANK_LAYOUT} from '../runtime/layout.js';
@@ -41,7 +42,7 @@ export function installBankWelcome(platform:EconomyPlatform):void {
   try{
    const state=platform.bank.getState();
    const bank=state?.structureHash===BANK_LAYOUT.structureHash?state:undefined;
-   const players=world.getAllPlayers().filter(p=>p?.isValid);tracker.retain(new Set(players.map(p=>p.id)));
+   const players=gameplayPlayers().filter(p=>p?.isValid);tracker.retain(new Set(players.map(p=>p.id)));
    for(const player of players){
     if(!player.isValid)continue;
     const crossing=tracker.observe(player.id,player.dimension.id,player.location,bank,Date.now());if(!crossing)continue;
@@ -54,5 +55,5 @@ export function installBankWelcome(platform:EconomyPlatform):void {
  },5);
 }
 export async function showBankWelcome(player:Player,direction:'entry'|'exit'='entry'):Promise<void> {
- showScreenNotice(player,direction==='exit'?'§eLeaving Central Bank §7— thanks for visiting.§r':'§6Central Bank §f— Tellers ahead\n§fMarket left • Wealth right • Requests by counter§r');
+ showScreenNotice(player,direction==='exit'?'§eLeaving Central Bank §7— thanks for visiting.§r':'§6Central Bank §f— Tellers ahead\n§fMarket left • Wealth right • Requests by counter§r',80,{priority:'direction'});
 }

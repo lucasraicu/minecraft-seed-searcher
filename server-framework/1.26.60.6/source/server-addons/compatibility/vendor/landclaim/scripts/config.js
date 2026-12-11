@@ -27,8 +27,9 @@
 
 export const DATA_KEY = "landClaimData_v4_Final";
 export const DEFAULT_CLAIM_LIMIT = 6;
-export const DEFAULT_MAX_CLAIM_SIZE_X = 75;
-export const DEFAULT_MAX_CLAIM_SIZE_Z = 75;
+export const MAX_PLAYER_CLAIM_SIZE = 64;
+export const DEFAULT_MAX_CLAIM_SIZE_X = MAX_PLAYER_CLAIM_SIZE;
+export const DEFAULT_MAX_CLAIM_SIZE_Z = MAX_PLAYER_CLAIM_SIZE;
 export const ADMIN_TAG = "admin";
 
 export const DEFAULT_CLAIM_TOOL = "minecraft:feather";

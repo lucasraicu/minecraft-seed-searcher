@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "run_id": "bbd32a5df009",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "unsafe-counter-logout-v1",
+    "phase": "restore",
+    "status": "PASS",
+    "errors": [],
+    "counter": {
+      "amount": 5,
+      "credit": {
+        "eligible": true,
+        "teamPoint": false
+      }
+    }
+  },
+  "errors": [],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 26.74,
+    "cumulative_sec": 29817.1,
+    "cap_sec": 30210.36,
+    "exceeded": false,
+    "campaign_id": "client-polish-lraicu-2026-11-30"
+  },
+  "pairedBackupPath": "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-counter-logout-98055ec163",
+  "pairedBackupManifestSha256": "5f3ee1729580443e9b25517f1c3f30f0f92724ceae3e7efead0a3e48dff7011a",
+  "pairedCaptureSha256": "18b18a3c41e0522be457ece3e82e70efec89afb22aed5eaa116d482bd06e7e3e",
+  "restoredBackupManifestSha256": "1d1b6f4a8eb8296a44770cdb47539358904ef4219b92b3c8c5c72ae8575a307b",
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba"
+  },
+  "nativeProfile": "lraicu",
+  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-counter_logout-1535eb2192",
+  "clientTested": false
+}

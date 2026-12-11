@@ -265,7 +265,7 @@ it('full market storage gives a private owner notice and does not misreport unav
  const player=createFeedbackTestPlayer('p1'),platform=createFeedbackTestPlatform(),messages:string[]=[];
  player.sendMessage=(message:string)=>messages.push(message);
  platform.marketStorageStatus=()=> 'FULL';assert.equal(notifyMarketStorageFull(player,platform,'acc_p1'),true);
- assert.equal(messages.length,1);assert.match(messages[0],/162slots/);assert.match(messages[0],/request chest is unaffected/);
+ assert.equal(messages.length,1);assert.match(messages[0],/162 slots/);assert.match(messages[0],/request chest is unaffected/);
  assert.equal(notifyMarketStorageFull(player,platform,'another_account'),false);assert.equal(messages.length,1);
  platform.marketStorageStatus=()=> 'UNAVAILABLE';assert.equal(notifyMarketStorageFull(player,platform,'acc_p1'),false);assert.equal(messages.length,1);
 });

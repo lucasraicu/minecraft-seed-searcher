@@ -1,0 +1,59 @@
+{
+ "scanned": "/Users/lraicu/Documents/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/release-stack",
+ "rows": [
+  {
+   "file": "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave-recovery-menu.js",
+   "helper": 3,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "behavior_packs/pack_3960504b-f277-484b-9c7b-c865e19bc50e/scripts/logic.js",
+   "helper": 0,
+   "directMenus": 14,
+   "directInputForms": 12
+  },
+  {
+   "file": "behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/protection-manager.js",
+   "helper": 0,
+   "directMenus": 1,
+   "directInputForms": 0
+  },
+  {
+   "file": "behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-admin.js",
+   "helper": 0,
+   "directMenus": 8,
+   "directInputForms": 5
+  },
+  {
+   "file": "behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js",
+   "helper": 3,
+   "directMenus": 18,
+   "directInputForms": 5
+  },
+  {
+   "file": "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/scripts/main.js",
+   "helper": 27,
+   "directMenus": 118,
+   "directInputForms": 41
+  },
+  {
+   "file": "behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c/scripts/ui/screen.js",
+   "helper": 0,
+   "directMenus": 1,
+   "directInputForms": 0
+  },
+  {
+   "file": "behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js",
+   "helper": 0,
+   "directMenus": 4,
+   "directInputForms": 1
+  }
+ ],
+ "totals": {
+  "helper": 33,
+  "directMenus": 164,
+  "directInputForms": 64
+ },
+ "candidateSha256": "708fff8a863ca42c503e1ed08735057f9d1abe21151225b0fa405a6c69bc017f"
+}

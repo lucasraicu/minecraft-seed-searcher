@@ -112,8 +112,12 @@ describe("Crown Qualification & Bid Admission Adapter", () => {
     };
 
     try {
-      const port = crownFinancePort(player as any, platform);
+      const port = crownFinancePort(player as any, platform,()=>true);
       const snap = port.snapshot(accountId);
+
+      const remote=crownFinancePort(player as any,platform);
+      assert.equal(remote.access(player as any,'auction').allowed,false);
+      assert.equal(remote.access(player as any,'claims').allowed,false);
 
       // maxBidCoins must be 0 when native qualification is missing!
       assert.equal(snap.maxBidCoins, 0, "maxBidCoins must be 0 for unqualified lot");
@@ -210,7 +214,7 @@ describe("Crown Qualification & Bid Admission Adapter", () => {
     };
 
     try {
-      const port = crownFinancePort(player as any, platform);
+      const port = crownFinancePort(player as any, platform,()=>true);
       const snap = port.snapshot(accountId);
 
       // maxBidCoins must now be positive
@@ -261,7 +265,7 @@ describe("Crown Qualification & Bid Admission Adapter", () => {
     ledger.auctions.set(auction.id, auction as any);
     (platform as any).isNativeAuctionDeliveryQualified = () => true;
 
-    const port = crownFinancePort(player as any, platform);
+    const port = crownFinancePort(player as any, platform,()=>true);
 
     // Mismatched expected revision (e.g. revision changed from 1 to 2 by concurrent bid)
     const staleRes = port.bid({
@@ -316,7 +320,7 @@ describe("Crown Qualification & Bid Admission Adapter", () => {
       status: "PENDING",
     } as any);
 
-    const port = crownFinancePort(player as any, platform);
+    const port = crownFinancePort(player as any, platform,()=>true);
     const snap = port.snapshot(accountId);
 
     assert.equal(snap.claims.length, 1);

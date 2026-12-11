@@ -23,9 +23,9 @@ function fixture(stock=1000,free=0){
   return {storage,inventory,escrow,engine,gateway,service,port,resolve,configure,stock:()=>diamonds,writes:()=>writes,
     restock:(value:number)=>{diamonds+=value;},unload:()=>{available=false;},load:()=>{available=true;},ambiguity:()=>{ambiguous=true;},stale:()=>{stale=true;},partial:(value:number)=>{partial=value;}};
 }
-test('whole diamond planning uses1000trigger and5000target, caps500, and never counts reserved commitments',()=>{
-  assert.deepEqual(staffRefillPlan(1000,1000),{diamonds:0,neededDiamonds:0,shortage:false,complete:true});
-  assert.equal(staffRefillPlan(999,1000).diamonds,401);assert.equal(999+staffRefillPlan(999,1000).diamonds*10,5009);
+test('whole diamond planning uses the 3000 trigger and 5000 target, caps500, and never counts reserved commitments',()=>{
+  assert.deepEqual(staffRefillPlan(3000,1000),{diamonds:0,neededDiamonds:0,shortage:false,complete:true});
+  assert.equal(staffRefillPlan(2999,1000).diamonds,201);assert.equal(2999+staffRefillPlan(2999,1000).diamonds*10,5009);
   assert.equal(staffRefillPlan(0,1000).diamonds,500);assert.equal(staffRefillPlan(0,2).shortage,true);
   assert.equal(staffRefillPlan(4000,1000).diamonds,0);assert.equal(staffRefillPlan(4000,1000,true).diamonds,100);
   assert.throws(()=>staffRefillPlan(0,-1));assert.throws(()=>staffRefillPlan(0,0.5));
@@ -72,4 +72,32 @@ test('verified partial physical removal credits exactly that count; ambiguous re
   assert.equal(f.engine.getLedger().reserveDiamonds,0);f.service.tick(T+2);assert.equal(f.writes(),1);
   const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.equal(cold.initialize().ok,true);
   new StaffTreasuryReserve(new FinancialGateway(cold),f.resolve).tick(T+3);assert.equal(f.writes(),1);assert.equal(cold.getLedger().reserveDiamonds,0);
+});
+
+test('a personal combat-log fence on the configuring operator does not spend their diamonds or stop the registered chest',()=>{
+ const f=fixture();f.configure();
+ f.gateway.transact({issuer:'test_disconnect',sequence:1,body:{},now:T+1},draft=>{
+  draft.state('combat:disconnect:operator',{version:1,phase:'PENDING',accountId:'operator'});return {};
+ });
+ assert.equal(f.engine.isAccountFenced('operator'),true);
+ assert.equal(f.engine.depositRoyalDiamonds('operator',1,1).ok,false);
+ const before=f.engine.getAccount('operator')?.lastRoyalDepositSequence;
+ const topUp=f.service.tick(T+2);
+ assert.equal(topUp.status,'REFILLED');assert.equal(topUp.freeCoins,5000);
+ assert.equal(f.writes(),1);assert.equal(f.engine.isAccountFenced('operator'),true);
+ assert.equal(f.engine.getAccount('operator')?.lastRoyalDepositSequence,before);
+ assert.equal(f.engine.refillFromStaffChest('operator',1,f.port).ok,false);
+ assert.equal(f.service.tick(T+3).status,'READY');assert.equal(f.writes(),1);
+});
+
+test('reserve registration is rechecked after evening settlement and before physical removal',()=>{
+ const f=fixture();f.configure();
+ f.engine.installFinancialCoordinator({
+  beforeEntry:()=>{f.engine.getLedger().publicHolds.get('royal:staff_reserve_config')!.status='SETTLED';},
+  beforeCommit:()=>{}
+ },()=>T+1);
+ const result=f.engine.refillFromStaffChest('operator',1,f.port);
+ assert.equal(result.ok,false);
+ assert.equal(f.writes(),0);assert.equal(f.stock(),1000);
+ assert.equal(f.engine.getLedger().reserveDiamonds,0);
 });

@@ -115,6 +115,27 @@ try {
     assert(rpLinksToBp, `RP must declare dependency on BP UUID ${bp.header.uuid}`);
   });
 
+  runTest('RP header/module versions agree and the BP depends on exactly that RP version', () => {
+    const bp = JSON.parse(readFileSync(resolve(economyDir, 'economy_bp/manifest.json'), 'utf8'));
+    const rp = JSON.parse(readFileSync(resolve(economyDir, 'economy_rp/manifest.json'), 'utf8'));
+    const version = JSON.stringify(rp.header.version);
+    assert(rp.modules.every(m => JSON.stringify(m.version) === version), 'RP modules must carry the RP header version');
+    const dep = bp.dependencies.find(d => d.uuid === rp.header.uuid);
+    assert(JSON.stringify(dep.version) === version, `BP must depend on RP ${version}, found ${JSON.stringify(dep.version)}`);
+    assert(version === '[1,3,13]', `RP version expected [1,3,13] for the device findings build, found ${version}`);
+    const behaviorVersion = JSON.stringify(bp.header.version);
+    assert(bp.modules.every(m => JSON.stringify(m.version) === behaviorVersion), 'BP modules must carry the BP header version');
+    const behaviorDependency = rp.dependencies.find(d => d.uuid === bp.header.uuid);
+    assert(JSON.stringify(behaviorDependency.version) === behaviorVersion, `RP must depend on BP ${behaviorVersion}, found ${JSON.stringify(behaviorDependency.version)}`);
+    assert(behaviorVersion === '[1,3,4]', `BP version expected [1,3,4] for the device findings build, found ${behaviorVersion}`);
+  });
+
+  runTest('Economy RP has no live custom server form UI assets', () => {
+    for (const file of ['_ui_defs.json', 'server_form.json', 'town_ui.json', 'town_spike.json']) {
+      assert(!existsSync(resolve(economyDir, 'economy_rp/ui', file)), `Retired UI file still present in economy_rp/ui: ${file}`);
+    }
+  });
+
   runTest('Pinned Script API dependencies in BP manifest', () => {
     const bp = JSON.parse(readFileSync(resolve(economyDir, 'economy_bp/manifest.json'), 'utf8'));
     const srv = bp.dependencies?.find(d => d.module_name === '@minecraft/server');

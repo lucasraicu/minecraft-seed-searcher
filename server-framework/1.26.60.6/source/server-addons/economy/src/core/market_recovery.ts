@@ -7,7 +7,7 @@ const clone=<T>(value:T):T=>JSON.parse(JSON.stringify(value)) as T;
 export function validateRecoveryCargo(cargo:RecoveryCargo):void {
  if(!cargo||cargo.version!==1)throw Error('Unsupported composite recovery');
  validateListingCatalog({version:1,name:cargo.name,components:cargo.components,stock:[],offers:[]},1);
- if(!Array.isArray(cargo.pieces)||cargo.pieces.length<1||cargo.pieces.length>96)throw Error('Composite recovery requires one to96actual stock pieces');
+ if(!Array.isArray(cargo.pieces)||cargo.pieces.length<1||cargo.pieces.length>96)throw Error('Composite recovery requires one to 96 actual stock pieces');
  const keys=new Set<string>();
  for(const piece of cargo.pieces){
   if(!piece||typeof piece.copyId!=='string'||!piece.copyId||piece.copyId.length>128||!Number.isSafeInteger(piece.component)||piece.component<0||piece.component>=cargo.components.length||typeof piece.escrowSlotKey!=='string'||!piece.escrowSlotKey.startsWith('esc_')||piece.escrowSlotKey.length>256||keys.has(piece.escrowSlotKey))throw Error('Composite recovery custody identity changed');keys.add(piece.escrowSlotKey);

@@ -32,7 +32,7 @@ export interface OperatorAuditRecord {
   timestamp: number;
   operatorId: string;
   operatorName: string;
-  action: "RECONCILE_DISMISS" | "RECONCILE_RESOLVE" | "MILESTONE_AWARD" | "MILESTONE_RECONCILE_8" | "RECOVERY_APPROVE" | "RECOVERY_REJECT";
+  action: "RECONCILE_DISMISS" | "RECONCILE_RESOLVE" | "MILESTONE_AWARD" | "MILESTONE_RECONCILE_8" | "RECOVERY_APPROVE" | "RECOVERY_REJECT" | "PORTABLE_ITEM_REISSUE" | "STREAK_TEST";
   targetId: string;
   reason: string;
   status: "ATTEMPTED" | "COMMITTED" | "FAILED";
@@ -123,13 +123,13 @@ export async function openRecoveryTools(
   }
 
   const menu = new ActionFormData()
-    .title("§4Recovery & Admin Audit Tools")
+    .title("Recovery & Admin Audit Tools")
     .body("§eOperator Gateway — Fenced operation recovery, diagnostics chunks & milestone attestations:")
-    .button("§eMachine Diagnostics Chunks\n§8Copyable JSON slices (<=1800 chars)", "textures/items/book_enchanted")
-    .button("§cFenced Operations Recovery\n§8Reconcile frozen transactions (Maint mode)", "textures/items/recovery_compass_item")
-    .button("§dOperator Audit History\n§8Inspect 100 dynamic property records", "textures/items/paper")
-    .button("§bMilestone Attestation Gateway\n§8Verify BA milestones (#2, #4, #6, #8)", "textures/items/totem")
-    .button("§7Close", "textures/ui/cancel");
+    .button("§eMachine Diagnostics Chunks\n§7Copyable JSON slices (<=1800 chars)", "textures/items/book_enchanted")
+    .button("§cFenced Operations Recovery\n§7Reconcile frozen transactions (Maint mode)", "textures/items/recovery_compass_item")
+    .button("§dOperator Audit History\n§7Inspect 100 dynamic property records", "textures/items/paper")
+    .button("§bMilestone Attestation Gateway\n§7Verify BA milestones (#2, #4, #6, #8)", "textures/items/totem")
+    .button("Close", "textures/ui/cancel");
 
   const res: ActionFormResponse = await menu.show(player);
   if (!isOperator(player)) return;
@@ -188,7 +188,7 @@ async function handleDiagnosticsChunksFlow(
   const currentChunk = chunks[safeIndex] ?? "{}";
 
   const form = new ModalFormData()
-    .title(`§eDiagnostics JSON (${safeIndex + 1}/${chunks.length})`)
+    .title(`Diagnostics JSON (${safeIndex + 1}/${chunks.length})`)
     .textField(
       `§7Machine diagnostic chunk (${currentChunk.length} chars, max ${MAX_CHUNK_LENGTH}):`,
       currentChunk,
@@ -236,7 +236,7 @@ async function handleFencedOpsFlow(
   }
 
   const selectForm = new ModalFormData()
-    .title("§cFenced Operation Reconciliation")
+    .title("Fenced Operation Reconciliation")
     .dropdown("Select Fenced Operation:", fencedIds, { defaultValueIndex: 0 })
     .dropdown("Resolution Action:", ["DISMISS (mark failed; no refund)", "RESOLVE (Finalize manual state)"], { defaultValueIndex: 0 })
     .textField("Investigation Reason / Evidence:", "Investigated external transaction proof")
@@ -264,7 +264,7 @@ async function handleFencedOpsFlow(
   }
 
   const confirmForm = new MessageFormData()
-    .title("§4⚠ RECONCILIATION SAFETY ATTESTATION")
+    .title("⚠ RECONCILIATION SAFETY ATTESTATION")
     .body(
       `§cCRITICAL RECONCILIATION SAFETY ATTESTATION:\n\n` +
       `§eOp ID: §f${chosenOpId}\n` +
@@ -367,13 +367,13 @@ async function handleMilestonesFlow(
   }
 
   const form = new ActionFormData()
-    .title("§bMilestone Attestation Gateway")
+    .title("Milestone Attestation Gateway")
     .body("§eOperator Milestone Gateway (Grants send request to BA only):\n§7Attestation records manual proof; never fake automatic verification.")
-    .button("§e#2 Loud and Clear\n§8Dispatch server_milestones:loud_and_clear", "textures/items/sign")
-    .button("§a#4 Staking Your Claim\n§8Dispatch server_milestones:staking_your_claim", "textures/items/compass_item")
-    .button("§c#6 Bounced Back\n§8Dispatch server_milestones:bounced_back", "textures/items/iron_sword")
-    .button("§6#8 Reconcile First Listing\n§8Audit & clear pending first listing", "textures/items/emerald")
-    .button("§7Back", "textures/ui/cancel");
+    .button("§e#2 Loud and Clear\n§7Dispatch server_milestones:loud_and_clear", "textures/items/sign")
+    .button("§a#4 Staking Your Claim\n§7Dispatch server_milestones:staking_your_claim", "textures/items/compass_item")
+    .button("§c#6 Bounced Back\n§7Dispatch server_milestones:bounced_back", "textures/items/iron_sword")
+    .button("§6#8 Reconcile First Listing\n§7Audit & clear pending first listing", "textures/items/emerald")
+    .button("Back", "textures/ui/cancel");
 
   const res: ActionFormResponse = await form.show(player);
   if (!isOperator(player)) return;
@@ -381,7 +381,7 @@ async function handleMilestonesFlow(
 
   if (res.selection === 3) {
     const m8Form = new ModalFormData()
-      .title("§6Reconcile Milestone #8")
+      .title("Reconcile Milestone #8")
       .textField("Target Account ID:", "Account UUID")
       .textField("Operator Audit Proof:", "Verified BA achievement completion reference")
       .submitButton("Audit & Reconcile");
@@ -455,7 +455,7 @@ async function handleMilestonesFlow(
     if (!targetMilestone) return;
 
     const mForm = new ModalFormData()
-      .title(`§bAttest ${targetMilestone.label}`)
+      .title(`Attest ${targetMilestone.label}`)
       .textField("Target Player Name:", "Player name")
       .textField("Manual Operator Proof Attestation:", "Documented external event evidence")
       .submitButton("Send Request to BA");
@@ -524,13 +524,13 @@ async function handleAuditHistoryFlow(player: Player): Promise<void> {
   for (let i = records.length - 1; i >= Math.max(0, records.length - 12); i--) {
     const r = records[i];
     text += `§7[${new Date(r.timestamp).toLocaleTimeString()}] §e${r.action} §f(${r.status})\n` +
-      ` §7Op: §8${r.operatorName} §7| Target: §8${r.targetId}\n` +
+      ` §7Op: §7${r.operatorName} §7| Target: §7${r.targetId}\n` +
       ` §7Reason: §7${r.reason}\n` +
       (r.error ? ` §cError: ${r.error}\n` : "");
   }
 
   const form = new MessageFormData()
-    .title("§dOperator Audit History")
+    .title("Operator Audit History")
     .body(text)
     .button1("Back")
     .button2("Close");

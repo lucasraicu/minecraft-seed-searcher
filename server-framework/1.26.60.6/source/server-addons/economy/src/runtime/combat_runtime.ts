@@ -37,7 +37,7 @@
  * 5. Wilderness Streak Powers Application & Arena Suppression:
  *    - Connected with streak_powers.ts:
  *      - Wilderness: apply Speed I and Night Vision for streaks 5+, Melee Flame Strikes (2.5s burn),
- *        jump-crit Slowness (1.5s), Phoenix Defiance fatal-hit interception (restores 8 HP, 4s Speed II,
+ *        jump-crit Slowness (2s), passive Strength I at 7+, Phoenix Defiance fatal-hit interception (restores 8 HP, 4s Speed II,
  *        pushes enemies ~5 blocks).
  *      - Arena: ALL streak perks, absorption, fire, speed, and Phoenix are STRICTLY SUPPRESSED.
  * 6. Equipment Custody Admission Gate:
@@ -58,6 +58,7 @@ import {
   MAX_MATCH_DURATION_MS,
   createMatch,
   startStaging,
+  beginProtectedCountdown as recordProtectedCountdown,
   startCombat,
   recordKnockout,
   recordSimultaneousKnockout,
@@ -79,6 +80,7 @@ import {
   StreakResetCause,
   createInitialStreakState,
   evaluateEffectivePowers,
+  passiveStrengthLevel,
   evaluateMeleeHit,
   canTriggerPhoenix,
   processPhoenixLifeline,
@@ -238,6 +240,7 @@ export interface DeferredCombatMutation {
   readonly timestamp: number;
   readonly sessionIdentity?: string;
   readonly armorSnapshot?: ArmorDurabilitySnapshot;
+  readonly verifyArenaEntrance?:true;
 }
 
 export interface PlazaRestorationRecord {
@@ -450,6 +453,7 @@ export class CombatRuntime {
   // Arena matches state
   private readonly matches = new Map<string, ColosseumMatch>();
   private readonly stagedFfaPlayers = new Map<string,string>();
+  private readonly groupStaging = new Map<string,{placements:Map<string,boolean>;usesReturnJournal:boolean}>();
   private readonly pendingArenaDeaths = new Map<string,{matchId:string;tick:number;timestamp:number;players:Set<string>}>();
   private readonly unacknowledgedArenaResults=new Map<string,ColosseumMatch>();
   private readonly playerToMatchId = new Map<string, string>();
@@ -534,6 +538,14 @@ export class CombatRuntime {
     return this.deferredMutations.length;
   }
 
+  /** True when tick() and the persisted recovery state have nothing in flight: no match, staging,
+   * pending arena death or result, deferred mutation, combat tag or plaza restoration. */
+  public isQuiescent(): boolean {
+    return this.matches.size === 0 && this.stagedFfaPlayers.size === 0 && this.groupStaging.size === 0 &&
+      this.pendingArenaDeaths.size === 0 && this.unacknowledgedArenaResults.size === 0 &&
+      this.deferredMutations.length === 0 && this.combatTags.size === 0 && this.pendingPlazaRestorations.size === 0;
+  }
+
   public processDeferredMutations(): number {
     let processedCount = 0;
     while (this.deferredMutations.length > 0) {
@@ -579,7 +591,16 @@ export class CombatRuntime {
         break;
       case 'TELEPORT':
         if (target && m.location) {
+          if(m.verifyArenaEntrance) {
+            if(this.isAtPosition(this.env?.getPlayerPosition?.(target),m.location))break;
+            if(this.env?.isSafeArenaSpawn?.(m.location,this.config.dimension)!==true) {
+              throw new CombatRuntimeError('ARENA_RETURN_UNAVAILABLE','The configured arena entrance is obstructed or unloaded');
+            }
+          }
           this.env?.teleportPlayer(target, m.location, m.dimension);
+          if(m.verifyArenaEntrance&&!this.isAtPosition(this.env?.getPlayerPosition?.(target),m.location)) {
+            throw new CombatRuntimeError('ARENA_RETURN_UNVERIFIED','The arena entrance return could not be verified');
+          }
         }
         break;
       case 'APPLY_EFFECT':
@@ -1190,42 +1211,95 @@ export class CombatRuntime {
     return this.matches.get(matchId);
   }
 
+  /**
+   * Checks every living fighter in every staging/active match. A failure for one
+   * fighter (unreadable position, obstructed or unverified return, held practice
+   * withdrawal) must not stop the remaining fighters from being checked and
+   * returned in the same pass. After the full pass the first failure is rethrown
+   * unchanged so the caller still fences combat exactly as before.
+   */
   public enforceArenaBoundaries():void {
-    if(!this.config.arenaNativeDeaths||!this.config.arenaTeamSpawns)return;
-    for(const match of this.matches.values()){
-      if(match.state!=='STAGING'&&match.state!=='ACTIVE')continue;
-      for(const participant of match.participants){
-        if(match.kind==='FFA'&&match.state==='STAGING'&&this.stagedFfaPlayers.get(participant.playerId)!==match.matchId)continue;
-        if(participant.isDisconnected||participant.isEliminated||this.eliminatedFighters.has(participant.playerId)){
-          this.unavailableArenaPositions.delete(participant.playerId);continue;
-        }
-        const observed=this.env?.getPlayerPosition?.(participant.playerId);
-        if(!observed){
-          // Native entity invalidation can precede playerLeave. Allow its bounded
-          // callback window instead of fencing every remaining fighter. Attack
-          // authorization still requires a fresh attacker position throughout.
-          const misses=(this.unavailableArenaPositions.get(participant.playerId)??0)+1;
-          this.unavailableArenaPositions.set(participant.playerId,misses);
-          if(misses>2)throw new CombatRuntimeError('ARENA_FIGHTER_UNAVAILABLE','Cannot verify a registered fighter location');
-          continue;
-        }
-        this.unavailableArenaPositions.delete(participant.playerId);
-        if(observed.dimension===this.config.dimension&&isInsideBoundingBox(observed.location,this.config.arenaBounds)&&
-          (!this.config.arenaFloorSections||this.config.arenaFloorSections.some(section=>isInsideBoundingBox(observed.location,section))))continue;
-        if(match.kind==='CASUAL'||match.kind==='FFA'){
-          const updated=this.config.withdrawPractice?.(participant.playerId,'BOUNDARY');
-          if(!updated||updated.matchId!==match.matchId||!updated.participants.find(p=>p.playerId===participant.playerId)?.isWithdrawn)throw new CombatRuntimeError('PRACTICE_RETURN_HELD','Casual boundary exit needs a durable inactive participant and protected return');
-          this.registerMatch(updated);continue;
-        }
-        const index=match.participants.filter(p=>p.team===participant.team).findIndex(p=>p.playerId===participant.playerId);
-        const start=(participant.team==='team_a'||participant.team==='team_b')?this.config.arenaTeamSpawns[participant.team][index]:undefined;
-        if(!start||this.env?.isSafeArenaSpawn?.(start,this.config.dimension)!==true)throw new CombatRuntimeError('ARENA_RETURN_UNAVAILABLE','Fighter return location is obstructed or unloaded');
-        this.env.teleportPlayer(participant.playerId,start,this.config.dimension);
-        const returned=this.env.getPlayerPosition?.(participant.playerId);
-        if(!returned||returned.dimension!==this.config.dimension||Math.hypot(returned.location.x-start.x,returned.location.y-start.y,returned.location.z-start.z)>.25)
-          throw new CombatRuntimeError('ARENA_RETURN_UNVERIFIED','Fighter return could not be verified');
+    if(!this.config.arenaNativeDeaths||(!this.config.arenaTeamSpawns&&!this.config.arenaFfaSpawns))return;
+    let firstFailure:unknown;let failed=false;
+    for(const snapshot of [...this.matches.values()]){
+      if((snapshot.state!=='STAGING'&&snapshot.state!=='ACTIVE')||
+        (!this.config.arenaTeamSpawns&&snapshot.readyProtocol!==1))continue;
+      for(const original of snapshot.participants){
+        const match=this.matches.get(snapshot.matchId);
+        if(!match||(match.state!=='STAGING'&&match.state!=='ACTIVE'))break;
+        const participant=match===snapshot?original:match.participants.find(row=>row.playerId===original.playerId);
+        if(!participant)continue;
+        try{this.enforceParticipantBoundary(match,participant);}
+        catch(error){if(!failed){failed=true;firstFailure=error;}}
       }
     }
+    if(failed)throw firstFailure;
+  }
+
+  private reviewedStart(match:ColosseumMatch,participant:ColosseumParticipant):Coordinate3D|undefined {
+    if(match.kind==='FFA'){
+      return this.config.arenaFfaSpawns?.[match.participants.findIndex(p=>p.playerId===participant.playerId)];
+    }
+    if(participant.team!=='team_a'&&participant.team!=='team_b')return;
+    const index=match.participants.filter(p=>p.team===participant.team).findIndex(p=>p.playerId===participant.playerId);
+    return this.config.arenaTeamSpawns?.[participant.team][index];
+  }
+
+  private isInPit(location:Coordinate3D,dimension:string):boolean {
+    return dimension===this.config.dimension&&isInsideBoundingBox(location,this.config.arenaBounds)&&
+      (!this.config.arenaFloorSections||this.config.arenaFloorSections.some(section=>isInsideBoundingBox(location,section)));
+  }
+
+  private isAtPosition(actual:{location:Coordinate3D;dimension:string}|undefined,location:Coordinate3D):boolean {
+    return !!actual&&actual.dimension===this.config.dimension&&
+      Math.hypot(actual.location.x-location.x,actual.location.y-location.y,actual.location.z-location.z)<=.25;
+  }
+
+  private verifyStagedGroup(match:ColosseumMatch):void {
+    const placements=this.groupStaging.get(match.matchId)?.placements;
+    if(!placements||placements.size!==match.participants.length) {
+      throw new CombatRuntimeError('GROUP_STAGING_INCOMPLETE','The selected roster has not completed group staging');
+    }
+    for(const player of match.participants) {
+      const position=this.env?.getPlayerPosition?.(player.playerId);
+      if(placements.get(player.playerId)!==true||player.isEliminated||player.isDisconnected||player.isWithdrawn||
+        this.eliminatedFighters.has(player.playerId)||!position||!this.isInPit(position.location,position.dimension)) {
+        throw new CombatRuntimeError('GROUP_STAGING_INCOMPLETE','Every selected fighter must be staged in the pit');
+      }
+    }
+  }
+
+  private enforceParticipantBoundary(match:ColosseumMatch,participant:ColosseumParticipant):void {
+    const groupCountdown=match.readyProtocol===1&&match.state==='STAGING';
+    if(groupCountdown&&this.groupStaging.get(match.matchId)?.placements.get(participant.playerId)!==true)return;
+    if(!groupCountdown&&match.kind==='FFA'&&match.state==='STAGING'&&this.stagedFfaPlayers.get(participant.playerId)!==match.matchId)return;
+    if(participant.isDisconnected||participant.isEliminated||this.eliminatedFighters.has(participant.playerId)){
+      this.unavailableArenaPositions.delete(participant.playerId);return;
+    }
+    const observed=this.env?.getPlayerPosition?.(participant.playerId);
+    if(!observed){
+      // Native entity invalidation can precede playerLeave. Allow its bounded
+      // callback window instead of fencing every remaining fighter. Attack
+      // authorization still requires a fresh attacker position throughout.
+      const misses=(this.unavailableArenaPositions.get(participant.playerId)??0)+1;
+      this.unavailableArenaPositions.set(participant.playerId,misses);
+      if(misses>2)throw new CombatRuntimeError('ARENA_FIGHTER_UNAVAILABLE','Cannot verify a registered fighter location');
+      return;
+    }
+    this.unavailableArenaPositions.delete(participant.playerId);
+    if(this.isInPit(observed.location,observed.dimension))return;
+    if(!groupCountdown&&(match.kind==='CASUAL'||match.kind==='FFA')){
+      // The practice withdrawal keeps its own transaction rules; a throw here
+      // (for example a busy or maintenance-fenced gateway) holds only this fighter.
+      const updated=this.config.withdrawPractice?.(participant.playerId,'BOUNDARY');
+      if(!updated||updated.matchId!==match.matchId||!updated.participants.find(p=>p.playerId===participant.playerId)?.isWithdrawn)throw new CombatRuntimeError('PRACTICE_RETURN_HELD','Casual boundary exit needs a durable inactive participant and protected return');
+      this.registerMatch(updated);return;
+    }
+    const start=this.reviewedStart(match,participant);
+    if(!start||this.env?.isSafeArenaSpawn?.(start,this.config.dimension)!==true)throw new CombatRuntimeError('ARENA_RETURN_UNAVAILABLE','Fighter return location is obstructed or unloaded');
+    this.env.teleportPlayer(participant.playerId,start,this.config.dimension);
+    const returned=this.env.getPlayerPosition?.(participant.playerId);
+    if(!this.isAtPosition(returned,start))throw new CombatRuntimeError('ARENA_RETURN_UNVERIFIED','Fighter return could not be verified');
   }
 
   public canArenaPlayersFight(attackerId:string,targetId:string):boolean {
@@ -1249,14 +1323,20 @@ export class CombatRuntime {
       !!p&&this.classifyZone(p.location,p.dimension)==='ARENA';
   }
 
-  public startStagingMatch(matchId: string, timestamp = Date.now(), preparingIds?:readonly string[]): ColosseumMatch {
+  public startStagingMatch(
+    matchId:string,timestamp=Date.now(),preparingIds?:readonly string[],beforeTransport?:(accountId:string)=>void,
+  ):ColosseumMatch {
     const match = this.matches.get(matchId);
     if (!match) throw new CombatRuntimeError('MATCH_NOT_FOUND', `Match ${matchId} not registered`);
 
     if (match.state !== 'QUEUED') {
       throw new CombatRuntimeError('INVALID_MATCH_STATE', `Cannot stage match in state ${match.state}`);
     }
+    const groupProtocol=match.readyProtocol===1;
+    if(groupProtocol&&preparingIds)throw new CombatRuntimeError('GROUP_STAGING_REQUIRED','Stage the full selected roster together');
+    if(groupProtocol&&!this.config.arenaNativeDeaths)throw new CombatRuntimeError('NATIVE_DEATHS_REQUIRED','Group staging requires native arena protections');
     if(preparingIds&&(match.kind!=='FFA'||!preparingIds.length||preparingIds.some(id=>!match.participants.some(p=>p.playerId===id))))throw new CombatRuntimeError('INVALID_FFA_ADMISSION','Only confirmed FFA entrants can stage individually');
+    const updated=startStaging(match,timestamp);
 
     // Atomic pre-validation: validate all participants before updating any state or snapshots
     const capturedSnapshots = new Map<string, ArmorDurabilitySnapshot>();
@@ -1290,12 +1370,15 @@ export class CombatRuntime {
     const starts=match.kind==='FFA'?this.config.arenaFfaSpawns:this.config.arenaTeamSpawns;
     if(match.kind==='FFA'&&(!this.config.arenaFfaSpawns||this.config.arenaFfaSpawns.length!==8))throw new CombatRuntimeError('STAGING_LOCATION_UNAVAILABLE','Eight reviewed FFA starts are required');
     const placements=starts?match.participants.filter(p=>!p.isEliminated&&!p.isDisconnected&&!p.isWithdrawn&&(!preparingIds||preparingIds.includes(p.playerId))).map(p=>{
-      const index=match.participants.filter(other=>other.team===p.team).findIndex(other=>other.playerId===p.playerId);
-      const location=match.kind==='FFA'?this.config.arenaFfaSpawns?.[match.participants.findIndex(other=>other.playerId===p.playerId)]:
-        (p.team==='team_a'||p.team==='team_b')?this.config.arenaTeamSpawns?.[p.team]?.[index]:undefined;
+      const location=this.reviewedStart(match,p);
       if(!location||this.env?.isSafeArenaSpawn?.(location,this.config.dimension)!==true)throw new CombatRuntimeError('STAGING_LOCATION_UNAVAILABLE','The reviewed fighter spawn is obstructed or unloaded');
       return {playerId:p.playerId,location};
     }):[];
+    if(groupProtocol&&(placements.length!==match.participants.length||
+      new Set(placements.map(p=>JSON.stringify([p.location.x,p.location.y,p.location.z]))).size!==placements.length||
+      placements.some(p=>!this.isInPit(p.location,this.config.dimension)))) {
+      throw new CombatRuntimeError('STAGING_LOCATION_UNAVAILABLE','Provide a distinct reviewed pit start for every selected fighter');
+    }
     if(starts&&this.env?.isSafeArenaSpawn?.(this.config.safePlazaSpawn,this.config.dimension)!==true)throw new CombatRuntimeError('STAGING_LOCATION_UNAVAILABLE','Entryway return location is obstructed or unloaded');
 
     // Commit snapshots only after all participants have succeeded
@@ -1303,28 +1386,38 @@ export class CombatRuntime {
       this.durabilitySnapshots.set(pid, snap);
     }
 
-    const updated = startStaging(match, timestamp);
+    const group=groupProtocol?{
+      placements:new Map<string,boolean>(),
+      usesReturnJournal:!!beforeTransport,
+    }:undefined;
+    if(group)this.groupStaging.set(matchId,group);
     this.matches.set(matchId, updated);
 
     // Suppress all existing active perks for participants upon staging
-    for (const p of match.participants) {
-      if(preparingIds&&!preparingIds.includes(p.playerId))continue;
-      if(p.isEliminated||p.isDisconnected||p.isWithdrawn)continue;
-      this.suppressAllPerks(p.playerId);
+    if(!group) {
+      for (const p of match.participants) {
+        if(preparingIds&&!preparingIds.includes(p.playerId))continue;
+        if(p.isEliminated||p.isDisconnected||p.isWithdrawn)continue;
+        this.suppressAllPerks(p.playerId);
+      }
     }
 
     for(const placement of placements){
+      if(group)this.suppressAllPerks(placement.playerId);
+      beforeTransport?.(placement.playerId);
+      group?.placements.set(placement.playerId,false);
       this.env!.teleportPlayer(placement.playerId,placement.location,this.config.dimension);
       const actual=this.env!.getPlayerPosition?.(placement.playerId);
-      if(!actual||actual.dimension!==this.config.dimension||Math.hypot(actual.location.x-placement.location.x,actual.location.y-placement.location.y,actual.location.z-placement.location.z)>.25)throw new CombatRuntimeError('STAGING_TELEPORT_UNVERIFIED','Fighter teleport could not be verified');
-      if(match.kind==='FFA')this.stagedFfaPlayers.set(placement.playerId,matchId);
+      if(!this.isAtPosition(actual,placement.location))throw new CombatRuntimeError('STAGING_TELEPORT_UNVERIFIED','Fighter teleport could not be verified');
+      if(group)group.placements.set(placement.playerId,true);
+      else if(match.kind==='FFA')this.stagedFfaPlayers.set(placement.playerId,matchId);
     }
     return updated;
   }
 
   public stageFfaEntrant(matchId:string,playerId:string):void {
     const match=this.matches.get(matchId),participant=match?.participants.find(p=>p.playerId===playerId);
-    if(!this.config.arenaNativeDeaths||!this.config.allowEquipmentWear||match?.kind!=='FFA'||match.state!=='STAGING'||!participant||participant.isEliminated||participant.isDisconnected||participant.isWithdrawn||this.stagedFfaPlayers.get(playerId)===matchId)
+    if(!this.config.arenaNativeDeaths||!this.config.allowEquipmentWear||match?.kind!=='FFA'||match.readyProtocol===1||match.state!=='STAGING'||!participant||participant.isEliminated||participant.isDisconnected||participant.isWithdrawn||this.stagedFfaPlayers.get(playerId)===matchId)
       throw new CombatRuntimeError('INVALID_FFA_ADMISSION','FFA entrant is not awaiting staging');
     const location=this.config.arenaFfaSpawns?.[match.participants.findIndex(p=>p.playerId===playerId)];
     if(!this.validateArenaEquipment(playerId).qualified||!location||this.env?.isSafeArenaSpawn?.(location,this.config.dimension)!==true||this.env.isSafeArenaSpawn(this.config.safePlazaSpawn,this.config.dimension)!==true)
@@ -1336,12 +1429,39 @@ export class CombatRuntime {
     this.stagedFfaPlayers.set(playerId,matchId);
   }
 
+  public beginProtectedCountdown(matchId:string,timestamp=Date.now()):ColosseumMatch {
+    const match=this.matches.get(matchId);
+    if(!match)throw new CombatRuntimeError('MATCH_NOT_FOUND',`Match ${matchId} not registered`);
+    this.verifyStagedGroup(match);
+    const updated=recordProtectedCountdown(match,timestamp);
+    this.matches.set(matchId,updated);
+    return updated;
+  }
+
+  private cancelBeforeFight(match:ColosseumMatch,reason:string,timestamp:number,disconnectedId?:string):ColosseumMatch {
+    const updated=cancelMatch(match,reason,timestamp);
+    const group=this.groupStaging.get(match.matchId);
+    this.matches.set(match.matchId,updated);
+    if(group&&!group.usesReturnJournal) {
+      for(const id of group.placements.keys()) {
+        if(id===disconnectedId)continue;
+        this.enqueueDeferredMutation({
+          type:'TELEPORT',targetId:id,location:this.config.safePlazaSpawn,dimension:this.config.dimension,timestamp,
+          verifyArenaEntrance:true,
+        });
+      }
+    }
+    this.cleanupMatch(match.matchId,timestamp);
+    return updated;
+  }
+
   public cancelStagingMatch(matchId: string, reason: string, timestamp = Date.now()): ColosseumMatch {
     const match = this.matches.get(matchId);
     if (!match) throw new CombatRuntimeError('MATCH_NOT_FOUND', `Match ${matchId} not registered`);
     if (match.state !== 'QUEUED' && match.state !== 'STAGING') {
       throw new CombatRuntimeError('INVALID_MATCH_STATE', `Cannot cancel match in state ${match.state}`);
     }
+    if(match.readyProtocol===1)return this.cancelBeforeFight(match,reason,timestamp);
     const updated = cancelMatch(match, reason, timestamp);
     this.matches.set(matchId, updated);
     if(this.config.arenaTeamSpawns&&match.kind!=='CASUAL'&&match.kind!=='FFA')for(const p of match.participants)this.enqueueDeferredMutation({type:'TELEPORT',targetId:p.playerId,location:this.config.safePlazaSpawn,dimension:this.config.dimension,timestamp});
@@ -1353,14 +1473,15 @@ export class CombatRuntime {
     let match = this.matches.get(matchId);
     if (!match) throw new CombatRuntimeError('MATCH_NOT_FOUND', `Match ${matchId} not registered`);
 
-    if (match.state === 'QUEUED') {
+    if (match.state === 'QUEUED'&&match.readyProtocol!==1) {
       match = this.startStagingMatch(matchId, timestamp);
     }
     if (match.state === 'STAGING') {
+      if(match.readyProtocol===1)this.verifyStagedGroup(match);
       // Revalidate current read/write custody qualification and snapshot validity before any ACTIVE statechange; no partialtransition onfail.
       for (const p of match.participants) {
         if(p.isEliminated||p.isDisconnected||p.isWithdrawn)continue;
-        if(match.kind==='FFA'&&this.stagedFfaPlayers.get(p.playerId)!==matchId)throw new CombatRuntimeError('FFA_ADMISSION_PENDING','An FFA entrant has not completed native staging');
+        if(match.kind==='FFA'&&match.readyProtocol!==1&&this.stagedFfaPlayers.get(p.playerId)!==matchId)throw new CombatRuntimeError('FFA_ADMISSION_PENDING','An FFA entrant has not completed native staging');
         const val = this.validateArenaEquipment(p.playerId);
         if (!val.qualified) {
           throw new CombatRuntimeError(
@@ -1384,6 +1505,7 @@ export class CombatRuntime {
     }
 
     const updated = startCombat(match, timestamp);
+    this.groupStaging.delete(matchId);
     this.matches.set(matchId, updated);
 
     // Set everyone to full 20 HP at combat start
@@ -1406,6 +1528,7 @@ export class CombatRuntime {
   public cancelMatch(matchId: string, reason: string, timestamp = Date.now()): ColosseumMatch {
     const match = this.matches.get(matchId);
     if (!match) throw new CombatRuntimeError('MATCH_NOT_FOUND', `Match ${matchId} not registered`);
+    if(match.readyProtocol===1&&(match.state==='QUEUED'||match.state==='STAGING'))return this.cancelBeforeFight(match,reason,timestamp);
 
     const updated = cancelMatch(match, reason, timestamp);
     this.matches.set(matchId, updated);
@@ -1425,6 +1548,10 @@ export class CombatRuntime {
     if (match) {
       const accountId = this.resolveAccountId(playerId);
       const participantId = match.participants.some(p => p.playerId === accountId) ? accountId : playerId;
+      if(match.readyProtocol===1&&(match.state==='QUEUED'||match.state==='STAGING')) {
+        const cancelled=this.cancelBeforeFight(match,`Player ${playerId} disconnected before combat`,timestamp,participantId);
+        return {playerId,inArena:true,wasCombatTagged:wasTagged,match:cancelled};
+      }
       if(match.kind==='CASUAL'||match.kind==='FFA'){
         const participant=match.participants.find(p=>p.playerId===participantId);
         if(!participant)throw new CombatRuntimeError('PLAYER_NOT_FOUND','Casual disconnect has no admitted participant');
@@ -1435,7 +1562,9 @@ export class CombatRuntime {
         return {playerId,inArena:true,wasCombatTagged:wasTagged,match:updated};
       }
       if (match.state === 'ACTIVE') {
-        const updated = recordDisconnect(match, participantId, timestamp);
+        const confirmedDeath = [...this.pendingArenaDeaths.values()].find(pending =>
+          pending.matchId === match.matchId && pending.players.has(participantId));
+        const updated = recordDisconnect(match, participantId, timestamp, confirmedDeath?.timestamp);
         this.matches.set(match.matchId, updated);
         this.eliminatedFighters.add(participantId);
         this.eliminatedFighters.add(playerId);
@@ -1629,7 +1758,7 @@ export class CombatRuntime {
     this.recentKnockoutsByMatch.set(matchId, pruned);
   }
 
-  public handleEntityHurtBefore(event: CombatPreHurtEvent, timestamp = Date.now()): CombatHurtResult {
+  public handleEntityHurtBefore(event: CombatPreHurtEvent, timestamp = Date.now(), testStreak?:PlayerStreakState, testing=false): CombatHurtResult {
     const hurtId = event.hurtEntityId;
     const zone = this.classifyZone(event.hurtLocation, event.hurtDimension);
     const tick = this.resolveTick(event, timestamp);
@@ -1923,7 +2052,7 @@ export class CombatRuntime {
       // while Absorption is active. Do not guess lethality, spend Phoenix,
       // mutate health, or reset the streak before an actual death callback.
       const attackerId=event.damageSource.damagingEntityId;
-      if(attackerId&&attackerId!==hurtId){
+      if(!testing&&attackerId&&attackerId!==hurtId){
         this.applyCombatTag(hurtId,attackerId,timestamp);
         this.applyCombatTag(attackerId,hurtId,timestamp);
       }
@@ -1933,7 +2062,7 @@ export class CombatRuntime {
     const isLethal = projectedHealthAfterHit(event,currentHp)<=0;
 
     if (isLethal) {
-      const streakState = this.getStreakState(hurtId);
+      const streakState = testStreak??this.getStreakState(hurtId);
 
       // Vanilla resolves a held totem after this callback. Preserve the entire
       // streak and Phoenix charge; an actual later death is handled by entityDie.
@@ -1944,7 +2073,7 @@ export class CombatRuntime {
         const phoenixResult = processPhoenixLifeline(streakState, false);
         if (phoenixResult.triggered) {
           event.cancel = true; // Intercept lethal damage!
-          this.setStreakState(hurtId, phoenixResult.updatedState);
+          if(!testStreak)this.setStreakState(hurtId, phoenixResult.updatedState);
 
           // Restore 8 HP (4 hearts)
           const newHp = Math.min(this.getPlayerHealth(hurtId).effectiveMax, PHOENIX_HP_RESTORED);
@@ -2003,8 +2132,7 @@ export class CombatRuntime {
       const isPvp = Boolean(event.damageSource.damagingEntityId);
       const cause: StreakResetCause = isPvp ? 'WILDERNESS_PVP_DEATH' : 'WILDERNESS_PVE_DEATH';
       const streakReset = processStreakReset(streakState, cause);
-      this.setStreakState(hurtId, streakReset.newState);
-      this.clearCombatTag(hurtId);
+      if(!testing){this.setStreakState(hurtId, streakReset.newState);this.clearCombatTag(hurtId);}
 
       return {
         action: 'WILDERNESS_LETHAL_HIT',
@@ -2018,7 +2146,7 @@ export class CombatRuntime {
     this.setPlayerHealth(hurtId, newHp);
 
     const attackerId = event.damageSource.damagingEntityId;
-    if (attackerId && attackerId !== hurtId) {
+    if (!testing && attackerId && attackerId !== hurtId) {
       this.applyCombatTag(hurtId, attackerId, timestamp);
       this.applyCombatTag(attackerId, hurtId, timestamp);
     }
@@ -2033,7 +2161,7 @@ export class CombatRuntime {
   // Melee Attack & Streak Powers Application
   // --------------------------------------------------------------------------
 
-  public handlePlayerMeleeAttack(event: PlayerMeleeAttackEvent, timestamp = Date.now()): MeleeAttackResult {
+  public handlePlayerMeleeAttack(event: PlayerMeleeAttackEvent, timestamp = Date.now(), testTier?:number, testing=false): MeleeAttackResult {
     const attackerZone = this.classifyZone(event.attackerLocation, event.dimension);
     const targetZone = this.classifyZone(event.targetLocation, event.dimension);
 
@@ -2079,7 +2207,7 @@ export class CombatRuntime {
     }
 
     // Wilderness hit
-    const attackerStreak = this.getStreakState(event.attackerId).currentStreak;
+    const attackerStreak = testTier??this.getStreakState(event.attackerId).currentStreak;
     const hitEffects = evaluateMeleeHit(attackerStreak, false, event.isJumpCrit);
 
     // Apply Flame Strikes (2.5s ignition)
@@ -2087,22 +2215,17 @@ export class CombatRuntime {
       this.env?.setOnFire(event.targetId, hitEffects.igniteDurationSeconds);
     }
 
-    // Apply Thunderclap Crits (1.5s Slowness I)
+    // Apply Thunderclap Crits (2s Slowness I)
     if (hitEffects.inflictSlowness && hitEffects.slownessDurationSeconds > 0) {
       const durationTicks = Math.round(hitEffects.slownessDurationSeconds * 20);
       this.env?.applyEffect(event.targetId, 'slowness', durationTicks, hitEffects.slownessLevel - 1);
     }
 
-    // Apply 10-second combat tag to both
-    this.applyCombatTag(event.attackerId, event.targetId, timestamp);
-    this.applyCombatTag(event.targetId, event.attackerId, timestamp);
-
-    return {
-      allowed: true,
-      inArena: false,
-      hitEffects,
-      combatTagged: true,
-    };
+    if(!testing){
+      this.applyCombatTag(event.attackerId, event.targetId, timestamp);
+      this.applyCombatTag(event.targetId, event.attackerId, timestamp);
+    }
+    return {allowed:true,inArena:false,hitEffects,combatTagged:!testing};
   }
 
   // --------------------------------------------------------------------------
@@ -2183,12 +2306,17 @@ export class CombatRuntime {
     const powers = evaluateEffectivePowers(streak, false);
 
     if (powers.speedBuffLevel > 0) {
-      // Refresh passive Speed I
+      // Refresh passive Speed (Speed II from 5 kills)
       this.env?.applyEffect(playerId, 'speed', 600, powers.speedBuffLevel - 1);
     }
     if (powers.hasNightVision) {
       // Refresh passive Night Vision
       this.env?.applyEffect(playerId, 'night_vision', 600, 0);
+    }
+    const strength = passiveStrengthLevel(streak, false);
+    if (strength > 0) {
+      // Refresh passive Strength I from 7 kills
+      this.env?.applyEffect(playerId, 'strength', 600, strength - 1);
     }
   }
 
@@ -2197,6 +2325,7 @@ export class CombatRuntime {
     // External potion/beacon/addon effects do not become ours by sharing a type.
     this.env?.removeEffect(playerId, 'speed');
     this.env?.removeEffect(playerId, 'night_vision');
+    this.env?.removeEffect(playerId, 'strength');
     this.env?.removeEffect(playerId, 'slowness');
     this.env?.removeEffect(playerId, 'absorption');
   }
@@ -2329,6 +2458,7 @@ export class CombatRuntime {
   }
 
   private cleanupMatch(matchId: string, _timestamp: number): void {
+    this.groupStaging.delete(matchId);
     for(const participant of this.matches.get(matchId)?.participants??[])this.unavailableArenaPositions.delete(participant.playerId);
     const match = this.matches.get(matchId);
     if (!match) return;

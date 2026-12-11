@@ -1,4 +1,8 @@
-import {isNativeArenaHeightMoveQualified,COMPETITIVE_NATIVE_PROOF_SHA256,isNativeHuntingCacheQualified,isNativeStaffReserveQualified,isNativePracticeQualified,isNativeShelfDisplayQualified,isNativeCatalogQualified,isNativeCompetitivePolicyQualified} from './competitive_qualification.js';
+import {gameplayPlayers} from './map_surveyor_identity.js';
+import { isMapSurveyor } from './map_surveyor_identity.js';
+import {StallSelection} from '../gameplay/stall_selection.js';
+import {isNativeSelfServeQualified,isNativeArenaHeightMoveQualified,COMPETITIVE_NATIVE_PROOF_SHA256,isNativeHuntingCacheQualified,isNativeStaffReserveQualified,isNativePracticeQualified,isNativeShelfDisplayQualified,isNativeCatalogQualified,isNativeCompetitivePolicyQualified} from './competitive_qualification.js';
+import { ListingGuardedInventory } from './listing_guarded_inventory.js';
 import {BANK_SETUP_NATIVE_PROOF_SHA256} from './bank_setup_evidence.js';
 import {isNativeAuctionDeliveryQualified} from './auction_qualification.js';
 import {ListingShelves} from './listing_shelves.js';
@@ -24,6 +28,7 @@ import { BankRuntime, createBankRuntime } from './bank.js';
 export { MinecraftInventory } from './inventory.js';
 
 export interface EconomyPlatform {
+  stallSelection?:StallSelection;
   engine: EconomyEngine<ItemStack>;
   inventory: MinecraftInventory;
   services?: PlayerServices;
@@ -39,6 +44,7 @@ export interface EconomyPlatform {
   isNativePracticeQualified?():boolean;
   isNativeArenaHeightMoveQualified?():boolean;
   isNativeShelfDisplayQualified?():boolean;
+  isNativeSelfServeQualified?():boolean;
   isNativeCatalogQualified?():boolean;
   isNativeCompetitivePolicyQualified?():boolean;
   shelfDisplays?:NativeShelfDisplays;
@@ -47,10 +53,110 @@ export interface EconomyPlatform {
   canRelinkStorefront?(stallId:string):boolean;
 }
 
+export interface RestockIntervalDeps {
+  bank: Pick<BankRuntime, 'isMaintenance'>;
+  services: { gateway: Pick<FinancialGateway<ItemStack>, 'ready'> };
+  engine: EconomyEngine<ItemStack>;
+  restock: AutomaticRestock<ItemStack>;
+  shelfDisplays: Pick<NativeShelfDisplays, 'isMoving'>;
+  listingShelves?: Pick<ListingShelves, 'withStockReady'>;
+  cursor: number;
+  now?: () => number;
+  onError?: (scope: string, error: unknown) => void;
+}
+
+/** Evaluates up to four restock templates per tick using one read-only shortlisted
+ * buffer snapshot per stable observation; actual writes recheck authoritative state. */
+export function runRestockCycle(deps: RestockIntervalDeps): number {
+  const { bank, services, engine, restock, shelfDisplays, listingShelves } = deps;
+  let cursor = deps.cursor;
+  if (bank.isMaintenance() || !services.gateway.ready) return cursor;
+  const now = deps.now ?? Date.now;
+  const logError = deps.onError ?? ((scope: string, error: unknown) => console.warn(`${scope} ${String(error)}`));
+  try {
+    restock.recordCompletedSales(now());
+    const templates = restock.observeTemplates();
+    const checks = Math.min(4, templates.length);
+    for (let n = 0; n < checks; n++) {
+      const template = templates[cursor++ % templates.length];
+      const stockLot = engine.getLedger().lots.get(template.currentLotId);
+      if (
+        shelfDisplays.isMoving(template.stallId) ||
+        !template.enabled ||
+        template.status !== 'READY' ||
+        !stockLot ||
+        (stockLot.catalog && stockLot.catalog.stock.length >= 16) ||
+        !restock.shortlistedBuffers().hasStoredFor(template.owner, template.stallId)
+      ) {
+        continue;
+      }
+      try {
+        if (listingShelves) {
+          void listingShelves
+            .withStockReady(
+              template.stallId,
+              () => {
+                if (bank.isMaintenance() || !services.gateway.ready) throw Error('Restock paused');
+              },
+              () => restock.refill(template.id, now())
+            )
+            .catch((error) => logError('[Restock shelf]', error));
+        } else {
+          restock.refill(template.id, now());
+        }
+      } catch (error) {
+        logError(`[Restock ${template.id}]`, error);
+      }
+    }
+  } catch (error) {
+    logError('[Restock]', error);
+  }
+  return cursor;
+}
+
+/** Horizontal radius within which a viewer keeps a listing shelf display refreshed. */
+export const SHELF_VIEW_RADIUS=32;
+export interface ShelfRefreshTick {busy:boolean}
+export interface ShelfRefreshDeps {
+  qualified:()=>boolean;
+  players:()=>readonly Pick<Player,'isValid'|'dimension'|'location'>[];
+  stalls:()=>Iterable<{stallId:string;status:string;location:{dimension:string;x:number;z:number}}>;
+  bank:Pick<BankRuntime,'isMaintenance'|'getState'>;
+  gateway:Pick<FinancialGateway<ItemStack>,'ready'>;
+  refresh:(stallId:string)=>Promise<void>;
+  warn?:(message:string)=>void;
+}
+/**
+ * One 20-tick listing shelf pass (display only; sale, stock and custody gates live in the refresh and
+ * transaction paths). A shelf refreshes only when a valid player is within SHELF_VIEW_RADIUS of an ACTIVE
+ * stall, so the viewer test runs first on in-memory ledger stalls and live player positions: with no
+ * eligible viewer the pass returns before the Bank state read, maintenance check and ledger audit.
+ * With a viewer in range the original gates, Bank binding check and per-stall range recheck run unchanged.
+ */
+export function runShelfRefreshTick(tick:ShelfRefreshTick,deps:ShelfRefreshDeps):void{
+  if(tick.busy||!deps.qualified())return;
+  const players=deps.players().filter(player=>player.isValid);
+  if(!players.length)return;
+  const inView=(stall:{location:{dimension:string;x:number;z:number}})=>players.some(player=>player.isValid&&player.dimension.id===stall.location.dimension&&
+    Math.hypot(player.location.x-stall.location.x,player.location.z-stall.location.z)<SHELF_VIEW_RADIUS);
+  let viewed=false;
+  for(const stall of deps.stalls())if(stall.status==='ACTIVE'&&inView(stall)){viewed=true;break;}
+  if(!viewed||deps.bank.isMaintenance()||!deps.gateway.ready)return;
+  tick.busy=true;
+  const warn=deps.warn??(message=>console.warn(message));
+  void (async()=>{try{
+    const state=deps.bank.getState();if(!state)return;const linked=new Set(storefrontBindings(state).map(binding=>binding.stallId));
+    for(const stall of deps.stalls()){
+      if(stall.status!=='ACTIVE'||!linked.has(stall.stallId)||!inView(stall))continue;
+      try{await deps.refresh(stall.stallId);}catch(error){warn(`[Listing shelf ${stall.stallId}] ${String(error)}`);}
+    }
+  }finally{tick.busy=false;}})();
+}
+
 export function createPlatform(): EconomyPlatform {
   const storage = new WorldStoragePort();
   const bank = createBankRuntime();
-  const inventory = new MinecraftInventory();
+  const inventory = new ListingGuardedInventory();
   const escrow = new BankChestEscrow(storage, () => bank.getState(), BANK_LAYOUT.storagePairs,account=>inventory.deliveryTarget(account));
   // Development integration approved at the measured 53.3 ms method.
   // This source selection does not deploy or certify a generated/live pack.
@@ -63,7 +169,8 @@ export function createPlatform(): EconomyPlatform {
 
   const services = new PlayerServices(new FinancialGateway(engine), new NativeColumnWitness());
   const restock=new AutomaticRestock(services.gateway,new NativeRestockCustody(escrow,inventory),()=>platform?.isNativeCatalogQualified?.()===true);
-  const requests: SpecialRequests = new SpecialRequests(services.gateway, services, new NativeRequestCustody(services, () => requests.all()));
+  const requests: SpecialRequests = new SpecialRequests(services.gateway, services, new NativeRequestCustody(services, () => requests.all()),
+    (id,error) => console.warn(`[Special Requests expiry] ${id}: ${String(error)}`));
   const wealthContributionAdapter = {getOwnFundedRequestHolds: (accountId:string) => requests.heldRewards(accountId)};
   let platform:EconomyPlatform;
   engine.installCatalogQualification(()=>platform?.isNativeCatalogQualified?.()===true&&!bank.isMaintenance()&&services.gateway.ready);
@@ -77,45 +184,39 @@ export function createPlatform(): EconomyPlatform {
     return {bankId:registry.bankId,bank:state,owner:stall?.ownerAccountId??'',active:stall?.status==='ACTIVE',tier:stall?.tier??5,stallId,binding,slot,workspace:{shelf:absolute(SHELF_WORKSPACE.shelf),input:absolute(SHELF_WORKSPACE.input)}};
   },()=>platform?.isNativeShelfDisplayQualified?.()===true&&!bank.isMaintenance()&&engine.getBankCommission()?.commissioned===true&&services.gateway.ready,player=>account(player));
   const listingShelves=new ListingShelves(storage,engine,shelfDisplays,escrow,()=>platform?.isNativeShelfDisplayQualified?.()===true&&platform?.isNativeCatalogQualified?.()===true&&!bank.isMaintenance()&&services.gateway.ready);
-  engine.installStallCustodyGuard(stall=>{try{
+  engine.installStallCustodyGuard((stall,creating)=>{try{
     const state=bank.getState();if(!state)return false;
     if(!storefrontBindings(state).some(binding=>binding.stallId===stall))return escrow.stockReady(stall);
-    return listingShelves.ready(stall);
+    return listingShelves.ready(stall,creating);
   }catch{return false;}});
-  let shelfTickBusy=false;
+  const shelfTick:ShelfRefreshTick={busy:false};
   system.runInterval(()=>{
-    if(shelfTickBusy||platform?.isNativeShelfDisplayQualified?.()!==true||platform?.isNativeCatalogQualified?.()!==true||bank.isMaintenance()||!services.gateway.ready)return;
-    shelfTickBusy=true;
-    void (async()=>{try{
-      const state=bank.getState();if(!state)return;const linked=new Set(storefrontBindings(state).map(binding=>binding.stallId));
-      for(const stall of engine.getLedger().stalls.values()){
-        if(stall.status!=='ACTIVE'||!linked.has(stall.stallId)||!world.getAllPlayers().some(player=>player.isValid&&player.dimension.id===stall.location.dimension&&Math.hypot(player.location.x-stall.location.x,player.location.z-stall.location.z)<32))continue;
-        try{await listingShelves.refresh(stall.stallId);}catch(error){console.warn(`[Listing shelf ${stall.stallId}] ${String(error)}`);}
-      }
-    }finally{shelfTickBusy=false;}})();
+    runShelfRefreshTick(shelfTick,{
+      qualified:()=>platform?.isNativeShelfDisplayQualified?.()===true&&platform?.isNativeCatalogQualified?.()===true,
+      players:gameplayPlayers,stalls:()=>engine.getLedger().stalls.values(),
+      bank,gateway:services.gateway,refresh:stallId=>listingShelves.refresh(stallId),
+    });
   },20);
   bank.setEngine(engine);
   bank.installProtection();
 
   // Separate metered maintenance tick; never runs inside an inventory/coin commit.
   system.runInterval(() => engine.collectStorageGarbage(), 20);
+  let priorStallCount=-1,nextStallRecovery=0;
   system.runInterval(() => {
     if (bank.isMaintenance() || !services.gateway.ready) return;
+    const stallCount=engine.getLedger().stalls.size;
+    if(priorStallCount!==stallCount||(platform?.stallSelection?.recoveryPending&&Date.now()>=nextStallRecovery)){
+      nextStallRecovery=Date.now()+60000;
+      priorStallCount=stallCount;
+      platform?.stallSelection?.reconcile();
+    }
     try { requests.expire(Date.now()); } catch(error) { console.warn(`[Special Requests expiry] ${String(error)}`); }
   }, 100);
 
   let restockCursor=0;
   system.runInterval(()=>{
-    if(bank.isMaintenance()||!services.gateway.ready)return;
-    try{
-      restock.recordCompletedSales(Date.now());
-      const templates=restock.templates();
-      for(let n=0;n<Math.min(4,templates.length);n++){
-        const template=templates[restockCursor++%templates.length],stockLot=engine.getLedger().lots.get(template.currentLotId);
-        if(!template.enabled||template.status!=='READY'||!stockLot||stockLot.catalog&&stockLot.catalog.stock.length>=16||!restock.buffers().some(buffer=>buffer.stallId===template.stallId&&buffer.owner===template.owner&&buffer.status==='STORED'&&buffer.count>0))continue;
-        try{if(platform.listingShelves)void platform.listingShelves.withStockReady(template.stallId,()=>{if(bank.isMaintenance()||!services.gateway.ready)throw Error('Restock paused');},()=>restock.refill(template.id,Date.now())).catch(error=>console.warn(`[Restock shelf] ${String(error)}`));else restock.refill(template.id,Date.now());}catch(error){console.warn(`[Restock ${template.id}] ${String(error)}`);}
-      }
-    }catch(error){console.warn(`[Restock] ${String(error)}`);}
+    restockCursor=runRestockCycle({bank,services,engine,restock,shelfDisplays,listingShelves:platform?.listingShelves,cursor:restockCursor});
   },20);
 
   function generateUUID(): string {
@@ -127,6 +228,7 @@ export function createPlatform(): EconomyPlatform {
   }
 
   function account(player: Player): string {
+    if(isMapSurveyor(player))throw Error('The map surveyor has no player account');
     const playerProp = player.getDynamicProperty('bedrock_econ:account_id') as string | undefined;
     const worldProp = world.getDynamicProperty(`bedrock_econ:player_binding:${player.id}`) as string | undefined;
 
@@ -199,5 +301,8 @@ export function createPlatform(): EconomyPlatform {
   function marketStorageStatus(accountId:string):'READY'|'FULL'|'UNAVAILABLE'{
     try{const binding=services.binding(accountId);return binding?(escrow.hasFreeSlot(binding.stallId)?'READY':'FULL'):'UNAVAILABLE';}catch{return 'UNAVAILABLE';}
   }
-  platform={ isNativeArenaHeightMoveQualified,engine, inventory, account, bank, status,isNativeHuntingCacheQualified,isNativeStaffReserveQualified,isNativePracticeQualified,isNativeShelfDisplayQualified,isNativeCatalogQualified,isNativeCompetitivePolicyQualified, services, requests, restock, shelfDisplays,listingShelves,canRelinkStorefront:stall=>shelfDisplays.canRelink(stall),wealthContributionAdapter,marketStorageStatus,isNativeAuctionDeliveryQualified };return platform;
+  platform={ isNativeSelfServeQualified,isNativeArenaHeightMoveQualified,engine, inventory, account, bank, status,isNativeHuntingCacheQualified,isNativeStaffReserveQualified,isNativePracticeQualified,isNativeShelfDisplayQualified,isNativeCatalogQualified,isNativeCompetitivePolicyQualified, services, requests, restock, shelfDisplays,listingShelves,canRelinkStorefront:stall=>shelfDisplays.canRelink(stall),wealthContributionAdapter,marketStorageStatus,isNativeAuctionDeliveryQualified };
+  platform.stallSelection=new StallSelection(platform);
+  system.run(()=>platform.stallSelection?.reconcile());
+  return platform;
 }

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Container,ItemStack,Potions} from '@minecraft/server';
-import {WeeklyHuntingCaches,queueHuntingCache,type HuntingCacheRecord} from '../../src/core/weekly_cache.js';
+import {WeeklyHuntingCaches,queueHuntingCache,cacheChestContents,type HuntingCacheRecord} from '../../src/core/weekly_cache.js';
 import {EconomyEngine} from '../../src/core/engine.js';
 import {FinancialGateway} from '../../src/core/financial_gateway.js';
 import {prepareHuntingCacheItems,prepareNativeHuntingCache,observeNativeHuntingCache} from '../../src/runtime/weekly_cache.js';
@@ -57,10 +57,33 @@ test('wrong potion strength, duration or delivery metadata is refused instead of
   const original=Potions.resolve;
   try{
     (Potions as any).resolve=(...args:any[])=>{const item=(original as any).apply(Potions,args);item._comps.get('potion').potionEffectType.durationTicks=9600;return item;};
-    assert.throws(()=>prepareHuntingCacheItems(),/three-minute/);
+    assert.throws(()=>prepareHuntingCacheItems(),/drinkable/);
   }finally{Potions.resolve=original;}
   const f=fixture(),plan=f.plan();assert.equal(f.service.claim('leader',ID,plan,T+1),'DELIVERED');
   const saved=f.service.record(ID),record:HuntingCacheRecord={...saved,status:'HELD'};
   const potion=f.container.getItem(10)!;(potion as any)._comps.get('potion').potionEffectType.durationTicks=9600;f.container.setItem(10,potion);
   assert.equal(observeNativeHuntingCache(f.player,record,()=>true),undefined);
+});
+
+test('a signed Hunting Cache uses one free slot, survives readback, and contains no loose prize stacks',()=>{
+ const f=fixture(),week='2026-11-08',id='competition:cache:'+week+':team_1';
+ f.gateway.transact({issuer:'token_recipe_fixture',sequence:1,body:{},now:T},draft=>{queueHuntingCache(draft,{format:'TEAM_CHEST',weekKey:week,teamId:'team_1',teamName:'Alpha',leader:'leader',members:['leader'],createdAt:T});return {};});
+ for(let i=0;i<35;i++)f.container.setItem(i,new ItemStack('minecraft:stone',1));
+ const record=f.service.record(id),plan=prepareNativeHuntingCache(f.player,record,()=>true,true);
+ assert.equal(plan.hasCapacity,true);assert.equal(plan.deliver(),'DELIVERED');
+ const token=f.container.getItem(35)!;assert.equal(token.typeId,'economy:hunting_cache');assert.equal(token.amount,1);assert.equal(token.maxAmount,1);assert.equal(token.getDynamicProperty('economy:cache_id'),id);
+ assert.equal(observeNativeHuntingCache(f.player,{...record,status:'HELD',deliveryManifest:plan.manifest},()=>true),plan.manifest);
+ assert.equal(prepareNativeHuntingCache(f.player,record,()=>true,true).hasCapacity,false);
+});
+
+test('a four-person award prepares 26 native-shaped items, including four ordinary drinkable Regeneration potions',()=>{
+ const items=prepareHuntingCacheItems(cacheChestContents(4));
+ assert.equal(items.length,26);
+ const potions=items.flatMap(item=>{const potion=item.getComponent('minecraft:potion');return potion?[potion]:[];});
+ const regeneration=potions.filter(potion=>potion.potionEffectType.id==='minecraft:regeneration');
+ assert.equal(regeneration.length,4);
+ for(const potion of regeneration){
+  assert.equal(potion.potionEffectType.durationTicks,900);
+  assert.match(potion.potionDeliveryType.id,/consume/i);
+ }
 });

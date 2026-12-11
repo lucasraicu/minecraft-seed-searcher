@@ -18,6 +18,7 @@ export async function resolve(specifier, context, nextResolve) {
                 export const CommandPermissionLevel = globalThis.__mc_mock.CommandPermissionLevel;
                 export const LiquidType = globalThis.__mc_mock.LiquidType;
                 export const MolangVariableMap = globalThis.__mc_mock.MolangVariableMap;
+                export const ScriptEventSource = { Block: 'Block', Entity: 'Entity', NPCDialogue: 'NPCDialogue', Server: 'Server' };
             \`)
         };
     }
@@ -447,22 +448,30 @@ test('Walking, login, and respawn outside border trigger safe corrective telepor
     globalThis.__mc_mock.resetSubscriptions();
     const manager = new WorldBorderManager();
     manager.config.overworld.sizeChunks = 64;
+    // Bounds of the shipped Overworld border (centre -64,-64; half-width 64 chunks = 1024 blocks).
+    const { centerX, centerZ } = manager.config.overworld;
+    const half = manager.chunksToBlocks(manager.config.overworld.sizeChunks);
+    const minX = centerX - half, maxX = centerX + half, maxZ = centerZ + half;
+    assert.deepEqual([minX, maxX, maxZ], [-1088, 960, 960], 'fixture uses the shipped border');
 
     // 1. Player walking outside border
     const walkingPlayer = createPlayer({ location: { x: 1030, y: 65, z: 0 } });
+    assert.ok(walkingPlayer.location.x > maxX, 'walking fixture starts outside');
     const resolved = manager.resolvePlayerRegion(walkingPlayer);
     manager.checkPlayerPosition(walkingPlayer, resolved);
-    assert.ok(walkingPlayer.location.x <= 1024, 'Walking player teleported inside');
+    assert.ok(walkingPlayer.location.x <= maxX, 'Walking player teleported inside');
 
     // 2. Player initial login / join outside border
-    const loginPlayer = createPlayer({ location: { x: -1050, y: 65, z: 0 } });
+    const loginPlayer = createPlayer({ location: { x: -1100, y: 65, z: 0 } });
+    assert.ok(loginPlayer.location.x < minX, 'login fixture starts outside');
     globalThis.__mc_mock.world.afterEvents.playerSpawn.emit({ player: loginPlayer, initialSpawn: true });
-    assert.ok(loginPlayer.location.x >= -1024, 'Login player returned inside');
+    assert.ok(loginPlayer.location.x >= minX, 'Login player returned inside');
 
     // 3. Player respawn outside border
     const respawnPlayer = createPlayer({ location: { x: 0, y: 65, z: 1100 } });
+    assert.ok(respawnPlayer.location.z > maxZ, 'respawn fixture starts outside');
     globalThis.__mc_mock.world.afterEvents.playerSpawn.emit({ player: respawnPlayer, initialSpawn: false });
-    assert.ok(respawnPlayer.location.z <= 1024, 'Respawn player returned inside');
+    assert.ok(respawnPlayer.location.z <= maxZ, 'Respawn player returned inside');
 });
 
 // -------------------------------------------------------------

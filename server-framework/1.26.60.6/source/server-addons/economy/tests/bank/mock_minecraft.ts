@@ -11,6 +11,8 @@ export const PlayerPermissionLevel = {
   Operator: 2
 } as const;
 
+export enum SignSide { Back = 'Back', Front = 'Front' }
+
 export class BlockPermutation {
   typeId: string;
   states: Record<string, any>;
@@ -38,6 +40,7 @@ export class MockBlock {
   permutation: BlockPermutation;
   container: { size: number; emptySlotsCount: number; getItem: () => any };
   signText: string = "";
+  signBackText: string = "";
   signWaxed: boolean = false;
 
   constructor(dim: any, loc: { x: number; y: number; z: number }, typeId = "minecraft:air") {
@@ -60,6 +63,8 @@ export class MockBlock {
     this.isSolid = !this.isAir && !this.isLiquid;
   }
 
+  setType(typeId: string) { this.setPermutation(BlockPermutation.resolve(typeId)); }
+
   getComponent(id: string) {
     if (id === "minecraft:inventory" || id === "inventory") {
       if (this.typeId === "minecraft:barrel" || this.typeId === "minecraft:chest" || this.typeId.includes("shulker_box")) {
@@ -69,7 +74,11 @@ export class MockBlock {
     }
     if (id === "minecraft:sign") {
       return {
-        setText: (t: string) => { this.signText = t; },
+        getText: (side = SignSide.Front) => side === SignSide.Front ? this.signText : this.signBackText,
+        setText: (t: string, side = SignSide.Front) => {
+          if (side === SignSide.Front) this.signText = t;
+          else this.signBackText = t;
+        },
         setWaxed: (w: boolean) => { this.signWaxed = w; },
         text: this.signText,
         waxed: this.signWaxed

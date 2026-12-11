@@ -17,6 +17,19 @@ export function validateCivicZones(value:unknown):CivicZone[]{
  return value as CivicZone[];
 }
 export function civicZones():CivicZone[]{const raw=world.getDynamicProperty(CIVIC_KEY);return raw===undefined?[]:validateCivicZones(JSON.parse(String(raw)));}
+const NO_CIVIC_ZONES:readonly Readonly<CivicZone>[]=Object.freeze([]);
+let civicView:{raw:string;zones:readonly Readonly<CivicZone>[]}|undefined;
+function deepFreeze<T>(value:T):T{if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.freeze(value);for(const child of Object.values(value))deepFreeze(child);}return value;}
+/** Shared read-only view for hot read-only callers (spawn, damage and 5-tick guards, townAt). Same
+ * validated zones as civicZones(); the saved registry is still read on every call and re-parsed only
+ * when its text changes. A registry that fails validation throws on every call, as before. The result
+ * is deep-frozen and shared: use civicZones() for a private copy to modify or keep. */
+export function civicZonesView():readonly Readonly<CivicZone>[]{
+ const raw=world.getDynamicProperty(CIVIC_KEY);if(raw===undefined)return NO_CIVIC_ZONES;
+ const text=String(raw);
+ if(civicView?.raw!==text)civicView={raw:text,zones:deepFreeze(validateCivicZones(JSON.parse(text)))};
+ return civicView.zones;
+}
 const PENDING_KEY=CIVIC_KEY+'_pending';
 export function civicRegistrationPending():boolean{return world.getDynamicProperty(PENDING_KEY)!==undefined;}
 export function waitForCivicRegistration(zone:CivicZone):Promise<void>{
@@ -57,7 +70,7 @@ export function installCivicAcknowledgements():void{
   }catch(error){console.warn(`[CIVIC_ACK] ${String(error)}`);}
  });
 }
-export function townAt(dimension:string,p:CivicPoint):CivicZone|undefined{return civicZones().find(z=>z.kind==='town'&&contains(z,dimension,p));}
+export function townAt(dimension:string,p:CivicPoint):Readonly<CivicZone>|undefined{return civicZonesView().find(z=>z.kind==='town'&&contains(z,dimension,p));}
 export function civicFixture(block:{dimension:{id:string};location:CivicPoint;typeId:string}):'lottery'|'bounty'|'map'|undefined{
  for(const zone of civicZones())if(contains(zone,block.dimension.id,block.location)){
   const f=zone.fixtures.find(f=>f.x===block.location.x&&f.y===block.location.y&&f.z===block.location.z&&f.typeId===block.typeId);if(f)return f.service;

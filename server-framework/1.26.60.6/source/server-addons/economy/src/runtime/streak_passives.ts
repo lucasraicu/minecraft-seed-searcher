@@ -1,8 +1,10 @@
-import {evaluateEffectivePowers} from '../core/streak_powers.js';
+import {evaluateEffectivePowers,passiveStrengthLevel,STREAK_TIER_RAMPAGE_MIN,STREAK_TIER_THUNDERCLAP_MIN} from '../core/streak_powers.js';
 import {combatEffectsFor,type EffectPlayer} from './owned_combat_effects.js';
 /** Authoritative financial streaks drive passive entitlement. Short leases renew
  * near expiry, rather than rewriting player properties every heartbeat. */
 interface CosmeticPlayer extends EffectPlayer {
+ name?:string;
+ id?:string;
  location?:{x:number;y:number;z:number};
  dimension?:{id:string;spawnParticle?(id:string,location:{x:number;y:number;z:number}):void};
 }
@@ -17,27 +19,41 @@ export class StreakPassives {
   const moved=previous?.dimension===dimension.id&&Math.hypot(location.x-previous.x,location.z-previous.z)>0.1;
   const emit=(id:string)=>{try{dimension.spawnParticle!(id,{x:location.x,y:location.y+0.1,z:location.z});}catch{/* Cosmetic failures never interrupt financial or effect processing. */}};
   if(powers.whiteWindTrail&&moved)emit('economy:white_wind_trail');
-  if(powers.fieryAura)emit('minecraft:basic_flame_particle');
  }
- private readonly active=new WeakMap<object,boolean>();
+ private readonly previousStreak=new WeakMap<object,number>();
  update(player:EffectPlayer,streak:number,inArena:boolean,zoneKnown:boolean):void {
   if(!Number.isSafeInteger(streak)||streak<0)throw Error('Invalid passive streak');
   this.cosmetics(player,streak,!inArena&&zoneKnown);
-  const owned=combatEffectsFor(player);
+  const owned=combatEffectsFor(player),previous=this.previousStreak.get(player)??0;
   if(inArena||!zoneKnown){
-   for(const effect of ['speed','night_vision','absorption','slowness'])owned.suppress(effect);
-   this.active.set(player,false);return;
+   for(const effect of ['speed','night_vision','strength','absorption','slowness'])owned.suppress(effect);
+   this.previousStreak.delete(player);return;
   }
-  const entitled=streak>=5;
-  if(!entitled){
-   if(this.active.get(player)){owned.suppress('speed');owned.suppress('night_vision');}
-   this.active.set(player,false);return;
+  this.previousStreak.set(player,streak);
+  // Strength I is held only at 7+ kills; it is removed as soon as the streak falls below 7.
+  if(streak<STREAK_TIER_THUNDERCLAP_MIN&&previous>=STREAK_TIER_THUNDERCLAP_MIN)owned.suppress('strength');
+  if(streak<STREAK_TIER_RAMPAGE_MIN){
+   // 'absorption' also retires any on-kill shield lease left by an earlier build.
+   if(previous>=STREAK_TIER_RAMPAGE_MIN){owned.suppress('night_vision');owned.suppress('absorption');}
+   if(previous>=STREAK_TIER_RAMPAGE_MIN||(previous>=3&&streak<3))owned.suppress('speed');
+   return;
   }
-  for(const effect of ['speed','night_vision']){
+  // Speed II and Night Vision from 5 kills; Strength I from 7 kills.
+  const powers=evaluateEffectivePowers(streak,false),strength=passiveStrengthLevel(streak,false);
+  const passive:Array<[string,number]>=[['speed',powers.speedBuffLevel-1],['night_vision',0],...(strength>0?[['strength',strength-1] as [string,number]]:[])];
+  for(const [effect,amplifier] of passive){
    const existing=player.getEffect(effect);
-   if(existing&&(existing.amplifier>0||existing.amplifier===0&&existing.duration>40))continue;
-   owned.apply(effect,200,0);
+   if(existing&&(existing.amplifier>amplifier||existing.amplifier===amplifier&&existing.duration>40))continue;
+   try{
+    owned.apply(effect,200,amplifier);
+    const observed=player.getEffect(effect);
+    if(!observed||observed.amplifier!==amplifier||observed.duration<199)throw Error('Passive effect write not observed');
+    console.log(`[STREAK_POWERS] ${JSON.stringify({player:(player as CosmeticPlayer).name??(player as CosmeticPlayer).id,streak,
+      applied:[{id:effect,amplifier:observed.amplifier,duration:observed.duration}]})}`);
+   }catch(error){
+    console.warn(`[STREAK_POWERS] ${JSON.stringify({player:(player as CosmeticPlayer).name??(player as CosmeticPlayer).id,streak,effect,error:String(error)})}`);
+    throw error;
+   }
   }
-  this.active.set(player,true);
  }
 }

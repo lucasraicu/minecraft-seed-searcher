@@ -1,0 +1,19 @@
+{
+  "id": "lucasraicu-legacy",
+  "description": "The original test machine (macOS account lucasraicu). Records native runs up to RESULT_bank_setup_capture_234. Behaviour is unchanged from before profiles existed.",
+  "match": {"home": "/Users/lucasraicu"},
+  "docker": {"bin": null},
+  "image": {"source": "runtime/IMAGE.json", "recipe": "runtime/Dockerfile"},
+  "scratchRoot": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025",
+  "budgetFile": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "fixtures": {
+    "bankSetupLevelDat": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat"
+  },
+  "campaigns": {
+    "bankSetup": {
+      "id": "competitive-survival-2026-10-28",
+      "approval": "source/reviews/competitive-survival-2026-10-28/NATIVE_APPROVAL.json"
+    }
+  },
+  "resultSuffix": ""
+}

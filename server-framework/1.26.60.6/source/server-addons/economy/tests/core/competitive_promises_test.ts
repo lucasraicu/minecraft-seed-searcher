@@ -29,7 +29,7 @@ test('legacy and new contributions coexist with their original deadline/fee/refu
 test('unknown nested promise versions remain held rather than being reinterpreted as current terms',()=>{
  const f=fixture(),service=new CombatServices(f.gateway,2);service.postBounty('new_poster','target',20,1,T);
  f.gateway.transact({issuer:'test_corrupt_terms',sequence:1,body:{},now:T+1},draft=>{
-  const data=draft.data<any>('combat:bounty:target');data.contributions[0].termsVersion=3;
+  const data=draft.data<any>('combat:bounty:target');data.contributions[0].termsVersion=4;
   draft.put('combat:bounty:target','BOUNTY_ESCROW',20,data,'target');return {injected:true};
  });
  assert.throws(()=>service.bounties(),/Unknown combat promise/);

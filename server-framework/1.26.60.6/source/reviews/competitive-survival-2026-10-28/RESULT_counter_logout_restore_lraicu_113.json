@@ -1,0 +1,16 @@
+{
+  "status": "ERROR",
+  "errors": [
+    "Stopped test code changed"
+  ],
+  "budget": {
+    "charged_sec": 2.97
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba"
+  },
+  "nativeProfile": "lraicu",
+  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-counter_logout-dc1a645498",
+  "clientTested": false
+}

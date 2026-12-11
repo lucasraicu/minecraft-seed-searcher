@@ -13,6 +13,7 @@ import {
   ServerMilestonesCompanion,
   ALLOWED_MILESTONE_IDS,
   ALLOWED_MILESTONE_SET,
+  CURRENT_MILESTONE_IDS,
   MAX_CONFIRMED_MILESTONES,
   APPLICATION_UTF8_BUDGET,
   CONFIRMED_MILESTONES_PROPERTY,
@@ -253,16 +254,13 @@ describe("Milestones Catalog Foundation Tests (16 IDs, Allowlist, Persistence & 
       "Reliable Courier must NOT require distinct posters"
     );
 
-    // Milestone 11: Don't Blink (genuine Stalker retreat, no fake kill)
+    // Keep earned history addressable while excluding retired encounters from current goals.
     const db = advMap.get("dont_blink")!;
-    assert.ok(
-      db.description.toLowerCase().includes("retreat"),
-      "Don't Blink description must require mob retreat"
-    );
-    assert.ok(
-      !db.description.toLowerCase().includes("kill") && !db.description.toLowerCase().includes("slay"),
-      "Don't Blink must not require killing mob"
-    );
+    assert.equal(db.hidden, true);
+    assert.match(db.description, /Legacy milestone/);
+    assert.equal(CURRENT_MILESTONE_IDS.length, 15);
+    assert.equal(CURRENT_MILESTONE_IDS.includes("server_milestones:dont_blink"), false);
+    assert.equal(ALLOWED_MILESTONE_SET.has("server_milestones:dont_blink"), true);
 
     // Milestone 16: Back from the Dead (grave key release of stored items)
     const bfd = advMap.get("back_from_the_dead")!;

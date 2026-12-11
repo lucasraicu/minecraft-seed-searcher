@@ -1,7 +1,7 @@
 import type {ItemPreview,LotRecord} from './types.js';
 
 export const MAX_PACK_COMPONENTS=6,MAX_CHECKOUT_COPIES=16,MAX_QUANTITY_OFFERS=3;
-/** The total applies at minimumCopies. Larger checkouts use that same rate,
+/** Legacy saved offers. New purchases always use the listing base price. The total applied at minimumCopies. Larger checkouts use that same rate,
  * rounded up to a whole coin. One eligible rate is selected; offers never stack. */
 export interface QuantityOffer {minimumCopies:number;totalCoins:number;}
 export interface ListingComponent {quantity:number;nativeMaxStack:number;identity:string;preview:ItemPreview;}
@@ -59,7 +59,7 @@ export function quoteListing(lot:Readonly<LotRecord>,copies:number,catalog?:List
  integer(copies,1,MAX_CHECKOUT_COPIES,'checkout quantity');
  if(lot.status!=='ACTIVE')throw Error('This listing is no longer available');
  const listing=normalizeListing(lot,catalog);if(listing.stock.length<copies)throw Error('Not enough complete listing copies remain');
- const priceCoins=total(lot.priceCoins,copies,listing.offers),baseCoins=lot.priceCoins*copies;
- return {lotId:lot.lotId,revision:lot.revision,copies,priceCoins,baseCoins,savingCoins:baseCoins-priceCoins,
+ const priceCoins = lot.priceCoins * copies;
+ return {lotId:lot.lotId,revision:lot.revision,copies,priceCoins,baseCoins:priceCoins,savingCoins:0,
   components:listing.components.map(c=>({quantity:c.quantity*copies,identity:c.identity,preview:{...clone(c.preview),amount:c.quantity*copies}})),stock:clone(listing.stock.slice(0,copies))};
 }

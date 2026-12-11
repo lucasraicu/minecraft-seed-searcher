@@ -1,3 +1,4 @@
+import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
 import {world,system,TextPrimitive,type Player} from '@minecraft/server';
 import {bankLabelViewers} from './bank_label_visibility.js';
 import type {EconomyPlatform} from './types.js';
@@ -10,10 +11,16 @@ export class BankBayLabelController {
   private storefrontShapes=new Map<string,TextPrimitive>();private storefrontKey='';
   clear():void {for(const shape of [...this.shapes.values(),...this.storefrontShapes.values()])try{shape.remove();}catch{}this.shapes.clear();this.storefrontShapes.clear();this.storefrontKey='';this.originKey='';this.generation=-1;}
   refresh(platform:EconomyPlatform,players:readonly Player[]):void {
-    const bank=platform.bank.getState(),registry=platform.services?.registry();
-    if(!bank||bank.structureHash!==BANK_SETUP_TEMPLATE_SHA256||registry?.phase!=='READY'){this.clear();return;}
+    // Viewer gates run before the storage registry read (load + checksum): an empty town skips the Bank state
+    // read too, and a town with nobody in a label zone only reads the Bank state needed to classify them.
+    // Either way existing labels are cleared, exactly as the original did once it reached these checks.
+    if(!players.some(player=>player.isValid)){this.clear();return;}
+    const bank=platform.bank.getState();
+    if(!bank||bank.structureHash!==BANK_SETUP_TEMPLATE_SHA256){this.clear();return;}
     const staffViewers=bankLabelViewers(bank,players,'upstairs'),publicViewers=bankLabelViewers(bank,players,'public');
     if(!staffViewers.length&&!publicViewers.length){this.clear();return;}
+    const registry=platform.services?.registry();
+    if(registry?.phase!=='READY'){this.clear();return;}
     const dimension=world.getDimension(bank.dimension),key=JSON.stringify([bank.origin,bank.dimension]);
     if(key!==this.originKey)this.clear();this.originKey=key;
     const owners=new Map(platform.services!.ownership().map(row=>[row.columnId,row.accountId]));
@@ -64,9 +71,10 @@ export class BankBayLabelController {
       if(!shape){
         shape=new TextPrimitive(location,text);shape.useRotation=true;shape.rotation={x:0,y:slot.facing==='east'?270:90,z:0};
         shape.depthTest=true;shape.backfaceVisible=false;shape.textBackfaceVisible=false;shape.backgroundColorOverride={red:0,green:0,blue:0,alpha:0};
-        shape.color={red:1,green:1,blue:1,alpha:1};shape.scale=.55;shape.lineGapHeight=.1;shape.defaultVisibleToAll=false;
+        shape.scale=.55;shape.lineGapHeight=.1;shape.defaultVisibleToAll=false;
         world.primitiveShapesManager.addText(shape,dimension);this.storefrontShapes.set(binding.stallId,shape);
       }else if(changed)shape.setText(text);
+      shape.color=stall?{red:1,green:1,blue:.33,alpha:1}:{red:1,green:1,blue:1,alpha:1};
       shape.visibleTo=[...viewers];
     }
     this.generation=generation;
@@ -75,5 +83,5 @@ export class BankBayLabelController {
 let installed=false;
 export function installBankBayLabels(platform:EconomyPlatform):void {
   if(installed)return;installed=true;const controller=new BankBayLabelController();
-  system.runInterval(()=>{try{controller.refresh(platform,world.getAllPlayers());}catch(error){controller.clear();console.warn(`[Bank bay labels] ${String(error)}`);}},40);
+  system.runInterval(()=>{try{controller.refresh(platform,gameplayPlayers());}catch(error){controller.clear();console.warn(`[Bank bay labels] ${String(error)}`);}},40);
 }

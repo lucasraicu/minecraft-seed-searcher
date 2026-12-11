@@ -4,6 +4,7 @@ import {world} from './mock_minecraft.js';
 import {EconomyEngine} from '../../src/core/engine.js';
 import {FinancialGateway} from '../../src/core/financial_gateway.js';
 import {CombatServices} from '../../src/core/combat_services.js';
+import {beginProtectedCountdown,startCombat,startStaging} from '../../src/core/colosseum_engine.js';
 import {returnPracticePlayer} from '../../src/gameplay/practice_return.js';
 import {MockStoragePort,MockInventoryPort,MockEscrowPort} from '../core/mock_ports.js';
 const T=1793500000000,ENTRANCE={dimension:'minecraft:overworld',x:35.5,y:3,z:20.5},VITALS={health:13,maxHealth:20,hunger:15,saturation:4};
@@ -11,7 +12,12 @@ function fixture(){
   const storage=new MockStoragePort(),inventory=new MockInventoryPort(),escrow=new MockEscrowPort(),engine=new EconomyEngine(storage,escrow,inventory,{storageBackend:'cow'});assert.equal(engine.initialize().ok,true);
   for(const id of ['a','b'])engine.getOrCreateAccount(id,id);
   const gateway=new FinancialGateway(engine),combat=new CombatServices(gateway,2);combat.joinCasualArena('a','1v1',VITALS,1,T,()=>true);const matchId=combat.joinCasualArena('b','1v1',VITALS,1,T,()=>true).matchId!;
-  combat.activateArenaAdmission(matchId,T+1);combat.withdrawPractice('a',1,T+2);const record=combat.pendingPracticeReturns()[0];
+  const staged=startStaging(combat.matches()[0],T+1);
+  combat.activateArenaAdmission(matchId,T+1);
+  const active=startCombat(beginProtectedCountdown(staged,T+2),T+30_002);
+  combat.savePracticeState(active,T+30_002);
+  combat.withdrawPractice('a',1,T+30_003);
+  const record=combat.pendingPracticeReturns()[0];
   let teleports=0,inventoryReads=0,teleportFails=false,healthFails=false,obstructed=false;
   const attribute=(value:number)=>({currentValue:value,effectiveMax:20,setCurrentValue(next:number){this.currentValue=next;return true;}});
   const health=attribute(5),hunger=attribute(8),saturation=attribute(0),writeHealth=health.setCurrentValue.bind(health);
@@ -20,7 +26,7 @@ function fixture(){
   const player:any={id:'native_a',isValid:true,dimension,location:{x:20,y:3,z:20},
     getComponent:(id:string)=>{if(id==='minecraft:health')return health;if(id==='minecraft:player.hunger')return hunger;if(id==='minecraft:player.saturation')return saturation;inventoryReads++;throw Error('Inventory/equipment must not be touched by safe return');},
     teleport:(point:any)=>{teleports++;if(!teleportFails)player.location={...point};}};
-  const run=()=>{const original=world.getDimension;(world as any).getDimension=()=>dimension;try{returnPracticePlayer(player,record,combat,ENTRANCE,()=>true,T+3);}finally{world.getDimension=original;}};
+  const run=()=>{const original=world.getDimension;(world as any).getDimension=()=>dimension;try{returnPracticePlayer(player,record,combat,ENTRANCE,()=>true,T+30_004);}finally{world.getDimension=original;}};
   return {combat,engine,player,health,hunger,saturation,run,record,inventoryReads:()=>inventoryReads,teleports:()=>teleports,failTeleport:()=>{teleportFails=true;},allowTeleport:()=>{teleportFails=false;},failHealth:()=>{healthFails=true;},allowHealth:()=>{healthFails=false;},obstruct:()=>{obstructed=true;}};
 }
 test('native safe return uses the automatic schematic entryway and restores separate recorded health/hunger/saturation without cloning gear',()=>{

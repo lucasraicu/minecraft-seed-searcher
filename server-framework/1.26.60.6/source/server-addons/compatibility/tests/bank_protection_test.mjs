@@ -748,6 +748,7 @@ test('Death at bank storage leaves native chest and its inventory intact; moves 
   player.levels = 15;
   player.inventory.setItem(0, new MockItemStack('minecraft:netherite_sword', 1));
   player.inventory.setItem(1, new MockItemStack('minecraft:golden_apple', 16));
+  player.inventory.setItem(2, new MockItemStack('effect99:key', 1));
   player.equippable.setEquipment('Head', new MockItemStack('minecraft:diamond_helmet', 1));
 
   // 5. Fire death event
@@ -777,8 +778,8 @@ test('Death at bank storage leaves native chest and its inventory intact; moves 
   // Grave block placed at safe exterior location
   assert.ok(extBody.typeId.startsWith('effect99:'), 'Grave block placed at exterior location');
 
-  // Player receives reusable locked key
-  const playerKey = player.inventory.getItem(0);
+  // Existing Economy-issued key stays with the player
+  const playerKey = player.inventory.getItem(2);
   assert.equal(playerKey?.typeId, 'effect99:key');
   assert.equal(playerKey.lockMode, 'inventory');
   assert.equal(playerKey.keepOnDeath, true);
@@ -1151,6 +1152,7 @@ test('Owner retrieves retried grave directly into inventory outside bank; strang
     dimension: overworld,
   });
   player.inventory.setItem(0, new MockItemStack('minecraft:beacon', 1));
+  player.inventory.setItem(1, new MockItemStack('effect99:key', 1));
 
   graveMod.entityDieSignal.fire({ deadEntity: player });
 
@@ -1174,8 +1176,9 @@ test('Owner retrieves retried grave directly into inventory outside bank; strang
   assert.equal(graveEntity.triggeredEvents.length, 0, 'No spawn_item event triggered for stranger');
 
   // Owner retrieves with key
-  const ownerKey = player.inventory.getItem(0);
+  const ownerKey = player.inventory.getItem(1);
   assert.equal(ownerKey?.typeId, 'effect99:key');
+  player.selectedSlotIndex=1;
 
   player.location={x:98.5,y:11,z:120.5};
   await graveMod.breakGrave(player, graveBlock);
@@ -1183,7 +1186,7 @@ test('Owner retrieves retried grave directly into inventory outside bank; strang
   assert.equal(graveEntity.triggeredEvents.includes('spawn_item'),false,'Direct recovery must never release ground items');
   assert.ok([...player.inventory.slots.values()].some(item=>item.typeId==='minecraft:beacon'&&item.amount===1),'Original beacon returned to owner inventory');
   assert.equal(graveEntity.removed,true,'Empty grave entity removed only after collection');
-  assert.equal(player.inventory.getItem(0)?.typeId, 'effect99:key', 'Reusable key kept in inventory');
+  assert.equal(player.inventory.getItem(1), ownerKey, 'Reusable key kept in inventory');
 });
 
 

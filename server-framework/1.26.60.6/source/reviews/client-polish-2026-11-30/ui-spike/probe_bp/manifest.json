@@ -1,0 +1,41 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Central Town \u00b7 form coexistence probe",
+    "description": "Disposable client test only",
+    "uuid": "68ca620c-d05d-50fc-b1b0-45c215d442e8",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "729d268c-451a-55ee-aa19-0b5e4556a750",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0-beta"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.4.0-beta"
+    }
+  ]
+}

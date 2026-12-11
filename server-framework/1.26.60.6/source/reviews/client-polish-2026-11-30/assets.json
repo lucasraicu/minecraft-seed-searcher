@@ -1,0 +1,783 @@
+{
+ "packs": {
+  "0db99973": {
+   "category": "behavior_packs",
+   "types": {
+    "minecraft:block": [
+     "effect99:blackstone_grave",
+     "effect99:golden_blackstone_grave",
+     "effect99:golden_cross_netherite_grave",
+     "effect99:golden_netherite_grave",
+     "effect99:grave",
+     "effect99:stone_cross_grave",
+     "effect99:stone_grave",
+     "effect99:stone_slab_grave",
+     "effect99:wooden_grave"
+    ],
+    "minecraft:entity": [
+     "entity:grave_inventory"
+    ],
+    "minecraft:item": [
+     "effect99:admin_key",
+     "effect99:key"
+    ]
+   },
+   "locales": []
+  },
+  "1c6e5d47": {
+   "category": "resource_packs",
+   "types": {
+    "minecraft:client_entity": [
+     "economy:display",
+     "economy:display_extractor",
+     "economy:lottery_host",
+     "economy:teller"
+    ]
+   },
+   "locales": [
+    "en_US"
+   ]
+  },
+  "3960504b": {
+   "category": "behavior_packs",
+   "types": {},
+   "locales": []
+  },
+  "3a50d43c": {
+   "category": "behavior_packs",
+   "types": {},
+   "locales": []
+  },
+  "3e821d0f": {
+   "category": "behavior_packs",
+   "types": {},
+   "locales": []
+  },
+  "48e422e3": {
+   "category": "behavior_packs",
+   "types": {
+    "minecraft:entity": [
+     "minecraft:player"
+    ]
+   },
+   "locales": []
+  },
+  "5499ad8a": {
+   "category": "resource_packs",
+   "types": {},
+   "locales": [
+    "en_US"
+   ]
+  },
+  "657087d5": {
+   "category": "behavior_packs",
+   "types": {
+    "minecraft:block": [
+     "rdl:light_block_black",
+     "rdl:light_block_blue",
+     "rdl:light_block_brown",
+     "rdl:light_block_cyan",
+     "rdl:light_block_gray",
+     "rdl:light_block_green",
+     "rdl:light_block_light_blue",
+     "rdl:light_block_light_gray",
+     "rdl:light_block_lime",
+     "rdl:light_block_magenta",
+     "rdl:light_block_orange",
+     "rdl:light_block_pink",
+     "rdl:light_block_purple",
+     "rdl:light_block_red",
+     "rdl:light_block_sea",
+     "rdl:light_block_white",
+     "rdl:light_block_yellow",
+     "rdl:light_block_copper",
+     "rdl:light_block_default",
+     "rdl:light_block_redstone",
+     "rdl:light_block_soul",
+     "ray:black_torch",
+     "ray:blue_torch",
+     "ray:brown_torch",
+     "ray:cyan_torch",
+     "ray:gray_torch",
+     "ray:green_torch",
+     "ray:light_blue_torch",
+     "ray:light_gray_torch",
+     "ray:lime_torch",
+     "ray:magenta_torch",
+     "ray:orange_torch",
+     "ray:pink_torch",
+     "ray:purple_torch",
+     "ray:red_torch",
+     "ray:sea_torch",
+     "ray:white_torch",
+     "ray:yellow_torch"
+    ],
+    "minecraft:item": [
+     "miner:copper_helmet",
+     "miner:diamond_helmet",
+     "miner:golden_helmet",
+     "miner:iron_helmet",
+     "miner:netherite_helmet",
+     "miner:copper_helmet_black",
+     "miner:copper_helmet_blue",
+     "miner:copper_helmet_brown",
+     "miner:copper_helmet_copper",
+     "miner:copper_helmet_cyan",
+     "miner:copper_helmet_gray",
+     "miner:copper_helmet_green",
+     "miner:copper_helmet_light_blue",
+     "miner:copper_helmet_light_gray",
+     "miner:copper_helmet_lime",
+     "miner:copper_helmet_magenta",
+     "miner:copper_helmet_orange",
+     "miner:copper_helmet_pink",
+     "miner:copper_helmet_purple",
+     "miner:copper_helmet_red",
+     "miner:copper_helmet_redstone",
+     "miner:copper_helmet_sea",
+     "miner:copper_helmet_soul",
+     "miner:copper_helmet_white",
+     "miner:copper_helmet_yellow",
+     "miner:diamond_helmet_black",
+     "miner:diamond_helmet_blue",
+     "miner:diamond_helmet_brown",
+     "miner:diamond_helmet_copper",
+     "miner:diamond_helmet_cyan",
+     "miner:diamond_helmet_gray",
+     "miner:diamond_helmet_green",
+     "miner:diamond_helmet_light_blue",
+     "miner:diamond_helmet_light_gray",
+     "miner:diamond_helmet_lime",
+     "miner:diamond_helmet_magenta",
+     "miner:diamond_helmet_orange",
+     "miner:diamond_helmet_pink",
+     "miner:diamond_helmet_purple",
+     "miner:diamond_helmet_red",
+     "miner:diamond_helmet_redstone",
+     "miner:diamond_helmet_sea",
+     "miner:diamond_helmet_soul",
+     "miner:diamond_helmet_white",
+     "miner:diamond_helmet_yellow",
+     "miner:golden_helmet_black",
+     "miner:golden_helmet_blue",
+     "miner:golden_helmet_brown",
+     "miner:golden_helmet_copper",
+     "miner:golden_helmet_cyan",
+     "miner:golden_helmet_gray",
+     "miner:golden_helmet_green",
+     "miner:golden_helmet_light_blue",
+     "miner:golden_helmet_light_gray",
+     "miner:golden_helmet_lime",
+     "miner:golden_helmet_magenta",
+     "miner:golden_helmet_orange",
+     "miner:golden_helmet_pink",
+     "miner:golden_helmet_purple",
+     "miner:golden_helmet_red",
+     "miner:golden_helmet_redstone",
+     "miner:golden_helmet_sea",
+     "miner:golden_helmet_soul",
+     "miner:golden_helmet_white",
+     "miner:golden_helmet_yellow",
+     "miner:iron_helmet_black",
+     "miner:iron_helmet_blue",
+     "miner:iron_helmet_brown",
+     "miner:iron_helmet_copper",
+     "miner:iron_helmet_cyan",
+     "miner:iron_helmet_gray",
+     "miner:iron_helmet_green",
+     "miner:iron_helmet_light_blue",
+     "miner:iron_helmet_light_gray",
+     "miner:iron_helmet_lime",
+     "miner:iron_helmet_magenta",
+     "miner:iron_helmet_orange",
+     "miner:iron_helmet_pink",
+     "miner:iron_helmet_purple",
+     "miner:iron_helmet_red",
+     "miner:iron_helmet_redstone",
+     "miner:iron_helmet_sea",
+     "miner:iron_helmet_soul",
+     "miner:iron_helmet_white",
+     "miner:iron_helmet_yellow",
+     "miner:netherite_helmet_black",
+     "miner:netherite_helmet_blue",
+     "miner:netherite_helmet_brown",
+     "miner:netherite_helmet_copper",
+     "miner:netherite_helmet_cyan",
+     "miner:netherite_helmet_gray",
+     "miner:netherite_helmet_green",
+     "miner:netherite_helmet_light_blue",
+     "miner:netherite_helmet_light_gray",
+     "miner:netherite_helmet_lime",
+     "miner:netherite_helmet_magenta",
+     "miner:netherite_helmet_orange",
+     "miner:netherite_helmet_pink",
+     "miner:netherite_helmet_purple",
+     "miner:netherite_helmet_red",
+     "miner:netherite_helmet_redstone",
+     "miner:netherite_helmet_sea",
+     "miner:netherite_helmet_soul",
+     "miner:netherite_helmet_white",
+     "miner:netherite_helmet_yellow",
+     "ray:black_torch",
+     "ray:blue_torch",
+     "ray:brown_torch",
+     "ray:cyan_torch",
+     "ray:gray_torch",
+     "ray:green_torch",
+     "ray:light_blue_torch",
+     "ray:light_gray_torch",
+     "ray:lime_torch",
+     "ray:magenta_torch",
+     "ray:orange_torch",
+     "ray:pink_torch",
+     "ray:purple_torch",
+     "ray:red_torch",
+     "ray:sea_torch",
+     "ray:white_torch",
+     "ray:yellow_torch"
+    ]
+   },
+   "locales": []
+  },
+  "73f2c582": {
+   "category": "resource_packs",
+   "types": {},
+   "locales": [
+    "ar_SA",
+    "de_DE",
+    "en_US",
+    "es_ES",
+    "es_MX",
+    "fil_PH",
+    "fr_FR",
+    "id_ID",
+    "ko_KR",
+    "ms_MY",
+    "pt_BR",
+    "ru_RU",
+    "th_TH",
+    "tr_TR",
+    "uk_UA",
+    "vi_VN"
+   ]
+  },
+  "8f3b2a14": {
+   "category": "behavior_packs",
+   "types": {
+    "minecraft:block": [
+     "economy:job_board",
+     "economy:lottery_terminal",
+     "economy:market_board",
+     "economy:market_stall",
+     "economy:wealth_board"
+    ],
+    "minecraft:entity": [
+     "economy:display",
+     "economy:display_extractor",
+     "economy:lottery_host",
+     "economy:teller"
+    ],
+    "minecraft:item": [
+     "economy:admin_tool",
+     "economy:bank_card",
+     "economy:bank_storage_double_chest",
+     "economy:bounty_compass"
+    ],
+    "structures": [
+     "structures/arena_colosseum.mcstructure",
+     "structures/economy/arena_colosseum.mcstructure",
+     "structures/economy/bank_empty.mcstructure",
+     "structures/economy/bounty_board_monument.mcstructure",
+     "structures/economy/city_fountain.mcstructure",
+     "structures/economy/lamp_post_medieval.mcstructure",
+     "structures/economy/lottery_final.mcstructure",
+     "structures/economy/nether_portal_hub.mcstructure",
+     "structures/economy/world_map_monument.mcstructure",
+     "structures/lottery_final.mcstructure",
+     "structures/mystructure/arena_colosseum.mcstructure",
+     "structures/mystructure/city_fountain.mcstructure",
+     "structures/mystructure/lamp_post_medieval.mcstructure",
+     "structures/mystructure/lottery_final.mcstructure",
+     "structures/mystructure/nether_portal_hub.mcstructure",
+     "structures/mystructure/world_map_monument.mcstructure",
+     "structures/nether_portal_hub.mcstructure",
+     "structures/world_map_monument.mcstructure"
+    ]
+   },
+   "locales": []
+  },
+  "a4c9e6d2": {
+   "category": "resource_packs",
+   "types": {
+    "minecraft:client_entity": [
+     "pntmc:ambient_watch",
+     "pntmc:cave_stalker",
+     "pntmc:chicken_stalker",
+     "pntmc:evil_stalker",
+     "pntmc:hand_peek",
+     "pntmc:hole_peek",
+     "pntmc:hole_stalker2",
+     "pntmc:horror_woman",
+     "pntmc:ice_stalker",
+     "pntmc:knocker_hand",
+     "pntmc:little_stalker",
+     "pntmc:only_head",
+     "pntmc:shadow_stalker",
+     "pntmc:sit_seat",
+     "pntmc:stalk_hunt",
+     "pntmc:stalk_peek",
+     "pntmc:stalker",
+     "pntmc:stalker_door",
+     "pntmc:tree_peek",
+     "pntmc:underbed_stalker"
+    ]
+   },
+   "locales": [
+    "en_US"
+   ]
+  },
+  "a7f3c8e2": {
+   "category": "resource_packs",
+   "types": {},
+   "locales": []
+  },
+  "b17af4d5": {
+   "category": "resource_packs",
+   "types": {
+    "minecraft:client_entity": [
+     "entity:grave_inventory"
+    ]
+   },
+   "locales": [
+    "en_US",
+    "it_IT",
+    "zh_TW"
+   ]
+  },
+  "b8e4f9c2": {
+   "category": "behavior_packs",
+   "types": {
+    "minecraft:block": [
+     "ba:advancement_lectern"
+    ],
+    "minecraft:entity": [
+     "ba:floating_text"
+    ],
+    "minecraft:item": [
+     "ba:advancements_book",
+     "ba:definitions_placeholder"
+    ]
+   },
+   "locales": []
+  },
+  "c7d8e9f1": {
+   "category": "resource_packs",
+   "types": {
+    "minecraft:client_entity": [
+     "ba:floating_text"
+    ]
+   },
+   "locales": [
+    "bg_BG",
+    "cs_CZ",
+    "da_DK",
+    "de_DE",
+    "el_GR",
+    "en_GB",
+    "en_US",
+    "es_ES",
+    "es_MX",
+    "fi_FI",
+    "fr_CA",
+    "fr_FR",
+    "hu_HU",
+    "id_ID",
+    "it_IT",
+    "ja_JP",
+    "ko_KR",
+    "nb_NO",
+    "nl_NL",
+    "pl_PL",
+    "pt_BR",
+    "pt_PT",
+    "ru_RU",
+    "sk_SK",
+    "sv_SE",
+    "tr_TR",
+    "uk_UA",
+    "zh_CN",
+    "zh_TW"
+   ]
+  },
+  "c99fc491": {
+   "category": "resource_packs",
+   "types": {},
+   "locales": [
+    "en_US"
+   ]
+  },
+  "d4a9f04d": {
+   "category": "resource_packs",
+   "types": {},
+   "locales": [
+    "en_GB",
+    "en_US"
+   ]
+  },
+  "f3a8c21e": {
+   "category": "behavior_packs",
+   "types": {
+    "minecraft:entity": [
+     "pntmc:ambient_system",
+     "pntmc:ambient_watch",
+     "pntmc:cave_stalker",
+     "pntmc:chicken_stalker",
+     "pntmc:evil_stalker",
+     "pntmc:hand_peek",
+     "pntmc:hole_peek",
+     "pntmc:hole_stalker2",
+     "pntmc:horror_woman",
+     "pntmc:ice_stalker",
+     "pntmc:knocker_hand",
+     "pntmc:little_stalker",
+     "pntmc:only_head",
+     "pntmc:shadow_stalker",
+     "pntmc:sit_seat",
+     "pntmc:stalk_hunt",
+     "pntmc:stalk_peek",
+     "pntmc:stalker",
+     "pntmc:stalker_door",
+     "pntmc:tree_peek",
+     "pntmc:underbed_stalker"
+    ]
+   },
+   "locales": []
+  },
+  "f94c7e73": {
+   "category": "resource_packs",
+   "types": {},
+   "locales": [
+    "bg_BG",
+    "cs_CZ",
+    "da_DK",
+    "de_DE",
+    "el_GR",
+    "en_GB",
+    "en_US",
+    "es_ES",
+    "es_MX",
+    "fi_FI",
+    "fr_CA",
+    "fr_FR",
+    "hu_HU",
+    "id_ID",
+    "it_IT",
+    "ja_JP",
+    "ko_KR",
+    "nb_NO",
+    "nl_NL",
+    "pl_PL",
+    "pt_BR",
+    "pt_PT",
+    "ru_RU",
+    "sk_SK",
+    "sv_SE",
+    "tr_TR",
+    "uk_UA",
+    "zh_CN",
+    "zh_TW"
+   ]
+  }
+ },
+ "parseIssues": [],
+ "ui": {
+  "73f2c582/ui/hud_screen.json": [
+   "root_panel",
+   "hud_title_text/title_frame/title_background",
+   "hud_title_text/title_frame/title",
+   "hud_content"
+  ],
+  "73f2c582/ui/server_form.json": [
+   "long_form",
+   "custom_form",
+   "vcmc_long_form_host",
+   "vcmc_menu_panel",
+   "vcmc_menu_panel_rtl",
+   "vcmc_action_form",
+   "vcmc_action_form_rtl",
+   "vcmc_action_scroll_content",
+   "vcmc_action_scroll_content_rtl",
+   "vcmc_search_row",
+   "vcmc_search_row_rtl",
+   "vcmc_buttons_panel",
+   "vcmc_buttons_panel_rtl@server_form.vcmc_buttons_panel",
+   "vcmc_dynamic_button",
+   "vcmc_dynamic_button_rtl@server_form.vcmc_dynamic_button",
+   "vcmc_custom_form_host",
+   "vcmc_modal_form",
+   "vcmc_modal_form_rtl",
+   "vcmc_modal_scroll_content",
+   "vcmc_modal_scroll_content_rtl",
+   "vcmc_tg_off",
+   "vcmc_tg_on",
+   "vcmc_tg_off_h",
+   "vcmc_tg_on_h",
+   "vcmc_toggle@common.toggle",
+   "vcmc_custom_toggle",
+   "vcmc_custom_toggle_rtl",
+   "vcmc_generated_contents",
+   "vcmc_generated_contents_rtl",
+   "vcmc_submit_button",
+   "vcmc_slider_handle",
+   "vcmc_slider_handle_h",
+   "vcmc_custom_slider@settings_common.option_slider",
+   "vcmc_custom_slider_rtl@settings_common.option_slider",
+   "vcmc_custom_step_slider_rtl@server_form.vcmc_custom_slider_rtl",
+   "vcmc_dropdown_button_state_rtl",
+   "vcmc_custom_dropdown_rtl",
+   "vcmc_custom_dropdown_content_rtl@settings_common.option_radio_dropdown_group",
+   "vcmc_radio_visuals_rtl@settings_common.radio_visuals",
+   "vcmc_radio_unchecked_rtl@server_form.vcmc_radio_visuals_rtl",
+   "vcmc_radio_checked_rtl@server_form.vcmc_radio_visuals_rtl",
+   "vcmc_radio_unchecked_hover_rtl@server_form.vcmc_radio_visuals_rtl",
+   "vcmc_radio_checked_hover_rtl@server_form.vcmc_radio_visuals_rtl",
+   "vcmc_radio_unchecked_locked_rtl@server_form.vcmc_radio_visuals_rtl",
+   "vcmc_radio_checked_locked_rtl@server_form.vcmc_radio_visuals_rtl",
+   "vcmc_radio_core_rtl@settings_common.radio_with_label_core",
+   "vcmc_radio_with_label_rtl",
+   "vcmc_custom_dropdown_radio_rtl@server_form.vcmc_radio_with_label_rtl",
+   "vcmc_custom_input_rtl@settings_common.option_text_edit",
+   "vcmc_custom_header",
+   "vcmc_custom_header_rtl",
+   "vcmc_close_button"
+  ],
+  "a4c9e6d2/ui/hud_screen.json": [
+   "hud_actionbar_text",
+   "root_panel",
+   "hud_title_text/title_frame/title",
+   "pntmc_stk_aesprite",
+   "pntmc_stk_evil_scare",
+   "pntmc_stk_evil_scare_factory",
+   "pntmc_stk_evil_scare_wait",
+   "pntmc_stk_evil_scare_out",
+   "pntmc_stk_flash",
+   "pntmc_stk_flash_factory",
+   "pntmc_stk_flash_wait",
+   "pntmc_stk_flash_out",
+   "pntmc_stk_bed_scare",
+   "pntmc_stk_bed_scare_factory",
+   "pntmc_stk_bed_scare_wait",
+   "pntmc_stk_bed_scare_out",
+   "pntmces_ov_w",
+   "pntmces_ov_o1",
+   "pntmces_ov_o2",
+   "pntmces_ov_o3",
+   "pntmces_ov_o4",
+   "pntmces_ov_o5",
+   "pntmces_txt_w",
+   "pntmces_txt_o1",
+   "pntmces_txt_o2",
+   "pntmces_txt_o3",
+   "pntmces_txt_o4",
+   "pntmces_txt_o5",
+   "pntmces_txt_o6",
+   "pntmces_txt_o7",
+   "pntmces_txt_o8",
+   "pntmces_title_overlay"
+  ],
+  "c7d8e9f1/ui/_ui_defs.json": [
+   "ui/ba_screen.json",
+   "ui/ba_toast.json"
+  ],
+  "c7d8e9f1/ui/hud_screen.json": [
+   "root_panel",
+   "hud_title_text/title_frame",
+   "hud_title_text/title_frame/title",
+   "hud_title_text/title_frame/title_background",
+   "hud_title_text/subtitle_frame",
+   "hud_title_text/subtitle_frame/subtitle",
+   "hud_title_text/subtitle_frame/subtitle_background"
+  ],
+  "c7d8e9f1/ui/server_form.json": [
+   "ba_long_form",
+   "main_screen_content",
+   "ba_hideable_long_form",
+   "main_screen_content/server_form_factory"
+  ],
+  "d4a9f04d/ui/_ui_defs.json": [
+   "uibt/brewing_layout.ui",
+   "uibt/brewing_guide.ui",
+   "uibt/brewing_icons.ui"
+  ]
+ },
+ "missingPaths": [
+  [
+   "73f2c582/ui/server_form.json",
+   "textures/ui/White"
+  ],
+  [
+   "8f3b2a14/scripts/main.js",
+   "textures/blocks/birch_planks"
+  ],
+  [
+   "8f3b2a14/scripts/main.js",
+   "textures/items/chest"
+  ],
+  [
+   "8f3b2a14/scripts/main.js",
+   "textures/items/golden_sword"
+  ],
+  [
+   "8f3b2a14/scripts/main.js",
+   "textures/items/iron_bars"
+  ],
+  [
+   "8f3b2a14/scripts/main.js",
+   "textures/items/redstone"
+  ],
+  [
+   "8f3b2a14/scripts/main.js",
+   "textures/ui/left_arrow"
+  ],
+  [
+   "8f3b2a14/scripts/main.js",
+   "textures/ui/right_arrow"
+  ],
+  [
+   "a4c9e6d2/entity/stalk_hunt.entity.json",
+   "textures/pntmcstalkers/stalkers/phase1_door"
+  ],
+  [
+   "a4c9e6d2/entity/stalk_hunt.entity.json",
+   "textures/pntmcstalkers/stalkers/phase1_idle"
+  ],
+  [
+   "a4c9e6d2/entity/stalk_hunt.entity.json",
+   "textures/pntmcstalkers/stalkers/smiler"
+  ],
+  [
+   "b17af4d5/entity/grave_inventory.json",
+   "textures/null"
+  ]
+ ],
+ "dynamicPaths": [
+  [
+   "3e821d0f/scripts/constants.js",
+   "textures/ui/worldborder/preview/${style}_${color}.png"
+  ],
+  [
+   "b8e4f9c2/scripts/ui/details.js",
+   "textures/ba/"
+  ],
+  [
+   "b8e4f9c2/scripts/ui/details.js",
+   "textures/ba/vanilla/${path.slice("
+  ],
+  [
+   "b8e4f9c2/scripts/ui/details.js",
+   "textures/ba_icons/${path.slice("
+  ]
+ ],
+ "missingAtlas": [],
+ "missingKeys": [
+  [
+   "657087d5/blocks/light/dyed/black.json",
+   "tile.rdl:light_block_black.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/blue.json",
+   "tile.rdl:light_block_blue.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/brown.json",
+   "tile.rdl:light_block_brown.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/cyan.json",
+   "tile.rdl:light_block_cyan.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/gray.json",
+   "tile.rdl:light_block_gray.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/green.json",
+   "tile.rdl:light_block_green.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/light_blue.json",
+   "tile.rdl:light_block_light_blue.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/light_gray.json",
+   "tile.rdl:light_block_light_gray.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/lime.json",
+   "tile.rdl:light_block_lime.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/magenta.json",
+   "tile.rdl:light_block_magenta.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/orange.json",
+   "tile.rdl:light_block_orange.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/pink.json",
+   "tile.rdl:light_block_pink.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/purple.json",
+   "tile.rdl:light_block_purple.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/red.json",
+   "tile.rdl:light_block_red.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/sea.json",
+   "tile.rdl:light_block_sea.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/white.json",
+   "tile.rdl:light_block_white.name"
+  ],
+  [
+   "657087d5/blocks/light/dyed/yellow.json",
+   "tile.rdl:light_block_yellow.name"
+  ],
+  [
+   "657087d5/blocks/light/vanilla/copper.json",
+   "tile.rdl:light_block_copper.name"
+  ],
+  [
+   "657087d5/blocks/light/vanilla/default.json",
+   "tile.rdl:light_block_default.name"
+  ],
+  [
+   "657087d5/blocks/light/vanilla/redstone.json",
+   "tile.rdl:light_block_redstone.name"
+  ],
+  [
+   "657087d5/blocks/light/vanilla/soul.json",
+   "tile.rdl:light_block_soul.name"
+  ],
+  [
+   "b8e4f9c2/items/definitions_placeholder.json",
+   "item.ba:definitions_placeholder"
+  ]
+ ],
+ "localeGaps": {
+  "b17af4d5/it_IT": [
+   "item.effect99:admin_key",
+   "itemGroup.name.effectoo.graves"
+  ],
+  "b17af4d5/zh_TW": [
+   "item.effect99:admin_key"
+  ]
+ },
+ "overrides": [],
+ "commandHUD": []
+}

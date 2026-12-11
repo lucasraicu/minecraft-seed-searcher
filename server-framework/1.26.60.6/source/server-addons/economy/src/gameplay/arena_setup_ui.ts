@@ -1,3 +1,4 @@
+import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
 import {saveCivicZone} from '../runtime/civic_zones.js';
 import {world,PlayerPermissionLevel,type Player} from '@minecraft/server';
 import {ModalFormData,MessageFormData} from '@minecraft/server-ui';
@@ -23,7 +24,7 @@ export function verifyPlacedArena(placement:ArenaPlacement):void {
   if(!dimension.getBlock(p)?.isAir||!dimension.getBlock({...p,y:p.y+1})?.isAir||!dimension.getBlock({...p,y:p.y-1})?.isSolid)throw Error('A fighter or entryway standing position is unloaded, obstructed or unsupported');
  }
  // Bound the read-only survey to the43×43structure footprint and its height.
- for(const player of world.getAllPlayers())if(player.dimension.id===placement.dimension&&player.location.x>=placement.origin.x&&player.location.x<placement.origin.x+43&&player.location.z>=placement.origin.z&&player.location.z<placement.origin.z+43&&player.location.y>=placement.origin.y&&player.location.y<placement.origin.y+ARENA_PROFILE.dimensions[1])throw Error('Everyone must leave the arena footprint before commissioning');
+ for(const player of gameplayPlayers())if(player.dimension.id===placement.dimension&&player.location.x>=placement.origin.x&&player.location.x<placement.origin.x+43&&player.location.z>=placement.origin.z&&player.location.z<placement.origin.z+43&&player.location.y>=placement.origin.y&&player.location.y<placement.origin.y+ARENA_PROFILE.dimensions[1])throw Error('Everyone must leave the arena footprint before commissioning');
 }
 export function persistArenaPlacement(placement:ArenaPlacement):void{
  const geometry=arenaPlacementGeometry(placement);

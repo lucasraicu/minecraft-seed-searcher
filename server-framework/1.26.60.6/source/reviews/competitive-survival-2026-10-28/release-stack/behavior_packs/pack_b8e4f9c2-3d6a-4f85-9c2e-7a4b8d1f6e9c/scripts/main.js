@@ -6,6 +6,7 @@ import { system, world } from "@minecraft/server";
 import { VERSION } from "./version.js";
 import { log, guard } from "./core/log.js";
 import { loadSettings } from "./core/settings.js";
+import { installProfileProgress } from "./profile-progress.js";
 import { applyServerAdvancementProfile } from "./server-profile.js";
 import { startStore } from "./core/store.js";
 import { validate, allAdvancements, allTabs } from "./core/registry.js";
@@ -36,6 +37,7 @@ world.afterEvents.worldLoad.subscribe(() => {
     loadSettings();
     applyServerAdvancementProfile();
     startStore();
+    installProfileProgress();
     startNotifications();
     startDiscord();
     startLecterns();

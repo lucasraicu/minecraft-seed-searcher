@@ -18,3 +18,15 @@ test('pair identity is unambiguous and returned evidence cannot mutate the track
 test('clock regression cannot reverse the initiating role',()=>{
  const tracker=new CombatEncounters();tracker.hit('hunter','outlaw',1,1,2000);assert.throws(()=>tracker.hit('outlaw','hunter',1,1,1999),/clock regressed/);assert.equal(tracker.evidence('hunter','outlaw',2001)!.initiator,'hunter');
 });
+
+test('competitive counter expires one minute from the latest hunter hit; target hits never refresh it',()=>{
+ const tracker=new CombatEncounters();
+ tracker.hit('hunter','target',1,2,1000,3);tracker.hit('target','hunter',2,1,55000);
+ assert.equal(tracker.evidence('hunter','target',60999)?.lastHitAt,1000);
+ tracker.hit('hunter','target',1,2,60000,3);
+ assert.equal(tracker.evidence('hunter','target',119999)?.huntEpisode,3);
+ assert.equal(tracker.evidence('hunter','target',120000),undefined);
+ tracker.hit('hunter','target',1,2,130000,3);
+ assert.equal(tracker.counters(131000,()=>false).length,0);
+ assert.equal(tracker.evidence('hunter','target',131100),undefined);
+});

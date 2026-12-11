@@ -35,9 +35,13 @@ test('a known no-effect on a later removal queues only actual earlier stored com
  assert.equal(f.engine.listPack('seller','stall','Pack',f.items.map(item=>({item,count:item.amount})),20).ok,false);const recoveries=f.engine.getRecoveryEntries('seller');assert.equal(recoveries.length,1);assert.equal(recoveries[0].count,64);assert.equal(f.escrow.storage.size,1);assert.equal(f.inventory.getOrCreateInventory('seller').items.length,1);assert.equal(f.inventory.getOrCreateInventory('seller').items[0].typeId,'minecraft:shield');assert.equal(f.engine.getLedger().lots.size,0);
  assert.equal(f.engine.claimRecoveryItem('seller',recoveries[0].recoveryId).ok,true);assert.equal(f.inventory.getOrCreateInventory('seller').items.reduce((sum,item)=>sum+item.amount,0),65);assert.equal(f.engine.getDiagnostics().invariantHolds,true);
 });
-test('seller quantity configuration is revision-bound and repricing cannot silently turn a discount into an invalid offer',()=>{
+test('repricing a legacy discounted pack preserves stock and clears obsolete offers',()=>{
  const f=fixture(),result=f.engine.listPack('seller','stall','Pack',f.items.map(item=>({item,count:item.amount})),20);assert.equal(result.ok,true);if(!result.ok)return;const lot=f.engine.getLedger().lots.get(result.value.lotId)!;
- assert.equal(f.engine.setQuantityOffers('seller',lot.lotId,[{minimumCopies:2,totalCoins:38}],lot.revision).ok,true);assert.equal(f.engine.setQuantityOffers('seller',lot.lotId,[],1).ok,false);assert.equal(f.engine.repriceLot('seller',lot.lotId,10,lot.revision).ok,false);assert.equal(lot.priceCoins,20);
+ lot.catalog!.offers=[{minimumCopies:2,totalCoins:38}];
+ const stock=JSON.stringify(lot.catalog!.stock);
+ assert.equal(f.engine.repriceLot('seller',lot.lotId,10,lot.revision+1).ok,false);
+ assert.equal(f.engine.repriceLot('seller',lot.lotId,10,lot.revision).ok,true);
+ assert.equal(lot.priceCoins,10);assert.deepEqual(lot.catalog!.offers,[]);assert.equal(JSON.stringify(lot.catalog!.stock),stock);
 });
 test('a crash after one actual component deposit preserves its source slot and fences cold retry instead of minting a complete pack',()=>{
  const f=fixture(),save=f.storage.saveShard.bind(f.storage),deposit=f.escrow.deposit.bind(f.escrow);let written=false;

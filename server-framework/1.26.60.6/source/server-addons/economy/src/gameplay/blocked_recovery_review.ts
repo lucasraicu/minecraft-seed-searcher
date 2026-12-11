@@ -45,13 +45,13 @@ export async function reviewBlockedRecovery(
     "§cMANUAL EXTERNAL PROOF ONLY — NOT A MATHEMATICAL OR CRYPTOGRAPHIC GUARANTEE\n" +
     "§eAPPROVE requires physical proof. REJECT writes off entitlement with a documented reason. System will NOT mint, reissue, or refund items.\n\n" +
     `§7Incident: §f${recoveryId} §7| Owner: §f${snapshot.ownerAccountId ?? "unknown"}\n` +
-    `§7Item: §f${initialRecord.itemPreview?.typeId ?? "item"} x${snapshot.count} §7| Key: §8${snapshot.escrowSlotKey ?? "none"}\n` +
+    `§7Item: §f${initialRecord.itemPreview?.typeId ?? "item"} x${snapshot.count} §7| Key: §7${snapshot.escrowSlotKey ?? "none"}\n` +
     `§7Original Reason: §7${snapshot.reason ?? "none"}\n\n` +
     (initialRecord.cargo?`${initialRecord.cargo.name}: ${initialRecord.cargo.components.length} exact components, ${initialRecord.cargo.pieces.filter((piece:any)=>piece.phase==='CLAIMED').length} completed stack deliveries. APPROVE requires every remaining original stack in its exact owned slot. Completed deliveries are never repeated.\n\n`:'') +
     "§fSelect explicit review action:";
 
   const form = new ModalFormData()
-    .title("§dBlocked Recovery Review")
+    .title("Blocked Recovery Review")
     .dropdown(notice, ["-- Select Action --", "APPROVE", "REJECT"], { defaultValueIndex: 0 })
     .textField(
       "§eExternal Investigation Reason (16-512 chars):\n§7Document off-chain / ticket / physical check details",

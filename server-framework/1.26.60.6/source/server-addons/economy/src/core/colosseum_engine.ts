@@ -19,7 +19,7 @@
  *    - 2v2 Tier 25: Pot 100, House Fee 10, Team Purse 90 (45 each for 2 winners, 90 for solo clutch)
  *    - Invariant: totalPot === houseFee + totalPayouts + totalRefunds across all settlements.
  * 4. 2v2 Disconnect & Solo Clutch:
- *    - A disconnected player is marked eliminated, cannot rejoin, receives 0 coins and 0 positive Elo.
+ *    - A live departure forfeits winnings. A knockout before departure preserves the team share. Disconnected players receive no positive Elo.
  *    - A solo partner who wins 1v2 receives the FULL 90% team purse (18, 36, or 90 coins).
  *    - If the disconnected player's team loses, the disconnected player receives the normal losing
  *      Elo deduction with the 500 floor applied.
@@ -53,6 +53,7 @@ export const GLORY_ELO_K_FACTOR = 32;
 
 export const MAX_MATCH_DURATION_MS = 300_000; // 5 minutes
 export const GG_DURATION_MS = 6_000;          // 6 seconds pit handshake / celebration
+export const PROTECTED_COUNTDOWN_MS = 30_000;
 
 export const VALID_MODES = Object.freeze(['1v1', '2v2'] as const);
 export const VALID_STAKE_TIERS = Object.freeze([5, 10, 25] as const);
@@ -89,6 +90,7 @@ export interface ColosseumParticipant {
   readonly withdrawnAt?:number;
   readonly eliminatedAt?: number;
   readonly disconnectedAt?: number;
+  readonly disconnectedWhileAlive?: boolean;
 }
 
 export interface WagerEconomics {
@@ -138,6 +140,10 @@ interface SharedColosseumMatch {
   readonly stagingStartedAt?: number;
   readonly combatStartedAt?: number;
   readonly admissionClosesAt?:number;
+  /** Group Ready and the protected pit countdown are separate clocks. */
+  readonly readyProtocol?:1;
+  readonly protectedCountdownStartedAt?:number;
+  readonly publicLobbyGeneration?:number;
   readonly ggStartedAt?: number;
   readonly settledAt?: number;
   readonly cancelledAt?: number;
@@ -163,6 +169,7 @@ interface SharedCreateMatchParams {
   readonly matchId: string;
   readonly participants: readonly CreateParticipantParam[];
   readonly createdAt?: number;
+  readonly readyProtocol?:1;
 }
 export type CreateMatchParams=SharedCreateMatchParams&(
   {readonly kind?:'RANKED';readonly mode:ColosseumMode;readonly stakeTier:StakeTier}|
@@ -374,14 +381,15 @@ export function createMatch(params: CreateMatchParams): ColosseumMatch {
   if (typeof createdAt !== 'number' || !Number.isFinite(createdAt) || createdAt < 0) {
     throw new ColosseumEngineError('INVALID_ARGUMENT', `Invalid createdAt timestamp: ${String(createdAt)}`);
   }
-  if(ffa&&!Number.isSafeInteger(createdAt+30000))throw new ColosseumEngineError('INVALID_ARGUMENT','Invalid FFA countdown time');
+  if(params.readyProtocol!==undefined&&params.readyProtocol!==1)throw new ColosseumEngineError('INVALID_ARGUMENT','Unknown Ready protocol');
+  if((ffa||params.readyProtocol===1)&&!Number.isSafeInteger(createdAt+PROTECTED_COUNTDOWN_MS))throw new ColosseumEngineError('INVALID_ARGUMENT','Invalid arena countdown time');
 
   return deepFreeze({
     matchId: params.matchId.trim(),
     mode: params.mode,
     stakeTier: params.stakeTier,
     ...(params.kind?{kind:params.kind}:{}),
-    ...(ffa?{admissionClosesAt:createdAt+30000}:{}),
+    ...(params.readyProtocol===1?{readyProtocol:1 as const}:ffa?{admissionClosesAt:createdAt+PROTECTED_COUNTDOWN_MS}:{}),
     state: 'QUEUED',
     participants: normalizedParticipants,
     createdAt,
@@ -391,11 +399,35 @@ export function createMatch(params: CreateMatchParams): ColosseumMatch {
 /** Consent/account authority belongs to the shared arena service. FFA admits
  * only during its original30second countdown, never by proximity or re-entry. */
 export function addFfaParticipant(match:ColosseumMatch,input:{playerId:string;initialRating?:number},now:number):ColosseumMatch {
-  if(match.kind!=='FFA'||!['QUEUED','STAGING'].includes(match.state)||!Number.isSafeInteger(now)||now<match.createdAt||
-    match.admissionClosesAt!==match.createdAt+30000||now>=match.admissionClosesAt)throw new ColosseumEngineError('ADMISSION_CLOSED','FFA admission is closed');
+  if(match.readyProtocol===1||match.kind!=='FFA'||!['QUEUED','STAGING'].includes(match.state)||!Number.isSafeInteger(now)||now<match.createdAt||
+    match.admissionClosesAt!==match.createdAt+PROTECTED_COUNTDOWN_MS||now>=match.admissionClosesAt)throw new ColosseumEngineError('ADMISSION_CLOSED','FFA admission is closed');
   if(match.participants.length>=8||!input.playerId||match.participants.some(p=>p.playerId===input.playerId))throw new ColosseumEngineError('ADMISSION_CLOSED','FFA is full or this player already belongs to the round');
   const rating=assertValidRating(input.initialRating??STARTING_GLORY_ELO),team=`ffa_${match.participants.length}` as MatchTeam;
   return deepFreeze({...match,participants:[...match.participants,{playerId:input.playerId,team,initialRating:rating,isEliminated:false,isDisconnected:false}]});
+}
+
+function verifyCompleteReadyRoster(match:ColosseumMatch):void {
+  const roster=match.participants;
+  const validCount=match.kind==='FFA'?roster.length>=2&&roster.length<=8:roster.length===(match.mode==='1v1'?2:4);
+  if(!validCount||new Set(roster.map(p=>p.playerId)).size!==roster.length||
+    roster.some(p=>p.isEliminated||p.isDisconnected||p.isWithdrawn)) {
+    throw new ColosseumEngineError('ADMISSION_NOT_READY','The entire selected roster is required before combat');
+  }
+}
+
+/** Records the protection clock only after the caller verifies group staging and native activation. */
+export function beginProtectedCountdown(match:ColosseumMatch,timestamp:number):ColosseumMatch {
+  if(match.readyProtocol!==1||match.state!=='STAGING'||match.stagingStartedAt===undefined||
+    !Number.isSafeInteger(timestamp)||!Number.isSafeInteger(timestamp+PROTECTED_COUNTDOWN_MS)||
+    timestamp<match.stagingStartedAt) {
+    throw new ColosseumEngineError('ADMISSION_NOT_READY','The arena cannot begin a protected countdown');
+  }
+  verifyCompleteReadyRoster(match);
+  if(match.protectedCountdownStartedAt!==undefined) {
+    if(match.protectedCountdownStartedAt===timestamp)return match;
+    throw new ColosseumEngineError('ADMISSION_NOT_READY','The protected countdown has already started');
+  }
+  return deepFreeze({...match,protectedCountdownStartedAt:timestamp});
 }
 
 /**
@@ -412,6 +444,7 @@ export function startStaging(match: ColosseumMatch, timestamp: number): Colosseu
     throw new ColosseumEngineError('INVALID_ARGUMENT', `Invalid staging timestamp: ${String(timestamp)}`);
   }
 
+  if(match.readyProtocol===1)verifyCompleteReadyRoster(match);
   return deepFreeze({
     ...match,
     state: 'STAGING',
@@ -433,7 +466,17 @@ export function startCombat(match: ColosseumMatch, timestamp: number): Colosseum
   if (typeof timestamp !== 'number' || !Number.isFinite(timestamp) || timestamp < minTime) {
     throw new ColosseumEngineError('INVALID_ARGUMENT', `Invalid combat timestamp: ${String(timestamp)}`);
   }
-  if(match.kind==='FFA'&&(match.admissionClosesAt!==match.createdAt+30000||timestamp<match.admissionClosesAt||match.participants.filter(p=>!p.isEliminated&&!p.isDisconnected).length<2))throw new ColosseumEngineError('ADMISSION_NOT_READY','FFA requires its complete30second countdown and at least two active fighters');
+  if(match.readyProtocol===1) {
+    verifyCompleteReadyRoster(match);
+    const began=match.protectedCountdownStartedAt;
+    if(began===undefined||!Number.isSafeInteger(began+PROTECTED_COUNTDOWN_MS)||began<minTime||
+      timestamp<began+PROTECTED_COUNTDOWN_MS) {
+      throw new ColosseumEngineError('ADMISSION_NOT_READY','The full protected countdown must finish before combat');
+    }
+  }else if(match.kind==='FFA'&&(match.admissionClosesAt!==match.createdAt+PROTECTED_COUNTDOWN_MS||
+    timestamp<match.admissionClosesAt||match.participants.filter(p=>!p.isEliminated&&!p.isDisconnected).length<2)) {
+    throw new ColosseumEngineError('ADMISSION_NOT_READY','FFA requires its complete 30-second countdown and at least two active fighters');
+  }
 
   return deepFreeze({
     ...match,
@@ -445,7 +488,11 @@ export function startCombat(match: ColosseumMatch, timestamp: number): Colosseum
 /** Supported casual exit. It never requests a native death; transport follows
  * after this inactive state is durably published by the arena owner. */
 export function recordWithdrawal(match:ColosseumMatch,playerId:string,timestamp:number):ColosseumMatch {
-  if(isRankedMatch(match)||!['QUEUED','STAGING','ACTIVE'].includes(match.state)||!Number.isSafeInteger(timestamp)||timestamp<(match.combatStartedAt??match.stagingStartedAt??match.createdAt))throw new ColosseumEngineError('INVALID_STATE_TRANSITION','Casual withdrawal is unavailable');
+  if(isRankedMatch(match)||!['QUEUED','STAGING','ACTIVE'].includes(match.state)||
+    (match.readyProtocol===1&&match.state!=='ACTIVE')||!Number.isSafeInteger(timestamp)||
+    timestamp<(match.combatStartedAt??match.stagingStartedAt??match.createdAt)) {
+    throw new ColosseumEngineError('INVALID_STATE_TRANSITION','Casual withdrawal is unavailable');
+  }
   const target=match.participants.find(p=>p.playerId===playerId);
   if(!target||target.isEliminated||target.isDisconnected||target.isWithdrawn)throw new ColosseumEngineError('PLAYER_NOT_FOUND','Participant is already inactive or not admitted');
   const participants=match.participants.map(p=>p.playerId===playerId?{...p,isEliminated:true,isWithdrawn:true,eliminatedAt:timestamp,withdrawnAt:timestamp}:p);
@@ -543,7 +590,7 @@ export function recordSimultaneousKnockout(
  * Records a participant disconnect in ACTIVE state.
  * Disconnected participant is marked eliminated, cannot rejoin, and forfeits coin winnings and positive Elo.
  */
-export function recordDisconnect(match: ColosseumMatch, playerId: string, timestamp: number): ColosseumMatch {
+export function recordDisconnect(match: ColosseumMatch, playerId: string, timestamp: number, confirmedKnockoutAt?: number): ColosseumMatch {
   if (match.state !== 'ACTIVE') {
     throw new ColosseumEngineError(
       'INVALID_STATE_TRANSITION',
@@ -568,7 +615,8 @@ export function recordDisconnect(match: ColosseumMatch, playerId: string, timest
         isDisconnected: true,
         isEliminated: true,
         disconnectedAt: timestamp,
-        eliminatedAt: p.eliminatedAt ?? timestamp,
+        disconnectedWhileAlive: !p.isEliminated && confirmedKnockoutAt === undefined,
+        eliminatedAt: p.eliminatedAt ?? confirmedKnockoutAt ?? timestamp,
       };
     }
     return p;
@@ -792,8 +840,13 @@ function computeSettlement(match: ColosseumMatch, settledAt: number): ColosseumS
   }
 
   // 2. Coin Payout Calculation
-  const connectedWinners = winningParticipants.filter(p => !p.isDisconnected);
-  const isSoloClutch = match.mode === '2v2' && connectedWinners.length === 1;
+  // Older in-flight matches carry timestamps only. Equal timestamps are
+  // ambiguous in those records, so retain their original settlement rule.
+  const forfeitsPurse = (p: ColosseumParticipant): boolean =>
+    p.isDisconnected && (match.mode !== '2v2' ||
+      (p.disconnectedWhileAlive ?? !(p.eliminatedAt !== undefined &&
+        p.disconnectedAt !== undefined && p.eliminatedAt < p.disconnectedAt)));
+  const soloClutch = match.mode === '2v2' && winningParticipants.filter(p => !forfeitsPurse(p)).length === 1;
 
   const playerSettlements: PlayerSettlement[] = match.participants.map(p => {
     const isWinner = p.team === winningTeam;
@@ -803,19 +856,10 @@ function computeSettlement(match: ColosseumMatch, settledAt: number): ColosseumS
     let newRating = p.initialRating;
 
     if (isWinner) {
-      if (p.isDisconnected) {
-        // Disconnected winner gets 0 coins and 0 positive Elo
-        payout = 0;
-        ratingDelta = 0;
-        newRating = p.initialRating;
-      } else if (isSoloClutch) {
-        // Solo clutch partner gets the FULL 90% team purse
-        payout = economics.soloClutchPayout;
-        ratingDelta = eloDelta;
-        newRating = p.initialRating + eloDelta;
-      } else {
-        // Normal win payout
-        payout = economics.normalPerWinnerPayout;
+      if (!forfeitsPurse(p)) {
+        payout = soloClutch ? economics.soloClutchPayout : economics.normalPerWinnerPayout;
+      }
+      if (!p.isDisconnected) {
         ratingDelta = eloDelta;
         newRating = p.initialRating + eloDelta;
       }

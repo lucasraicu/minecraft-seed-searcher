@@ -81,6 +81,7 @@ import {
 
 import {
   StorageGateway,
+  createEncodedRoot,
   routeFee,
   calculateSalesTax,
   assertMonetaryConservation,
@@ -2737,9 +2738,9 @@ test('Deterministic before/after counters: redundant encoding and chunk rehash e
     cowCounts.hashCount <= 700,
     `cowCounts.hashCount (${cowCounts.hashCount}) must be <= 700`
   );
-  // Page writes strictly conserved: exactly 763 page writes for 55 dual-commit samples
-  assert.equal(cowCounts.pageWriteCount, 763);
-  assert.equal(pageWriteCount, 763);
+  // Balanced splits reduce this fixed workload from 763 to 738 page writes.
+  assert.equal(cowCounts.pageWriteCount, pageWriteCount);
+  assert.equal(pageWriteCount, 738);
 
   // Verify unchanged chunk reuse without rehash on 162-slot return manifest
   const ret0 = gateway.getRecord('econ_ret', 'ret_0');
@@ -3334,6 +3335,390 @@ test('Preencoded root validation: non-tautological checks, malicious rootRaw mis
   assert.equal(recovered.masterRoot.reserveDiamonds, 100);
 });
 
+test('Balanced incremental leaf and index splits stay within bytes, fanout, and depth limits', () => {
+  const storage = createMemoryStorage();
+  const keyAlloc = new MonotonicKeyAllocator(500000);
 
+  // 1. Leaf split balancing: fill a single leaf near TARGET_PAGE_BYTES (4096), then insert 1 entry
+  const leafEntries = [];
+  for (let i = 0; i < 14; i++) {
+    const key = `k_${(i * 2).toString().padStart(4, '0')}`;
+    leafEntries.push({ key, data: { id: key, pad: 'A'.repeat(235) } });
+  }
+  const initPages = [];
+  const leafRoot = buildTreeFromEntries('econ_hold', 1, leafEntries, keyAlloc, initPages);
+  for (const p of initPages) storage.saveShard(p.key, p.raw);
+  assert.equal(leafRoot.depth, 1);
 
+  const splitPages = [];
+  const mut1 = new Map([['k_0001', { key: 'k_0001', data: { id: 'k_0001', pad: 'B'.repeat(235) } }]]);
+  const afterLeafSplit = applyTreeMutations('econ_hold', 2, leafRoot, mut1, storage, keyAlloc, splitPages);
+  for (const p of splitPages) storage.saveShard(p.key, p.raw);
 
+  assert.equal(afterLeafSplit.depth, 2);
+  const splitRootNode = JSON.parse(storage.loadShard(afterLeafSplit.pageKey));
+  assert.equal(splitRootNode.children.length, 2);
+  const leftLeafBytes = splitRootNode.children[0].byteLength;
+  const rightLeafBytes = splitRootNode.children[1].byteLength;
+  assert.ok(leftLeafBytes <= COW_CONSTANTS.TARGET_PAGE_BYTES && rightLeafBytes <= COW_CONSTANTS.TARGET_PAGE_BYTES);
+  assert.ok(Math.abs(leftLeafBytes - rightLeafBytes) <= 600, `Expected balanced leaf split, got ${leftLeafBytes} vs ${rightLeafBytes}`);
+
+  // 2. Index split balancing: 16 leaves under 1 index node, split 1 leaf -> 17 leaves -> [9, 8] not [16, 1]
+  const sixteenLeafEntries = [];
+  for (let i = 0; i < 16; i++) {
+    const base = i * 10;
+    for (let j = 0; j < 2; j++) {
+      const key = `idx_${(base + j).toString().padStart(4, '0')}`;
+      sixteenLeafEntries.push({ key, data: { id: key, pad: 'X'.repeat(1900) } });
+    }
+  }
+  const idxPages1 = [];
+  const idxRoot1 = buildTreeFromEntries('econ_hold', 1, sixteenLeafEntries, keyAlloc, idxPages1);
+  for (const p of idxPages1) storage.saveShard(p.key, p.raw);
+  assert.equal(idxRoot1.depth, 2);
+  assert.equal(JSON.parse(storage.loadShard(idxRoot1.pageKey)).children.length, 16);
+
+  const idxPages2 = [];
+  const mut2 = new Map([['idx_0005', { key: 'idx_0005', data: { id: 'idx_0005', pad: 'Y'.repeat(1900) } }]]);
+  const idxRoot2 = applyTreeMutations('econ_hold', 2, idxRoot1, mut2, storage, keyAlloc, idxPages2);
+  for (const p of idxPages2) storage.saveShard(p.key, p.raw);
+  assert.equal(idxRoot2.depth, 3);
+
+  const level3Node = JSON.parse(storage.loadShard(idxRoot2.pageKey));
+  assert.equal(level3Node.children.length, 2);
+  const leftChildNode = JSON.parse(storage.loadShard(level3Node.children[0].pageKey));
+  const rightChildNode = JSON.parse(storage.loadShard(level3Node.children[1].pageKey));
+  assert.equal(leftChildNode.children.length, 9);
+  assert.equal(rightChildNode.children.length, 8);
+});
+
+test('Bounded high-volume sequential and mixed insert/update/delete cases with byte limits and cold recovery', () => {
+  const storage = createMemoryStorage();
+  const keyAlloc = new MonotonicKeyAllocator(520000);
+
+  // 1. Sequential single-record inserts (1,500 ascending records) via incremental applyTreeMutations
+  let catDesc = null;
+  const expectedSequential = new Map();
+  let gen = 1;
+  for (let i = 0; i < 1500; i++) {
+    gen++;
+    const key = `seq_${i.toString().padStart(5, '0')}`;
+    const entry = { key, data: { id: key, seq: i, payload: 'S'.repeat(240) } };
+    expectedSequential.set(key, entry);
+    const outPages = [];
+    catDesc = applyTreeMutations('econ_hold', gen, catDesc, new Map([[key, entry]]), storage, keyAlloc, outPages);
+    for (const p of outPages) {
+      assert.ok(p.byteLength <= COW_CONSTANTS.MAX_PAGE_CEILING_BYTES, `Page ${p.key} exceeded 16KiB`);
+      assert.ok(p.byteLength <= COW_CONSTANTS.STRICT_PROPERTY_LIMIT_BYTES);
+      storage.saveShard(p.key, p.raw);
+    }
+    assert.ok(catDesc.depth >= 1 && catDesc.depth <= COW_CONSTANTS.MAX_TREE_DEPTH, `Depth ${catDesc.depth} exceeded ceiling at i=${i}`);
+  }
+  clearVerifiedPageCache(storage);
+  const scannedSeq = scanAllEntriesInTree(storage, catDesc);
+  assert.equal(scannedSeq.length, 1500);
+  for (const ent of scannedSeq) {
+    assert.deepEqual(ent.data, expectedSequential.get(ent.key).data);
+  }
+
+  // 2. Mixed insert/update/delete/segmented workload through StorageGateway with cold recovery
+  const gwStorage = createMemoryStorage();
+  const gw = new StorageGateway(gwStorage, { initialSeqHWM: 550000 });
+  gw.initFresh(1, { econ_acc: [{ accountId: 'acc_0001', coins: 1000, revision: 1 }] }, { reserveDiamonds: 100 });
+
+  const expectedHolds = new Map();
+  let g = 2;
+  for (let step = 0; step < 300; step++) {
+    gw.beginTransactionDraft(g, g + 1);
+    gw.stageIntentRecord('econ_op', `op_${step}`, { opId: `op_${step}`, status: 'INTENT' });
+    assert.equal(gw.commitIntent().outcome, PUBLICATION_OUTCOMES.COMMITTED);
+
+    // Mix ascending, descending, hashed keys, updates, deletes, and occasional >4KiB segmented hold
+    const ascKey = `mix_asc_${step.toString().padStart(4, '0')}`;
+    const descKey = `mix_desc_${(9999 - step).toString().padStart(4, '0')}`;
+    const hashedKey = `mix_h_${((step * 2654435761) >>> 0).toString(16).padStart(8, '0')}`;
+    const holdA = { holdId: ascKey, kind: 'SERVICE_STATE', coins: 0, status: 'HELD', note: 'A'.repeat(220) };
+    const holdD = { holdId: descKey, kind: 'SERVICE_STATE', coins: 0, status: 'HELD', note: 'D'.repeat(220) };
+    const holdH = step % 50 === 0
+      ? { holdId: hashedKey, kind: 'SERVICE_STATE', coins: 0, status: 'HELD', note: 'SEG_'.repeat(1200) }
+      : { holdId: hashedKey, kind: 'SERVICE_STATE', coins: 0, status: 'HELD', note: 'H'.repeat(220) };
+
+    gw.stageRecord('econ_hold', ascKey, holdA);
+    gw.stageRecord('econ_hold', descKey, holdD);
+    gw.stageRecord('econ_hold', hashedKey, holdH);
+    expectedHolds.set(ascKey, holdA);
+    expectedHolds.set(descKey, holdD);
+    expectedHolds.set(hashedKey, holdH);
+
+    if (step > 10 && step % 5 === 0) {
+      const updKey = `mix_asc_${(step - 10).toString().padStart(4, '0')}`;
+      const updHold = { holdId: updKey, kind: 'SERVICE_STATE', coins: 0, status: 'HELD', note: 'U'.repeat(260) };
+      gw.stageRecord('econ_hold', updKey, updHold);
+      expectedHolds.set(updKey, updHold);
+    }
+    if (step > 20 && step % 7 === 0) {
+      const delKey = `mix_desc_${(9999 - (step - 20)).toString().padStart(4, '0')}`;
+      gw.stageRecord('econ_hold', delKey, null);
+      expectedHolds.delete(delKey);
+    }
+    assert.equal(gw.commitFinal().outcome, PUBLICATION_OUTCOMES.COMMITTED);
+    g += 2;
+  }
+
+  clearVerifiedPageCache(gwStorage);
+  const coldGw = StorageGateway.recover(gwStorage);
+  assert.ok(coldGw);
+  assert.ok(coldGw.getActiveMasterRoot().categoryRoots.econ_hold.depth <= COW_CONSTANTS.MAX_TREE_DEPTH);
+  assert.equal(coldGw.cache.get('econ_hold').size, expectedHolds.size);
+  for (const [k, v] of expectedHolds.entries()) {
+    assert.deepEqual(coldGw.getRecord('econ_hold', k), v);
+  }
+  coldGw.assertConservation('MIXED_WORKLOAD_COLD');
+
+  // 3. Index node byte-limit enforcement with long keys (~1200 bytes each) and illegal >16KiB entry check
+  const longKeyStorage = createMemoryStorage();
+  const longEntries = [];
+  for (let i = 0; i < 20; i++) {
+    const key = `long_${i.toString().padStart(3, '0')}_${'K'.repeat(1200)}`;
+    longEntries.push({ key, data: { id: i, v: 'V'.repeat(2800) } });
+  }
+  const longPages = [];
+  const longRoot = buildTreeFromEntries('econ_hold', 1, longEntries, keyAlloc, longPages);
+  for (const p of longPages) {
+    assert.ok(p.byteLength <= COW_CONSTANTS.MAX_PAGE_CEILING_BYTES, `Index/leaf page ${p.key} exceeded 16KiB: ${p.byteLength}`);
+    longKeyStorage.saveShard(p.key, p.raw);
+  }
+  assert.ok(longRoot.depth <= COW_CONSTANTS.MAX_TREE_DEPTH);
+  assert.equal(scanAllEntriesInTree(longKeyStorage, longRoot).length, 20);
+
+  // Single unsegmented entry > 16KiB must still fail closed
+  const illegalEntries = [{ key: 'too_big', data: { blob: 'Z'.repeat(17000) } }];
+  assert.throws(
+    () => buildTreeFromEntries('econ_hold', 2, illegalEntries, keyAlloc, []),
+    /STORAGE_ERROR: Packed node for econ_hold exceeds 16KiB ceiling/
+  );
+});
+
+test('Affected-category rebuild from verified records on shape overflow preserves other categories, fails closed on corruption and genuine capacity overflow', () => {
+  // Helper to construct a valid skewed depth-4 tree with only ~61 leaves (full spine at index 0)
+  function buildSkewedDepth4Tree(storage, keyAlloc) {
+    const pages = [];
+    const expected = new Map();
+    let seq = 0;
+    const makeLeaf = (count = 1) => {
+      const entries = [];
+      for (let c = 0; c < count; c++) {
+        const key = `h_${(seq++).toString().padStart(6, '0')}`;
+        const entry = { key, data: { holdId: key, kind: 'SERVICE_STATE', coins: 0, status: 'HELD', pad: 'P'.repeat(200) } };
+        entries.push(entry);
+        expected.set(key, entry);
+      }
+      const packed = packNode('econ_hold', 1, { type: 'cow_leaf', category: 'econ_hold', depth: 1, entries }, keyAlloc);
+      pages.push(packed);
+      return { keyRangeEnd: packed.keyRangeEnd, pageKey: packed.pageKey, checksum: packed.checksum, byteLength: packed.byteLength, count: packed.count };
+    };
+    const packIdx = (depth, children) => {
+      const packed = packNode('econ_hold', 1, { type: 'cow_index', category: 'econ_hold', depth, children }, keyAlloc);
+      pages.push(packed);
+      return { keyRangeEnd: packed.keyRangeEnd, pageKey: packed.pageKey, checksum: packed.checksum, byteLength: packed.byteLength, count: packed.count };
+    };
+
+    // Full depth-2 node (16 leaves, first leaf ~4000 bytes so inserting into it splits!)
+    const fullD2Children = [makeLeaf(15)];
+    for (let i = 1; i < 16; i++) fullD2Children.push(makeLeaf(1));
+    const fullD2 = packIdx(2, fullD2Children);
+
+    // Full depth-3 node (16 depth-2 children: fullD2 + 15 single-leaf depth-2 nodes)
+    const fullD3Children = [fullD2];
+    for (let i = 1; i < 16; i++) fullD3Children.push(packIdx(2, [makeLeaf(1)]));
+    const fullD3 = packIdx(3, fullD3Children);
+
+    // Full depth-4 root (16 depth-3 children: fullD3 + 15 single-leaf depth-3 nodes)
+    const rootChildren = [fullD3];
+    for (let i = 1; i < 16; i++) rootChildren.push(packIdx(3, [packIdx(2, [makeLeaf(1)])]));
+    const rootPacked = packNode('econ_hold', 1, { type: 'cow_index', category: 'econ_hold', depth: 4, children: rootChildren }, keyAlloc);
+    pages.push(rootPacked);
+
+    for (const p of pages) storage.saveShard(p.pageKey, p.raw);
+    const rootDesc = { pageKey: rootPacked.pageKey, checksum: rootPacked.checksum, byteLength: rootPacked.byteLength, count: rootPacked.count, depth: 4 };
+    return { rootDesc, expected, pages };
+  }
+
+  // 1. StorageGateway: shape overflow in econ_hold rebuilds ONLY econ_hold, leaving econ_acc & segmented econ_ret untouched
+  {
+    const storage = createMemoryStorage();
+    const gw = new StorageGateway(storage, { initialSeqHWM: 600000 });
+    const items = Array.from({ length: 162 }, (_, i) => ({ slotIndex: i, typeId: 'minecraft:diamond', count: 1 }));
+    const manifest = { manifestId: 'ret_skew_001', itemCount: 162, items, status: 'OPEN' };
+    gw.initFresh(1, {
+      econ_acc: [{ accountId: 'acc_0001', coins: 1000, revision: 1 }],
+      econ_ret: [manifest],
+    }, { reserveDiamonds: 100 });
+
+    const { rootDesc: skewedHoldDesc, expected: holdExpected } = buildSkewedDepth4Tree(storage, gw.getKeyAllocator());
+    // Install skewed depth-4 econ_hold root cleanly into generation 2 master root
+    const prevRoot = gw.getActiveMasterRoot();
+    const seededRoot = {
+      ...prevRoot,
+      generation: 2,
+      seqHWM: gw.getKeyAllocator().getSeqHWM(),
+      categoryRoots: { ...prevRoot.categoryRoots, econ_hold: skewedHoldDesc },
+    };
+    const encoded = createEncodedRoot(seededRoot, gw.getKeyAllocator(), 2);
+    const pub = publishCandidateRoot(storage, encoded.candidate, encoded.rootKey, [], gw.getActiveMeta(), gw.getFence(), {
+      rootRaw: encoded.rootRaw,
+      rootBytes: encoded.rootBytes,
+      rootChecksum: encoded.rootChecksum,
+    });
+    assert.equal(pub.outcome, PUBLICATION_OUTCOMES.COMMITTED);
+    gw.initFromRoot(encoded.candidate, pub.meta, prevRoot);
+
+    const accDescBefore = gw.getActiveMasterRoot().categoryRoots.econ_acc;
+    const retDescBefore = gw.getActiveMasterRoot().categoryRoots.econ_ret;
+
+    // Insert into full leaf[0] of skewed branch -> incremental path-copy hits depth 5 -> rebuilds ONLY econ_hold
+    const triggerHold = { holdId: 'h_000000_trigger', kind: 'SERVICE_STATE', coins: 0, status: 'HELD', pad: 'T'.repeat(200) };
+    gw.beginTransactionDraft(3, 4);
+    gw.stageIntentRecord('econ_op', 'op_rebuild_1', { opId: 'op_rebuild_1', status: 'INTENT' });
+    assert.equal(gw.commitIntent().outcome, PUBLICATION_OUTCOMES.COMMITTED);
+    gw.stageRecord('econ_hold', 'h_000000_trigger', triggerHold);
+    const finalRes = gw.commitFinal();
+    assert.equal(finalRes.outcome, PUBLICATION_OUTCOMES.COMMITTED);
+
+    const afterRoot = gw.getActiveMasterRoot();
+    assert.ok(afterRoot.categoryRoots.econ_hold.depth <= COW_CONSTANTS.MAX_TREE_DEPTH);
+    assert.equal(afterRoot.categoryRoots.econ_hold.count, holdExpected.size + 1);
+    // Untouched categories preserve exact pageKey and checksum
+    assert.equal(afterRoot.categoryRoots.econ_acc.pageKey, accDescBefore.pageKey);
+    assert.equal(afterRoot.categoryRoots.econ_acc.checksum, accDescBefore.checksum);
+    assert.equal(afterRoot.categoryRoots.econ_ret.pageKey, retDescBefore.pageKey);
+    assert.equal(afterRoot.categoryRoots.econ_ret.checksum, retDescBefore.checksum);
+
+    // Cold recovery verifies all records and segmented manifest
+    clearVerifiedPageCache(storage);
+    const cold = StorageGateway.recover(storage);
+    assert.ok(cold);
+    assert.equal(cold.getAccount('acc_0001').coins, 1000);
+    assert.equal(cold.getRecord('econ_ret', 'ret_skew_001').items.length, 162);
+    assert.deepEqual(cold.getRecord('econ_hold', 'h_000000_trigger'), triggerHold);
+    for (const [k, ent] of holdExpected.entries()) {
+      assert.deepEqual(cold.getRecord('econ_hold', k), ent.data);
+    }
+
+    // Exercise interrupted publication during rebuild (child write drop -> PROVEN_NOT_PUBLISHED, last good root intact)
+    const { rootDesc: skewed2 } = buildSkewedDepth4Tree(storage, cold.getKeyAllocator());
+    const root5 = cold.getActiveMasterRoot();
+    const seeded2 = { ...root5, generation: 5, seqHWM: cold.getKeyAllocator().getSeqHWM(), categoryRoots: { ...root5.categoryRoots, econ_hold: skewed2 } };
+    const enc2 = createEncodedRoot(seeded2, cold.getKeyAllocator(), 5);
+    const pub2 = publishCandidateRoot(storage, enc2.candidate, enc2.rootKey, [], cold.getActiveMeta(), cold.getFence(), {
+      rootRaw: enc2.rootRaw, rootBytes: enc2.rootBytes, rootChecksum: enc2.rootChecksum,
+    });
+    assert.equal(pub2.outcome, PUBLICATION_OUTCOMES.COMMITTED);
+    cold.initFromRoot(enc2.candidate, pub2.meta, root5);
+    const lastGoodMetaRaw = storage.loadShard('econ_meta');
+
+    const origSave = storage.saveShard.bind(storage);
+    const origLoad = storage.loadShard.bind(storage);
+    storage.saveShard = (k, v) => {
+      if (k.startsWith('econ_p_7_')) throw new Error('REBUILD_CHILD_DROP');
+      origSave(k, v);
+    };
+    cold.beginTransactionDraft(6, 7);
+    cold.stageIntentRecord('econ_op', 'op_rb_drop', { opId: 'op_rb_drop', status: 'INTENT' });
+    assert.equal(cold.commitIntent().outcome, PUBLICATION_OUTCOMES.COMMITTED);
+    const intentMetaRaw = storage.loadShard('econ_meta');
+    cold.stageRecord('econ_hold', 'h_000000_drop', { holdId: 'h_000000_drop', kind: 'SERVICE_STATE', coins: 0, status: 'HELD' });
+    const droppedFinal = cold.commitFinal();
+    assert.equal(droppedFinal.outcome, PUBLICATION_OUTCOMES.PROVEN_NOT_PUBLISHED);
+    assert.equal(storage.loadShard('econ_meta'), intentMetaRaw);
+    assert.notEqual(intentMetaRaw, lastGoodMetaRaw);
+    storage.saveShard = origSave;
+
+    clearVerifiedPageCache(storage);
+    const recoveredAfterDrop = StorageGateway.recover(storage);
+    assert.equal(recoveredAfterDrop.getRecord('econ_hold', 'h_000000_drop'), null);
+    assert.ok(recoveredAfterDrop.getRecord('econ_hold', 'h_000000'));
+
+    // Exercise ambiguous readback after econ_meta landed during rebuild -> fences & cold restart recovers rebuilt tree
+    const { rootDesc: skewed3 } = buildSkewedDepth4Tree(storage, recoveredAfterDrop.getKeyAllocator());
+    const root8 = recoveredAfterDrop.getActiveMasterRoot();
+    const seeded3 = { ...root8, generation: 8, seqHWM: recoveredAfterDrop.getKeyAllocator().getSeqHWM(), categoryRoots: { ...root8.categoryRoots, econ_hold: skewed3 } };
+    const enc3 = createEncodedRoot(seeded3, recoveredAfterDrop.getKeyAllocator(), 8);
+    const pub3 = publishCandidateRoot(storage, enc3.candidate, enc3.rootKey, [], recoveredAfterDrop.getActiveMeta(), recoveredAfterDrop.getFence(), {
+      rootRaw: enc3.rootRaw, rootBytes: enc3.rootBytes, rootChecksum: enc3.rootChecksum,
+    });
+    assert.equal(pub3.outcome, PUBLICATION_OUTCOMES.COMMITTED);
+    recoveredAfterDrop.initFromRoot(enc3.candidate, pub3.meta, root8);
+
+    recoveredAfterDrop.beginTransactionDraft(9, 10);
+    recoveredAfterDrop.stageIntentRecord('econ_op', 'op_rb_ambig', { opId: 'op_rb_ambig', status: 'INTENT' });
+    assert.equal(recoveredAfterDrop.commitIntent().outcome, PUBLICATION_OUTCOMES.COMMITTED);
+    const ambigHold = { holdId: 'h_000000_ambig', kind: 'SERVICE_STATE', coins: 0, status: 'HELD', pad: 'M'.repeat(200) };
+    recoveredAfterDrop.stageRecord('econ_hold', 'h_000000_ambig', ambigHold);
+
+    storage.saveShard = (k, v) => {
+      origSave(k, v);
+      if (k === 'econ_meta' && JSON.parse(v).generation === 10) {
+        storage.loadShard = (lk) => {
+          if (lk === 'econ_meta') throw new Error('REBUILD_META_READBACK_TIMEOUT');
+          return origLoad(lk);
+        };
+      }
+    };
+    assert.throws(() => recoveredAfterDrop.commitFinal(), AmbiguousPublicationError);
+    assert.equal(recoveredAfterDrop.getFence().isFenced(), true);
+
+    storage.saveShard = origSave;
+    storage.loadShard = origLoad;
+    clearVerifiedPageCache(storage);
+    const coldAfterAmbig = StorageGateway.recover(storage);
+    assert.ok(coldAfterAmbig);
+    assert.ok(coldAfterAmbig.getActiveMasterRoot().categoryRoots.econ_hold.depth <= COW_CONSTANTS.MAX_TREE_DEPTH);
+    assert.deepEqual(coldAfterAmbig.getRecord('econ_hold', 'h_000000_ambig'), ambigHold);
+  }
+
+  // 2. Storage corruption in untouched sibling during shape-overflow rebuild MUST fail closed
+  {
+    const storage = createMemoryStorage();
+    const keyAlloc = new MonotonicKeyAllocator(700000);
+    const { rootDesc, pages } = buildSkewedDepth4Tree(storage, keyAlloc);
+    // Corrupt the last leaf (untouched sibling branch)
+    const lastLeaf = pages.find((p) => p.node.type === 'cow_leaf' && p.keyRangeEnd !== pages[0].keyRangeEnd);
+    storage.saveShard(lastLeaf.pageKey, '{corrupt_sibling_page');
+    clearVerifiedPageCache(storage);
+
+    assert.throws(
+      () => applyTreeMutations('econ_hold', 2, rootDesc, new Map([['h_000000_x', { key: 'h_000000_x', data: { id: 'x', pad: 'X'.repeat(200) } }]]), storage, keyAlloc, []),
+      /STORAGE_ERROR: Checksum mismatch|STORAGE_ERROR: Corrupted JSON/
+    );
+  }
+
+  // 3. Genuine capacity overflow (> 4096 leaves even after balanced rebuild) must fail closed
+  {
+    const storage = createMemoryStorage();
+    const keyAlloc = new MonotonicKeyAllocator(750000);
+    const maxEntries = [];
+    // 4096 entries of ~2200 bytes -> 1 entry per leaf -> 4096 leaves (exact depth 4 capacity)
+    for (let i = 0; i < 4096; i++) {
+      maxEntries.push({ key: `cap_${i.toString().padStart(5, '0')}`, data: { id: i, pad: 'C'.repeat(2200) } });
+    }
+    const initPages = [];
+    const fullDepth4Root = buildTreeFromEntries('econ_hold', 1, maxEntries, keyAlloc, initPages);
+    assert.equal(fullDepth4Root.depth, 4);
+    for (const p of initPages) storage.saveShard(p.key, p.raw);
+
+    // Inserting 4097th 2200-byte entry cannot fit in depth <= 4 even after rebuild -> must fail closed
+    assert.throws(
+      () => applyTreeMutations(
+        'econ_hold',
+        2,
+        fullDepth4Root,
+        new Map([['cap_04096', { key: 'cap_04096', data: { id: 4096, pad: 'C'.repeat(2200) } }]]),
+        storage,
+        keyAlloc,
+        []
+      ),
+      /STORAGE_ERROR: Tree depth exceeded ceiling/
+    );
+  }
+});

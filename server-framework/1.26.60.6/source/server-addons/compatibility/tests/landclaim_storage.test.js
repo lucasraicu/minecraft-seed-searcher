@@ -412,3 +412,17 @@ test('getClaimAt correctly resolves dimension matches and objects', () => {
     const belowY = db.getClaimAt({ x: 120, y: 15, z: 120 }, 'minecraft:the_nether');
     assert.equal(belowY, undefined);
 });
+
+test('the Land Claim menu opens with a frozen Bedrock item-use after-event',()=>{
+ const source=fs.readFileSync(new URL('../vendor/landclaim/scripts/main.js',import.meta.url),'utf8');
+ const start=source.indexOf('world.afterEvents.itemUse.subscribe(');
+ const end=source.indexOf('system.afterEvents.scriptEventReceive',start);
+ assert.ok(start>=0&&end>start);
+ let use;const menus=[];
+ vm.runInNewContext('"use strict";'+source.slice(start,end),{
+  world:{afterEvents:{itemUse:{subscribe:handler=>{use=handler;}}}},
+  system:{run:fn=>fn()},MENU_ITEMS:new Set(['claim-tool']),showMainMenu:p=>menus.push(p)
+ });
+ const player={id:'owner'};use(Object.freeze({itemStack:{typeId:'claim-tool'},source:player}));
+ assert.deepEqual(menus,[player]);
+});

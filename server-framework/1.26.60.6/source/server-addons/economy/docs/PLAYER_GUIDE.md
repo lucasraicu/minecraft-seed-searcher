@@ -10,8 +10,8 @@
   - **Deposit Diamonds**: Converts vanilla un-renamed `minecraft:diamond` items into coins (1 diamond -> 10 coins; minimum 1 diamond).
   - **Withdraw Diamonds**: Redeems coins for diamonds in multiples of 10. Balance remainder stays in account. Refuses transaction if inventory is full (no dropped items).
   - **Collect Sales Earnings**: Move pending sales into your available balance at the bank. Total wealth and rank stay the same.
-  - **Issue Bank Card**: Dispenses custom `economy:bank_card` (bounded cooldown).
-- **Bank Card (`economy:bank_card`)**:
+  - **Issue Server Card**: Dispenses custom `economy:bank_card` (bounded cooldown).
+- **Server Card (`economy:bank_card`)**:
   - Use the card to view available coins, pending sales, total wealth and active market listings read-only.
   - Select **Wealth Rankings** to compare total wealth with other players and see your rank.
   - Functional anywhere within the 2048x2048 Overworld region.
@@ -21,7 +21,7 @@
   - Craft it with a book in the center and four amethyst shards above, below, left, and right at a crafting table.
   - Mobile players get a use button while holding it.
 - **Portable item protection**:
-  - The bank card, advancements book, and grave card/key cannot be dropped. You can rearrange them within your inventory.
+  - The server card, advancements book, and grave card/key cannot be dropped. You can rearrange them within your inventory.
   - These three access items stay with you on death instead of moving into a grave. They are excluded from the stall listing picker.
 - **Coins display**:
   - Available coins and pending earnings appear separately above the hotbar and refresh every two seconds.

@@ -1,0 +1,14 @@
+{
+  "phase": "map_surveyor_full_wall",
+  "status": "INTERRUPTED",
+  "chargedSeconds": 1397.21,
+  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-map_surveyor-abc2b0a76d",
+  "errors": [
+    "Stopped after six minutes without tile progress; server kept ticking"
+  ],
+  "pairedBackupPath": "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-map-surveyor-ea28a2a002",
+  "pairedBackupManifestSha256": "3264914ff38ba1471fe814c73f3fc876387edf9e8984a2fa46853c6fc71d6ffa",
+  "completeMaps": 36,
+  "receipt": null,
+  "clientTested": false
+}

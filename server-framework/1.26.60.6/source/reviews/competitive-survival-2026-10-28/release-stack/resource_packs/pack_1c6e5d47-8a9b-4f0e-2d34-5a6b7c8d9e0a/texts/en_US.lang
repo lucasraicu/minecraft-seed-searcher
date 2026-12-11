@@ -1,6 +1,6 @@
 pack.name=Central Bank & Player Economy
 pack.description=Official server central bank, player shop stalls, offline transactions, and ledger system.
-item.economy:bank_card.name=Bank Card
+item.economy:bank_card.name=Server Card
 item.economy:bounty_compass.name=Bounty Hunting Compass
 entity.economy:teller.name=Bank Teller
 entity.economy:display.name=Economy Hologram Display
@@ -19,3 +19,11 @@ item.economy:lottery_terminal.name=Gazebo Lottery Terminal
 
 item.economy:admin_tool.name=Admin Tool
 action.interact.economy.gazebo=Tickets & Bids
+entity.economy:lottery_host.name=Lottery Host
+action.interact.economy.bounties=Bounty Board
+entity.economy:bounty_host.name=Bounties
+entity.economy:display_extractor.name=Shelf Item Collector
+entity.economy:arena_attendant.name=Colosseum Attendant
+action.interact.economy.colosseum=Open Colosseum
+item.economy:hunting_cache.name=Hunting Cache
+item.economy:rules_guide.name=Rules Guide

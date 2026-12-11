@@ -516,3 +516,119 @@ test("openGloryEloLeaderboardMenu renders paginated UI and releases session", as
     SessionManager.release(player as any);
   }
 });
+
+test("computeGloryEloLeaderboard excludes zero-match records and computes W/L/D with draws", () => {
+  const records: PlayerGloryEloRecord[] = [
+    { accountId: "p_zero", displayName: "NeverPlayed", gloryElo: 1000, matchesPlayed: 0, wins: 0, losses: 0, draws: 0 },
+    { accountId: "p_implicit_zero", displayName: "AlsoZero", gloryElo: 1200 },
+    { accountId: "p_drawn", displayName: "DrawMaster", gloryElo: 1080, wins: 3, losses: 1, draws: 2 },
+    { accountId: "p_tied_a", displayName: "TiedA", gloryElo: 1080, matchesPlayed: 6, wins: 3, losses: 1 },
+  ];
+
+  const board = computeGloryEloLeaderboard(records);
+  assert.equal(board.length, 2);
+  assert.equal(board.some((e) => e.accountId === "p_zero" || e.accountId === "p_implicit_zero"), false);
+  assert.equal(board[0].rankDisplay, "👑 T-#1");
+  assert.equal(board[0].draws, 2);
+  assert.equal(board[0].matchesPlayed, 6);
+  assert.equal(board[1].rankDisplay, "👑 T-#1");
+  assert.equal(board[1].draws, 2);
+});
+
+test("openGloryEloLeaderboardMenu emphasizes viewer, shows W/L/D, opens public Glory stats card + Back, and ignores legacy wealth profile callback", async () => {
+  const player = new MockPlayer("viewer-id", "Bob", false);
+  const originalShow = ActionFormData.prototype.show;
+
+  const screens: { title: string; body: string; buttons: string[] }[] = [];
+  let legacyProfileCalls = 0;
+  let step = 0;
+
+  ActionFormData.prototype.show = async function () {
+    step++;
+    const buttons = ((this as any).buttons || []).map((b: any) => b.text);
+    screens.push({
+      title: (this as any).titleText || "",
+      body: (this as any).bodyText || "",
+      buttons,
+    });
+    // Step 1: tap first entry (Alice, not viewer)
+    // Step 2: public Glory stats card -> click Back (selection 0)
+    // Step 3: standings again -> click Close (last button)
+    if (step === 1) return { canceled: false, selection: 0 } as any;
+    if (step === 2) return { canceled: false, selection: 0 } as any;
+    return { canceled: false, selection: buttons.length - 1 } as any;
+  };
+
+  const records: PlayerGloryEloRecord[] = [
+    { accountId: "acc_zero", displayName: "IdleAccount", gloryElo: 1000, matchesPlayed: 0, wins: 0, losses: 0, draws: 0 },
+    { accountId: "acc_alice", displayName: "Alice", gloryElo: 1240, matchesPlayed: 10, wins: 7, losses: 2, draws: 1 },
+    { accountId: "acc_bob", displayName: "Bob", gloryElo: 1050, matchesPlayed: 5, wins: 2, losses: 2, draws: 1 },
+  ];
+
+  try {
+    await openGloryEloLeaderboardMenu(
+      player as any,
+      records,
+      0,
+      async () => {
+        legacyProfileCalls++;
+      },
+      { viewerAccountId: "acc_bob" }
+    );
+
+    assert.equal(legacyProfileCalls, 0);
+    assert.equal(screens.length, 3);
+
+    // List excludes IdleAccount, preserves rank order (Alice #1, Bob #2), emphasizes Bob, shows W/L/D
+    assert.equal(screens[0].buttons.some((b) => b.includes("IdleAccount")), false);
+    assert.ok(screens[0].buttons[0].includes("👑 #1 Alice"));
+    assert.ok(screens[0].buttons[0].includes("7W-2L-1D"));
+    assert.ok(screens[0].buttons[1].includes("► #2 Bob (You)"));
+    assert.ok(screens[0].buttons[1].includes("2W-2L-1D"));
+    assert.ok(screens[0].body.includes("Your Standing: §f#2 §7· §61050 Elo §7· §a2W-2L-1D"));
+
+    // Stats card shows public Glory stats only and Back button
+    assert.equal(screens[1].title, "Glory Standings · Alice");
+    assert.ok(screens[1].body.includes("1240 Glory Elo"));
+    assert.ok(screens[1].body.includes("7W-2L-1D"));
+    assert.ok(screens[1].body.includes("Matches played"));
+    assert.ok(screens[1].body.includes("Win rate"));
+    assert.ok(screens[1].body.includes("70.0%"));
+    assert.ok(screens[1].body.includes("wealth are excluded"));
+    assert.deepEqual(screens[1].buttons, ["Back"]);
+
+    // Returned to standings without losing session or resetting state
+    assert.equal(screens[2].title, "Glory Elo Standings");
+    assert.equal(SessionManager.isBusy(player as any), false);
+  } finally {
+    ActionFormData.prototype.show = originalShow;
+    SessionManager.release(player as any);
+  }
+});
+
+test("openGloryEloLeaderboardMenu handles zero-match-only list honestly and preserves replacement session if superseded", async () => {
+  const player = new MockPlayer("elo-empty", "EmptyTester", false);
+  const originalShow = ActionFormData.prototype.show;
+
+  let bodyCaptured = "";
+  ActionFormData.prototype.show = async function () {
+    bodyCaptured = (this as any).bodyText || "";
+    SessionManager.release(player as any);
+    SessionManager.acquire(player as any, "replacement");
+    return { canceled: false, selection: 0 } as any;
+  };
+
+  try {
+    await openGloryEloLeaderboardMenu(
+      player as any,
+      [{ accountId: "acc_0", displayName: "Idle", gloryElo: 1000, matchesPlayed: 0 }],
+      { viewerAccountId: "acc_0" }
+    );
+    assert.ok(bodyCaptured.includes("No ranked Colosseum matches have been completed yet"));
+    assert.ok(bodyCaptured.includes("Unranked (0 ranked arena matches)"));
+    assert.equal(SessionManager.isBusy(player as any), true);
+  } finally {
+    ActionFormData.prototype.show = originalShow;
+    SessionManager.release(player as any);
+  }
+});

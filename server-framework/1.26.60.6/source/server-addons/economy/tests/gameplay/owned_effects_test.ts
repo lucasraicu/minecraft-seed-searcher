@@ -51,3 +51,13 @@ test('absorption refresh removes the old shield before adding the fixed replacem
  const f=fixture();f.controller.apply('absorption',600,0,true);f.advance(10);f.controller.apply('absorption',600,0,true);
  assert.deepEqual(f.writes,['add:absorption','remove:absorption','add:absorption']);assert.deepEqual(f.player.getEffect('absorption'),{amplifier:0,duration:600});
 });
+
+test('old boot with an overwritten baseline recovers only after native expiry',()=>{
+ const f=fixture();f.player.addEffect('speed',400,{amplifier:0});f.controller.apply('speed',80,1);
+ const cold=new OwnedCombatEffects(f.player,'boot2',f.clock);
+ f.player.addEffect('speed',90,{amplifier:2});
+ const writes=f.writes.length;cold.maintain();
+ assert.throws(()=>cold.suppress('speed'),/recovery/);
+ f.advance(91);cold.maintain();assert.equal(f.props.size,0);assert.equal(f.writes.length,writes);
+ cold.apply('speed',60,1);assert.equal(f.player.getEffect('speed')!.amplifier,1);
+});

@@ -48,7 +48,7 @@ function fixture(launch=true){
     if(!event.cancel)(world.afterEvents as any).entityHurt.emit(event);return event;
   };
   const die=(victim=b,killer?:MockPlayer)=>{(world.afterEvents as any).entityDie.emit({deadEntity:victim,damageSource:killer?{cause:'entityAttack',damagingEntity:killer}:{cause:'fall'}});};
-  return {players,a,b,platform,engine,state,hit,die};
+  return {players,a,b,platform,engine,state,storage,inventory,escrow,hit,die};
 }
 test('native-shaped ordinary melee/projectiles are legal in every supported dimension and accepted bounty enrollment stays separate',()=>{
   const f=fixture();assert.equal(f.state.combat.newTermsVersion,2);
@@ -91,21 +91,39 @@ test('a third attacker cannot erase a recent combat obligation by replacing the 
 });
 
 
-function launchReady(){
+function launchReady(funded=true){
  const f=fixture(false);f.platform.bank.maintenance=true;
  for(const key of ['isNativeCompetitivePolicyQualified','isNativePracticeQualified','isNativeHuntingCacheQualified','isNativeStaffReserveQualified','isNativeShelfDisplayQualified','isNativeCatalogQualified'])(f.platform as any)[key]=()=>true;
  f.state.staffReserve.config=()=>({version:1,sourceId:'verified:staff',dimension:'minecraft:overworld',x:0,y:80,z:0,revision:1,configuredBy:'admin',configuredAt:now});
+ if(funded){f.inventory.getOrCreateInventory('admin').diamonds=1280;assert.equal(f.engine.depositRoyalDiamonds('admin',1280,1).ok,true);}
  return f;
 }
 test('explicit qualified activation switches the existing runtime policy owner immediately and preserves funded legacy promises',()=>{
  const f=launchReady();assert.equal(f.state.combat.newTermsVersion,1);f.state.combat.postBounty('poster','b',20,1,now);const promised=JSON.stringify(f.engine.getLedger().publicHolds.get('combat:bounty:b'));
- const launched=activateCompetitiveGameplay(f.platform,'admin',now,()=>{});assert.equal(f.state.combat.newTermsVersion,2);assert.equal(JSON.stringify(f.engine.getLedger().publicHolds.get('combat:bounty:b')),promised);assert.ok(launched.firstWeekStartAt>now);assert.equal(f.engine.getDiagnostics().invariantHolds,true);
+ const launched=activateCompetitiveGameplay(f.platform,'admin',now,()=>{});assert.equal(f.state.combat.newTermsVersion,3);assert.equal(JSON.stringify(f.engine.getLedger().publicHolds.get('combat:bounty:b')),promised);assert.ok(launched.firstWeekStartAt>now);assert.equal(f.engine.getDiagnostics().invariantHolds,true);
  const generation=f.engine.getLedger().generation;const again=activateCompetitiveGameplay(f.platform,'admin',now,()=>{});assert.deepEqual(again,launched);assert.equal(f.engine.getLedger().generation,generation,'Repeated activation issues no award or new launch');
  f.platform.bank.maintenance=false;assert.equal(f.hit().cancel,false,'Callbacks now resolve the competitive policy owner');
 });
+test('existing competition upgrades v3 funding explicitly and preserves the original launch across cold load',()=>{
+ const f=launchReady();
+ const existing=f.state.weekly.activate('admin',now-9*86_400_000,()=>{});
+ const launchBytes=JSON.stringify(f.engine.getLedger().publicHolds.get('competition:launch'));
+ assert.deepEqual(activateCompetitiveGameplay(f.platform,'admin',now,()=>{}),existing);
+ assert.equal(f.state.combat.newTermsVersion,3);
+ assert.equal(JSON.stringify(f.engine.getLedger().publicHolds.get('competition:launch')),launchBytes);
+ assert.equal(f.engine.getLedger().publicHolds.get('royal:free')?.coins,12800);
+ const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});
+ assert.equal(cold.initialize().ok,true);
+ cold.getBankCommission=f.engine.getBankCommission;
+ resetFinancialGameplayForTesting();
+ f.platform.engine=cold as any;
+ installFinancialGameplay(f.platform);
+ assert.equal(financialServices()?.combat.newTermsVersion,3);
+ assert.equal(JSON.stringify(cold.getLedger().publicHolds.get('competition:launch')),launchBytes);
+});
 test('missing native feature proof, missing reserve, lost authorization or an open bank cannot publish competition activation',()=>{
- for(const failure of ['proof','reserve','permission','maintenance']){
-  resetFinancialGameplayForTesting();const f=launchReady();if(failure==='proof')(f.platform as any).isNativeCatalogQualified=()=>false;else if(failure==='reserve')f.state.staffReserve.config=()=>undefined;else if(failure==='maintenance')f.platform.bank.maintenance=false;
+ for(const failure of ['proof','reserve','permission','maintenance','underfunded']){
+  resetFinancialGameplayForTesting();const f=launchReady(failure!=='underfunded');if(failure==='proof')(f.platform as any).isNativeCatalogQualified=()=>false;else if(failure==='reserve')f.state.staffReserve.config=()=>undefined;else if(failure==='maintenance')f.platform.bank.maintenance=false;
   assert.throws(()=>activateCompetitiveGameplay(f.platform,'admin',now,()=>{if(failure==='permission')throw Error('Operator revoked');}));assert.equal(f.state.weekly.launch(),undefined);assert.equal(f.state.combat.newTermsVersion,1);
  }
 });
@@ -116,4 +134,22 @@ test('competition activation form requires the same operator session after confi
   MessageFormData.prototype.show=async function(){body=this.bodyText!;SessionManager.release(player as any);SessionManager.acquire(player as any,'replacement');return {selection:0};};
   await openCompetitionSetup(player as any,f.platform);assert.match(body,/2026-11-08/);assert.match(body,/Existing funded bounties/);assert.equal(f.state.weekly.launch(),undefined);assert.equal(f.state.combat.newTermsVersion,1);
  }finally{MessageFormData.prototype.show=show;SessionManager.release(player as any);}
+});
+test('a death cleans matching bounty compasses once per online player and leaves every other item (patch 16)',()=>{
+  const f=fixture();
+  for(const player of f.players)(world.afterEvents as any).playerSpawn.emit({player,initialSpawn:true});
+  const scans=new Map<string,number>(),bags=new Map<string,any[]>();
+  const compass=(target:string)=>({typeId:'economy:bounty_compass',getDynamicProperty:(key:string)=>key==='economy:target'?target:undefined});
+  for(const player of f.players){
+    const id=player.name.toLowerCase(),card={typeId:'economy:bank_card',getDynamicProperty:(key:string)=>key===BANK_CARD_OWNER_PROPERTY?id:undefined};
+    const bag=[card,player===f.a?compass('b'):player===f.players[2]?compass('a'):{typeId:'minecraft:compass'}];bags.set(id,bag);
+    (player as any).selectedSlotIndex=0;
+    player.getComponent=(key:string)=>key==='minecraft:inventory'?{container:{size:bag.length,
+      getItem:(slot:number)=>{if(slot===1)scans.set(id,(scans.get(id)??0)+1);return bag[slot];},setItem:(slot:number,item:any)=>{bag[slot]=item;}}} as any:undefined;
+  }
+  f.die(f.b);
+  assert.equal(bags.get('a')![1],undefined,'the compass tracking the dead player is removed');
+  assert.equal(bags.get('poster')![1]?.typeId,'economy:bounty_compass','a compass for another target is kept');
+  assert.equal(bags.get('admin')![1]?.typeId,'minecraft:compass','a regular compass is kept');
+  for(const id of ['a','poster','admin'])assert.equal(scans.get(id),1,`${id} is scanned once, not once per roster`);
 });

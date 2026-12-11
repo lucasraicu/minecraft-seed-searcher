@@ -509,6 +509,7 @@ export class LegacyStorageManager {
       lastRoyalDepositSequence:rec.lastRoyalDepositSequence,
       pendingCoins: pendingCoins!,
       lifetimeSalesCoins: lifetimeSalesCoins!,
+      ...(rec.hasSoldRestockedStock === true ? {hasSoldRestockedStock:true as const} : {}),
       salesTrackedSince: salesTrackedSince!,
       displayName: typeof rec.displayName === 'string' ? rec.displayName : rec.accountId,
       coins: rec.coins,
@@ -600,7 +601,10 @@ export class LegacyStorageManager {
         if(rec.catalog.components.reduce((sum,c)=>sum+c.quantity,0)!==rec.count||rec.status==='ACTIVE'&&(!rec.catalog.stock.length||rec.escrowSlotKey!==rec.catalog.stock[0].escrowSlotKeys[0]))throw Error('Catalog quantities or primary custody address changed');
       }catch(error){throw new EconomyError('CORRUPTED_DATA',`Invalid catalog for lot ${rec.lotId}: ${String(error)}`);}
     }
+    if (rec.deliveredRestockSales !== undefined && (!Number.isSafeInteger(rec.deliveredRestockSales) || rec.deliveredRestockSales < 0))
+      throw new EconomyError('CORRUPTED_DATA', 'Invalid delivered restock sale count');
     return {
+      ...(rec.deliveredRestockSales !== undefined ? {deliveredRestockSales:rec.deliveredRestockSales} : {}),
       ...(rec.catalog!==undefined?{catalog:JSON.parse(JSON.stringify(rec.catalog))}:{}),
       lotId: rec.lotId,
       stallId: rec.stallId,

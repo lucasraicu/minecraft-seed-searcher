@@ -36,6 +36,7 @@ export const DEFAULT_ECONOMY_CONFIG: EconomyConfig = {
 };
 
 export interface AccountRecord {
+  hasSoldRestockedStock?:true;
   readonly accountId: string;
   displayName: string;
   coins: number;
@@ -101,6 +102,8 @@ export interface ItemPreview {
 export type LotStatus = 'ACTIVE' | 'SOLD' | 'DELISTED' | 'FORECLOSED';
 
 export interface LotRecord {
+  /** Set at the first delivered sale. Counts completed purchases containing restocked stock. */
+  deliveredRestockSales?:number;
   /** Optional bounded schema; absent records retain their original single-slot custody. */
   catalog?:ListingCatalog;
   readonly lotId: string;

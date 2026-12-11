@@ -56,7 +56,7 @@ export class PlayerServices {
  enable(accountId:string,service:'MARKET'|'REQUESTS',sequence:number,now:number,market?:{stallId:string;displayName:string;location:StallLocation}):PlayerServiceBinding{
   const registry=this.registry();if(!registry)throw Error('An operator must register upstairs storage before services can be enabled');
   return this.gateway.transact({issuer:`services:${accountId}`,sequence,body:{service,stallId:market?.stallId??null},now},draft=>{
-   const account=draft.account(accountId);if(!account.bankCardActivated)throw Error('Activate your bank card at a teller first');
+   const account=draft.account(accountId);if(!account.bankCardActivated)throw Error('Activate your server card at a teller first');
    const rows=this.bindings(draft);let binding=rows.find(row=>row.accountId===accountId);
    const column=registry.columns.find(c=>binding?c.columnId===binding.columnId:(!rows.some(r=>r.columnId===c.columnId)&&(!market||c.stallId===market.stallId)));
    if(!column)throw Error('No unassigned registered storage column is available');
@@ -67,7 +67,7 @@ export class PlayerServices {
    if(service==='MARKET'&&!draft.stalls.has(column.stallId)){
     if(!market||market.stallId!==column.stallId)throw Error('Choose your assigned market stall');
     if(draft.stalls.has(market.stallId)||[...draft.stalls.values()].some(s=>s.ownerAccountId===accountId))throw Error('Market stall already assigned');
-    if(!binding.marketTier){draft.debit(accountId,10);draft.routeFee(10,now);binding.marketTier=5;}
+    if(!binding.marketTier){draft.debit(accountId,10);draft.routeFee(10,'stallOpening',now);binding.marketTier=5;}
     const stall:StallRecord={stallId:column.stallId,ownerAccountId:accountId,displayName:market.displayName.slice(0,48),location:market.location,
      status:'ACTIVE',tier:binding.marketTier as 5|10|20,columnId:column.columnId,revision:1,lotIds:[],createdAt:now,updatedAt:now};
     draft.stalls.set(stall.stallId,stall);
@@ -81,7 +81,7 @@ export class PlayerServices {
    const rows=this.bindings(draft),binding=rows.find(row=>row.accountId===accountId);
    if(!binding?.requestTier)throw Error('Enable Special Requests at a teller first');
    if(binding.revision!==revision||binding.requestTier!==1)throw Error('Request capacity changed; refresh the teller menu');
-   draft.debit(accountId,10);draft.routeFee(10,now);binding.requestTier=5;binding.revision++;draft.state(BINDINGS,{rows});return binding;
+   draft.debit(accountId,10);draft.routeFee(10,'requestUpgrade',now);binding.requestTier=5;binding.revision++;draft.state(BINDINGS,{rows});return binding;
   });
  }
 }

@@ -40,6 +40,7 @@
  *    - Target does NOT gain Slayer streak for defending against a hunter.
  */
 
+import { writeHudOnce } from './hud_notice.js';
 import {
   routeDateAwareFee,
   type DateAwareFeeRoutingResult,
@@ -705,8 +706,17 @@ export function cleanupPlayerBountyCompasses(
   player: BedrockPlayerLike,
   filter?: { target?: string; hunter?: string; licenseId?: string; episode?: number }
 ): number {
-  if (!player || player.isValid === false) return 0;
-  let removed = 0;
+  return cleanupPlayerBountyCompassesReport(player, filter).removed;
+}
+
+/** As cleanupPlayerBountyCompasses, and also reports whether every slot and hand was examined, so a
+ * caller that would otherwise scan the same player again can skip only a completed scan. */
+export function cleanupPlayerBountyCompassesReport(
+  player: BedrockPlayerLike,
+  filter?: { target?: string; hunter?: string; licenseId?: string; episode?: number }
+): { removed: number; complete: boolean } {
+  if (!player || player.isValid === false) return { removed: 0, complete: false };
+  let removed = 0, complete = false;
   try {
     const inv = (player.getComponent?.('minecraft:inventory') ?? player.getComponent?.('inventory')) as {
       container?: {
@@ -723,20 +733,14 @@ export function cleanupPlayerBountyCompasses(
 
     const matchesFilter = (item: { typeId?: string; getDynamicProperty?(key: string): unknown } | undefined): boolean => {
       if (!item) return false;
-      const isCustomCompass = item.typeId === 'economy:bounty_compass';
-      const itemTarget = item.getDynamicProperty?.('economy:target') ?? item.getDynamicProperty?.('target');
-      const itemHunter = item.getDynamicProperty?.('economy:hunter') ?? item.getDynamicProperty?.('hunter');
-      const itemLicense = item.getDynamicProperty?.('economy:license_id') ?? item.getDynamicProperty?.('license_id');
-      const itemEpisode = item.getDynamicProperty?.('economy:episode') ?? item.getDynamicProperty?.('episode');
-
-      // If it's not custom compass and has no bounty dynamic properties, do not touch regular compasses
-      if (!isCustomCompass) return false;
-
-      if (filter?.target !== undefined && filter.target !== itemTarget) return false;
-      if (filter?.hunter !== undefined && filter.hunter !== itemHunter) return false;
-      if (filter?.licenseId !== undefined && filter.licenseId !== itemLicense) return false;
-      if (filter?.episode !== undefined && filter.episode !== itemEpisode) return false;
-
+      // Only custom bounty compasses are ever removed, so the type decides first; ordinary items and
+      // regular compasses no longer pay for up to eight metadata reads before being rejected.
+      if (item.typeId !== 'economy:bounty_compass') return false;
+      // Same fields, current key first and legacy key as fallback, read only when the filter needs them.
+      if (filter?.target !== undefined && filter.target !== (item.getDynamicProperty?.('economy:target') ?? item.getDynamicProperty?.('target'))) return false;
+      if (filter?.hunter !== undefined && filter.hunter !== (item.getDynamicProperty?.('economy:hunter') ?? item.getDynamicProperty?.('hunter'))) return false;
+      if (filter?.licenseId !== undefined && filter.licenseId !== (item.getDynamicProperty?.('economy:license_id') ?? item.getDynamicProperty?.('license_id'))) return false;
+      if (filter?.episode !== undefined && filter.episode !== (item.getDynamicProperty?.('economy:episode') ?? item.getDynamicProperty?.('episode'))) return false;
       return true;
     };
 
@@ -763,10 +767,11 @@ export function cleanupPlayerBountyCompasses(
         removed++;
       }
     }
+    complete = true;
   } catch {
     // Graceful recovery
   }
-  return removed;
+  return { removed, complete };
 }
 
 /**
@@ -846,8 +851,8 @@ export function hasPlayerBountyCompass(
 export function renderTrackerCompassHud(player: BedrockPlayerLike, text: string): boolean {
   if (!player || player.isValid === false || !player.onScreenDisplay) return false;
   try {
-    player.onScreenDisplay.setActionBar(text);
-    return true;
+    // Standing guidance: yields to any event or critical notice (STYLE.md § Action bar).
+    return writeHudOnce(player as Parameters<typeof writeHudOnce>[0], text, { priority: 'direction', ticks: 30 });
   } catch {
     return false;
   }

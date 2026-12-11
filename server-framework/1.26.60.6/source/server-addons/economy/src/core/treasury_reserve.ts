@@ -1,7 +1,7 @@
 import {FinancialGateway,ROYAL_FREE_HOLD} from './financial_gateway.js';
 import type {RoyalDiamondSource} from './ports.js';
-import {staffRefillPlan,TREASURY_ALERT_INTERVAL_MS} from './treasury_policy.js';
-const CONFIG='royal:staff_reserve_config',MONITOR='royal:staff_reserve_monitor';
+import {STAFF_RESERVE_CONFIG as CONFIG,staffRefillPlan,TREASURY_ALERT_INTERVAL_MS,STAFF_REFILL_TARGET_COINS} from './treasury_policy.js';
+const MONITOR='royal:staff_reserve_monitor';
 export interface StaffReserveLocation {sourceId:string;dimension:string;x:number;y:number;z:number;}
 export interface StaffReserveConfig extends StaffReserveLocation {version:1;revision:number;configuredBy:string;configuredAt:number;}
 interface Monitor {version:1;active:boolean;shortage:boolean;alertAt:number;}
@@ -41,6 +41,16 @@ export class StaffTreasuryReserve<TItem=unknown> {
       port.inspect();draft.state(CONFIG,config);draft.state(MONITOR,{version:1,active:false,shortage:false,alertAt:0} satisfies Monitor);return config;
     });
   }
+  verifiedStock():{status:'UNCONFIGURED'|'UNAVAILABLE'|'VERIFIED';diamonds?:number} {
+    const config=this.config();if(!config)return {status:'UNCONFIGURED'};
+    try{
+      const port=this.resolve(config);
+      if(!port||port.sourceId!==config.sourceId)return {status:'UNAVAILABLE'};
+      const {diamonds}=port.inspect();
+      if(!Number.isSafeInteger(diamonds)||diamonds<0||diamonds>27*64)return {status:'UNAVAILABLE'};
+      return {status:'VERIFIED',diamonds};
+    }catch{return {status:'UNAVAILABLE'};}
+  }
   private checkpoint(value:Monitor,now:number):void {
     if(JSON.stringify(this.gateway.read<Monitor>(MONITOR))===JSON.stringify(value))return;
     const issuer='staff_reserve_monitor';
@@ -64,9 +74,7 @@ export class StaffTreasuryReserve<TItem=unknown> {
     this.checkpoint({...state,active:true},now);
     const plan=staffRefillPlan(free(),stock,true);let deposited=0;
     if(!unavailable&&plan.diamonds){
-      const actor=this.gateway.engine.getAccount(config.configuredBy);
-      if(!actor)throw Error('Staff reserve audit account missing');
-      const result=this.gateway.engine.depositRoyalDiamonds(config.configuredBy,plan.diamonds,(actor.lastRoyalDepositSequence??0)+1,port);
+      const result=this.gateway.engine.refillFromStaffChest(config.configuredBy,plan.diamonds,port!);
       if(!result.ok){
         // An ambiguous transfer is already fenced by the engine. No new
         // sequence or second removal is attempted while that fence remains.
@@ -78,6 +86,6 @@ export class StaffTreasuryReserve<TItem=unknown> {
     const notify=shortage&&(!state.shortage||now>=state.alertAt+TREASURY_ALERT_INTERVAL_MS);
     this.checkpoint({version:1,active:!complete,shortage,alertAt:notify?now:state.alertAt},now);
     return {status:unavailable?'HELD':shortage?'SHORTAGE':deposited?'REFILLED':'READY',diamonds:deposited,freeCoins:free(),
-      ...(notify?{notice:`Staff Treasury reserve ${unavailable?'is unavailable':'has insufficient ordinary diamonds'}. Free reserve: ${free()} coins; target: 5000. Existing reward commitments remain protected.`}:{})};
+      ...(notify?{notice:`Staff Treasury reserve ${unavailable?'is unavailable':'has insufficient ordinary diamonds'}. Free reserve: ${free()} coins; target: ${STAFF_REFILL_TARGET_COINS}. Existing reward commitments remain protected.`}:{})};
   }
 }

@@ -1,0 +1,14 @@
+{
+  "phase": "map_surveyor_full_wall",
+  "status": "INTERRUPTED",
+  "chargedSeconds": 372.15,
+  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-map_surveyor-c5f532fd40",
+  "receipt": null,
+  "errors": [
+    "Resumed on tile 37. Two native diagnostics and stopped world show unchanged nextTile=36; operator interrupted after more than five minutes without tile progress."
+  ],
+  "pairedBackupPath": "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-map-surveyor-370351d3bb",
+  "pairedBackupManifestSha256": "89660d580cc4aa6e925c37507f249cf3bfc13bc0ff3251671fb1d0a8762f53ac",
+  "sourceBackupManifestSha256": "3264914ff38ba1471fe814c73f3fc876387edf9e8984a2fa46853c6fc71d6ffa",
+  "clientTested": false
+}

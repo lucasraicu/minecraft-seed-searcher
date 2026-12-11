@@ -1,3 +1,5 @@
+import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
+installHudNoticeClient('worldborder');
 /**
  * Main WorldBorderManager class
  *
@@ -57,6 +59,8 @@ import { drawWalls, isWallDue } from './WallRenderer.js';
 import {
     applyServerBorderPolicy,
     isPlayerBypassPermitted,
+    isPolicyLockedRegion,
+    POLICY_LOCKED_MESSAGE,
     resolveRiding,
     findSafeBorderDestination,
     SERVER_BORDER_POLICY,
@@ -812,7 +816,13 @@ export class WorldBorderManager {
         this.whitelist.push(storedName);
         this.rebuildWhitelistLookup();
         this.saveWhitelist();
-        online?.sendMessage(MESSAGES.BYPASS_GRANTED_SELF);
+        if (online) {
+            online.sendMessage(
+                isPlayerBypassPermitted(online, this.whitelistLookup)
+                    ? MESSAGES.BYPASS_GRANTED_SELF
+                    : MESSAGES.WHITELIST_NO_SURVIVAL_BYPASS
+            );
+        }
         return this.ok(MESSAGES.WHITELIST_ADDED(storedName));
     }
 
@@ -904,7 +914,7 @@ export class WorldBorderManager {
         for (const region of regions) mutate(region.settings, region);
         const fixedKeys = ['enabled', 'sizeChunks', 'action', 'preventInteraction', 'followOverworld'];
         const violatesPolicy = regions.some(region => {
-            if (!region.isMain || !['overworld', 'nether'].includes(region.dimension)) return false;
+            if (!isPolicyLockedRegion(region)) return false;
             const policy = SERVER_BORDER_POLICY[region.dimension];
             return fixedKeys.some(key => key in policy && region.settings[key] !== policy[key]) || region.settings.resize;
         });
@@ -913,7 +923,7 @@ export class WorldBorderManager {
                 for (const key of Object.keys(region.settings)) delete region.settings[key];
                 Object.assign(region.settings, snapshots[index]);
             });
-            return this.fail('The Overworld and Nether border limits and protection are fixed by server policy. Centers and appearance remain configurable.');
+            return this.fail(POLICY_LOCKED_MESSAGE);
         }
         this.saveRegions(regions);
         return this.ok(successMessage);
@@ -980,13 +990,13 @@ export class WorldBorderManager {
 
         const label = this.targetLabel(target);
         if (durationMs > 0) {
-            for (const region of regions) {
-                const s = region.settings;
-                this.beginResize(s, Math.max(DEFAULTS.MIN_BORDER_SIZE_CHUNKS, s.sizeChunks + delta), durationMs);
-            }
-            this.saveRegions(regions);
-            this.events.emit(BorderEvents.RESIZE_STARTED, { target: String(target).toLowerCase() });
-            return this.ok(`${MESSAGES.SIZE_ADJUSTED(delta, label)} ${COLORS.NEUTRAL}(over ${formatDuration(durationMs)})`);
+            const result = this.applyToRegions(
+                regions,
+                (s) => this.beginResize(s, Math.max(DEFAULTS.MIN_BORDER_SIZE_CHUNKS, s.sizeChunks + delta), durationMs),
+                `${MESSAGES.SIZE_ADJUSTED(delta, label)} ${COLORS.NEUTRAL}(over ${formatDuration(durationMs)})`
+            );
+            if (result.ok) this.events.emit(BorderEvents.RESIZE_STARTED, { target: String(target).toLowerCase() });
+            return result;
         }
 
         return this.applyToRegions(regions, (s) => {
@@ -1131,6 +1141,7 @@ export class WorldBorderManager {
     startResize(target, sizeChunks, durationMs) {
         const { regions, error } = this.resolveGeometryTargets(target);
         if (error) return error;
+        if (regions.some(isPolicyLockedRegion)) return this.fail(POLICY_LOCKED_MESSAGE);
 
         const validation = validateNumericInput(sizeChunks, DEFAULTS.MIN_BORDER_SIZE_CHUNKS, Infinity, 'Size');
         if (!validation.valid) return this.fail(`${COLORS.ERROR}${validation.error}`);
@@ -1141,10 +1152,15 @@ export class WorldBorderManager {
         if (!moving.length) return this.fail(MESSAGES.RESIZE_SAME_SIZE);
 
         const from = oneDecimal(this.currentSize(moving[0].settings) / CHUNK_SIZE);
-        for (const region of moving) this.beginResize(region.settings, chunks, durationMs);
-        this.saveRegions(moving);
-        this.events.emit(BorderEvents.RESIZE_STARTED, { target: String(target).toLowerCase(), sizeChunks: chunks, durationMs });
-        return this.ok(MESSAGES.RESIZE_STARTED(from, chunks, formatDuration(durationMs), this.targetLabel(target)));
+        const result = this.applyToRegions(
+            moving,
+            (s) => this.beginResize(s, chunks, durationMs),
+            MESSAGES.RESIZE_STARTED(from, chunks, formatDuration(durationMs), this.targetLabel(target))
+        );
+        if (result.ok) {
+            this.events.emit(BorderEvents.RESIZE_STARTED, { target: String(target).toLowerCase(), sizeChunks: chunks, durationMs });
+        }
+        return result;
     }
 
     /**
@@ -1153,6 +1169,7 @@ export class WorldBorderManager {
     stopResize(target) {
         const { regions, error } = this.resolveGeometryTargets(target);
         if (error) return error;
+        if (regions.some(isPolicyLockedRegion)) return this.fail(POLICY_LOCKED_MESSAGE);
         const resizing = regions.filter(r => r.settings.resize);
         if (!resizing.length) return this.fail(MESSAGES.RESIZE_NONE(this.targetLabel(target)));
 
@@ -1172,6 +1189,7 @@ export class WorldBorderManager {
     finishResize(target) {
         const { regions, error } = this.resolveGeometryTargets(target);
         if (error) return error;
+        if (regions.some(isPolicyLockedRegion)) return this.fail(POLICY_LOCKED_MESSAGE);
         const resizing = regions.filter(r => r.settings.resize);
         if (!resizing.length) return this.fail(MESSAGES.RESIZE_NONE(this.targetLabel(target)));
 
@@ -1457,7 +1475,7 @@ export class WorldBorderManager {
         }
 
         if (hasBypass) {
-            showHudNotice(player, MESSAGES.BEYOND_BORDER(this.borderNames(region), Math.floor(outside)));
+            showHudNotice(player, MESSAGES.BEYOND_BORDER(this.borderNames(region), Math.floor(outside)), 'critical');
             return;
         }
 
@@ -1503,7 +1521,7 @@ export class WorldBorderManager {
         const amount = Math.max(1, Math.floor(beyond * rate));
         try {
             player.applyDamage(amount, { cause: EntityDamageCause.magic });
-            showHudNotice(player, MESSAGES.TAKING_DAMAGE(this.borderNames(region)));
+            showHudNotice(player, MESSAGES.TAKING_DAMAGE(this.borderNames(region)), 'critical');
             this.events.emit(BorderEvents.PLAYER_DAMAGED, { player, amount });
         } catch (error) {
             console.warn(`Failed to apply border damage to ${player.name}: ${error}`);
@@ -1584,11 +1602,10 @@ export class WorldBorderManager {
     }
 }
 
-// Let the economy HUD yield while a warning or navigation message is visible.
-function showHudNotice(player, text) {
-    try {
-        system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: 80 }));
-    } catch { /* The original message still works without the economy bridge. */ }
-    player.onScreenDisplay.setActionBar(text);
+// Action-bar writes go through the shared arbitration client (STYLE.md § Action bar):
+// a lower-priority message can't overwrite a higher one, and '' clears only our own.
+function showHudNotice(player, text, priority = 'event', ticks = 80) {
+    if (text === '') return clearSharedHudNotice(player);
+    return showSharedHudNotice(player, text, { priority, ticks });
 }
 

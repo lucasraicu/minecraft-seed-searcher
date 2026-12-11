@@ -1,0 +1,6 @@
+{
+  "reason": "Captured restore fixture disconnected its operator in the spawn tick (attempts 154-155 fatal playerSpawn logs).",
+  "capturedMainSha256": "c18141a8a0349c8c2d514c8e9d5b671f7984924216a52159e0b7f3e5151cf1af",
+  "patchedMainSha256": "fcd90590e953ee2fd2b3dd29b6a38a7859c6e530e780aecfb8f5911a3c5434b8",
+  "insertedLine": "if (restore) await wait6(200);"
+}

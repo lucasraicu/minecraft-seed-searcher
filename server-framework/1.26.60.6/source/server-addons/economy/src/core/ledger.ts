@@ -14,8 +14,10 @@ import type {
   QuarantineRecord,
   StallRecord,
 } from './types.js';
-import { emptyMonetaryState, validateMonetaryState, validatePublicHold, checkedCoinSum, type MonetaryState, type PublicHoldRecord } from './financial_state.js';
+import { createPublicHoldReadValidator, emptyMonetaryState, validateMonetaryState, validatePublicHold, checkedCoinSum, type MonetaryState, type PublicHoldRecord } from './financial_state.js';
 import { validateAuctionCalendar, validateCrownRecord, type AuctionCalendarConfig, type CrownAuctionState, type CrownAuctionClaim } from './auction_calendar.js';
+
+import {PublicHolds} from './public_holds.js';
 
 export function totalWealth(account: Pick<AccountRecord, 'coins' | 'pendingCoins'>): number {
   return account.coins + account.pendingCoins;
@@ -33,7 +35,7 @@ export class Ledger {
   public operations: OperationRecord[] = [];
   public reserveDiamonds = 0;
   public monetary: MonetaryState = emptyMonetaryState();
-  public publicHolds = new Map<string, PublicHoldRecord>();
+  public publicHolds = new PublicHolds();
   public auctionCalendar: AuctionCalendarConfig | null = null;
   public auctions = new Map<string, CrownAuctionState>();
   public auctionClaims = new Map<string, CrownAuctionClaim>();
@@ -41,6 +43,7 @@ export class Ledger {
   public bankCommission: BankCommissionRecord | null = null;
   public corrupted = false;
   public corruptionReason?: string;
+  private readonly validateDiagnosticHold = createPublicHoldReadValidator();
 
   constructor(public readonly config: EconomyConfig) {}
 
@@ -116,7 +119,11 @@ export class Ledger {
     return total;
   }
 
-  public checkInvariant(): {
+  public checkInvariant() {
+    return this.validateInvariant(validatePublicHold);
+  }
+
+  private validateInvariant(validateHold: typeof validatePublicHold): {
     holds: boolean;
     totalCoins: number;
     expectedReserveCoins: number;
@@ -127,7 +134,7 @@ export class Ledger {
     const monetary = validateMonetaryState(this.monetary);
     const obligations = checkedCoinSum(Object.values(monetary), 'all monetary obligations');
     const actualPublicHeld = checkedCoinSum(Array.from(this.publicHolds.values(), hold => {
-      const valid = validatePublicHold(hold);return valid.status === 'HELD' ? valid.coins : 0;
+      const valid = validateHold(hold);return valid.status === 'HELD' ? valid.coins : 0;
     }), 'public held coins');
     const totalLiabilities = checkedCoinSum([totalCoins, obligations], 'currency invariant');
     for(const auction of this.auctions.values()) {
@@ -223,7 +230,7 @@ export class Ledger {
   }
 
   public getDiagnostics(shardBytesUsage: Record<string, number> = {}): DiagnosticsReport {
-    const invariant = this.checkInvariant();
+    const invariant = this.validateInvariant(this.validateDiagnosticHold);
     let activeLots = 0;
     for (const lot of this.lots.values()) {
       if (lot.status === 'ACTIVE') {

@@ -7,7 +7,7 @@ import {civicZones,saveCivicZone,waitForCivicRegistration,civicRegistrationPendi
 import {civicPlacementZone,verifyCivicPlacement} from './civic_structures.js';
 import {requireCivicClaimClearance} from './civic_placement_claims.js';
 import {computeChecksum} from '../core/storage.js';
-import {ARENA_MOVE_KEY,ARENA_PROCESS_NONCE} from './arena_relocation_state.js';
+import {ARENA_MOVE_KEY,ARENA_PROCESS_NONCE,savedArenaAttendant} from './arena_relocation_state.js';
 const BACKUP_PROOF='bedrock_econ:arena_move_paired_backup_v1';
 const wait=()=>new Promise<void>(resolve=>system.runTimeout(resolve,1));
 const configKey='bedrock_econ:combat_zone';
@@ -54,7 +54,7 @@ export function assertArenaMoveIdle(platform:EconomyPlatform):void{
 }
 function actors(preview:ArenaMovePreview):void{
  const min={...preview.from.origin,y:Math.min(preview.from.origin.y,preview.to.origin.y)},max={x:min.x+42,y:Math.max(preview.from.origin.y,preview.to.origin.y)+23,z:min.z+42},dimension=world.getDimension('minecraft:overworld');
- const present=dimension.getEntities({location:min,volume:{x:43,y:max.y-min.y+1,z:43}}).filter(entity=>entity.isValid);if(present.length)throw Error(`Everyone, loose items, decorations and other entities must leave the complete arena move volume: ${present.slice(0,6).map(entity=>entity.typeId).join(', ')}`);
+ const present=dimension.getEntities({location:min,volume:{x:43,y:max.y-min.y+1,z:43}}).filter(entity=>entity.isValid&&!savedArenaAttendant(entity));if(present.length)throw Error(`Everyone, loose items, decorations and other entities must leave the complete arena move volume: ${present.slice(0,6).map(entity=>entity.typeId).join(', ')}`);
  for(const player of world.getAllPlayers())if(player.isValid&&player.dimension.id===dimension.id&&player.location.x>=min.x&&player.location.x<max.x+1&&player.location.z>=min.z&&player.location.z<max.z+1&&player.location.y>=min.y&&player.location.y<max.y+1)throw Error('Players must leave both old and new arena heights');
 }
 async function survey(preview:ArenaMovePreview,guard:()=>void,cleanup?:ArenaMovePreview['cleanup'],details?:{detachCount:number}):Promise<string>{
@@ -79,7 +79,7 @@ async function survey(preview:ArenaMovePreview,guard:()=>void,cleanup?:ArenaMove
 }
 export async function previewArenaHeight(player:Player,platform:EconomyPlatform,groundY:number,allowed:()=>boolean=()=>true):Promise<ArenaMovePreview>{
  if(!Number.isSafeInteger(groundY))throw Error('Use whole-number intended entrance height');const from=savedArenaPlacement(),to={...from,origin:{...from.origin,y:groundY-ARENA_PROFILE.floorY}};
- if(Math.abs(to.origin.y-from.origin.y)>16||to.origin.y===from.origin.y||to.origin.y< -64||to.origin.y+23>319)throw Error('Choose a changed entrance height within16blocks and world limits');
+ if(Math.abs(to.origin.y-from.origin.y)>16||to.origin.y===from.origin.y||to.origin.y< -64||to.origin.y+23>319)throw Error('Choose a changed entrance height within 16 blocks and world limits');
  const preview:ArenaMovePreview={version:1,from:{origin:from.origin,rotation:from.rotation,sourceSha256:from.sourceSha256},to:{origin:to.origin,rotation:to.rotation,sourceSha256:to.sourceSha256},geometrySignature:String(world.getDynamicProperty(configKey)),worldSignature:'preview',cleanup:[]};
  const guard=()=>{if(!allowed()||!player.isValid||player.playerPermissionLevel!==PlayerPermissionLevel.Operator||player.dimension.id!=='minecraft:overworld')throw Error('Operator access changed');assertArenaMoveIdle(platform);actors(preview);if(world.getDynamicProperty(configKey)!==preview.geometrySignature)throw Error('Saved arena geometry changed');};
  guard();

@@ -1,0 +1,12 @@
+{
+  "result": "RESULT_map_surveyor_zoom_hopper_lraicu_127.json",
+  "resultSha256": "bf74d62fd0f4d8c9baf4a8ad8097d593a23dafc8af1af0a9c9c6cb64059374a6",
+  "originalMapId": "-8589934587",
+  "craftedMapId": "-8589934586",
+  "craftedScale": 1,
+  "craftedCenter": [
+    576,
+    576
+  ],
+  "opaquePixels": 3136
+}

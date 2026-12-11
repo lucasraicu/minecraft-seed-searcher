@@ -12,10 +12,10 @@
  * 2. Progressive Streak Powers:
  *    - Streak 0-2: No special powers.
  *    - Streak 3-4: White wind trail, on kill Speed I (5s) + full hunger/saturation refill, killing spree cue.
- *    - Streak 5-6: Active Speed I + Night Vision, Flame Strikes (2.5s burn), on kill 2 absorption hearts
+ *    - Streak 5-6: Active Speed II + Night Vision, Flame Strikes (2.5s burn), on kill hunger and saturation refill
  *                  (4 HP, 30s refresh, does not stack infinitely) + hunger refill. 5th kill triggers Rampage
  *                  announcement and 50-coin civic bounty qualification.
- *    - Streak 7-9: Thunderclap Crits (jump crits inflict Slowness I for 1.5s), Phoenix Defiance 1-time lifeline,
+ *    - Streak 7-9: Thunderclap Crits (jump crits inflict Slowness I for 2s), passive Strength I, Phoenix Defiance 1-time lifeline,
  *                  Hunter Radar Overdrive (updates accelerate from 30s to 5s).
  *    - Streak 10: Gladiator Ascension! 200-coin Treasury Jackpot, sweeps active civic + player bounties
  *                  (up to 300 coins total), global announcement, Hall of Fame induction, graceful retirement
@@ -59,6 +59,8 @@ import {
   TIER_5_KILL_ABSORPTION_DURATION_SECONDS,
   TIER_7_THUNDERCLAP_SLOWNESS_LEVEL,
   TIER_7_THUNDERCLAP_SLOWNESS_DURATION_SECONDS,
+  TIER_7_PASSIVE_STRENGTH_LEVEL,
+  passiveStrengthLevel,
   PHOENIX_HP_RESTORED,
   PHOENIX_SPEED_LEVEL,
   PHOENIX_SPEED_DURATION_SECONDS,
@@ -106,13 +108,15 @@ describe('Streak Powers & Gladiator Ascension Engine', () => {
       assert.equal(MAX_ASCENSION_TOTAL_SWEEP_COINS, 300);
       assert.equal(TIER_3_KILL_SPEED_LEVEL, 1);
       assert.equal(TIER_3_KILL_SPEED_DURATION_SECONDS, 5.0);
-      assert.equal(TIER_5_PASSIVE_SPEED_LEVEL, 1);
+      assert.equal(TIER_5_PASSIVE_SPEED_LEVEL, 2);
       assert.equal(TIER_5_FLAME_STRIKES_DURATION_SECONDS, 2.5);
-      assert.equal(TIER_5_KILL_ABSORPTION_HEARTS, 2);
-      assert.equal(TIER_5_KILL_ABSORPTION_HP, 4);
-      assert.equal(TIER_5_KILL_ABSORPTION_DURATION_SECONDS, 30.0);
+      // The on-kill absorption shield was removed (device findings); the constants stay at zero.
+      assert.equal(TIER_5_KILL_ABSORPTION_HEARTS, 0);
+      assert.equal(TIER_5_KILL_ABSORPTION_HP, 0);
+      assert.equal(TIER_5_KILL_ABSORPTION_DURATION_SECONDS, 0);
+      assert.equal(TIER_7_PASSIVE_STRENGTH_LEVEL, 1);
       assert.equal(TIER_7_THUNDERCLAP_SLOWNESS_LEVEL, 1);
-      assert.equal(TIER_7_THUNDERCLAP_SLOWNESS_DURATION_SECONDS, 1.5);
+      assert.equal(TIER_7_THUNDERCLAP_SLOWNESS_DURATION_SECONDS, 2.0);
       assert.equal(PHOENIX_HP_RESTORED, 8);
       assert.equal(PHOENIX_SPEED_LEVEL, 2);
       assert.equal(PHOENIX_SPEED_DURATION_SECONDS, 4.0);
@@ -279,19 +283,20 @@ describe('Streak Powers & Gladiator Ascension Engine', () => {
       }
     });
 
-    it('evaluates Streak 5–6: Speed I + Night Vision, Flame Strikes, 2 Absorption Hearts on kill', () => {
+    it('evaluates Streak 5–6: Speed II + Night Vision, Flame Strikes, hunger and saturation refill on kill', () => {
       for (const streak of [5, 6]) {
         const powers = evaluateEffectivePowers(streak, false);
         assert.equal(powers.whiteWindTrail, true);
-        assert.equal(powers.fieryAura, true);
-        assert.equal(powers.speedBuffLevel, TIER_5_PASSIVE_SPEED_LEVEL);
+        assert.equal(powers.fieryAura, false, 'the fiery aura was removed');
+        assert.equal(powers.speedBuffLevel, 2);
+        assert.equal(passiveStrengthLevel(streak, false), 0, 'no Strength before 7 kills');
         assert.equal(powers.hasNightVision, true);
         assert.equal(powers.flameStrikesEnabled, true);
         assert.equal(powers.flameStrikesDurationSeconds, TIER_5_FLAME_STRIKES_DURATION_SECONDS);
         assert.equal(powers.thunderclapCritsEnabled, false);
-        assert.equal(powers.onKillAbsorptionHearts, TIER_5_KILL_ABSORPTION_HEARTS);
-        assert.equal(powers.onKillAbsorptionHp, TIER_5_KILL_ABSORPTION_HP);
-        assert.equal(powers.onKillAbsorptionDurationSeconds, TIER_5_KILL_ABSORPTION_DURATION_SECONDS);
+        assert.equal(powers.onKillAbsorptionHearts, 0);
+        assert.equal(powers.onKillAbsorptionHp, 0);
+        assert.equal(powers.onKillAbsorptionDurationSeconds, 0);
         assert.equal(powers.onKillHungerRefill, true);
         assert.equal(powers.phoenixDefianceEligible, false);
         assert.equal(powers.hunterRadarIntervalSeconds, 30);
@@ -308,7 +313,11 @@ describe('Streak Powers & Gladiator Ascension Engine', () => {
     it('evaluates Streak 7–9: Thunderclap Crits, Phoenix Defiance eligible, Radar Overdrive 5s', () => {
       for (const streak of [7, 8, 9]) {
         const powers = evaluateEffectivePowers(streak, false, false);
-        assert.equal(powers.speedBuffLevel, TIER_5_PASSIVE_SPEED_LEVEL);
+        assert.equal(powers.speedBuffLevel, 2);
+        assert.equal(powers.onKillAbsorptionHearts, 0);
+        assert.equal(powers.fieryAura, false);
+        assert.equal(passiveStrengthLevel(streak, false), 1, 'Strength I from 7 kills');
+        assert.equal(passiveStrengthLevel(streak, true), 0, 'no Strength in the Colosseum');
         assert.equal(powers.hasNightVision, true);
         assert.equal(powers.flameStrikesEnabled, true);
         assert.equal(powers.thunderclapCritsEnabled, true);
@@ -328,7 +337,7 @@ describe('Streak Powers & Gladiator Ascension Engine', () => {
       assert.equal(jumpCrit.igniteEnemies, true);
       assert.equal(jumpCrit.inflictSlowness, true);
       assert.equal(jumpCrit.slownessLevel, 1);
-      assert.equal(jumpCrit.slownessDurationSeconds, 1.5);
+      assert.equal(jumpCrit.slownessDurationSeconds, 2.0);
     });
   });
 
@@ -420,11 +429,10 @@ describe('Streak Powers & Gladiator Ascension Engine', () => {
       assert.equal(res5.rampageAnnouncement, '§c[RAMPAGE] Conan is on a 5-Kill Rampage! A 50-Coin Civic Bounty has been issued!');
       assert.equal(res5.civicBountyStaked, true);
       assert.equal(res5.civicBountyAmount, 50);
-      assert.equal(res5.killRewards?.absorptionGranted, true);
-      assert.equal(res5.killRewards?.absorptionHearts, 2);
-      assert.equal(res5.killRewards?.absorptionHp, 4);
-      assert.equal(res5.killRewards?.absorptionDurationSeconds, 30.0);
-      assert.equal(res5.killRewards?.absorptionRefreshOnly, true);
+      assert.equal(res5.killRewards?.absorptionGranted, false);
+      assert.equal(res5.killRewards?.absorptionHearts, 0);
+      assert.equal(res5.killRewards?.hungerRefilled, true);
+      assert.equal(res5.killRewards?.saturationRefilled, true);
       assert.equal(res5.effectivePowers.hasNightVision, true);
       assert.equal(res5.effectivePowers.flameStrikesEnabled, true);
       state = res5.newState;
@@ -440,9 +448,9 @@ describe('Streak Powers & Gladiator Ascension Engine', () => {
       });
       assert.equal(res6.newState.currentStreak, 6);
       assert.equal(res6.isRampage, false);
-      assert.equal(res6.killRewards?.absorptionGranted, true);
-      assert.equal(res6.killRewards?.absorptionHearts, 2); // 2 hearts (not 4 hearts)
-      assert.equal(res6.killRewards?.absorptionRefreshOnly, true);
+      assert.equal(res6.killRewards?.absorptionGranted, false);
+      assert.equal(res6.killRewards?.hungerRefilled, true);
+      assert.equal(res6.killRewards?.saturationRefilled, true);
       state = res6.newState;
 
       // Kill 7: Thunderclap Crits + Phoenix Defiance armed + Radar Overdrive

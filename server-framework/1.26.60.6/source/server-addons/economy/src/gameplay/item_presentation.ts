@@ -1,10 +1,17 @@
-/** Native form icons are resource paths, never live ItemStack renders. */
-const ITEM_ICONS:Readonly<Record<string,string>>={
- apple:'textures/items/apple',carrot:'textures/items/carrot',potato:'textures/items/potato',diamond:'textures/items/diamond',emerald:'textures/items/emerald',iron_ingot:'textures/items/iron_ingot',gold_ingot:'textures/items/gold_ingot',coal:'textures/items/coal',stick:'textures/items/stick',paper:'textures/items/paper',book:'textures/items/book_normal',bow:'textures/items/bow_standby',arrow:'textures/items/arrow',
- cobblestone:'textures/blocks/cobblestone',stone:'textures/blocks/stone',dirt:'textures/blocks/dirt',oak_log:'textures/blocks/log_oak',oak_planks:'textures/blocks/planks_oak',sand:'textures/blocks/sand',gravel:'textures/blocks/gravel',glass:'textures/blocks/glass',
-};
+import {BLOCK_DIRECT,ECONOMY_ICONS,EXPLICIT_ICONS,ITEM_DIRECT} from './item_icons.generated.js';
 export function friendlyItemName(id:string):string{return id.replace(/^[^:]+:/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
-export function itemIcon(id:string):string{return ITEM_ICONS[id.replace(/^minecraft:/,'')]??'textures/items/book_normal';}
+/**
+ * Form button icon for an item: the texture its inventory slot shows, from the generated
+ * vanilla table (tools/packaging/item_icons.py). Unknown or modded IDs use a paper label.
+ */
+export function itemIcon(id:string):string{
+ if(ECONOMY_ICONS[id])return ECONOMY_ICONS[id];
+ if(!/^minecraft:/.test(id)&&id.includes(':'))return 'textures/items/paper';
+ const short=id.replace(/^minecraft:/,'');
+ if(ITEM_DIRECT.has(short))return `textures/items/${short}`;
+ if(BLOCK_DIRECT.has(short))return `textures/blocks/${short}`;
+ return EXPLICIT_ICONS[short]??'textures/items/paper';
+}
 /** Full token matching avoids quietly interpreting ambiguous partial item names. */
 export function searchItemCatalog(ids:readonly string[],query:string):string[]{
  const normalize=(text:string)=>text.toLowerCase().replace(/^minecraft:/,'').replace(/[_\s-]+/g,' ').trim();

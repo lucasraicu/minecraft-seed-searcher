@@ -1,13 +1,16 @@
+import {gameplayPlayers} from './map_surveyor_identity.js';
 import {world,ItemStack,type Container} from '@minecraft/server';
 import type {PlayerServices} from '../core/player_services.js';
 import type {SpecialRequest,RequestItemSpec,RequestCustodyPort,RequestCustodyPlan} from '../core/special_requests_engine.js';
 import {registeredColumnContainer} from './player_columns.js';
 import {itemFingerprint} from './item_fingerprint.js';
 interface StoredSlot {slot:number;fingerprint:string;}
+export type RequestCustodyErrorCode='INSUFFICIENT_ITEM_SPACE'|'DESTINATION_FULL';
+export class RequestCustodyError extends Error{constructor(readonly code:RequestCustodyErrorCode,message:string){super(message);}}
 interface TransferManifest {version:1;requestId:string;phase:'DELIVERY'|'COLLECTION';storage:StoredSlot[];moves:{from:number;to:number;count:number}[];}
 const fingerprint=(item:ItemStack|undefined)=>item?itemFingerprint(item):undefined;
 function playerInventory(account:string):Container {
- const players=world.getAllPlayers().filter(p=>p.getDynamicProperty('bedrock_econ:account_id')===account);
+ const players=gameplayPlayers().filter(p=>p.getDynamicProperty('bedrock_econ:account_id')===account);
  if(players.length!==1||world.getDynamicProperty(`bedrock_econ:account_binding:${account}`)!==players[0].id||world.getDynamicProperty(`bedrock_econ:player_binding:${players[0].id}`)!==account)throw Error('Authenticated player inventory is unavailable');
  const inventory=players[0].getComponent('minecraft:inventory')?.container;
  if(!players[0].isValid||!inventory)throw Error('Player inventory is unavailable');return inventory;
@@ -72,7 +75,7 @@ export class NativeRequestCustody implements RequestCustodyPort {
     moves.push({...piece,to:slot,count});remaining-=count;
     const after=(item??piece.item).clone();after.amount=(item?.amount??0)+count;virtual.set(slot,after);
    }
-   if(remaining)throw Error(mergeExisting?'Make room for the entire delivery before collecting. Nothing was moved.':'The poster’s request chest is full. Ask them to collect completed deliveries. Nothing was taken.');
+   if(remaining)throw new RequestCustodyError(mergeExisting?'INSUFFICIENT_ITEM_SPACE':'DESTINATION_FULL',mergeExisting?'Make room for the entire delivery before collecting. Nothing was moved.':'The poster’s request chest is full. Ask them to collect completed deliveries. Nothing was taken.');
   }
   return moves;
  }

@@ -1,5 +1,6 @@
 import { installBankBridge } from "./bank-bridge.js";
-import {installTeamBases} from './team-bases.js';
+import {installTeamBases,installMapBaseDirectory} from './team-bases.js';
+import {installCachePlacement} from './cache-placement.js';
 import {installDepartureSafety} from './departure-safety.js';
 import { world, system } from "@minecraft/server";
 import { MENU_ITEMS, SCRIPT_EVENT_ID } from "./config.js";
@@ -9,8 +10,9 @@ import { showMainMenu } from "./ui-main.js";
 
 import { installMilestoneBridge } from "./milestone-bridge.js";
 
-system.run(() => { loadAllData(); installTeamBases(); installMilestoneBridge(); installBankBridge(); installDepartureSafety(); });
+system.run(() => { loadAllData(); installTeamBases(); installMilestoneBridge(); installBankBridge(); installDepartureSafety(); installCachePlacement(); });
 
+installMapBaseDirectory();
 initializeProtection();
 
 system.runInterval(saveAllData, 20 * 60);
@@ -21,7 +23,6 @@ world.afterEvents.playerLeave.subscribe(ev => saveAllData());
 
 world.afterEvents.itemUse.subscribe(ev => {
     if (MENU_ITEMS.has(ev.itemStack?.typeId)) {
-        ev.cancel = true;
         system.run(() => showMainMenu(ev.source));
     }
 });

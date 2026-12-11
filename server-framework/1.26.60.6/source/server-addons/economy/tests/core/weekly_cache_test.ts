@@ -73,3 +73,44 @@ test('long-delayed pending awards remain directly paged without scanning every h
   const service=new WeeklyHuntingCaches(new FinancialGateway(cold)),record=service.record(ID),p=f.plan();
   assert.equal(record.status,'PENDING');assert.equal(service.claim('leader',ID,p.prepared,T+5*365*86400000),'DELIVERED');
 });
+
+import {cacheChestContents} from '../../src/core/weekly_cache.js';
+import {TeamService} from '../../src/core/teams.js';
+test('new weekly chests have the exact frozen one-to-four member assortment and stack sizes',()=>{
+ for(let size=1;size<=4;size++){
+  const items=cacheChestContents(size);assert.equal(items.length,[8,14,20,26][size-1]);
+  for(const [id,each] of [['arrow',64],['cooked_beef',64],['web',16],['golden_apple',2],['shield',1]] as const)
+   assert.equal(items.filter(i=>i.typeId==='minecraft:'+id).reduce((s,i)=>s+i.amount,0),each*size);
+  assert.equal(items.filter(i=>i.potion==='Regeneration').length,size);
+  assert.equal(items.filter(i=>i.potion==='Swiftness').length,size);assert.equal(items.filter(i=>i.potion==='FireResistance').length,size);
+  assert.ok(items.every(i=>i.amount<=64&&(!i.potion||i.amount===1)));assert.ok(items.length<=27);
+ }
+ assert.throws(()=>cacheChestContents(5));
+});
+test('one current officer collects the cache, a current teammate can place it once, and partial world writes cannot authorize another chest',()=>{
+ const f=fixture(),teams=new TeamService(f.gateway,()=>true),seq=(actor:string)=>f.gateway.nextSequence('teams:'+actor);
+ const team=teams.create('leader','Winners','WIN',seq('leader'),T).teamId;
+ for(const id of ['member','later']){teams.invite('leader',id,seq('leader'),T);teams.join(id,team,seq(id),T);}
+ teams.setRole('leader','later','OFFICER',teams.team(team)!.revision,seq('leader'),T);
+ const week='2026-11-08',id='competition:cache:'+week+':'+team;
+ f.gateway.transact({issuer:'chest_fixture',sequence:1,body:{},now:T},draft=>{queueHuntingCache(draft,{format:'TEAM_CHEST',weekKey:week,teamId:team,teamName:'Winners',leader:'leader',members:['leader','member'],createdAt:T});return {};});
+ const record=f.service.record(id);
+ assert.ok(f.service.availablePage('leader',0).records.some(r=>r.id===id));
+ assert.ok(!f.service.availablePage('leader',1).records.some(r=>r.id===id));
+ assert.ok(f.service.availablePage('later').records.some(r=>r.id===id));assert.ok(!f.service.availablePage('member').records.some(r=>r.id===id));
+ const plan={awardId:id,recipient:'later',revision:record.revision,catalog:record.catalog,manifest:'token-later',hasCapacity:true,nativeQualified:true,deliver:()=>'DELIVERED' as const};
+ assert.throws(()=>f.service.claim('member',id,{...plan,recipient:'member'},T),/officer/);
+ assert.equal(f.service.claim('later',id,plan,T),'COLLECTED');
+ assert.throws(()=>f.service.claim('leader',id,{...plan,recipient:'leader'},T));
+ const t={dimension:'minecraft:overworld',x:1,y:80,z:2};let fills=0,consumed=0,full=false;
+ const port={guard:()=>{},fill:()=>{fills++;throw Error('interrupted chest fill');},verify:()=>full,consume:()=>{consumed++;}};
+ assert.throws(()=>f.service.place('operator',id,t,T,port),/winning team/);
+ assert.throws(()=>f.service.place('member',id,t,T,{...port,guard:()=>{throw Error('outside base');}}),/outside base/);assert.equal(f.service.record(id).status,'COLLECTED');
+ assert.throws(()=>f.service.place('member',id,t,T,port),/interrupted/);assert.equal(consumed,0);
+ const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.ok(cold.initialize().ok);
+ const restored=new WeeklyHuntingCaches(new FinancialGateway(cold));assert.throws(()=>restored.place('member',id,{...t,x:2},T,port),/another position/);
+ assert.throws(()=>restored.place('member',id,t,T,port),/contents need review/);assert.equal(consumed,0);assert.equal(fills,1);
+ full=true;restored.place('member',id,t,T,port);assert.equal(consumed,1);assert.equal(fills,1);assert.equal(restored.record(id).status,'DELIVERED');
+ restored.acknowledgeObserved('later',id,'token-later',T);assert.equal(restored.record(id).status,'DELIVERED');
+ assert.throws(()=>restored.place('member',id,t,T,port),/already been used/);assert.equal(fills,1);
+});

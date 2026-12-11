@@ -7,6 +7,8 @@ import { execFileSync } from 'node:child_process';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const tests = resolve(root, 'tests/gameplay');
+execFileSync('python3',[resolve(root,'tools/menu_label_boundary.py')],{cwd:root,stdio:'inherit'});
+execFileSync('python3',[resolve(tests,'menu_labels_boundary_test.py')],{cwd:root,stdio:'inherit'});
 const generated = resolve(tests, '.generated');
 mkdirSync(generated, { recursive: true });
 cpSync(resolve(root, 'src/core'), resolve(generated, 'core'), { recursive: true });
@@ -22,6 +24,6 @@ require('esbuild').buildSync({
   outExtension: { '.js': '.cjs' },
   alias: { '@minecraft/server': mock, '@minecraft/server-ui': mock },
 });
-execFileSync(process.execPath, ['--test', ...names.map(n => resolve(generated, 'tests', n.replace(/\.ts$/, '.cjs')))], {
+execFileSync(process.execPath, ['--test', resolve(tests, 'menu_inventory_boundary.mjs'), ...names.map(n => resolve(generated, 'tests', n.replace(/\.ts$/, '.cjs')))], {
   cwd: root, timeout: 120000, stdio: 'inherit'
 });

@@ -26,7 +26,7 @@ export class TextPrimitive{
  public visibleTo:any[]=[];public defaultVisibleToAll=false;public color:any;
  public removed=false;public useRotation=false;public rotation:any;public depthTest=false;public backfaceVisible=true;public textBackfaceVisible=true;public backgroundColorOverride:any;public scale=1;public lineGapHeight=0;
  constructor(public location:any,public text:string){}
- setText(text:string){this.text=text;}remove(){this.removed=true;}
+ setText(text:string){this.text=text;}setLocation(location:any){this.location=location;}remove(){this.removed=true;}
 }
 export enum EquipmentSlot { Head = "Head", Chest = "Chest", Legs = "Legs", Feet = "Feet", Offhand = "Offhand", Mainhand = "Mainhand" }
 export enum ItemLockMode { none = "none", inventory = "inventory", slot = "slot" }
@@ -182,6 +182,7 @@ class EventSignal {
 
 const worldProperties=new Map<string,unknown>();
 export const world = {
+  gameRules:{keepInventory:true},
   getDynamicProperty:(key:string)=>worldProperties.get(key),
   setDynamicProperty:(key:string,value:unknown)=>{if(value===undefined)worldProperties.delete(key);else worldProperties.set(key,value);},
   getDynamicPropertyIds:()=>[...worldProperties.keys()],
@@ -194,8 +195,8 @@ export const world = {
     chatSend: new EventSignal(),
   },
   afterEvents: {
+    gameRuleChange: new EventSignal(),
     playerSpawn: new EventSignal(),
-    playerInventoryItemChange: new EventSignal(),
     playerInventoryItemChange: new EventSignal(),
   },
   sendMessage: (msg: string) => {},
@@ -212,7 +213,7 @@ export const system = {
   },
   run: (fn: Function) => { fn(); },
   runInterval: (fn: Function, ticks: number) => 0,
-  runTimeout: (fn: Function, ticks: number) => 0,
+  runTimeout: (fn: Function, ticks: number) => { if(ticks === 1) queueMicrotask(() => fn()); return 0; },
   clearRun: (_id:number) => {},
   sendScriptEvent: (id: string, message: string) => {},
 };
@@ -238,6 +239,14 @@ export class MockPlayer {
   public typeId = "minecraft:player";
   public inventoryItems: (MockItemStack | undefined)[] = new Array(36).fill(undefined);
   public messagesSent: string[] = [];
+  public cursorItem?: ItemStack;
+  private readonly properties = new Map<string, unknown>();
+
+  public getDynamicProperty(key: string): unknown { return this.properties.get(key); }
+  public setDynamicProperty(key: string, value?: unknown): void {
+    if (value === undefined) this.properties.delete(key);
+    else this.properties.set(key, value);
+  }
 
   constructor(id: string, name: string, isOp = false) {
     this.id = id;
@@ -253,10 +262,11 @@ export class MockPlayer {
     this.messagesSent.push(msg);
   }
 
-  public getComponent(comp: string): { container: MockContainer } | undefined {
+  public getComponent(comp: string): { container: MockContainer } | { item?: ItemStack } | undefined {
     if (comp === "minecraft:inventory") {
       return { container: new MockContainer(this) };
     }
+    if (comp === "minecraft:cursor_inventory") return { item: this.cursorItem };
     return undefined;
   }
 }
@@ -623,3 +633,7 @@ export class BlockPermutation {
   static resolve(typeId:string,states:Record<string,string|number|boolean>={}) {return new BlockPermutation(typeId,states);}
   getState(name:string):string|number|boolean|undefined {return this.states[name];}
 }
+
+/** Volume used by Dimension.getBlocks; the test dimension decides what it contains. */
+export class BlockVolume { constructor(public from: any, public to: any) {} }
+export enum SignSide { Back = 'Back', Front = 'Front' }

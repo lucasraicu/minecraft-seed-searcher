@@ -10,9 +10,16 @@ test('three owned wall-fixed screens reconcile without duplication, update real 
  platform.bank.state={...platform.bank.state,structureHash:BANK_LAYOUT.structureHash};p.location={x:0,y:65,z:0};
  const controller=new BankWallScreenController();
  try{
-  const text=wallScreenText(platform);assert.match(text.market,/0 active listings/);assert.match(text.requests,/0 open requests/);
+  const text=wallScreenText(platform);assert.match(text.market,/0 active listings/);assert.match(text.requests,/0 town requests/);
   controller.refresh(platform,[p as any]);controller.refresh(platform,[p as any]);assert.equal(shapes.length,3);
   for(const s of shapes){assert.equal(s.useRotation,true);assert.equal(s.depthTest,true);assert.equal(s.textBackfaceVisible,false);assert(s.rotation);assert.deepEqual(s.visibleTo,[p]);assert.equal(s.color.alpha,1);}
+  const writes:string[]=[];
+  for(const shape of shapes)shape.setText=text=>{writes.push(text);shape.text=text;};
+  platform.engine.getLedger().lots.set('new-listing',{status:'ACTIVE',itemPreview:{typeId:'minecraft:stone'},priceCoins:2} as any);
+  const other=new MockPlayer('screens-viewer-2','Other');other.location={...p.location};
+  controller.refresh(platform,[p as any, other as any]);controller.refresh(platform,[other as any]);
+  assert.equal(writes.length,1);assert.match(writes[0],/MARKET DIRECTORY/);
+  assert.ok(shapes.every(shape=>shape.visibleTo.length===1&&shape.visibleTo[0]===other));
   controller.refresh(platform,[]);assert(shapes.every(s=>s.removed));
   controller.refresh(platform,[p as any]);assert.equal(shapes.length,6);
   platform.bank.state={...platform.bank.state,structureHash:'old'};controller.refresh(platform,[p as any]);assert(shapes.every(s=>s.removed));
@@ -20,6 +27,10 @@ test('three owned wall-fixed screens reconcile without duplication, update real 
 });
 
 test('world screens separate item requests and use friendly item names beside their pictograms',()=>{
- const {platform}=createMockPlatform();platform.engine.getLedger().lots.set('friendly-oak',{status:'ACTIVE',itemPreview:{typeId:'minecraft:oak_log'},priceCoins:5} as any);(platform as any).requests={all:()=>[{status:'OPEN',item:{typeId:'minecraft:gold_ingot',count:32},reward:10}]};
- const text=wallScreenText(platform);assert.match(text.market,/Oak Log/);assert.match(text.requests,/ITEM REQUESTS/);assert.match(text.requests,/Gold Ingot/);assert.doesNotMatch(text.market+text.requests,/minecraft:|oak_log|gold_ingot|BOUNTIES|JOBS/);
+ const {platform}=createMockPlatform();platform.engine.getLedger().lots.set('friendly-oak',{status:'ACTIVE',itemPreview:{typeId:'minecraft:oak_log'},priceCoins:5} as any);
+ (platform as any).requests={all:()=>[
+  {status:'OPEN',expiresAt:100,item:{typeId:'minecraft:carrot',count:1},reward:2},
+  {status:'OPEN',expiresAt:101,item:{typeId:'minecraft:gold_ingot',count:32},reward:10},
+ ]};
+ const text=wallScreenText(platform,100);assert.match(text.market,/Oak Log/);assert.match(text.requests,/ITEM REQUESTS/);assert.match(text.requests,/1 town request\n/);assert.match(text.requests,/Gold Ingot/);assert.doesNotMatch(text.market+text.requests,/Carrot|minecraft:|oak_log|gold_ingot|BOUNTIES|JOBS/);
 });

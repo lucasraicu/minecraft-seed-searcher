@@ -5,3 +5,8 @@ export async function withListingStock<T>(platform:EconomyPlatform,stall:string,
  if(platform.listingShelves)return platform.listingShelves.withStockReady(stall,guard,action);
  guard();return action();
 }
+
+export async function withNewListing<T>(platform:EconomyPlatform,stall:string,guard:()=>void,action:()=>T):Promise<T>{
+ if(platform.listingShelves)return platform.listingShelves.withStockReady(stall,guard,action,true);
+ guard();return action();
+}

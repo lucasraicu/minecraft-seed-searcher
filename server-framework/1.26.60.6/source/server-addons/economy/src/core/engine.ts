@@ -1,3 +1,5 @@
+import {saveCrownOutbidNotice,saveCrownSettlementNotice} from './crown_notice_records.js';
+import {STAFF_REFILL_MAX_DIAMONDS,STAFF_RESERVE_CONFIG,staffRefillPlan} from './treasury_policy.js';
 import {prepareAcceptedCrownBid} from './auction_bid_evidence.js';
 import {cargoFromListing,cargoRemaining,cargoClaimable,type RecoveryCargo} from './market_recovery.js';
 /**
@@ -12,13 +14,13 @@ import { Ledger, totalWealth } from './ledger.js';
 import { ResourceLocker } from './locks.js';
 import { EscrowCapacityError, type EscrowPort, type InventoryPort, type ItemDeliveryResult, type StoragePort, type RoyalDiamondSource,type NativeEscrowDeliveryPlan } from './ports.js';
 import { StorageManager,utf8ByteLength } from './storage.js';
-import {validateListingCatalog,validateQuantityOffers,quoteListing,type ListingCatalog,type QuantityOffer,type ListingQuote} from './market_listing.js';
+import {validateListingCatalog,quoteListing,type ListingCatalog,type ListingQuote} from './market_listing.js';
 import { calculateWithdrawal, calculateSalesTax } from './fee_policy.js';
 import { appendCompletedSale, validatedSalesFields } from './sale_receipts.js';
 import { checkedCoinSum } from './financial_state.js';
 import { routeCollectedFee } from './fee_router.js';
 import { TREASURY_HOLD_ID } from './fee_router.js';
-import {planCharterRebate,applyCharterRebate} from './weekly_competition.js';
+import {sellerTaxExempt,planCharterRebate,applyCharterRebate} from './weekly_competition.js';
 import { utcEpochToChicagoCivil } from './lottery_schedule.js';
 import type { PreparedCrownDelivery, CrownDeliveryReceipt } from './crown_claim_port.js';
 import { CROWN_LOTS,crownAuctionWindow,crownDayAt,crownMinimumBid,validateAuctionCalendar,type CrownAuctionState } from './auction_calendar.js';
@@ -60,16 +62,21 @@ import {
   ok,
 } from './types.js';
 
+/** Timing policy for newly opened Crown auctions; shared by openCrownAuction and its read-only due check. */
+const CROWN_TIMING_POLICY_VERSION=3;
+
 export interface FinancialEntryCoordinator {
-  beforeEntry(now:number):void;
+  /** True only when the owner used the gateway readiness check and all subsequent
+   * work was read-only or used guarded publications. */
+  beforeEntry(now:number):boolean|void;
   beforeCommit(ledger:Ledger,now:number):void;
 }
 
 export class EconomyEngine<TItem = unknown> {
-  private stallCustodyGuard?:(stallId:string)=>boolean;
-  public installStallCustodyGuard(guard:(stallId:string)=>boolean):void{if(this.stallCustodyGuard&&this.stallCustodyGuard!==guard)throw Error('Stall custody guard already installed');this.stallCustodyGuard=guard;}
-  public isStallCustodyReady(stallId:string):boolean{try{return !this.stallCustodyGuard||this.stallCustodyGuard(stallId);}catch{return false;}}
-  private stallCustodyBlocked(stallId:string):EconomyResult<never>|null{return this.isStallCustodyReady(stallId)?null:fail('READ_ONLY_MODE','Listing shelf originals must finish recall before this stall can change');}
+  private stallCustodyGuard?:(stallId:string,creating?:boolean)=>boolean;
+  public installStallCustodyGuard(guard:(stallId:string,creating?:boolean)=>boolean):void{if(this.stallCustodyGuard&&this.stallCustodyGuard!==guard)throw Error('Stall custody guard already installed');this.stallCustodyGuard=guard;}
+  public isStallCustodyReady(stallId:string,creating=false):boolean{try{return !this.stallCustodyGuard||this.stallCustodyGuard(stallId,creating);}catch{return false;}}
+  private stallCustodyBlocked(stallId:string,creating=false):EconomyResult<never>|null{return this.isStallCustodyReady(stallId,creating)?null:fail('READ_ONLY_MODE','Listing shelf originals must finish recall before this stall can change');}
   private catalogQualified?:()=>boolean;
   public installCatalogQualification(check:()=>boolean):()=>void {
     if(this.catalogQualified&&this.catalogQualified!==check)throw Error('Catalog qualification already has an owner');this.catalogQualified=check;
@@ -79,6 +86,10 @@ export class EconomyEngine<TItem = unknown> {
   private financialClock:()=>number=Date.now;
   private enteringFinance=false;
   private nativeDeathCaptureAt?:number;
+  private activeFinancialAt?:number;
+  private departureSafetyScope?:{readonly accountId:string;readonly departedAt:number;readonly requestNow:number};
+  private preserveWitnessObservedAt=false;
+  private initializingStartupCommit=false;
   /** Only the gateway's zero-wallet native death capture uses this synchronous
    * scope. Observation before22:00 stays ordered before that cutoff even if the
    * clock crosses while the callback commits; later payouts use the real clock. */
@@ -88,6 +99,25 @@ export class EconomyEngine<TItem = unknown> {
     this.nativeDeathCaptureAt=observedAt;
     try{return transition();}finally{this.nativeDeathCaptureAt=undefined;}
   }
+  public getDepartureSafetyScope():{readonly accountId:string;readonly departedAt:number;readonly requestNow:number}|undefined {
+    return this.departureSafetyScope;
+  }
+  public withDepartureSafetyScope<T>(scope:{readonly accountId:string;readonly departedAt:number;readonly requestNow:number},transition:()=>T):T {
+    if(this.departureSafetyScope!==undefined)throw Error('Nested departure safety scope is not allowed');
+    this.departureSafetyScope=scope;
+    try{return transition();}finally{this.departureSafetyScope=undefined;}
+  }
+  public shouldPreserveWitnessObservedAt():boolean {
+    return this.preserveWitnessObservedAt;
+  }
+  /** Pins one entry timestamp across a synchronous transaction so crossing
+   * 22:00 mid-call cannot stamp a post-cutoff witness onto an admitted pre-cutoff write. */
+  public withFinancialScope<T>(transition:()=>T):T {
+    if(this.activeFinancialAt!==undefined)return transition();
+    const at=this.nativeDeathCaptureAt??this.financialClock();
+    this.activeFinancialAt=at;
+    try{return transition();}finally{this.activeFinancialAt=undefined;}
+  }
   /** One shared evening owner. The guard runs before any draft or native
    * operation acquires mutable account/lot references. */
   public installFinancialCoordinator(owner:FinancialEntryCoordinator,clock:()=>number=Date.now):()=>void {
@@ -95,10 +125,11 @@ export class EconomyEngine<TItem = unknown> {
     this.financialCoordinator=owner;this.financialClock=clock;
     return ()=>{if(this.financialCoordinator===owner){this.financialCoordinator=undefined;this.financialClock=Date.now;}};
   }
-  public enterFinancial():void {
-    if(!this.financialCoordinator||this.enteringFinance)return;
+  public enterFinancial():boolean {
+    if(!this.financialCoordinator||this.enteringFinance)return false;
     this.enteringFinance=true;
-    try{this.financialCoordinator.beforeEntry(this.nativeDeathCaptureAt??this.financialClock());}finally{this.enteringFinance=false;}
+    try{return this.financialCoordinator.beforeEntry(this.nativeDeathCaptureAt??this.activeFinancialAt??this.financialClock())===true;}
+    finally{this.enteringFinance=false;}
   }
   private readonly config: EconomyConfig;
   private readonly locker = new ResourceLocker();
@@ -130,6 +161,8 @@ export class EconomyEngine<TItem = unknown> {
   public getConfig(): EconomyConfig {
     return this.storageManager.isCowEnabled() ? { ...this.config, storageBackend: 'cow' } : this.config;
   }
+
+  public financialNow():number { return this.nativeDeathCaptureAt ?? this.activeFinancialAt ?? this.financialClock(); }
 
   public getLedger(): Ledger {
     return this.ledger;
@@ -290,8 +323,13 @@ export class EconomyEngine<TItem = unknown> {
         // Validate before reconciliation can publish a new generation. A bad
         // legacy reserve must never be silently blessed by schema migration.
         if (!this.ledger.checkInvariant().holds) throw new Error('Reserve invariant failed; startup and migration refused');
-        this.reconcileStartupOperations();
-        if (data.schemaVersion === 1 || migratedPublicPolicy || (data.schemaVersion < 3 && this.config.storageBackend === 'cow')) this.commit();
+        this.initializingStartupCommit = true;
+        try {
+          this.reconcileStartupOperations();
+          if (data.schemaVersion === 1 || migratedPublicPolicy || (data.schemaVersion < 3 && this.config.storageBackend === 'cow')) this.commit();
+        } finally {
+          this.initializingStartupCommit = false;
+        }
       }
       return ok(this.getDiagnostics());
     } catch (err) {
@@ -320,8 +358,9 @@ export class EconomyEngine<TItem = unknown> {
       if(auction.status!=='OPEN'||auction.timingPolicyVersion!==undefined)continue;
       const civil=utcEpochToChicagoCivil(auction.startEpochMs);
       const window=crownAuctionWindow(civil.dateKey,1);
-      this.ledger.auctions.set(auction.id,{...auction,timingPolicyVersion:2,scheduledEndEpochMs:window.endEpochMs,
-        endEpochMs:window.endEpochMs,settlementEpochMs:window.settlementEpochMs,extensionsCount:0,revision:auction.revision+1});
+      if(auction.scheduledEndEpochMs!==window.endEpochMs||auction.endEpochMs!==window.endEpochMs||
+        auction.settlementEpochMs!==window.settlementEpochMs||auction.extensionsCount!==0)continue;
+      this.ledger.auctions.set(auction.id,{...auction,timingPolicyVersion:2,revision:auction.revision+1});
       changed=true;
     }
     return changed;
@@ -416,7 +455,8 @@ export class EconomyEngine<TItem = unknown> {
     this.ledger.pruneOperations();
 
     try {
-      this.commit();
+      this.preserveWitnessObservedAt = true;
+      try { this.commit(); } finally { this.preserveWitnessObservedAt = false; }
     } catch (err) {
       return fail('STORAGE_ERROR', `Failed to commit operation reconciliation: ${String(err)}`);
     }
@@ -431,6 +471,25 @@ export class EconomyEngine<TItem = unknown> {
     this.recomputeFences();
   }
 
+  private advanceStartupWitnessIfMatched(): void {
+    if (!this.ledger.publicHolds.has('competition:launch')) return;
+    const hold = this.ledger.publicHolds.get('evening:activity');
+    if (!hold || hold.kind !== 'SERVICE_STATE' || hold.coins !== 0 || hold.status !== 'HELD' || hold.ownerAccountId || !hold.payload) return;
+    let parsed: { version?: number; data?: { version?: number; generation?: number; observedAt?: number } };
+    try { parsed = JSON.parse(hold.payload); } catch { return; }
+    const data = parsed?.data;
+    if (
+      parsed?.version !== 1 || !data || data.version !== 1 ||
+      data.generation !== this.ledger.generation ||
+      !Number.isSafeInteger(data.observedAt) || (data.observedAt as number) < 0
+    ) return;
+    this.ledger.publicHolds.set('evening:activity', {
+      ...hold,
+      revision: hold.revision + 1,
+      payload: JSON.stringify({ version: 1, data: { version: 1, generation: this.ledger.generation + 1, observedAt: data.observedAt } }),
+    });
+  }
+
   public commit(allowIfFrozen = false, persistencePhase: 'INTENT' | 'FINAL' = 'FINAL'): void {
     if (this.ledger.corrupted) {
       throw new EconomyError('READ_ONLY_MODE', 'Cannot commit mutations to corrupted ledger');
@@ -439,8 +498,10 @@ export class EconomyEngine<TItem = unknown> {
       throw new EconomyError('READ_ONLY_MODE', `Cannot commit mutations to frozen gateway: ${this.freezeReason}`);
     }
     if(this.financialCoordinator){
-      try{this.financialCoordinator.beforeCommit(this.ledger,this.nativeDeathCaptureAt??this.financialClock());}
+      try{this.financialCoordinator.beforeCommit(this.ledger,this.nativeDeathCaptureAt??this.activeFinancialAt??this.financialClock());}
       catch(error){this.freezeGateway(`Evening commit checkpoint failed: ${String(error)}`);throw error;}
+    }else if(this.initializingStartupCommit){
+      this.advanceStartupWitnessIfMatched();
     }
     // Capture threshold eligibility in the same authoritative commit as the
     // balance increase, before another transaction can spend it. Funding one's
@@ -549,7 +610,7 @@ export class EconomyEngine<TItem = unknown> {
     bounds: BlockBounds,
     structureHash: string,
     dimension: string
-  ): EconomyResult<BankCommissionRecord> {
+  ): EconomyResult<BankCommissionRecord> { return this.withFinancialScope(() => {
     const blocked = this.checkReady();
     if (blocked) return blocked;
 
@@ -585,9 +646,9 @@ export class EconomyEngine<TItem = unknown> {
       }
       return ok(record);
     });
-  }
+  }); }
 
-  public decommissionBank(adminId: string): EconomyResult<void> {
+  public decommissionBank(adminId: string): EconomyResult<void> { return this.withFinancialScope(() => {
     const blocked = this.checkReady();
     if (blocked) return blocked;
 
@@ -608,7 +669,7 @@ export class EconomyEngine<TItem = unknown> {
       }
       return ok(undefined);
     });
-  }
+  }); }
 
   public getBankCommission(): BankCommissionRecord | null {
     return this.ledger.bankCommission;
@@ -621,26 +682,29 @@ export class EconomyEngine<TItem = unknown> {
   public getOrCreateAccount(accountId: string, displayName: string): AccountRecord {
     let acc = this.ledger.accounts.get(accountId);
     if (!acc) {
-      this.enterFinancial();
-      if (this.ledger.corrupted || this.frozen || this.globalFenced || this.fencedAccounts.has(accountId)) {
-        throw new EconomyError('READ_ONLY_MODE', 'Cannot create account in read-only / frozen / fenced mode');
-      }
-      const sanitizedName = this.sanitizeDisplayName(displayName || accountId);
-      acc = {
-        accountId,
-        displayName: sanitizedName,
-        coins: 0,
-        pendingCoins: 0,
-        lifetimeSalesCoins: 0,
-        salesTrackedSince: Date.now(),
-        revision: 1,
-        firstListingMilestonePending: false,
-        hasListedBefore: false,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-      };
-      this.ledger.accounts.set(accountId, acc);
-      this.commit();
+      return this.withFinancialScope(() => {
+        this.enterFinancial();
+        if (this.ledger.corrupted || this.frozen || this.globalFenced || this.fencedAccounts.has(accountId)) {
+          throw new EconomyError('READ_ONLY_MODE', 'Cannot create account in read-only / frozen / fenced mode');
+        }
+        const sanitizedName = this.sanitizeDisplayName(displayName || accountId);
+        acc = {
+          accountId,
+          displayName: sanitizedName,
+          coins: 0,
+          pendingCoins: 0,
+          lifetimeSalesCoins: 0,
+          salesTrackedSince: Date.now(),
+          revision: 1,
+          firstListingMilestonePending: false,
+          hasListedBefore: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        this.ledger.accounts.set(accountId, acc);
+        this.commit();
+        return acc;
+      });
     }
     return acc;
   }
@@ -649,7 +713,7 @@ export class EconomyEngine<TItem = unknown> {
     return this.ledger.accounts.get(accountId) ?? null;
   }
 
-  public updateDisplayName(accountId: string, newDisplayName: string): EconomyResult<AccountRecord> {
+  public updateDisplayName(accountId: string, newDisplayName: string): EconomyResult<AccountRecord> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
 
@@ -668,7 +732,7 @@ export class EconomyEngine<TItem = unknown> {
       }
       return ok(acc);
     });
-  }
+  }); }
 
   public getBalance(accountId: string): EconomyResult<BalanceReport> {
     const acc = this.ledger.accounts.get(accountId);
@@ -687,7 +751,7 @@ export class EconomyEngine<TItem = unknown> {
   }
 
   /** Ledger-only transfer; runtime must enforce physical teller proximity. */
-  public collectEarnings(accountId: string, expectedRevision?: number): EconomyResult<{ collectedCoins: number; availableCoins: number; opId?: string }> {
+  public collectEarnings(accountId: string, expectedRevision?: number): EconomyResult<{ collectedCoins: number; availableCoins: number; opId?: string }> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
     return this.locker.withLocks([`acc:${accountId}`], () => {
@@ -707,9 +771,9 @@ export class EconomyEngine<TItem = unknown> {
         return ok({collectedCoins: amount, availableCoins: account.coins, opId: intent.opId});
       } catch (error) { return fail('STORAGE_ERROR', `Earnings collection held: ${String(error)}`); }
     });
-  }
+  }); }
 
-  public clearMilestonePending(accountId: string): EconomyResult<void> {
+  public clearMilestonePending(accountId: string): EconomyResult<void> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
 
@@ -729,19 +793,22 @@ export class EconomyEngine<TItem = unknown> {
       }
       return ok(undefined);
     });
-  }
+  }); }
 
   // ==========================================
   // TELLER APIS (1:10 RATIO)
   // ==========================================
 
   /** Operator authorization is enforced by the runtime before invoking this API. */
-  public configureCrownCalendar(adminId:string,calendarId:string,firstChicagoDate:string,now=Date.now()):EconomyResult<void>{
+  public configureCrownCalendar(adminId:string,calendarId:string,firstChicagoDate:string,now=Date.now()):EconomyResult<void>{ return this.withFinancialScope(()=>{
     const blocked=this.checkReady();if(blocked)return blocked;
     if(!this.storageManager.isCowEnabled())return fail('READ_ONLY_MODE','Crown auctions require the development COW gateway');
     try{validateAuctionCalendar({calendarId,firstChicagoDate,configuredBy:adminId,configuredAt:now});}
     catch(error){return fail('INVALID_AMOUNT',String(error));}
     return this.locker.withLocks(['global:crown-auction'],()=>{
+      const previous = this.ledger.auctionCalendar;
+      if (previous && now >= crownAuctionWindow(previous.firstChicagoDate, 1).startEpochMs)
+        return fail('READ_ONLY_MODE', 'The Crown Auction calendar is locked after day one starts');
       if(this.ledger.auctionCalendar?.calendarId===calendarId)return fail('INVALID_AMOUNT','Calendar ID is already configured');
       if(Array.from(this.ledger.auctions.values()).some(a=>a.status==='OPEN'))return fail('READ_ONLY_MODE','Settle existing auctions before changing the calendar');
       if(Array.from(this.ledger.auctions.values()).some(a=>a.calendarId===calendarId))return fail('INVALID_AMOUNT','Do not reuse an old calendar ID');
@@ -751,15 +818,28 @@ export class EconomyEngine<TItem = unknown> {
       this.ledger.auctionCalendar={calendarId,firstChicagoDate,configuredBy:adminId,configuredAt:now};intent.status='COMMITTED';
       try{this.commit();return ok(undefined);}catch(error){return fail('STORAGE_ERROR',String(error));}
     });
+  });}
+
+  /** Read-only and audit-free. False only when openCrownAuction(now) would return ok(null) or the
+   * already-open auction without mutating: no calendar, no Crown day, outside the bidding window, or
+   * today's auction already exists. Any doubt answers true so the caller keeps the authoritative path. */
+  public crownAuctionOpenDue(now=Date.now()):boolean{
+    try{
+      const calendar=this.ledger.auctionCalendar;if(!calendar)return false;
+      const day=crownDayAt(calendar.firstChicagoDate,now);if(day===null)return false;
+      const window=crownAuctionWindow(calendar.firstChicagoDate,day,CROWN_TIMING_POLICY_VERSION);
+      if(now<window.startEpochMs||now>=window.endEpochMs)return false;
+      return !this.ledger.auctions.has(`crown:${calendar.calendarId}:${day}`);
+    }catch{return true;}
   }
 
-  public openCrownAuction(now=Date.now()):EconomyResult<CrownAuctionState|null>{
+  public openCrownAuction(now=Date.now()):EconomyResult<CrownAuctionState|null>{ return this.withFinancialScope(()=>{
     const blocked=this.checkReady();if(blocked)return blocked;
     const calendar=this.ledger.auctionCalendar;if(!calendar)return ok(null);
     let day:number|null;
     try{day=crownDayAt(calendar.firstChicagoDate,now);}catch(error){return fail('INVALID_AMOUNT',String(error));}
     if(day===null)return ok(null);
-    const timingPolicyVersion=this.ledger.publicHolds.has('competition:launch')?3:2;
+    const timingPolicyVersion=CROWN_TIMING_POLICY_VERSION;
     const window=crownAuctionWindow(calendar.firstChicagoDate,day,timingPolicyVersion);
     // A server starting after close does not silently create a backdated bidding window.
     if(now<window.startEpochMs||now>=window.endEpochMs)return ok(null);
@@ -775,9 +855,9 @@ export class EconomyEngine<TItem = unknown> {
       this.ledger.auctions.set(id,auction);intent.status='COMMITTED';
       try{this.commit();return ok({...auction});}catch(error){return fail('STORAGE_ERROR',String(error));}
     });
-  }
+  });}
 
-  public bidCrownAuction(accountId:string,auctionId:string,amount:number,requestSequence:number,expectedRevision:number,now=Date.now()):EconomyResult<CrownAuctionState>{
+  public bidCrownAuction(accountId:string,auctionId:string,amount:number,requestSequence:number,expectedRevision:number,now=Date.now()):EconomyResult<CrownAuctionState>{ return this.withFinancialScope(()=>{
     const blocked=this.checkReady(accountId);if(blocked)return blocked;
     if(!Number.isSafeInteger(amount)||amount<10||!Number.isSafeInteger(requestSequence)||requestSequence<1||!Number.isSafeInteger(now))return fail('INVALID_AMOUNT','Invalid auction bid');
     const preliminary=this.ledger.auctions.get(auctionId);
@@ -787,7 +867,7 @@ export class EconomyEngine<TItem = unknown> {
     return this.locker.withLocks(['global:crown-auction',...affected.map(id=>`acc:${id}`)],()=>{
       const auction=this.ledger.auctions.get(auctionId)!,bidder=this.ledger.accounts.get(accountId);
       if(!bidder)return fail('ACCOUNT_NOT_FOUND','Visit a teller before bidding');
-      if(!bidder.bankCardActivated)return fail('READ_ONLY_MODE','Activate your Bank Card before bidding');
+      if(!bidder.bankCardActivated)return fail('READ_ONLY_MODE','Activate your Server Card before bidding');
       if(auction.status!=='OPEN'||now<auction.startEpochMs||now>=auction.endEpochMs)return fail('INVALID_AMOUNT','Auction is closed');
       if(auction.revision!==expectedRevision)return fail('STALE_REVISION','Auction changed; review the current high bid');
       if(requestSequence<=(bidder.lastAuctionBidSequence??0))return fail('STALE_REVISION','Bid request was already consumed');
@@ -804,8 +884,10 @@ export class EconomyEngine<TItem = unknown> {
       try{intent=this.createAndPersistIntent('AUCTION_BID',accountId,{auctionId,amount,requestSequence,previousId,previousBid:auction.currentBid},affected);}
       catch(error){return fail('STORAGE_ERROR',String(error));}
       bidder.coins-=increase;bidder.lastAuctionBidSequence=requestSequence;bidder.revision++;bidder.updatedAt=now;
+      const previousBid=auction.currentBid;
+      let refunded=0;
       if(previous&&previousId!==accountId){
-        if(totalWealth(previous)+auction.currentBid<=this.config.maxBalanceCoins){previous.coins+=auction.currentBid;previous.revision++;previous.updatedAt=now;}
+        if(totalWealth(previous)+auction.currentBid<=this.config.maxBalanceCoins){refunded=previousBid;previous.coins+=auction.currentBid;previous.revision++;previous.updatedAt=now;}
         else this.ledger.publicHolds.set(`refund:${intent.opId}`,{holdId:`refund:${intent.opId}`,kind:'PROTECTED_REFUND',ownerAccountId:previousId!,
           operationId:intent.opId,coins:auction.currentBid,status:'HELD',revision:1,createdAt:now});
       }
@@ -816,12 +898,13 @@ export class EconomyEngine<TItem = unknown> {
       auction.currentBid=amount;auction.highBidderAccountId=accountId;auction.revision++;
       this.ledger.publicHolds.set(evidence.holdId,evidence);
       if(auction.timingPolicyVersion===undefined&&auction.endEpochMs-now<=120000&&auction.extensionsCount<5){auction.endEpochMs+=180000;auction.extensionsCount++;}
+      if(previousId&&previousId!==accountId)saveCrownOutbidNotice(this.ledger.publicHolds,auction,previousId,previousBid,refunded,now);
       intent.status='COMMITTED';
       try{this.commit();return ok({...auction});}catch(error){return fail('STORAGE_ERROR',`Bid held for recovery: ${String(error)}`);}
     });
-  }
+  });}
 
-  public settleCrownAuction(auctionId:string,now=Date.now()):EconomyResult<void>{
+  public settleCrownAuction(auctionId:string,now=Date.now()):EconomyResult<void>{ return this.withFinancialScope(()=>{
     const blocked=this.checkReady();if(blocked)return blocked;
     return this.locker.withLocks(['global:crown-auction','global:royal-treasury'],()=>{
       const auction=this.ledger.auctions.get(auctionId);
@@ -844,13 +927,14 @@ export class EconomyEngine<TItem = unknown> {
         this.ledger.auctionClaims.set(id,{id,recordType:'AUCTION_CLAIM',auctionId,winnerAccountId:auction.highBidderAccountId!,day:auction.day,
           winningBidAmount:auction.currentBid,settledAt:now,status:'PENDING',catalogVersion:1,rewardSpec:JSON.stringify(CROWN_LOTS[auction.day-1])});
       }
+      saveCrownSettlementNotice(this.ledger.publicHolds,auction,now);
       intent.status='COMMITTED';
       try{this.commit();return ok(undefined);}catch(error){return fail('STORAGE_ERROR',`Auction settlement held: ${String(error)}`);}
     });
-  }
+  });}
 
   /** Exact observed items/capacity must be prepared before this durable claim boundary. */
-  public deliverCrownClaim(accountId:string,claimId:string,prepared:PreparedCrownDelivery,now=Date.now()):EconomyResult<CrownDeliveryReceipt>{
+  public deliverCrownClaim(accountId:string,claimId:string,prepared:PreparedCrownDelivery,now=Date.now()):EconomyResult<CrownDeliveryReceipt>{ return this.withFinancialScope(()=>{
     const blocked=this.checkReady(accountId);if(blocked)return blocked;
     return this.locker.withLocks([`acc:${accountId}`,`crown-claim:${claimId}`],()=>{
       const claim=this.ledger.auctionClaims.get(claimId);
@@ -878,9 +962,9 @@ export class EconomyEngine<TItem = unknown> {
       if(result!=='DELIVERED')return fail('QUARANTINE_ERROR',result==='NOT_DELIVERED'?'Nothing delivered; capacity changed':'Delivery ambiguous; claim blocked for investigation');
       return ok({claimId,operationId:intent.opId,status:'CLAIMED',day:claim.day});
     });
-  }
+  });}
 
-  public collectProtectedRefund(accountId:string,holdId:string):EconomyResult<number>{
+  public collectProtectedRefund(accountId:string,holdId:string):EconomyResult<number>{ return this.withFinancialScope(()=>{
     const blocked=this.checkReady(accountId);if(blocked)return blocked;
     return this.locker.withLocks([`acc:${accountId}`,`hold:${holdId}`],()=>{
       const hold=this.ledger.publicHolds.get(holdId),account=this.ledger.accounts.get(accountId);
@@ -892,10 +976,10 @@ export class EconomyEngine<TItem = unknown> {
       account.coins+=amount;account.revision++;this.ledger.publicHolds.delete(holdId);this.ledger.monetary.publicHeldCoins-=amount;intent.status='COMMITTED';
       try{this.commit();return ok(amount);}catch(error){return fail('STORAGE_ERROR',String(error));}
     });
-  }
+  });}
 
   /** Free teller activation; it reserves no stall, column or job storage. */
-  public activateBankCard(accountId: string): EconomyResult<void> {
+  public activateBankCard(accountId: string): EconomyResult<void> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
     return this.locker.withLocks([`acc:${accountId}`], () => {
@@ -912,11 +996,11 @@ export class EconomyEngine<TItem = unknown> {
       catch (error) { return fail('STORAGE_ERROR', `Card activation held for recovery: ${String(error)}`); }
       return ok(undefined);
     });
-  }
+  }); }
 
   /** Account IDs must be resolved by the authenticated caller; names are never IDs. */
   public transferCoins(senderId: string, recipientId: string, amountCoins: number, requestId: string,
-    expectedRevisions?: { sender: number; recipient: number }): EconomyResult<TransferReceipt> {
+    expectedRevisions?: { sender: number; recipient: number }): EconomyResult<TransferReceipt> { return this.withFinancialScope(() => {
     const blocked = this.checkReady([senderId, recipientId]);
     if (blocked) return blocked;
     if (!senderId || !recipientId || senderId === recipientId || !Number.isSafeInteger(amountCoins) || amountCoins < 1 ||
@@ -966,9 +1050,9 @@ export class EconomyEngine<TItem = unknown> {
       catch (error) { return fail('STORAGE_ERROR', `Transfer held after persistence failure: ${String(error)}`); }
       return ok(receipt);
     });
-  }
+  }); }
 
-  public deposit(accountId: string, diamondCount: number): EconomyResult<DepositReceipt> {
+  public deposit(accountId: string, diamondCount: number): EconomyResult<DepositReceipt> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
 
@@ -1050,20 +1134,52 @@ export class EconomyEngine<TItem = unknown> {
         timestamp: intent.timestamp,
       });
     });
-  }
+  }); }
 
   /** Operator authorization belongs to the native caller. Real diamonds are consumed
    * once behind a durable intent; no personal balance is credited for the same backing. */
-  public depositRoyalDiamonds(actorAccountId:string,diamondCount:number,requestSequence:number,source?:RoyalDiamondSource):EconomyResult<{
-    opId:string;requestedDiamonds:number;depositedDiamonds:number;treasuryCoins:number;timestamp:number}>{
-    const blocked=this.checkReady(actorAccountId);if(blocked)return blocked;
+  public depositRoyalDiamonds(actorAccountId:string,diamondCount:number,requestSequence:number,source?:RoyalDiamondSource){
+    if(!Number.isSafeInteger(requestSequence)||requestSequence<1)return fail<never>('INVALID_AMOUNT','A fresh deposit request sequence is required');
+    return this.recordRoyalDeposit(actorAccountId,diamondCount,requestSequence,source);
+  }
+
+  /** The registered chest has its own custody. The operator is recorded as the
+   * registration author; their personal inventory and replay cursor are unused. */
+  public refillFromStaffChest(configuredBy:string,diamondCount:number,source:RoyalDiamondSource){
+    return this.recordRoyalDeposit(configuredBy,diamondCount,undefined,source);
+  }
+
+  private checkStaffRefill(configuredBy:string,diamondCount:number,sourceId:string):EconomyResult<never>|null {
+    const hold=this.ledger.publicHolds.get(STAFF_RESERVE_CONFIG);
+    if(!hold?.payload||hold.kind!=='SERVICE_STATE'||hold.status!=='HELD'||hold.coins!==0)
+      return fail('INVALID_AMOUNT','Active staff chest registration is missing');
+    try{
+      const envelope=JSON.parse(hold.payload),registration=envelope?.data;
+      if(envelope?.version!==1||registration?.version!==1||registration.configuredBy!==configuredBy||registration.sourceId!==sourceId)
+        return fail('STALE_REVISION','Staff chest registration changed');
+      const free=this.ledger.publicHolds.get(TREASURY_HOLD_ID)?.coins??0;
+      if(staffRefillPlan(free,diamondCount,true).diamonds!==diamondCount)
+        return fail('STALE_REVISION','Treasury refill target changed');
+    }catch(error){return fail('CORRUPTED_DATA',String(error));}
+    return null;
+  }
+
+  private recordRoyalDeposit(actorAccountId:string,diamondCount:number,requestSequence:number|undefined,source?:RoyalDiamondSource):EconomyResult<{
+    opId:string;requestedDiamonds:number;depositedDiamonds:number;treasuryCoins:number;timestamp:number}>{ return this.withFinancialScope(()=>{
+    const automatic=requestSequence===undefined;
+    const blocked=this.checkReady(automatic?undefined:actorAccountId);if(blocked)return blocked;
     if(!this.storageManager.isCowEnabled()||!Number.isSafeInteger(diamondCount)||diamondCount<1||
-      !Number.isSafeInteger(diamondCount*10)||!Number.isSafeInteger(requestSequence)||requestSequence<1)
+      !Number.isSafeInteger(diamondCount*10)||(automatic&&!source))
       return fail('INVALID_AMOUNT','A positive whole diamond quantity and fresh request sequence are required');
-    if(source&&(typeof source.sourceId!=='string'||!/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId)||diamondCount>500))return fail('INVALID_AMOUNT','Registered staff source requires a valid identity and at most500diamonds per operation');
+    if(source&&(typeof source.sourceId!=='string'||!/^[-a-zA-Z0-9_:./]{1,200}$/.test(source.sourceId)||diamondCount>STAFF_REFILL_MAX_DIAMONDS))
+      return fail('INVALID_AMOUNT',`Registered staff source requires a valid identity and at most ${STAFF_REFILL_MAX_DIAMONDS} diamonds per operation`);
     return this.locker.withLocks([`acc:${actorAccountId}`,'global:reserve','global:royal-treasury',...(source?[`royal-source:${source.sourceId}`]:[])],()=>{
+      if(automatic&&source){
+        const invalid=this.checkStaffRefill(actorAccountId,diamondCount,source.sourceId);
+        if(invalid)return invalid;
+      }
       const actor=this.ledger.accounts.get(actorAccountId);if(!actor)return fail('ACCOUNT_NOT_FOUND','Operator bank account missing');
-      if(requestSequence<=(actor.lastRoyalDepositSequence??0))return fail('INVALID_AMOUNT','Royal deposit request already consumed; inspect its audit receipt');
+      if(requestSequence!==undefined&&requestSequence<=(actor.lastRoyalDepositSequence??0))return fail('INVALID_AMOUNT','Royal deposit request already consumed; inspect its audit receipt');
       const old=this.ledger.publicHolds.get(TREASURY_HOLD_ID),credit=diamondCount*10;
       if(old&&(old.kind!=='ROYAL_TREASURY'||old.status!=='HELD'))return fail('CORRUPTED_DATA','Royal Treasury identity invalid');
       if(!Number.isSafeInteger((old?.coins??0)+credit)||!Number.isSafeInteger((this.ledger.reserveDiamonds+diamondCount)*10))return fail('BALANCE_OVERFLOW','Royal deposit exceeds numeric backing capacity');
@@ -1077,8 +1193,9 @@ export class EconomyEngine<TItem = unknown> {
         if((sourceSnapshot?.diamonds??this.inventoryPort.countDiamonds(actorAccountId))<diamondCount)return fail('INSUFFICIENT_ITEMS','Diamond source lacks the required ordinary diamonds');
       }catch(error){return fail('STORAGE_ERROR',`Diamond source could not be inspected: ${String(error)}`);}
       let intent:OperationRecord;
-      actor.lastRoyalDepositSequence=requestSequence;
-      try{intent=this.createAndPersistIntent('ROYAL_DEPOSIT',actorAccountId,{diamondCount,requestSequence,...(source?{sourceId:source.sourceId,sourceManifest:sourceSnapshot!.manifest}:{})},[actorAccountId]);}
+      if(requestSequence!==undefined)actor.lastRoyalDepositSequence=requestSequence;
+      try{intent=this.createAndPersistIntent('ROYAL_DEPOSIT',automatic?'staff_reserve_monitor':actorAccountId,
+        {diamondCount,...(automatic?{configuredBy:actorAccountId}:{requestSequence}),...(source?{sourceId:source.sourceId,sourceManifest:sourceSnapshot!.manifest}:{})},automatic?[]:[actorAccountId]);}
       catch(error){return fail('STORAGE_ERROR',String(error));}
       let removed:number;
       try{
@@ -1101,7 +1218,7 @@ export class EconomyEngine<TItem = unknown> {
       if(!removed)return fail('INSUFFICIENT_ITEMS','No diamonds transferred');
       return ok({opId:intent.opId,requestedDiamonds:diamondCount,depositedDiamonds:removed,treasuryCoins:(old?.coins??0)+removed*10,timestamp:intent.timestamp});
     });
-  }
+  });}
 
   /** Explicit diamond unit API. The development COW policy charges 11 coins per diamond. */
   public withdrawDiamonds(accountId: string, diamondCount: number): EconomyResult<WithdrawReceipt> {
@@ -1113,7 +1230,7 @@ export class EconomyEngine<TItem = unknown> {
   }
 
   /** Compatibility API uses a coin budget; callers selecting diamonds use withdrawDiamonds. */
-  public withdraw(accountId: string, coinAmount: number): EconomyResult<WithdrawReceipt> {
+  public withdraw(accountId: string, coinAmount: number): EconomyResult<WithdrawReceipt> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
 
@@ -1178,7 +1295,7 @@ export class EconomyEngine<TItem = unknown> {
       acc.updatedAt = Date.now();
       this.ledger.reserveDiamonds -= diamondsToDispense;
       if (fee) {
-        routeCollectedFee(this.ledger,fee.feeCoins,intent.timestamp);
+        routeCollectedFee(this.ledger,fee.feeCoins,intent.timestamp,'withdrawal');
       }
 
       // Deliver diamonds to player inventory
@@ -1247,7 +1364,7 @@ export class EconomyEngine<TItem = unknown> {
         timestamp: intent.timestamp,
       });
     });
-  }
+  }); }
 
   // ==========================================
   // STALL APIS (CLAIM, RENAME, ABANDON, FORECLOSE)
@@ -1259,7 +1376,7 @@ export class EconomyEngine<TItem = unknown> {
     displayName: string,
     location: StallLocation,
     options?: { skipFee?: boolean; requireFee?: boolean; tier?: 5 | 10 | 20; columnId?: string }
-  ): EconomyResult<StallRecord> {
+  ): EconomyResult<StallRecord> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
 
@@ -1298,7 +1415,7 @@ export class EconomyEngine<TItem = unknown> {
         account.coins -= 10;
         account.revision++;
         account.updatedAt = Date.now();
-        routeCollectedFee(this.ledger, 10, intent.timestamp);
+        routeCollectedFee(this.ledger, 10, intent.timestamp,'stallOpening');
       }
 
       const stallTier = options?.tier ?? 5;
@@ -1333,13 +1450,13 @@ export class EconomyEngine<TItem = unknown> {
       }
       return ok(stall);
     });
-  }
+  }); }
 
   public upgradeStall(
     accountId: string,
     stallId: string,
     options?: UpgradeStallOptions
-  ): EconomyResult<UpgradeReceipt> {
+  ): EconomyResult<UpgradeReceipt> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
 
@@ -1420,7 +1537,7 @@ export class EconomyEngine<TItem = unknown> {
       stall.revision++;
       stall.updatedAt = Date.now();
 
-      routeCollectedFee(this.ledger, cost, intent.timestamp);
+      routeCollectedFee(this.ledger, cost, intent.timestamp,'stallUpgrade');
 
       const receipt: UpgradeReceipt = {
         opId: intent.opId,
@@ -1444,9 +1561,9 @@ export class EconomyEngine<TItem = unknown> {
 
       return ok(receipt);
     });
-  }
+  }); }
 
-  public renameStall(accountId: string, stallId: string, newDisplayName: string): EconomyResult<StallRecord> {
+  public renameStall(accountId: string, stallId: string, newDisplayName: string): EconomyResult<StallRecord> { return this.withFinancialScope(() => {
     const custodyStall=stallId;if(custodyStall){const custody=this.stallCustodyBlocked(custodyStall);if(custody)return custody;}
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
@@ -1481,13 +1598,13 @@ export class EconomyEngine<TItem = unknown> {
       }
       return ok(stall);
     });
-  }
+  }); }
 
   /**
    * Abandon safely assigns unsold active lots to owner recovery before releasing stall.
    * Serializes with buyLot by locking all active lot keys in deterministic order.
    */
-  public abandonStall(accountId: string, stallId: string): EconomyResult<void> {
+  public abandonStall(accountId: string, stallId: string): EconomyResult<void> { return this.withFinancialScope(() => {
     const custodyStall=stallId;if(custodyStall){const custody=this.stallCustodyBlocked(custodyStall);if(custody)return custody;}
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
@@ -1583,14 +1700,14 @@ export class EconomyEngine<TItem = unknown> {
 
       return ok(undefined);
     });
-  }
+  }); }
 
-  public reconcileDrainedStorage(): EconomyResult<void> {
+  public reconcileDrainedStorage(): EconomyResult<void> { return this.withFinancialScope(() => {
     const blocked=this.checkReady();if(blocked)return blocked;
     const before=this.ledger.stalls.size;this.releaseDrainedStalls();
     if(this.ledger.stalls.size!==before){try{this.commit();}catch(error){return fail('STORAGE_ERROR',String(error));}}
     return ok(undefined);
-  }
+  }); }
 
   private releaseDrainedStalls(): void {
     for (const [id, stall] of this.ledger.stalls) {
@@ -1620,7 +1737,7 @@ export class EconomyEngine<TItem = unknown> {
     }
   }
 
-  public forecloseStall(adminId: string, stallId: string, reason: string): EconomyResult<ForecloseReceipt> {
+  public forecloseStall(adminId: string, stallId: string, reason: string): EconomyResult<ForecloseReceipt> { return this.withFinancialScope(() => {
     const custodyStall=stallId;if(custodyStall){const custody=this.stallCustodyBlocked(custodyStall);if(custody)return custody;}
     const prelimStall = this.ledger.stalls.get(stallId);
     if (!prelimStall) return fail('STALL_NOT_FOUND', `Stall '${stallId}' not found`);
@@ -1660,7 +1777,7 @@ export class EconomyEngine<TItem = unknown> {
         intent = this.createAndPersistIntent(
           'FORECLOSE_STALL',
           adminId,
-          { stallId, ownerAccountId, reason, foreclosedCount, quarantinedCount },
+          { stallId, ownerAccountId, shopName:stall.displayName, ownerName:this.ledger.accounts.get(ownerAccountId)?.displayName??ownerAccountId, reason, foreclosedCount, quarantinedCount },
           [ownerAccountId]
         );
       } catch (err) {
@@ -1712,7 +1829,7 @@ export class EconomyEngine<TItem = unknown> {
         timestamp: intent.timestamp,
       });
     });
-  }
+  }); }
 
   // ==========================================
   // SHOP LISTING APIS (LIST, REPRICE, DELIST, BUY)
@@ -1725,8 +1842,8 @@ export class EconomyEngine<TItem = unknown> {
     priceCoins: number,
     count: number,
     pack?:{name:string;components:readonly {item:TItem;count:number}[];stockCopies?:number;kind?:'LOT'}
-  ): EconomyResult<ListReceipt> {
-    const custodyStall=stallId;if(custodyStall){const custody=this.stallCustodyBlocked(custodyStall);if(custody)return custody;}
+  ): EconomyResult<ListReceipt> { return this.withFinancialScope(() => {
+    const custodyStall=stallId;if(custodyStall){const custody=this.stallCustodyBlocked(custodyStall,true);if(custody)return custody;}
     const blocked = this.checkReady(sellerAccountId);
     if (blocked) return blocked;
 
@@ -1869,7 +1986,7 @@ export class EconomyEngine<TItem = unknown> {
         timestamp: intent.timestamp,
       });
     });
-  }
+  }); }
 
   /** One logical capacity slot, at most16 independently owned complete purchases. */
   public listStock(sellerAccountId:string,stallId:string,item:TItem,unitsPerPurchase:number,priceCoins:number,totalUnits:number,name:string):EconomyResult<ListReceipt>{
@@ -1887,28 +2004,12 @@ export class EconomyEngine<TItem = unknown> {
     try{return ok(quoteListing(lot,copies,lot.catalog));}catch(error){return fail('LOT_NOT_ACTIVE',String(error));}
   }
 
-  public setQuantityOffers(sellerAccountId:string,lotId:string,offers:readonly QuantityOffer[],expectedRevision:number):EconomyResult<LotRecord> {
-    const custodyStall=this.ledger.lots.get(lotId)?.stallId;if(custodyStall){const custody=this.stallCustodyBlocked(custodyStall);if(custody)return custody;}
-    const blocked=this.checkReady(sellerAccountId);if(blocked)return blocked;
-    if(this.catalogQualified?.()!==true)return fail('READ_ONLY_MODE','Quantity checkout is awaiting qualification');
-    return this.locker.withLocks([`acc:${sellerAccountId}`,`lot:${lotId}`],()=>{
-      const lot=this.ledger.lots.get(lotId),stall=lot&&this.ledger.stalls.get(lot.stallId);
-      if(!lot||lot.sellerAccountId!==sellerAccountId)return fail('LOT_NOT_OWNED','Choose one of your listings');
-      if(!stall||stall.status!=='ACTIVE'||(stall.tier??5)!==20)return fail('LOT_LIMIT_EXCEEDED','Quantity offers require twenty listing slots');
-      if(lot.status!=='ACTIVE'||lot.revision!==expectedRevision)return fail('STALE_REVISION','Listing changed');
-      let catalog:ListingCatalog;try{catalog=lot.catalog??this.catalogForLegacy(lot);}catch(error){return fail('ESCROW_ERROR',String(error));}
-      try{validateQuantityOffers(lot.priceCoins,offers);}catch(error){return fail('INVALID_PRICE',String(error));}
-      let intent:OperationRecord;try{intent=this.createAndPersistIntent('REPRICE',sellerAccountId,{lotId,offers},[sellerAccountId]);}catch(error){return fail('STORAGE_ERROR',String(error));}
-      catalog.offers=JSON.parse(JSON.stringify(offers));lot.catalog=catalog;lot.revision++;lot.updatedAt=Date.now();intent.status='COMMITTED';try{this.commit();}catch(error){return fail('STORAGE_ERROR',String(error));}return ok(lot);
-    });
-  }
-
   public repriceLot(
     sellerAccountId: string,
     lotId: string,
     newPriceCoins: number,
     expectedRevision?: number
-  ): EconomyResult<LotRecord> {
+  ): EconomyResult<LotRecord> { return this.withFinancialScope(() => {
     const custodyStall=this.ledger.lots.get(lotId)?.stallId;if(custodyStall){const custody=this.stallCustodyBlocked(custodyStall);if(custody)return custody;}
     const blocked = this.checkReady(sellerAccountId);
     if (blocked) return blocked;
@@ -1934,8 +2035,6 @@ export class EconomyEngine<TItem = unknown> {
         return fail('STALE_REVISION', `Stale revision: expected ${expectedRevision}, actual is ${lot.revision}`);
       }
 
-      if(lot.catalog){try{validateQuantityOffers(newPriceCoins,lot.catalog.offers);}catch(error){return fail('INVALID_PRICE',String(error));}}
-
       let intent: OperationRecord;
       try {
         intent = this.createAndPersistIntent('REPRICE', sellerAccountId, { lotId, newPriceCoins }, [sellerAccountId]);
@@ -1943,6 +2042,7 @@ export class EconomyEngine<TItem = unknown> {
         return fail('STORAGE_ERROR', `Failed to persist reprice intent: ${String(err)}`);
       }
 
+      if (lot.catalog) lot.catalog.offers = [];
       lot.priceCoins = newPriceCoins;
       lot.revision++;
       lot.updatedAt = Date.now();
@@ -1956,13 +2056,13 @@ export class EconomyEngine<TItem = unknown> {
 
       return ok(lot);
     });
-  }
+  }); }
 
   public delistLot(
     sellerAccountId: string,
     lotId: string,
     expectedRevision?: number
-  ): EconomyResult<DelistReceipt> {
+  ): EconomyResult<DelistReceipt> { return this.withFinancialScope(() => {
     const custodyStall=this.ledger.lots.get(lotId)?.stallId;if(custodyStall){const custody=this.stallCustodyBlocked(custodyStall);if(custody)return custody;}
     const blocked = this.checkReady(sellerAccountId);
     if (blocked) return blocked;
@@ -2163,13 +2263,23 @@ export class EconomyEngine<TItem = unknown> {
         timestamp: intent.timestamp,
       });
     });
+  }); }
+
+  private static unannouncedSale(record: OperationRecord): boolean {
+    return record.type === 'BUY' && record.details.saleCompleted === true && record.details.saleAnnouncementClaimed !== true;
   }
 
-  public claimNextSaleAnnouncement(): EconomyResult<SaleAnnouncement | null> {
+  /** Read-only hint for the announcement poll: true when a durable completed sale record has not been
+   * claimed. No readiness, lock or audit; claimNextSaleAnnouncement remains the authority. */
+  public hasPendingSaleAnnouncement(): boolean {
+    return this.ledger.operations.some(EconomyEngine.unannouncedSale);
+  }
+
+  public claimNextSaleAnnouncement(): EconomyResult<SaleAnnouncement | null> { return this.withFinancialScope(() => {
     const blocked = this.checkReady();
     if (blocked) return blocked;
     return this.locker.withLocks(['global:sale-announcements'], () => {
-      const op = this.ledger.operations.find(record => record.type === 'BUY' && record.details.saleCompleted === true && record.details.saleAnnouncementClaimed !== true);
+      const op = this.ledger.operations.find(EconomyEngine.unannouncedSale);
       if (!op) return ok(null);
       const receipt = op.details.saleReceipt as import('./types.js').DetailedSaleReceipt | undefined;
       if (!receipt || receipt.saleId !== op.opId) return fail('CORRUPTED_DATA', 'Completed sale receipt missing; announcement held');
@@ -2181,7 +2291,7 @@ export class EconomyEngine<TItem = unknown> {
       catch (error) { return fail('STORAGE_ERROR', `Announcement claim not proven saved: ${String(error)}`); }
       return ok(announcement);
     });
-  }
+  }); }
 
   public captureSaleNotice(accountId: string): SaleNoticeSnapshot | null {
     const account = this.ledger.accounts.get(accountId);
@@ -2195,7 +2305,7 @@ export class EconomyEngine<TItem = unknown> {
     return snapshot;
   }
 
-  public acknowledgeSaleNotice(accountId: string, snapshot: SaleNoticeSnapshot): EconomyResult<void> {
+  public acknowledgeSaleNotice(accountId: string, snapshot: SaleNoticeSnapshot): EconomyResult<void> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
     const evidence = this.saleNoticeSnapshots.get(snapshot);
@@ -2219,7 +2329,7 @@ export class EconomyEngine<TItem = unknown> {
       this.saleNoticeSnapshots.delete(snapshot);
       return ok(undefined);
     });
-  }
+  }); }
 
   private completeDeliveredSale(operation: OperationRecord): void {
     if (operation.type !== 'BUY') throw new Error('Not a market purchase');
@@ -2235,8 +2345,10 @@ export class EconomyEngine<TItem = unknown> {
     }
     const seller = this.ledger.accounts.get(sellerId);
     if (!seller) throw new Error('Sale seller missing');
-    const tax = calculateSalesTax(gross, seller.marketTaxRemainder ?? 0, this.ledger.monetary.lotteryPotCoins);
-    const completedAt=this.financialClock(),rebate=planCharterRebate(this.ledger,sellerId,tax.taxCoins,completedAt);
+    const completedAt=this.financialNow(),carry=seller.marketTaxRemainder??0;
+    const tax=sellerTaxExempt(this.ledger,sellerId,completedAt)?{taxCoins:0,nextCarry:carry,netSellerCoins:gross}:
+      calculateSalesTax(gross,carry,this.ledger.monetary.lotteryPotCoins);
+    const rebate=planCharterRebate(this.ledger,sellerId,tax.taxCoins,completedAt);
     if (checkedCoinSum([seller.coins, seller.pendingCoins, tax.netSellerCoins,rebate.coins], 'seller headroom') > this.config.maxBalanceCoins) {
       throw new Error('Seller earnings exceed balance cap; sale entitlement remains held');
     }
@@ -2249,10 +2361,17 @@ export class EconomyEngine<TItem = unknown> {
       grossCoins: gross, taxCoins: tax.taxCoins, netCoins: tax.netSellerCoins, timestamp: completedAt,...(rebate.coins?{charterRebateCoins:rebate.coins}:{}),
     });
 
+    const lot = typeof details.lotId === 'string' ? this.ledger.lots.get(details.lotId) : undefined;
+    if (lot) {
+      const restocked = typeof details.restockedCopies === 'number' && details.restockedCopies > 0;
+      lot.deliveredRestockSales = checkedCoinSum([lot.deliveredRestockSales ?? 0, restocked ? 1 : 0], 'delivered restock sales');
+      if (restocked || (!lot.catalog && lot.lotId.startsWith('restock_'))) next.hasSoldRestockedStock = true;
+      details.lotSaleRecorded = true;
+    }
     Object.assign(seller, next);
     this.ledger.publicHolds.delete(hold.holdId);
     this.ledger.monetary.publicHeldCoins -= gross;
-    routeCollectedFee(this.ledger,tax.taxCoins,operation.timestamp);
+    routeCollectedFee(this.ledger,tax.taxCoins,completedAt,'marketTax');
     applyCharterRebate(this.ledger,rebate);
     details.saleCompleted = true;details.saleReceipt = receipt;if(rebate.coins)details.charterRebateCoins=rebate.coins;
   }
@@ -2279,8 +2398,9 @@ export class EconomyEngine<TItem = unknown> {
       let catalog:ListingCatalog,quote:ListingQuote,recovery:QuarantineRecord;
       try{
         catalog=lot.catalog?JSON.parse(JSON.stringify(lot.catalog)):this.catalogForLegacy(lot);quote=quoteListing(lot,options?.copies??1,catalog);
-        if(options?.expectedTotal!==undefined&&quote.priceCoins!==options.expectedTotal)return fail('STALE_PRICE','Quantity offer changed; confirm the new total');
-        if((catalog.kind==='PACK'||catalog.components.length>1||catalog.offers.length)&&(stall.tier??5)!==20)return fail('LOT_LIMIT_EXCEEDED','This listing no longer has its required entitlement');
+        if(options?.expectedTotal!==undefined&&quote.priceCoins!==options.expectedTotal)return fail('STALE_PRICE','Listing total changed; confirm the base price');
+        if((catalog.kind==='PACK'||catalog.components.length>1)&&(stall.tier??5)!==20)return fail('LOT_LIMIT_EXCEEDED','This listing no longer has its required entitlement');
+        catalog.offers=[];
         const selected={...catalog,stock:quote.stock};recovery=this.prepareCatalogRecovery({...lot,catalog:selected},buyerAccountId,'pending-operation','PURCHASE_COMPONENTS');
         if(recovery.cargo!.pieces.some(piece=>piece.phase!=='PENDING'))return fail('ESCROW_ERROR','A complete exact component set is unavailable');
         const items=recovery.cargo!.pieces.map(piece=>{if(this.escrowPort.owns?.(piece.escrowSlotKey,lot.stallId)!==true)throw Error('Stock belongs to another storage domain');const item=this.escrowPort.peek(piece.escrowSlotKey);if(!item)throw Error('Stock is unavailable');return item;});
@@ -2308,7 +2428,7 @@ export class EconomyEngine<TItem = unknown> {
     buyerAccountId: string,
     lotId: string,
     options?: { expectedRevision?: number; expectedPrice?: number;copies?:number;expectedTotal?:number }
-  ): EconomyResult<BuyReceipt> {
+  ): EconomyResult<BuyReceipt> { return this.withFinancialScope(() => {
     const custodyStall=this.ledger.lots.get(lotId)?.stallId;if(custodyStall){const custody=this.stallCustodyBlocked(custodyStall);if(custody)return custody;}
     const buyerBlocked = this.checkReady(buyerAccountId);
     if (buyerBlocked) return buyerBlocked;
@@ -2588,7 +2708,7 @@ export class EconomyEngine<TItem = unknown> {
         timestamp: intent.timestamp,
       });
     });
-  }
+  }); }
 
   /** Existing recovery queue, one record per listing/purchase. Every physical
    * component keeps its own source address and state within that record. */
@@ -2669,7 +2789,7 @@ export class EconomyEngine<TItem = unknown> {
     });
   }
 
-  public claimRecoveryItem(accountId: string, recoveryId: string): EconomyResult<ClaimRecoveryReceipt> {
+  public claimRecoveryItem(accountId: string, recoveryId: string): EconomyResult<ClaimRecoveryReceipt> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(accountId);
     if (blocked) return blocked;
 
@@ -2824,7 +2944,7 @@ export class EconomyEngine<TItem = unknown> {
         timestamp: intent.timestamp,
       });
     });
-  }
+  }); }
 
   public reviewRecoveryIncident(
     adminId: string,
@@ -2832,7 +2952,7 @@ export class EconomyEngine<TItem = unknown> {
     action: 'APPROVE' | 'REJECT',
     reason?:string,
     expectedSnapshot?:string
-  ): EconomyResult<QuarantineRecord> {
+  ): EconomyResult<QuarantineRecord> { return this.withFinancialScope(() => {
     const recCheck = this.ledger.recoveries.get(recoveryId);
     if (!recCheck) return fail('RECOVERY_NOT_FOUND', `Recovery entry '${recoveryId}' not found`);
 
@@ -2847,7 +2967,7 @@ export class EconomyEngine<TItem = unknown> {
       }
 
       if(expectedSnapshot!==undefined&&JSON.stringify(rec)!==expectedSnapshot)return fail('STALE_REVISION','Recovery evidence changed during review');
-      if(rec.cargo&&(!reason||reason.trim().length<16||reason.trim().length>512))return fail('QUARANTINE_ERROR','Document the original component investigation in16to512characters');
+      if(rec.cargo&&(!reason||reason.trim().length<16||reason.trim().length>512))return fail('QUARANTINE_ERROR','Document the original component investigation in 16 to 512 characters');
       if (action === 'APPROVE'&&rec.cargo) {
         try{for(const piece of rec.cargo.pieces){
           if(piece.phase==='CLAIMED')continue;
@@ -2885,7 +3005,7 @@ export class EconomyEngine<TItem = unknown> {
 
       return ok(rec);
     });
-  }
+  }); }
 
   // ==========================================
   // BACKED ADMIN GIVE / TAKE
@@ -2896,7 +3016,7 @@ export class EconomyEngine<TItem = unknown> {
     targetAccountId: string,
     amount: number,
     reason: string
-  ): EconomyResult<AdminReceipt> {
+  ): EconomyResult<AdminReceipt> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(targetAccountId);
     if (blocked) return blocked;
 
@@ -2950,14 +3070,14 @@ export class EconomyEngine<TItem = unknown> {
         timestamp: intent.timestamp,
       });
     });
-  }
+  }); }
 
   public adminTakeCoins(
     adminId: string,
     targetAccountId: string,
     amount: number,
     reason: string
-  ): EconomyResult<AdminReceipt> {
+  ): EconomyResult<AdminReceipt> { return this.withFinancialScope(() => {
     const blocked = this.checkReady(targetAccountId);
     if (blocked) return blocked;
 
@@ -3017,7 +3137,7 @@ export class EconomyEngine<TItem = unknown> {
         timestamp: intent.timestamp,
       });
     });
-  }
+  }); }
 
   // ==========================================
   // RANKINGS & BROADCAST DATA

@@ -8,6 +8,8 @@ import type {BankState} from './bank.js';
 export type PlacementPhase='RELOCATING'|'PLACING'|'PLACED'|'REGISTRATION_PENDING'|'REGISTERED'|'NEEDS_REVIEW';
 export interface CivicPlacementOperation {version:1;id:string;placement:CivicPlacement;phase:PlacementPhase;relocations?:CivicRelocation[];blocksStarted?:boolean;error?:string;}
 const PREFIX='bedrock_econ:civic_placement_v1:';
+/** Kinds that existing worlds may keep registered but that can never be placed again. */
+export const RETIRED_PLACEMENT:ReadonlySet<PlaceableCivicKind>=new Set(['bounty']);
 let busy=false;
 const overlaps=(a:CivicZone,b:{min:{x:number;z:number};max:{x:number;z:number}})=>a.min.x<=b.max.x&&a.max.x>=b.min.x&&a.min.z<=b.max.z&&a.max.z>=b.min.z;
 export function placementOperation(kind:PlaceableCivicKind):CivicPlacementOperation|undefined{
@@ -29,6 +31,7 @@ export function settlePlacementRegistration(zone:CivicZone):void{
 }
 /** Read-only survey of the complete rotated footprint. No chunks are force-loaded. */
 export function surveyCivicPlacement(p:CivicPlacement,bank?:BankState,options:{allowEntities?:boolean;operationId?:string}={}):CivicZone{
+ if(RETIRED_PLACEMENT.has(p.kind))throw Error('The Bounty Board monument is retired. Existing monuments stay protected; use the gazebo Bounties host');
  const zone=civicPlacementZone(p),dimension=world.getDimension(zone.dimension),zones=civicZones();
  if(civicRegistrationPending())throw Error('Another civic registration is awaiting confirmation');
  if(zones.some(z=>z.kind===p.kind))throw Error('This structure is already registered; use Register existing to inspect it');

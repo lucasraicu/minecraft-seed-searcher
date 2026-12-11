@@ -1,5 +1,6 @@
 import {system,PlayerPermissionLevel} from '@minecraft/server';
 import {ALL_DATA,isStorageReady,saveAllData} from './database.js';
+import {CIVIC_ARENA_COMBAT_EVENT,handleCivicArenaCombatEvent} from './civic-arena-combat.js';
 
 let verifiedBankZone = null;
 const renovationLeases = new Map();
@@ -204,6 +205,10 @@ function acknowledge(data,ready,fixtureHash) {
 export function installBankBridge() {
  let persistenceFailed=false;
  system.afterEvents.scriptEventReceive.subscribe(event=>{
+  if(event.id===CIVIC_ARENA_COMBAT_EVENT) {
+   handleCivicArenaCombatEvent(event,system.currentTick,ALL_DATA.claims,isStorageReady());
+   return;
+  }
   if(event.id==='economy:bank_renovation') {
    if(event.sourceType!=='Server'||event.sourceEntity||event.sourceBlock||event.message.length>2000)return;
    let data;

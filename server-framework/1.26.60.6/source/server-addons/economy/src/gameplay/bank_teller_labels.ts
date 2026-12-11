@@ -1,3 +1,4 @@
+import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
 import {world,system,TextPrimitive,type Player} from '@minecraft/server';
 import type {EconomyPlatform} from './types.js';
 import {bankLabelViewers} from './bank_label_visibility.js';
@@ -27,5 +28,5 @@ export class BankTellerLabelController{
 let installed=false;
 export function installBankTellerLabels(platform:EconomyPlatform):void{
  if(installed)return;installed=true;const controller=new BankTellerLabelController();
- system.runInterval(()=>{try{controller.refresh(platform,world.getAllPlayers());}catch(error){controller.clear();console.warn(`[BANK_TELLER_LABELS] ${String(error)}`);}},20);
+ system.runInterval(()=>{try{controller.refresh(platform,gameplayPlayers());}catch(error){controller.clear();console.warn(`[BANK_TELLER_LABELS] ${String(error)}`);}},20);
 }

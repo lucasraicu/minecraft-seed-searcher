@@ -1,10 +1,12 @@
+import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
+installHudNoticeClient('landclaim');
 import {allocateBaseId,baseScope,baseTeam,baseOwnerLabel,ownsBase,mayUseBase,quotaClaims} from './team-bases.js';
 import { world, system, PlayerPermissionLevel } from "@minecraft/server";
 import { ALL_DATA, isStorageReady, saveAllData, getClaimAt, getPlayerData } from "./database.js";
 import { isBankClaim, isAuthorizedBankFixtureBlock, isVerifiedBankZone, isAuthorizedBankRenovation } from "./bank-bridge.js";
 import { INSPECTOR_TOOL, CLICK_DELAY_MS, PROTECTED_BLOCKS, CLAIM_DEPTH, DEFAULT_CLAIM_TOOL, SHOW_BORDER_PARTICLES_ON_ENTRY, HEAL_IN_CLAIMS } from "./config.js";
 import { isAdmin, visualizeClaim } from "./utils.js";
-import { MessageFormData } from "@minecraft/server-ui";
+import {buildConfirm} from "./menu-style.js";
 import { forceShow } from "./utils.js";
 import { claimCombatDenied } from './combat-policy.js';
 
@@ -19,6 +21,70 @@ function unavailable(event) {
     event.cancel = true;
     system.run(() => event.player.sendMessage("§cClaim storage unavailable; building and interactions are paused until restored."));
     return true;
+}
+
+/**
+ * Evaluate whether a player is allowed by Land Claim authority to interact with `block`
+ * (including converting vanilla blocks such as `minecraft:lectern`).
+ */
+export function evaluateBlockInteractionPermission(player, block, itemStack = undefined) {
+    if (!player || player.isValid === false || !block?.dimension?.id) return { allowed: false, reason: 'invalid_context' };
+    if (!isStorageReady() && block.dimension.id === "minecraft:overworld") {
+        return { allowed: false, reason: 'storage_unavailable' };
+    }
+    const tool = ALL_DATA.globalSettings.claimTool || DEFAULT_CLAIM_TOOL;
+    const isClaiming = activeClaimingPlayers.has(player.name) || adminsInClaimMode.has(player.name);
+    if (itemStack?.typeId === tool || isClaiming) {
+        return { allowed: false, reason: 'claim_tool' };
+    }
+
+    const claim = getClaimAt(block.location, block.dimension.id);
+    if (!claim) return { allowed: true, reason: 'wilderness' };
+    if (!ownsBase(player, claim) && !isAdmin(player) && (claim.banned || []).includes(player.name)) {
+        return { allowed: false, reason: 'banned', claim };
+    }
+    if (isBankClaim(claim) && player.playerPermissionLevel === PlayerPermissionLevel.Operator) {
+        return { allowed: true, reason: 'bank_operator', claim };
+    }
+
+    const isOwner = mayUseBase(player, claim);
+    const isMember = !claim.baseId && claim.members && claim.members.includes(player.name);
+    const canBypass = isAdmin(player);
+    if (claim.baseId && !isOwner && !canBypass) {
+        return { allowed: false, reason: 'base_protected', claim };
+    }
+    if (isOwner || isMember || canBypass) {
+        return { allowed: true, reason: 'authorized', claim };
+    }
+
+    if (isBankClaim(claim)) {
+        try {
+            if (itemStack?.typeId && ['minecraft:ender_pearl', 'minecraft:chorus_fruit', 'minecraft:wind_charge', 'minecraft:flint_and_steel', 'minecraft:fire_charge', 'minecraft:lava_bucket'].includes(itemStack.typeId)) {
+                return { allowed: false, reason: 'bank_item_prohibited', claim };
+            }
+            if (!isAuthorizedBankFixtureBlock(block, claim)) {
+                return { allowed: false, reason: 'bank_fixture_denied', claim };
+            }
+            return { allowed: true, reason: 'bank_fixture_allowed', claim };
+        } catch {
+            return { allowed: false, reason: 'bank_check_error', claim };
+        }
+    }
+
+    if (itemStack?.typeId === 'minecraft:flint_and_steel') {
+        return { allowed: false, reason: 'flint_and_steel', claim };
+    }
+    const blockId = block.typeId;
+    if (PROTECTED_BLOCKS.has(blockId) || blockId.endsWith("shulker_box") || blockId.endsWith("barrel")) {
+        return { allowed: false, reason: 'protected_container', claim };
+    }
+    if (claim.flags && claim.flags?.interact === false) {
+        return { allowed: false, reason: 'interact_disabled', claim };
+    }
+    if (!claim.flags) {
+        return { allowed: false, reason: 'missing_flags', claim };
+    }
+    return { allowed: true, reason: 'flag_interact_allowed', claim };
 }
 
 export function initializeProtection() {
@@ -156,7 +222,7 @@ export function initializeProtection() {
                             msg += `§eFlags: §7PvP:${claim.flags?.pvp ? "§aOn" : "§cOff"} | TNT:${claim.flags?.tnt ? "§aOn" : "§cOff"} | Interact:${claim.flags?.interact ? "§aOn" : "§cOff"}`;
 
                             visualizeClaim(
-                                player.dimension,
+                                player, player.dimension,
                                 { ...claim.min, y: block.location.y },
                                 { ...claim.max, y: block.location.y }
                             );
@@ -184,70 +250,59 @@ export function initializeProtection() {
             return;
         }
 
-        const claim = getClaimAt(block.location, block.dimension.id);
-        if (!claim) return;
-        if (!ownsBase(player,claim) && !isAdmin(player) && (claim.banned || []).includes(player.name)) {
-            ev.cancel = true;
-            system.run(() => player.sendMessage("§cYou are banned from this claim."));
-            return;
-        }
-
-        // Native operators may interact in civic structures without obtaining
-        // claim-tool/admin demolition permissions.
-        if (isBankClaim(claim) && player.playerPermissionLevel === PlayerPermissionLevel.Operator) return;
-
-        const isOwner = mayUseBase(player,claim);
-        const isMember = !claim.baseId && claim.members && claim.members.includes(player.name);
-        const canBypass = isAdmin(player);
-        if(claim.baseId&&!isOwner&&!canBypass){ev.cancel=true;system.run(()=>showHudNotice(player,'Protected base · access required'));return;}
-        if (isOwner || isMember || canBypass) {
-            return;
-        }
-
-        if (isBankClaim(claim)) {
-            try {
-                if (itemStack?.typeId && ['minecraft:ender_pearl', 'minecraft:chorus_fruit', 'minecraft:wind_charge', 'minecraft:flint_and_steel', 'minecraft:fire_charge', 'minecraft:lava_bucket'].includes(itemStack.typeId)) {
-                    ev.cancel = true;
-                    system.run(() => showHudNotice(player, `§cUse of this item is prohibited in '${claim.name}'.`));
-                    return;
-                }
-                if (!isAuthorizedBankFixtureBlock(block, claim)) {
-                    ev.cancel = true;
-                    system.run(() => showHudNotice(player, `§cInteraction is disabled in '${claim.name}'.`));
-                    return;
-                }
-            } catch (err) {
-                ev.cancel = true;
+        const verdict = evaluateBlockInteractionPermission(player, block, itemStack);
+        if (verdict.allowed) return;
+        const claim = verdict.claim;
+        ev.cancel = true;
+        switch (verdict.reason) {
+            case 'banned':
+                system.run(() => player.sendMessage("§cYou are banned from this claim."));
                 return;
-            }
-            return;
+            case 'base_protected':
+                system.run(() => showHudNotice(player, 'Protected base · access required'));
+                return;
+            case 'bank_item_prohibited':
+                system.run(() => showHudNotice(player, `§cUse of this item is prohibited in '${claim.name}'.`));
+                return;
+            case 'bank_fixture_denied':
+            case 'interact_disabled':
+                system.run(() => showHudNotice(player, `§cInteraction is disabled in '${claim.name}'.`));
+                return;
+            case 'bank_check_error':
+                return;
+            case 'flint_and_steel':
+                system.run(() => showHudNotice(player, `§cYou cannot use flint and steel in '${claim.name}'.`));
+                return;
+            case 'protected_container':
+                system.run(() => showHudNotice(player, `§cProtected Container.`));
+                return;
+            case 'missing_flags':
+                system.run(() => showHudNotice(player, `§cInteraction is disabled in this old claim.`));
+                return;
         }
+    });
 
-        if (itemStack?.typeId === 'minecraft:flint_and_steel') {
-            ev.cancel = true;
-            system.run(() => showHudNotice(player, `§cYou cannot use flint and steel in '${claim.name}'.`));
-            return;
-        }
-
-        const blockId = block.typeId;
-
-        if (
-            PROTECTED_BLOCKS.has(blockId) ||
-            blockId.endsWith("shulker_box") ||
-            blockId.endsWith("barrel")
-        ) {
-            ev.cancel = true;
-            system.run(() => showHudNotice(player, `§cProtected Container.`));
-            return;
-        }
-
-        if (claim.flags && claim.flags?.interact === false) {
-            ev.cancel = true;
-            system.run(() => showHudNotice(player, `§cInteraction is disabled in '${claim.name}'.`));
-            return;
-        } else if (!claim.flags) {
-            ev.cancel = true;
-            system.run(() => showHudNotice(player, `§cInteraction is disabled in this old claim.`));
+    system.afterEvents?.scriptEventReceive?.subscribe?.(event => {
+        if (event.sourceType !== 'Server' || event.sourceEntity || event.sourceBlock) return;
+        if (event.id === 'landclaim:lectern_convert_check') {
+            try {
+                const q = JSON.parse(event.message);
+                if (q?.version !== 1 || typeof q.id !== 'string' || q.id.length > 100 || !q.target) return;
+                const player = world.getAllPlayers().find(p => p.id === q.player);
+                const t = q.target;
+                if (!player || player.isValid === false || t.dimension !== player.dimension.id || ![t.x, t.y, t.z].every(Number.isSafeInteger) ||
+                    Math.hypot(player.location.x - t.x, player.location.y - t.y, player.location.z - t.z) > 7) {
+                    system.sendScriptEvent('landclaim:lectern_convert_ack', JSON.stringify({ id: q.id, allowed: false, reason: 'invalid_player_or_range' }));
+                    return;
+                }
+                const block = player.dimension.getBlock(t);
+                if (!block || block.typeId !== 'minecraft:lectern') {
+                    system.sendScriptEvent('landclaim:lectern_convert_ack', JSON.stringify({ id: q.id, allowed: false, reason: 'not_vanilla_lectern' }));
+                    return;
+                }
+                const verdict = evaluateBlockInteractionPermission(player, block, { typeId: 'ba:advancements_book' });
+                system.sendScriptEvent('landclaim:lectern_convert_ack', JSON.stringify({ id: q.id, allowed: verdict.allowed, reason: verdict.reason }));
+            } catch {}
             return;
         }
     });
@@ -283,7 +338,7 @@ export function initializeProtection() {
 
     world.beforeEvents.entityHurt.subscribe(event => {
         try {
-            if (claimCombatDenied(event.hurtEntity, event.damageSource, isStorageReady(), getClaimAt)) event.cancel = true;
+            if (claimCombatDenied(event.hurtEntity, event.damageSource, isStorageReady(), getClaimAt, { currentTick: system.currentTick, claims: ALL_DATA.claims })) event.cancel = true;
         } catch { if (event.hurtEntity?.typeId === 'minecraft:player') event.cancel = true; }
     });
 
@@ -361,7 +416,7 @@ export function initializeProtection() {
                 const welcome = (currentClaim.welcomeMessage && currentClaim.welcomeMessage.trim().length > 0)
                     ? currentClaim.welcomeMessage.trim()
                     : defaultWelcome;
-                showHudNotice(player, `${claimHeader}\n§f${welcome}`);
+                showHudNotice(player, `${claimHeader}\n§f${welcome}`, 'direction');
                 if (isBankClaim(currentClaim) && player.onScreenDisplay?.setTitle) {
                     try {
                         player.onScreenDisplay.setTitle(`§6${currentClaim.name}§r`, {
@@ -375,13 +430,20 @@ export function initializeProtection() {
                 player.playSound(currentClaim.owner === 'Server' ? 'note.bell' : 'random.orb', { pitch: currentClaim.owner === 'Server' ? 1.15 : 1.0, volume: 0.45 });
 
                 {
-                    visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
+                    visualizeClaim(player, player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
                 }
             }
             else if (lastKnownClaim && !currentClaim) {
                 if (!lastKnownClaim.muteMessages) {
-                    const message = lastKnownClaim.farewellMessage || `§a~ Leaving '${lastKnownClaim.name}' ~`;
-                    showHudNotice(player, message);
+                    const loc = player.location;
+                    const blockX = Math.floor(loc.x);
+                    const blockZ = Math.floor(loc.z);
+                    const belowDepth = typeof lastKnownClaim.baseY === 'number' && (lastKnownClaim.dimension || "minecraft:overworld") === player.dimension.id &&
+                        blockX >= lastKnownClaim.min.x && blockX <= lastKnownClaim.max.x && blockZ >= lastKnownClaim.min.z && blockZ <= lastKnownClaim.max.z &&
+                        loc.y < lastKnownClaim.baseY - CLAIM_DEPTH;
+                    const message = lastKnownClaim.farewellMessage || (belowDepth ? `§a~ Leaving '${lastKnownClaim.name}' (below protected depth) ~` : `§a~ Leaving '${lastKnownClaim.name}' ~`);
+                    // Same priority as the entry notice, so stepping straight back in is announced.
+                    showHudNotice(player, message, 'direction');
                     player.playSound(lastKnownClaim.owner === 'Server' ? 'note.bell' : 'random.orb', { pitch: lastKnownClaim.owner === 'Server' ? 0.8 : 0.5, volume: 0.45 });
                 }
             }
@@ -393,7 +455,7 @@ export function initializeProtection() {
                 const welcome = (currentClaim.welcomeMessage && currentClaim.welcomeMessage.trim().length > 0)
                     ? currentClaim.welcomeMessage.trim()
                     : defaultWelcome;
-                showHudNotice(player, `${claimHeader}\n§f${welcome}`);
+                showHudNotice(player, `${claimHeader}\n§f${welcome}`, 'direction');
                 if (isBankClaim(currentClaim) && player.onScreenDisplay?.setTitle) {
                     try {
                         player.onScreenDisplay.setTitle(`§6${currentClaim.name}§r`, {
@@ -407,7 +469,7 @@ export function initializeProtection() {
                 player.playSound(currentClaim.owner === 'Server' ? 'note.bell' : 'random.orb', { pitch: currentClaim.owner === 'Server' ? 1.15 : 1.0, volume: 0.45 });
 
                 {
-                    visualizeClaim(player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
+                    visualizeClaim(player, player.dimension, { ...currentClaim.min, y: player.location.y }, { ...currentClaim.max, y: player.location.y });
                 }
             }
             playerLocationCache.set(playerName, currentClaim);
@@ -441,6 +503,7 @@ function handleClaimTool(player, location) {
         const isAdminClaiming = adminsInClaimMode.has(player.name);
         const scope=isAdminClaiming?undefined:baseScope(player);
         if(!isAdminClaiming&&!scope)return player.sendMessage('Base permissions are loading. Reopen the claim menu shortly.');
+        if(scope?.team&&!scope.manager)return player.sendMessage('Only the team owner or an officer can create a team base.');
         const atLimit=()=>quotaClaims(player).length>=baseScope(player).limit;
 
         if (!isAdminClaiming && atLimit()) {
@@ -457,27 +520,26 @@ function handleClaimTool(player, location) {
             return player.sendMessage(`§cClaim too large! Your max size is ${maxSize.x}x${maxSize.z}. This is ${sizeX}x${sizeZ}.`);
         }
 
+        // Claims are full columns: any shared X/Z block is an overlap at every height,
+        // the same rule confirmBaseSelection applies after the confirm screen.
         for (const claim of ALL_DATA.claims) {
             if ((claim.dimension || "minecraft:overworld") !== "minecraft:overworld") continue;
             if (max.x >= claim.min.x && min.x <= claim.max.x && max.z >= claim.min.z && min.z <= claim.max.z) {
-                if (typeof claim.baseY === 'number' && selection.pos1.y < (claim.baseY + 320) && selection.pos2.y > (claim.baseY - CLAIM_DEPTH)) {
-                    return player.sendMessage("§cThis area overlaps another claim!");
-                } else if (typeof claim.baseY !== 'number') {
-                    return player.sendMessage("§cThis area overlaps another claim!");
-                }
+                return player.sendMessage("§cThis area overlaps another claim!");
             }
         }
 
-        visualizeClaim(player.dimension, selection.pos1, selection.pos2);
+        visualizeClaim(player, player.dimension, selection.pos1, selection.pos2);
 
+        if (isAdminClaiming) adminsInClaimMode.delete(player.name);
         system.run(async () => {
-            const form = new MessageFormData().title("Confirm Claim").body(`${scope?.team?'Create a shared team base':'Create a protected claim'} · ${sizeX} × ${sizeZ} blocks?`).button2("§aCreate").button1("Cancel");
+            const form = buildConfirm({area:'Land Claim',screen:'Confirm claim',lines:[`${scope?.team?'Create a shared team base':'Create a protected claim'} · ${sizeX} × ${sizeZ} blocks?`],confirmLabel:'Create claim'});
             const res = await forceShow(player, form);
-            if (res.selection === 1) {
+            if (!res) return;
+            if (!res.canceled && res.selection === 0) {
                 confirmBaseSelection(player,min,max,selection.pos1.y,isAdminClaiming,scope?.team);
             } else {
                 player.sendMessage("§eClaim creation canceled.");
-                if (isAdminClaiming) adminsInClaimMode.delete(player.name);
             }
         });
     }
@@ -490,7 +552,7 @@ export function confirmBaseSelection(player,min,max,baseY,isAdminClaiming,expect
     if (!isStorageReady() || !player.isValid || player.dimension.id !== "minecraft:overworld" || (isAdminClaiming && !isAdmin(player))) return;
     // Confirm against current claims and limits after the asynchronous form.
     const limitsNow = getPlayerData(player.name).limits;
-    if (!isAdminClaiming && (!scope||scope.team!==expectedTeam||quotaClaims(player).length>=scope.limit||sizeX>Math.min(75,limitsNow.maxSize.x)||sizeZ>Math.min(75,limitsNow.maxSize.z))) {
+    if (!isAdminClaiming && (!scope||scope.team!==expectedTeam||(scope.team&&!scope.manager)||quotaClaims(player).length>=scope.limit||sizeX>Math.min(75,limitsNow.maxSize.x)||sizeZ>Math.min(75,limitsNow.maxSize.z))) {
         return player.sendMessage("§cClaim limits changed while this menu was open. Please select the area again.");
     }
     if (ALL_DATA.claims.some(c => (c.dimension || "minecraft:overworld") === "minecraft:overworld" && max.x >= c.min.x && min.x <= c.max.x && max.z >= c.min.z && min.z <= c.max.z)) {
@@ -550,11 +612,10 @@ export function confirmBaseSelection(player,min,max,baseY,isAdminClaiming,expect
 \____|__  (____  /____  >(____  /  |__|    \___  >__|_|  /__/__/\_ \ /____  > |__| |____/\____ | |__|\____/____  >
         \/     \/     \/      \/               \/      \/         \/      \/                  \/               \/ 
 */
-// Let the economy HUD yield while a warning or navigation message is visible.
-function showHudNotice(player, text) {
-    try {
-        system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: 80 }));
-    } catch { /* The original message still works without the economy bridge. */ }
-    player.onScreenDisplay.setActionBar(text);
+// Action-bar writes go through the shared arbitration client (STYLE.md § Action bar):
+// a lower-priority message can't overwrite a higher one, and '' clears only our own.
+function showHudNotice(player, text, priority = 'event', ticks = 80) {
+    if (text === '') return clearSharedHudNotice(player);
+    return showSharedHudNotice(player, text, { priority, ticks });
 }
 

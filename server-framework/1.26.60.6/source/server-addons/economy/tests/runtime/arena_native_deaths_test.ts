@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {CombatRuntime,type CombatPreHurtEvent,type CombatEnvironmentPort} from '../../src/runtime/combat_runtime.js';
-import {createMatch,startStaging,startCombat} from '../../src/core/colosseum_engine.js';
+import {createMatch,startStaging,startCombat,settleMatch,recordWithdrawal} from '../../src/core/colosseum_engine.js';
 import {createInitialStreakState} from '../../src/core/streak_powers.js';
 function fixture(team=false,registered=true){
  const positions=new Map<string,{location:{x:number;y:number;z:number};dimension:string}>();
@@ -127,4 +127,81 @@ test('qualified external wilderness recovery owns one penalty without legacy evi
  assert.equal(result.inArena,false);assert.equal(result.wasCombatTagged,true);
  assert.deepEqual(runtime.getStreakState('victim'),initial);assert.equal(runtime.exportRecoveryState().combatLogEvidences.length,0);
  assert.equal(runtime.isCombatTagged('victim',1002),false);
+});
+
+test('a native KO received before disconnect retains the losing fighter’s share of a team win',()=>{
+ const {rt}=fixture(true);
+ rt.handleConfirmedArenaDeath('a',1,400);
+ rt.handlePlayerDisconnect('a',400);
+ rt.flushConfirmedArenaDeaths();
+ for(const id of ['b','d'])rt.handleConfirmedArenaDeath(id,2,500);
+ rt.flushConfirmedArenaDeaths();
+ const result=settleMatch(rt.getMatch('native')!,10500).settlement!;
+ assert.deepEqual(result.playerSettlements.filter(p=>p.team==='team_a').map(p=>p.payout),[18,18]);
+});
+
+test('a failed return for one fighter does not stop the remaining fighters from being returned in the same pass',()=>{
+ const spawns={team_a:[{x:3,y:65,z:3},{x:4,y:65,z:3}],team_b:[{x:15,y:65,z:15},{x:16,y:65,z:15}]};
+ const outside={x:100,y:65,z:100},positions=new Map<string,{location:{x:number;y:number;z:number};dimension:string}>();
+ for(const id of ['a1','b1','a2','b2'])positions.set(id,{location:{x:10,y:65,z:10},dimension:'minecraft:overworld'});
+ const teleports:string[]=[];
+ const env={getPlayerPosition:(id:string)=>positions.get(id),
+  // Fighter a1's assigned start is obstructed; every other start is safe.
+  isSafeArenaSpawn:(location:any)=>!(location.x===3&&location.z===3),
+  teleportPlayer:(id:string,location:any,dimension:string)=>{positions.set(id,{location,dimension});teleports.push(id);}} as CombatEnvironmentPort;
+ const rt=new CombatRuntime({arenaNativeDeaths:true,allowEquipmentWear:true,dimension:'minecraft:overworld',
+  arenaBounds:{min:{x:0,y:60,z:0},max:{x:20,y:80,z:20}},arenaTeamSpawns:spawns},env);
+ const match=createMatch({matchId:'ranked2v2',mode:'2v2',stakeTier:10,createdAt:100,
+  participants:['a1','b1','a2','b2'].map((playerId,i)=>({playerId,team:i%2===0?'team_a':'team_b',initialRating:1000}))});
+ rt.registerMatch(startCombat(startStaging(match,200),300));
+ assert.equal(rt.getMatch('ranked2v2')!.participants[0].playerId,'a1','The failing fighter must be checked first');
+ positions.set('a1',{location:{...outside},dimension:'minecraft:overworld'});
+ positions.set('b2',{location:{...outside},dimension:'minecraft:overworld'});
+ assert.throws(()=>rt.enforceArenaBoundaries(),/ARENA_RETURN_UNAVAILABLE/,'The first failure still fences the caller');
+ assert.deepEqual(teleports,['b2'],'Fighter b2 is still returned after a1 fails');
+ assert.deepEqual(positions.get('b2')!.location,spawns.team_b[1]);
+ assert.deepEqual(positions.get('a1')!.location,outside,'The obstructed return is not forced');
+ // The fault persists on later ticks, and other fighters keep being enforced on each one.
+ positions.set('a2',{location:{...outside},dimension:'minecraft:overworld'});
+ assert.throws(()=>rt.enforceArenaBoundaries(),/ARENA_RETURN_UNAVAILABLE/);
+ assert.deepEqual(teleports,['b2','a2']);assert.deepEqual(positions.get('a2')!.location,spawns.team_a[1]);
+ assert.equal(rt.getMatch('ranked2v2')!.state,'ACTIVE');
+});
+
+test('a held practice withdrawal does not stop another practice fighter from being withdrawn',()=>{
+ const T=1000,positions=new Map<string,{location:{x:number;y:number;z:number};dimension:string}>(),attempts:string[]=[];
+ for(const id of ['a','b','c','d'])positions.set(id,{location:{x:10,y:65,z:10},dimension:'minecraft:overworld'});
+ let rt!:CombatRuntime;
+ const env={getPlayerPosition:(id:string)=>positions.get(id),isSafeArenaSpawn:()=>true,teleportPlayer:()=>{}} as CombatEnvironmentPort;
+ rt=new CombatRuntime({arenaNativeDeaths:true,allowEquipmentWear:true,dimension:'minecraft:overworld',
+  arenaBounds:{min:{x:0,y:60,z:0},max:{x:20,y:80,z:20}},
+  arenaTeamSpawns:{team_a:[{x:3,y:65,z:3},{x:4,y:65,z:3}],team_b:[{x:15,y:65,z:15},{x:16,y:65,z:15}]},
+  // The existing transaction rules decide each withdrawal; a busy gateway throws for 'a' only.
+  withdrawPractice:(id:string)=>{attempts.push(id);if(id==='a')throw new Error('Financial gateway unavailable or busy');return recordWithdrawal(rt.getMatch('practice')!,id,T+3);}},env);
+ const match=createMatch({matchId:'practice',kind:'CASUAL',mode:'2v2',stakeTier:null,createdAt:T,
+  participants:['a','b','c','d'].map((playerId,i)=>({playerId,team:i%2===0?'team_a':'team_b',initialRating:1000}))});
+ rt.registerMatch(startCombat(startStaging(match,T+1),T+2));
+ positions.set('a',{location:{x:100,y:65,z:100},dimension:'minecraft:overworld'});
+ positions.set('d',{location:{x:100,y:65,z:100},dimension:'minecraft:overworld'});
+ assert.throws(()=>rt.enforceArenaBoundaries(),/Financial gateway unavailable or busy/);
+ assert.deepEqual(attempts,['a','d']);
+ const after=rt.getMatch('practice')!;
+ assert.equal(after.participants.find(p=>p.playerId==='d')!.isWithdrawn,true,'Fighter d is withdrawn despite a held withdrawal for a');
+ assert.notEqual(after.participants.find(p=>p.playerId==='a')!.isWithdrawn,true,'The held withdrawal is not bypassed');
+});
+
+test('a practice boundary withdrawal that ends the match leaves no stale fighter to withdraw',()=>{
+ const T=1000,attempts:string[]=[];
+ const env={getPlayerPosition:()=>({location:{x:100,y:65,z:100},dimension:'minecraft:overworld'}),
+  isSafeArenaSpawn:()=>true,teleportPlayer:()=>{}} as CombatEnvironmentPort;
+ const rt=new CombatRuntime({arenaNativeDeaths:true,allowEquipmentWear:true,dimension:'minecraft:overworld',
+  arenaBounds:{min:{x:0,y:60,z:0},max:{x:20,y:80,z:20}},
+  arenaTeamSpawns:{team_a:[{x:3,y:65,z:3}],team_b:[{x:15,y:65,z:15}]},
+  withdrawPractice:(id:string)=>{attempts.push(id);return recordWithdrawal(rt.getMatch('practice-ended')!,id,T+3);}},env);
+ const match=createMatch({matchId:'practice-ended',kind:'CASUAL',mode:'1v1',stakeTier:null,createdAt:T,
+  participants:[{playerId:'a',team:'team_a',initialRating:1000},{playerId:'b',team:'team_b',initialRating:1000}]});
+ rt.registerMatch(startCombat(startStaging(match,T+1),T+2));
+ assert.doesNotThrow(()=>rt.enforceArenaBoundaries());
+ assert.deepEqual(attempts,['a']);
+ assert.equal(rt.getMatch('practice-ended')!.state,'GG');
 });

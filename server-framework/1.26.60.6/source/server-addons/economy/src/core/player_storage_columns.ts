@@ -278,6 +278,7 @@ function cloneRegistry(reg: ColumnRegistry): ColumnRegistry {
     dimension: reg.dimension,
     revision: reg.revision,
     phase: reg.phase,
+    ...(reg.capacity === undefined ? {} : {capacity: reg.capacity}),
     columns: reg.columns.map(cloneColumn),
   };
 }

@@ -8,6 +8,8 @@ export interface SpecialRequest {
  rewardState:'FUNDED'|'PAID'|'REFUNDED';fulfiller?:string;manifest?:string;heldPhase?:'DELIVERY'|'COLLECTION';
 }
 export interface RequestCustodyPlan {readonly manifest:string;execute(): 'COMPLETE'|'NO_EFFECT'|'AMBIGUOUS';}
+export type SpecialRequestErrorCode='REQUEST_UNAVAILABLE'|'REQUEST_NOT_COLLECTIBLE'|'REQUEST_CHANGED_BEFORE_CUSTODY'|'CUSTODY_NO_EFFECT'|'CUSTODY_HELD';
+export class SpecialRequestError extends Error{constructor(readonly code:SpecialRequestErrorCode,message:string){super(message);}}
 export interface RequestCustodyPort {
  prepareFulfillment(request:Readonly<SpecialRequest>,fulfiller:string):RequestCustodyPlan;
  prepareCollection(request:Readonly<SpecialRequest>):RequestCustodyPlan;
@@ -32,7 +34,8 @@ export function validateSpecialRequest(job:SpecialRequest):SpecialRequest{
  return job;
 }
 export class SpecialRequests {
- constructor(readonly gateway:FinancialGateway,readonly services:PlayerServices,private readonly custody:RequestCustodyPort){}
+ private lastExpiryAttempt?:string;
+ constructor(readonly gateway:FinancialGateway,readonly services:PlayerServices,private readonly custody:RequestCustodyPort, private readonly reportExpiryError?:(id:string,error:unknown)=>void){}
  all():SpecialRequest[]{
   const ids=this.gateway.read<{ids:string[]}>(INDEX)?.ids??[];
   if(!Array.isArray(ids)||ids.length>1000||new Set(ids).size!==ids.length)throw Error('Invalid request index');
@@ -44,7 +47,7 @@ export class SpecialRequests {
   if(checkedCoinSum(jobs.filter(j=>j.rewardState==='FUNDED').map(j=>j.reward),'request liabilities')!==this.gateway.engine.getLedger().monetary.jobHeldCoins)throw Error('Request liabilities do not reconcile with the ledger');
   return jobs;
  }
- get(id:string):SpecialRequest{const job=this.all().find(j=>j.id===id);if(!job)throw Error('Request unavailable or mismatched identity');return job;}
+ get(id:string):SpecialRequest{const job=this.all().find(j=>j.id===id);if(!job)throw new SpecialRequestError('REQUEST_UNAVAILABLE','Request unavailable or mismatched identity');return job;}
  heldRewards(accountId:string):number{return checkedCoinSum(this.all().filter(j=>j.poster===accountId&&j.rewardState==='FUNDED').map(j=>j.reward),'held request rewards');}
  post(poster:string,item:RequestItemSpec,reward:number,sequence:number,now:number):SpecialRequest{
   validateRequestItem(item);checkedCoins(reward,'reward');if(!reward)throw Error('Reward must be at least one coin');
@@ -90,7 +93,7 @@ export class SpecialRequests {
   this.transfer(job,fulfiller,plan,'DELIVERY',now);
  }
  collect(poster:string,id:string,revision:number,now:number):void{
-  const job=this.get(id);if(job.poster!==poster||job.revision!==revision||job.status!=='COMPLETE')throw Error('Delivery changed or cannot be collected');
+  const job=this.get(id);if(job.poster!==poster||job.revision!==revision||job.status!=='COMPLETE')throw new SpecialRequestError('REQUEST_NOT_COLLECTIBLE','Delivery changed or cannot be collected');
   this.transfer(job,poster,this.custody.prepareCollection(job),'COLLECTION',now);
  }
  private transfer(job:SpecialRequest,actor:string,plan:RequestCustodyPlan,phase:'DELIVERY'|'COLLECTION',now:number):void{
@@ -98,7 +101,7 @@ export class SpecialRequests {
   const issuer=`request_transfer:${job.id}`,seq=this.gateway.nextSequence(issuer),originalStatus=job.status;
   this.gateway.transact({issuer,sequence:seq,body:{phase,revision:job.revision,actor},now},draft=>{
    const current=validateSpecialRequest(draft.data<SpecialRequest>(job.id)!);
-   if(current.revision!==job.revision||current.status!==originalStatus)throw Error('Request changed before custody');
+   if(current.revision!==job.revision||current.status!==originalStatus)throw new SpecialRequestError('REQUEST_CHANGED_BEFORE_CUSTODY','Request changed before custody');
    draft.account(actor);current.status=phase==='DELIVERY'?'DELIVERY_INTENT':'COLLECTION_INTENT';current.manifest=plan.manifest;
    current.heldPhase=phase;current.fulfiller=phase==='DELIVERY'?actor:current.fulfiller;current.revision++;draft.state(job.id,current);return {intent:true};
   });
@@ -115,13 +118,20 @@ export class SpecialRequests {
    }else current.status='COLLECTED';
    current.revision++;draft.state(job.id,current);return {status:current.status};
   });
-  if(settled.status==='HELD')throw Error('Custody is held for operator review; do not retry');
-  if(outcome!=='COMPLETE')throw Error(outcome==='NO_EFFECT'?'Nothing transferred; capacity or item state changed':'Custody is held for operator review; do not retry');
+  if(settled.status==='HELD')throw new SpecialRequestError('CUSTODY_HELD','Custody is held for operator review; do not retry');
+  if(outcome!=='COMPLETE')throw new SpecialRequestError(outcome==='NO_EFFECT'?'CUSTODY_NO_EFFECT':'CUSTODY_HELD',outcome==='NO_EFFECT'?'Nothing transferred; capacity or item state changed':'Custody is held for operator review; do not retry');
  }
  expire(now:number):void{
-  for(const job of this.all().filter(j=>j.status==='OPEN'&&now>=j.expiresAt).slice(0,4)){
-   const issuer=`requests_cancel:${job.poster}`;
-   this.cancel(job.poster,job.id,this.gateway.nextSequence(issuer),job.revision,now,true);
+  const expired=this.all().filter(job=>job.status==='OPEN'&&now>=job.expiresAt);
+  const start=expired.findIndex(job=>job.id===this.lastExpiryAttempt)+1;
+  for(let offset=0;offset<Math.min(4,expired.length);offset++){
+   const job=expired[(start+offset)%expired.length];
+   this.lastExpiryAttempt=job.id;
+   try{this.cancel(job.poster,job.id,this.gateway.nextSequence(`requests_cancel:${job.poster}`),job.revision,now,true);}
+   catch(error){
+    if(!this.gateway.ready)throw error;
+    this.reportExpiryError?.(job.id,error);
+   }
   }
  }
 }

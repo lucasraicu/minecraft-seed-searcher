@@ -1,0 +1,7210 @@
+{
+ "economy_bp/structures/arena_colosseum.mcstructure": {
+  "size": [
+   43,
+   24,
+   43
+  ],
+  "signs": [],
+  "fixtures": [
+   {
+    "pos": [
+     6,
+     6,
+     20
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     6,
+     5
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     6,
+     35
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   }
+  ]
+ },
+ "economy_bp/structures/economy/arena_colosseum.mcstructure": {
+  "size": [
+   43,
+   24,
+   43
+  ],
+  "signs": [],
+  "fixtures": [
+   {
+    "pos": [
+     6,
+     6,
+     20
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     6,
+     5
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     6,
+     35
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   }
+  ]
+ },
+ "economy_bp/structures/economy/bounty_board_monument.mcstructure": {
+  "size": [
+   11,
+   9,
+   5
+  ],
+  "signs": [],
+  "fixtures": [
+   {
+    "pos": [
+     2,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     2,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     4,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     4,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     5,
+     2,
+     2
+    ],
+    "block": "minecraft:lectern",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     6,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     6,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     8,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     8,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   }
+  ]
+ },
+ "economy_bp/structures/economy/city_fountain.mcstructure": {
+  "size": [
+   17,
+   12,
+   17
+  ],
+  "signs": [],
+  "fixtures": []
+ },
+ "economy_bp/structures/economy/lamp_post_medieval.mcstructure": {
+  "size": [
+   4,
+   6,
+   3
+  ],
+  "signs": [],
+  "fixtures": [
+   {
+    "pos": [
+     0,
+     0,
+     1
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": null
+   },
+   {
+    "pos": [
+     1,
+     0,
+     0
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": null
+   },
+   {
+    "pos": [
+     1,
+     0,
+     2
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": null
+   },
+   {
+    "pos": [
+     2,
+     0,
+     1
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": null
+   }
+  ]
+ },
+ "economy_bp/structures/economy/lottery_final.mcstructure": {
+  "size": [
+   31,
+   10,
+   31
+  ],
+  "signs": [],
+  "fixtures": []
+ },
+ "economy_bp/structures/economy/nether_portal_hub.mcstructure": {
+  "size": [
+   27,
+   37,
+   25
+  ],
+  "signs": [
+   {
+    "pos": [
+     19,
+     4,
+     4
+    ],
+    "block": "minecraft:pale_oak_hanging_sign",
+    "text": {},
+    "lines": 0,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   }
+  ],
+  "fixtures": [
+   {
+    "pos": [
+     11,
+     26,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     12,
+     18,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     21,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     12,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     18,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     12,
+     25,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     26,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     12,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     29,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     30,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     32,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     12,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     29,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     30,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     18,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     12,
+     25,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     26,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     12,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     18,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     21,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     15,
+     5
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     13,
+     16,
+     5
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     19,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     20,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     21,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     22,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     23,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     24,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     25,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     26,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     27,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     32,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     32,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     24,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     25,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     26,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     27,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     20,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     21,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     22,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     23,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     15,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     13,
+     16,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     17,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     18,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     18,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     21,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     12,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     18,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     14,
+     25,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     26,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     12,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     29,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     30,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     32,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     12,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     29,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     30,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     18,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     14,
+     25,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     26,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     12,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     18,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     21,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     15,
+     26,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 14
+   },
+   {
+    "pos": [
+     18,
+     1,
+     3
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     1,
+     2
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     1,
+     4
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     20,
+     1,
+     3
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   }
+  ]
+ },
+ "economy_bp/structures/economy/world_map_monument.mcstructure": {
+  "size": [
+   12,
+   13,
+   5
+  ],
+  "signs": [],
+  "fixtures": [
+   {
+    "pos": [
+     2,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     2,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     2,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     2,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     2,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     2,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     2,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     2,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     3,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     3,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     3,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     3,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     3,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     3,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     3,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     4,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     4,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     4,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     4,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     4,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     4,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     4,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     4,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     5,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     5,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     5,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     5,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     5,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     5,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     5,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     5,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     6,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     6,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     6,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     6,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     6,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     6,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     6,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     6,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     7,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     7,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     7,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     7,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     7,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     7,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     7,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     7,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     8,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     8,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     8,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     8,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     8,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     8,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     8,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     8,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     9,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     9,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     9,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     9,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     9,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     9,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     9,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     9,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   }
+  ]
+ },
+ "economy_bp/structures/lottery_final.mcstructure": {
+  "size": [
+   31,
+   10,
+   31
+  ],
+  "signs": [],
+  "fixtures": []
+ },
+ "economy_bp/structures/mystructure/arena_colosseum.mcstructure": {
+  "size": [
+   43,
+   24,
+   43
+  ],
+  "signs": [],
+  "fixtures": [
+   {
+    "pos": [
+     6,
+     6,
+     20
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     6,
+     5
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     6,
+     35
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   }
+  ]
+ },
+ "economy_bp/structures/mystructure/city_fountain.mcstructure": {
+  "size": [
+   17,
+   12,
+   17
+  ],
+  "signs": [],
+  "fixtures": []
+ },
+ "economy_bp/structures/mystructure/lamp_post_medieval.mcstructure": {
+  "size": [
+   4,
+   6,
+   3
+  ],
+  "signs": [],
+  "fixtures": [
+   {
+    "pos": [
+     0,
+     0,
+     1
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": null
+   },
+   {
+    "pos": [
+     1,
+     0,
+     0
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": null
+   },
+   {
+    "pos": [
+     1,
+     0,
+     2
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": null
+   },
+   {
+    "pos": [
+     2,
+     0,
+     1
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": null
+   }
+  ]
+ },
+ "economy_bp/structures/mystructure/lottery_final.mcstructure": {
+  "size": [
+   31,
+   10,
+   31
+  ],
+  "signs": [],
+  "fixtures": []
+ },
+ "economy_bp/structures/mystructure/nether_portal_hub.mcstructure": {
+  "size": [
+   27,
+   37,
+   25
+  ],
+  "signs": [
+   {
+    "pos": [
+     19,
+     4,
+     4
+    ],
+    "block": "minecraft:pale_oak_hanging_sign",
+    "text": {},
+    "lines": 0,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   }
+  ],
+  "fixtures": [
+   {
+    "pos": [
+     11,
+     26,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     12,
+     18,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     21,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     12,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     18,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     12,
+     25,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     26,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     12,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     29,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     30,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     32,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     12,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     29,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     30,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     18,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     12,
+     25,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     26,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     12,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     18,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     21,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     15,
+     5
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     13,
+     16,
+     5
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     19,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     20,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     21,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     22,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     23,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     24,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     25,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     26,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     27,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     32,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     32,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     24,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     25,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     26,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     27,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     20,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     21,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     22,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     23,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     15,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     13,
+     16,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     17,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     18,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     18,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     21,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     12,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     18,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     14,
+     25,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     26,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     12,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     29,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     30,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     32,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     12,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     29,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     30,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     18,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     14,
+     25,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     26,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     12,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     18,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     21,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     15,
+     26,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 14
+   },
+   {
+    "pos": [
+     18,
+     1,
+     3
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     1,
+     2
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     1,
+     4
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     20,
+     1,
+     3
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   }
+  ]
+ },
+ "economy_bp/structures/mystructure/world_map_monument.mcstructure": {
+  "size": [
+   12,
+   13,
+   5
+  ],
+  "signs": [],
+  "fixtures": [
+   {
+    "pos": [
+     2,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     2,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     2,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     2,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     2,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     2,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     2,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     2,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     3,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     3,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     3,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     3,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     3,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     3,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     3,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     4,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     4,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     4,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     4,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     4,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     4,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     4,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     4,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     5,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     5,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     5,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     5,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     5,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     5,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     5,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     5,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     6,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     6,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     6,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     6,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     6,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     6,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     6,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     6,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     7,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     7,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     7,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     7,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     7,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     7,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     7,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     7,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     8,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     8,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     8,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     8,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     8,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     8,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     8,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     8,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     9,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     9,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     9,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     9,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     9,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     9,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     9,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     9,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   }
+  ]
+ },
+ "economy_bp/structures/nether_portal_hub.mcstructure": {
+  "size": [
+   27,
+   37,
+   25
+  ],
+  "signs": [
+   {
+    "pos": [
+     19,
+     4,
+     4
+    ],
+    "block": "minecraft:pale_oak_hanging_sign",
+    "text": {},
+    "lines": 0,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   }
+  ],
+  "fixtures": [
+   {
+    "pos": [
+     11,
+     26,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     12,
+     18,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     21,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     12,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     18,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     12,
+     25,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     26,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     12,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     29,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     30,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     32,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     12,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     29,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     30,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     18,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     12,
+     25,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     26,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     12,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     22,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     25,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     18,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     21,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     15,
+     5
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     13,
+     16,
+     5
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     19,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     20,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     21,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     22,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     23,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     24,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     25,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     26,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     27,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     32,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     32,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     24,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     25,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     26,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     27,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     20,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     21,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     22,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     23,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     15,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     13,
+     16,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     17,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     18,
+     15
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     18,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     21,
+     6
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     12,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     7
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     18,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     14,
+     25,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     26,
+     8
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     12,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     29,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     30,
+     9
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     32,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     12,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     29,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     30,
+     11
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     18,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     14,
+     25,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     26,
+     12
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     12,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     22,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     25,
+     13
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     18,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     21,
+     14
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     15,
+     26,
+     10
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 14
+   },
+   {
+    "pos": [
+     18,
+     1,
+     3
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     1,
+     2
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     1,
+     4
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     20,
+     1,
+     3
+    ],
+    "block": "minecraft:pale_oak_shelf",
+    "heightAboveFloor": 1
+   }
+  ]
+ },
+ "economy_bp/structures/world_map_monument.mcstructure": {
+  "size": [
+   12,
+   13,
+   5
+  ],
+  "signs": [],
+  "fixtures": [
+   {
+    "pos": [
+     2,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     2,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     2,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     2,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     2,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     2,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     2,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     2,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     3,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     3,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     3,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     3,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     3,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     3,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     3,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     4,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     4,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     4,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     4,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     4,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     4,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     4,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     4,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     5,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     5,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     5,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     5,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     5,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     5,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     5,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     5,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     6,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     6,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     6,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     6,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     6,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     6,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     6,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     6,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     7,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     7,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     7,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     7,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     7,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     7,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     7,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     7,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     8,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     8,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     8,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     8,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     8,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     8,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     8,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     8,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   },
+   {
+    "pos": [
+     9,
+     2,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     9,
+     3,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     9,
+     4,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     9,
+     5,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     9,
+     6,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     9,
+     7,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     9,
+     8,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 7
+   },
+   {
+    "pos": [
+     9,
+     9,
+     2
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 8
+   }
+  ]
+ },
+ "generated/bank.mcstructure": {
+  "size": [
+   33,
+   32,
+   37
+  ],
+  "signs": [
+   {
+    "pos": [
+     4,
+     3,
+     6
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nWC\n\n\n"
+    },
+    "lines": 5,
+    "longest": 2,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     4,
+     3,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nATM\n\n\n"
+    },
+    "lines": 5,
+    "longest": 3,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     4,
+     1,
+     21
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     4,
+     1,
+     24
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     6,
+     3,
+     6
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nWC\n\n\n"
+    },
+    "lines": 5,
+    "longest": 2,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     7,
+     3,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nTickets\n\n\n"
+    },
+    "lines": 5,
+    "longest": 7,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     8,
+     17,
+     7
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nConference\nRoom\n\n"
+    },
+    "lines": 5,
+    "longest": 10,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     8,
+     1,
+     21
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     8,
+     1,
+     24
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     9,
+     3,
+     7
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nBathroom\n\n\n"
+    },
+    "lines": 5,
+    "longest": 8,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     9,
+     3,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nATM&Tickets\nmachine\n\n"
+    },
+    "lines": 5,
+    "longest": 11,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     9,
+     1,
+     21
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     9,
+     1,
+     24
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     10,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     10,
+     1,
+     16
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     11,
+     4,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nTeller\n1\n\n"
+    },
+    "lines": 5,
+    "longest": 6,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     12,
+     3,
+     6
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nTreasury&\nStrong Room\n\n"
+    },
+    "lines": 5,
+    "longest": 11,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     12,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     12,
+     1,
+     16
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     12,
+     3,
+     28
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nATM\n\n\n"
+    },
+    "lines": 5,
+    "longest": 3,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     13,
+     1,
+     21
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     13,
+     1,
+     24
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     14,
+     13,
+     2
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     14,
+     13,
+     9
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     14,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     14,
+     13,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     14,
+     13,
+     13
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     14,
+     13,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     14,
+     1,
+     17
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     15,
+     13,
+     3
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nRecycle\nBin\n\n"
+    },
+    "lines": 5,
+    "longest": 7,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     15,
+     4,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nTeller\n2\n\n"
+    },
+    "lines": 5,
+    "longest": 6,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     16,
+     13,
+     2
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     16,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     16,
+     15,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nCEO\nMr. steve2443\n\n"
+    },
+    "lines": 5,
+    "longest": 13,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     16,
+     1,
+     17
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     17,
+     17,
+     7
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nCEO\n\n\n"
+    },
+    "lines": 5,
+    "longest": 3,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     17,
+     13,
+     19
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     18,
+     1,
+     2
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     18,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     18,
+     1,
+     16
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     18,
+     13,
+     18
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     18,
+     13,
+     20
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     19,
+     1,
+     3
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nRecycle\nBin\n\n"
+    },
+    "lines": 5,
+    "longest": 7,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     19,
+     4,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nTeller\n3\n\n"
+    },
+    "lines": 5,
+    "longest": 6,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     19,
+     13,
+     19
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     20,
+     1,
+     2
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     20,
+     17,
+     4
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nOffice\nRoom\n\n"
+    },
+    "lines": 5,
+    "longest": 6,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     20,
+     17,
+     5
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nOffice\nRoom\n\n"
+    },
+    "lines": 5,
+    "longest": 6,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     20,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     20,
+     1,
+     16
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     21,
+     1,
+     21
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     21,
+     1,
+     24
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     22,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     22,
+     1,
+     17
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     22,
+     3,
+     28
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nATM\n\n\n"
+    },
+    "lines": 5,
+    "longest": 3,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     23,
+     4,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nTeller\n4\n\n"
+    },
+    "lines": 5,
+    "longest": 6,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     24,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     24,
+     1,
+     17
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     25,
+     1,
+     21
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     25,
+     1,
+     24
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     26,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     26,
+     1,
+     16
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     26,
+     1,
+     21
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     26,
+     1,
+     24
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     27,
+     4,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\nTeller\n5\n\n"
+    },
+    "lines": 5,
+    "longest": 6,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     28,
+     1,
+     11
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     28,
+     1,
+     16
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     30,
+     3,
+     15
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "DO NOT ENTER!\nRestricted\nAccess\nPersonnel only\n"
+    },
+    "lines": 5,
+    "longest": 14,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     30,
+     1,
+     21
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   },
+   {
+    "pos": [
+     30,
+     1,
+     24
+    ],
+    "block": "minecraft:wall_sign",
+    "text": {
+     "FrontText": "\n\n\n\n"
+    },
+    "lines": 5,
+    "longest": 0,
+    "formatting": [],
+    "touchWording": false
+   }
+  ],
+  "fixtures": [
+   {
+    "pos": [
+     3,
+     2,
+     2
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     3,
+     13,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     13,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     13,
+     13
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     13
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     13
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     13,
+     14
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     14
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     14
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     13,
+     16
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     16
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     16
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     13,
+     17
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     17
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     17
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     13,
+     18
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     18
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     18
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     13,
+     19
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     19
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     19
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     13,
+     24
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     24
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     24
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     13,
+     25
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     14,
+     25
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     3,
+     15,
+     25
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     4,
+     2,
+     9
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     4,
+     4,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     4,
+     1,
+     15
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     4,
+     2,
+     19
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     4,
+     3,
+     19
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     5,
+     3,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     5,
+     15,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 15
+   },
+   {
+    "pos": [
+     6,
+     2,
+     9
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     7,
+     2,
+     2
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     7,
+     2,
+     9
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     7,
+     2,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     7,
+     1,
+     15
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     7,
+     18,
+     25
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     8,
+     18,
+     15
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     9,
+     18,
+     5
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 5
+   },
+   {
+    "pos": [
+     9,
+     2,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     10,
+     1,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     11,
+     10,
+     8
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 10
+   },
+   {
+    "pos": [
+     11,
+     4,
+     13
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     11,
+     10,
+     14
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     11,
+     10,
+     20
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 10
+   },
+   {
+    "pos": [
+     11,
+     3,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     11,
+     15,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 15
+   },
+   {
+    "pos": [
+     12,
+     14,
+     3
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     15,
+     3
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     12,
+     2,
+     4
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     12,
+     2,
+     6
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     14,
+     25
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     12,
+     1,
+     28
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     14,
+     3
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     13,
+     15,
+     3
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     13,
+     1,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     2,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     1,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     2,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     13,
+     3,
+     25
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     18,
+     4
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     14,
+     13,
+     18
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     13,
+     19
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     14,
+     14,
+     25
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     14,
+     3,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     14,
+     15,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 15
+   },
+   {
+    "pos": [
+     15,
+     20,
+     2
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     15,
+     4,
+     13
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     16,
+     18,
+     2
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     16,
+     1,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     16,
+     13,
+     24
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     16,
+     13,
+     25
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     17,
+     14,
+     3
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     17,
+     15,
+     3
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     17,
+     10,
+     8
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 10
+   },
+   {
+    "pos": [
+     17,
+     1,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     17,
+     2,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     17,
+     1,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     17,
+     2,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     17,
+     18,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     17,
+     10,
+     14
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     17,
+     10,
+     20
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 10
+   },
+   {
+    "pos": [
+     17,
+     3,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     18,
+     14,
+     3
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     18,
+     15,
+     3
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     18,
+     1,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     18,
+     13,
+     24
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     18,
+     13,
+     25
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     13,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     4,
+     13
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     19,
+     13,
+     15
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     14,
+     15
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     19,
+     15,
+     15
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     20,
+     13,
+     10
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     20,
+     3,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     20,
+     15,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 15
+   },
+   {
+    "pos": [
+     21,
+     2,
+     3
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     21,
+     3,
+     3
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     21,
+     1,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     2,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     1,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     2,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     21,
+     3,
+     25
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     2,
+     3
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     22,
+     3,
+     3
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     22,
+     1,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     13,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     13,
+     16
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     13,
+     22
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     14,
+     22
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     15,
+     22
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     13,
+     23
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     14,
+     23
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     15,
+     23
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     13,
+     24
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     14,
+     24
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     15,
+     24
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     22,
+     1,
+     28
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     23,
+     13,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     23,
+     14,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     23,
+     15,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     23,
+     10,
+     8
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 10
+   },
+   {
+    "pos": [
+     23,
+     4,
+     13
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     23,
+     10,
+     14
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 4
+   },
+   {
+    "pos": [
+     23,
+     10,
+     20
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 10
+   },
+   {
+    "pos": [
+     23,
+     3,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     23,
+     15,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 15
+   },
+   {
+    "pos": [
+     24,
+     13,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     24,
+     14,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     24,
+     15,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     24,
+     2,
+     3
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     24,
+     3,
+     3
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     25,
+     13,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     25,
+     14,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     25,
+     15,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     25,
+     2,
+     3
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     25,
+     3,
+     3
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     25,
+     1,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     25,
+     2,
+     11
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     25,
+     1,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     25,
+     2,
+     12
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     26,
+     13,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     26,
+     14,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     26,
+     15,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     26,
+     18,
+     8
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     26,
+     18,
+     14
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     26,
+     18,
+     20
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 6
+   },
+   {
+    "pos": [
+     27,
+     4,
+     13
+    ],
+    "block": "minecraft:lever",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     28,
+     1,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     28,
+     2,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     28,
+     3,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     28,
+     1,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     29,
+     1,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     29,
+     2,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     29,
+     3,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     29,
+     3,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     29,
+     15,
+     28
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 15
+   },
+   {
+    "pos": [
+     30,
+     1,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     30,
+     2,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     30,
+     3,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     30,
+     2,
+     19
+    ],
+    "block": "minecraft:wooden_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     30,
+     3,
+     19
+    ],
+    "block": "minecraft:frame",
+    "heightAboveFloor": 3
+   },
+   {
+    "pos": [
+     31,
+     1,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     2,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     3,
+     2
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     1,
+     3
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     2,
+     3
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     3,
+     3
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     1,
+     4
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     2,
+     4
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     3,
+     4
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     1,
+     5
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     2,
+     5
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     3,
+     5
+    ],
+    "block": "minecraft:bookshelf",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     13,
+     5
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     13,
+     12
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     2,
+     13
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     31,
+     2,
+     15
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 2
+   },
+   {
+    "pos": [
+     31,
+     13,
+     16
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   },
+   {
+    "pos": [
+     31,
+     13,
+     23
+    ],
+    "block": "minecraft:stone_button",
+    "heightAboveFloor": 1
+   }
+  ]
+ }
+}

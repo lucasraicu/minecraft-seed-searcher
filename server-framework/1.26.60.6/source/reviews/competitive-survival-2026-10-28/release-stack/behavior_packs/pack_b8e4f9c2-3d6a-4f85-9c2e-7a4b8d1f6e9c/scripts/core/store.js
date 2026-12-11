@@ -1,3 +1,4 @@
+import { isMapSurveyor } from "./map-surveyor.js";
 /**
  * Player progress storage.
  *
@@ -184,7 +185,13 @@ export function peekRecord(id) {
 }
 
 /** @param {import("@minecraft/server").Player} player */
+const ephemeral = new WeakSet();
 export function recordOf(player) {
+  if (isMapSurveyor(player)) {
+    const rec = new PlayerRecord(player.id);
+    ephemeral.add(rec);
+    return rec;
+  }
   const rec = getRecord(player.id);
   if (rec.name !== player.name) {
     rec.name = player.name;
@@ -199,7 +206,7 @@ export function hasRecord(id) {
 }
 
 export function saveRecord(rec) {
-  if (!rec.dirty) return;
+  if (!rec.dirty || ephemeral.has(rec)) return;
   try {
     writeRaw(rec.id, JSON.stringify(rec.toJSON()));
     rec.dirty = false;

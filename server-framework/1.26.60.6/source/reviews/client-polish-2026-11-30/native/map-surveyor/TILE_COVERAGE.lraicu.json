@@ -1,0 +1,12 @@
+{
+  "result": "RESULT_map_surveyor_coverage_loaded_lraicu_129.json",
+  "resultSha256": "1562028615b7aa3a08dae96d30b3f2e290431bd593e980ab3019e4d554623ee7",
+  "originalMapId": "-8589934587",
+  "craftedMapId": "-8589934586",
+  "craftedScale": 1,
+  "craftedCenter": [
+    576,
+    576
+  ],
+  "opaquePixels": 16384
+}

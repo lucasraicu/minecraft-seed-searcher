@@ -1,18 +1,19 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ArenaCheckpoint,type CheckpointTap,type CheckpointPacket} from '../../src/gameplay/arena_checkpoint.js';
-function fixture(entranceSupported?:()=>boolean){
- let tap!:(event:CheckpointTap)=>void,ack!:(payload:unknown,trusted:boolean)=>void,serial=0;
+import {ArenaCheckpoint,type CheckpointBlock,type CheckpointTap,type CheckpointPacket} from '../../src/gameplay/arena_checkpoint.js';
+function fixture(entranceSupported?:()=>boolean,registeredBlock?:()=>CheckpointBlock|undefined){
+ let tap!:(event:CheckpointTap)=>void,ack!:(payload:unknown,trusted:boolean)=>void,serial=0,tick=100,nowMs=10_000;
  const timers=new Map<number,()=>void>(),deferred:Array<()=>void>=[],sent:CheckpointPacket[]=[],countdowns:number[]=[],delays:number[]=[];
  const checkpoint={x:10,y:64,z:10},dimension={id:'minecraft:overworld'};
- const players=['a','b'].map(id=>({id,isValid:true,dimension,location:{x:10,y:65,z:10},sendMessage:()=>{}}));
- const bridge=new ArenaCheckpoint({entranceSupported,subscribeTap:cb=>{tap=cb;return ()=>{};},subscribeAck:cb=>{ack=cb;return ()=>{};},
+ const players=['a','b'].map(id=>({id,isValid:true,dimension,location:{x:10,y:65,z:10},messages:[] as string[],sendMessage(m:string){this.messages.push(m);}}));
+ const bridge=new ArenaCheckpoint({entranceSupported,getRegisteredBlock:registeredBlock,currentTick:()=>tick,now:()=>nowMs,
+  subscribeTap:cb=>{tap=cb;return ()=>{};},subscribeAck:cb=>{ack=cb;return ()=>{};},
   send:packet=>sent.push(packet),schedule:(cb,ticks)=>{delays.push(ticks);const id=++serial;timers.set(id,cb);return id;},clear:id=>{timers.delete(id);},
   defer:cb=>deferred.push(cb),nonce:()=>`request_${++serial}`,showCountdown:(_player,seconds)=>countdowns.push(seconds)},dimension.id,checkpoint,{x:10.5,y:65,z:10.5});
- const interact=(player=players[0])=>{const event={player,block:{dimension,location:checkpoint},cancel:false};tap(event);return event;};
+ const interact=(player=players[0],extra?:Partial<CheckpointTap>)=>{const event={player,block:{dimension,location:checkpoint},cancel:false,...extra};tap(event);return event;};
  const flush=()=>{while(deferred.length)deferred.shift()!();};
  const approve=(packet:CheckpointPacket,trusted=true)=>ack({...packet,ready:true},trusted);
- return {bridge,players,timers,sent,countdowns,delays,interact,flush,approve,ack};
+ return {bridge,players,timers,sent,countdowns,delays,interact,flush,approve,ack,tap:(ev:CheckpointTap)=>tap(ev),advanceTick:(dt=1)=>{tick+=dt;nowMs+=dt*50;},checkpoint,dimension};
 }
 test('an unloaded entrance can recover after startup and a removed floor blocks admission',async()=>{
  let supported=false;
@@ -120,4 +121,64 @@ test('FFA confirmation from outside the entrance or after its admission timeout 
  const f=fixture();f.players[0].location.x=100;await assert.rejects(f.bridge.preparePractice('round',f.players[0],()=>true,600),/entrance/);assert.equal(f.sent.length,0);
  const pending=f.bridge.preparePractice('round',f.players[1],()=>true,1),rejected=assert.rejects(pending,/countdown ended/);
  for(const callback of [...f.timers.values()])callback();f.flush();await rejected;assert.equal(f.sent.length,0);
+});
+test('too-far phone taps give actionable feedback without cancelling preparation, deduplicate repeat events, and recover once closer',async()=>{
+ const f=fixture();let ready=false;
+ const pending=f.bridge.prepare('match',f.players,()=>true).then(()=>{ready=true;});
+ assert.equal(f.bridge.checkpointDeadline('match'),10_000+3600*50);
+ assert.equal(f.bridge.checkpointDeadline('match',25_000),25_000+3600*50);
+ assert.equal(f.bridge.isAwaitingTap('a','match'),true);
+ // Symmetric centered distance: block center is (10.5, 64.5, 10.5); x=16.6 -> dist 6.12 > 6
+ f.players[0].location={x:16.6,y:64.5,z:10.5};
+ assert.equal(f.interact(f.players[0]).cancel,true);
+ // Same-tick duplicate event and isFirstEvent=false are deduplicated
+ assert.equal(f.interact(f.players[0]).cancel,true);
+ assert.equal(f.interact(f.players[0],{isFirstEvent:false}).cancel,true);
+ f.flush();
+ assert.equal(f.sent.length,0);
+ assert.equal(f.players[0].messages.filter(m=>m.includes('Move closer')).length,1);
+ assert.equal(f.bridge.isAwaitingTap('a','match'),true);
+
+ // Moving within centered 6-block reach and tapping on next tick succeeds
+ f.advanceTick(1);
+ assert.equal(f.bridge.checkpointDeadline('match',25_000),25_000+3599*50);
+ f.players[0].location={x:16.3,y:64.5,z:10.5};
+ assert.equal(f.interact(f.players[0]).cancel,true);
+ f.flush();
+ assert.equal(f.sent.length,1);
+ assert.equal(f.bridge.isAwaitingTap('a','match'),false);
+ f.approve(f.sent[0]);
+ f.interact(f.players[1]);f.flush();f.approve(f.sent[1]);
+ await pending;assert.equal(ready,true);
+ f.bridge.finish('match',['a','b']);
+ for(const p of f.sent.filter(x=>x.action==='FINISH'))f.approve(p);
+ assert.equal(f.bridge.checkpointDeadline('match'),undefined);
+});
+test('registered bed checkpoint accepts only its verified paired half and rejects adjacent unrelated beds or non-beds',async()=>{
+ const makeBed=(loc:{x:number;y:number;z:number},dir:number,head:boolean):CheckpointBlock=>({
+  dimension:{id:'minecraft:overworld'},location:loc,typeId:'minecraft:bed',
+  permutation:{getState:(name:string)=>name==='direction'?dir:name==='head_piece_bit'?head:undefined},
+ });
+ let reg:CheckpointBlock=makeBed({x:10,y:64,z:10},3,false);
+ const f=fixture(undefined,()=>reg);
+ const pending=f.bridge.prepare('bed_match',f.players,()=>true);
+
+ // Wrong adjacent bed (offset in Z instead of east +X, or mismatched direction/head) is ignored
+ const wrongBed={player:f.players[0],block:makeBed({x:10,y:64,z:11},3,true),cancel:false};
+ f.tap(wrongBed);assert.equal(wrongBed.cancel,false);
+ const sameHalfBit={player:f.players[0],block:makeBed({x:11,y:64,z:10},3,false),cancel:false};
+ f.tap(sameHalfBit);assert.equal(sameHalfBit.cancel,false);
+
+ // Verified paired head half at (11,64,10) matches and cancels vanilla sleep
+ const pairedHead={player:f.players[0],block:makeBed({x:11,y:64,z:10},3,true),cancel:false};
+ f.tap(pairedHead);assert.equal(pairedHead.cancel,true);
+ f.flush();assert.equal(f.sent.length,1);assert.equal(f.sent[0].action,'ARM');
+
+ // Non-bed stays exact even at paired coordinates
+ reg={dimension:f.dimension,location:f.checkpoint,typeId:'minecraft:stone'};
+ const nonBedAdjacent={player:f.players[1],block:{dimension:f.dimension,location:{x:11,y:64,z:10},typeId:'minecraft:stone'},cancel:false};
+ f.tap(nonBedAdjacent);assert.equal(nonBedAdjacent.cancel,false);
+ f.interact(f.players[1]);f.flush();
+ f.approve(f.sent[0]);f.approve(f.sent[1]);
+ await pending;
 });

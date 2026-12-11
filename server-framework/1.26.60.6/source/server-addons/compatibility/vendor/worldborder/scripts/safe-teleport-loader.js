@@ -1,3 +1,5 @@
+import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
+installHudNoticeClient('worldborder');
 import { world, system } from '@minecraft/server';
 import { emitBorderRepelled } from './milestone-bridge.js';
 import { BorderEvents } from './events.js';
@@ -345,11 +347,10 @@ export function safeReturnPlayerToBorder(manager, player, currentLocation, borde
     }
 }
 
-// Let the economy HUD yield while a warning or navigation message is visible.
-function showHudNotice(player, text) {
-    try {
-        system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: 80 }));
-    } catch { /* The original message still works without the economy bridge. */ }
-    player.onScreenDisplay.setActionBar(text);
+// Action-bar writes go through the shared arbitration client (STYLE.md § Action bar):
+// a lower-priority message can't overwrite a higher one, and '' clears only our own.
+function showHudNotice(player, text, priority = 'event', ticks = 80) {
+    if (text === '') return clearSharedHudNotice(player);
+    return showSharedHudNotice(player, text, { priority, ticks });
 }
 

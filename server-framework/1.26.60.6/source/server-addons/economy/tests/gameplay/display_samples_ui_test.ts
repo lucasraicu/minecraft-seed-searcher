@@ -24,7 +24,7 @@ test('an ownership change or replacement session during sample confirmation cann
  }
 });
 test('held sample recovery uses its explicit return action and then reconciles a draining shop',async()=>{
- const f=fixture();f.hold();let labels:string[]=[],copy='';await forms(f,async function(){labels=this.buttons.map(b=>b.text);return {canceled:false,selection:1};},async function(){copy=(this as any).bodyText;return {canceled:false,selection:0};});
+ const f=fixture();f.hold();let labels:string[]=[],copy='';await forms(f,async function(){labels=this.buttons.map(b=>b.text);return {canceled:false,selection:labels.indexOf('Return Old Samples & Migrate')};},async function(){copy=(this as any).bodyText;return {canceled:false,selection:0};});
  assert.ok(labels.includes('Return Old Samples & Migrate'));assert.match(copy,/original samples/);assert.equal(f.calls.returned,1);assert.equal(f.calls.reconciled,1);assert.equal(f.calls.deposit,0);
 });
 test('unqualified display custody cannot deposit or return through a form choice',async()=>{

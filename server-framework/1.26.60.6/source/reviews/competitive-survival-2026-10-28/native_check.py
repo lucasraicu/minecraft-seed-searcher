@@ -5,10 +5,20 @@ import argparse, hashlib, importlib.util, io, json, shutil, uuid, zipfile
 OUT=Path(__file__).resolve().parent
 ROOT=OUT.parents[1]
 BASE=ROOT.parent
-SCRATCH=Path('/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025')
-APPROVAL=OUT/'NATIVE_APPROVAL.json'
-BUDGET=SCRATCH/'budget.json'
-CAMPAIGN='competitive-survival-2026-10-28'
+# Machine-specific paths, image and campaign come from the active native profile
+# (runtime/profiles/<id>.json). The lucasraicu-legacy profile resolves to exactly the
+# values this file used to hard-code, so its runs and RESULT names are unchanged.
+def _profile_module():
+    spec=importlib.util.spec_from_file_location('native_profile',BASE/'runtime/native_profile.py')
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+NP=_profile_module()
+PROFILE=NP.active_profile()
+SCRATCH=Path(PROFILE['scratchRoot'])
+CAMPAIGN,APPROVAL=NP.campaign(PROFILE,'bankSetup',BASE)
+BUDGET=Path(PROFILE['budgetFile'])
+LEGACY=bool(PROFILE['image'].get('source'))
+SUFFIX=PROFILE.get('resultSuffix') or ''
+def result_path(phase,run):return OUT/(f'RESULT_{phase}_{SUFFIX}_{run}.json' if SUFFIX else f'RESULT_{phase}_{run}.json')
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -18,9 +28,18 @@ def load(name,path):
     spec.loader.exec_module(module)
     return module
 
+def profile_inputs():
+    records=[BASE/'runtime/IMAGE.json'] if LEGACY else [Path(PROFILE['_path']),BASE/'runtime/native_profile.py']
+    return {str(path.relative_to(BASE)):sha(path) for path in records}
+
+def bank_run_seconds(phase,grant):
+    seconds=grant.get('scopeRunSecondsIncludingShutdown',{}).get('bank',45) if phase=='bank_setup_capture' else 45
+    assert type(seconds) is int and 6<=seconds<=120,'Invalid approved bank capture allowance'
+    return seconds
+
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('phase',choices=['competitive_height_fault_capture','competitive_height_fault_restore','competitive_height_inspect_capture','competitive_height_prepare_capture','capabilities','solutions','knockout','knockout_buffer','bank_setup','bank_setup_fixture','bank_setup_40','bank_setup_capture','bank_setup_shelf_restore','bank_setup_shelves','shelf_rotation']+[f'competitive_{scope}_{stage}' for scope in ['market','shelf','policy','arena','height'] for stage in ['capture','restore']]+[f'competitive_arena_{case}_capture' for case in ['ranked1v1','ranked2v2','casual1v1','casual2v2','ffa']])
+    parser.add_argument('phase',choices=['competitive_height_fault_capture','competitive_height_fault_restore','competitive_height_inspect_capture','competitive_height_prepare_capture','capabilities','solutions','knockout','knockout_buffer','bank_setup','bank_setup_fixture','bank_setup_40','bank_setup_capture','bank_setup_shelf_restore','bank_setup_shelves','shelf_rotation']+[f'competitive_{scope}_{stage}' for scope in ['market','shelf','policy','arena','height','stall'] for stage in ['capture','restore']]+[f'competitive_arena_{case}_capture' for case in ['ranked1v1','ranked2v2','casual1v1','casual2v2','ffa']])
     parser.add_argument('--execute',action='store_true')
     parser.add_argument('--restore',type=Path)
     parser.add_argument('--capture-result',type=Path)
@@ -32,13 +51,16 @@ def main():
         load('competitive_integrated_runner',OUT/'integrated_native.py').main(args);return
     assert not args.capture_result and not args.seed_bank_backup,'Integrated capture arguments cannot alter historical probes'
     h=load('competitive_harness',ROOT/'server-addons/economy/tools/bedrock/harness.py')
-    image=json.loads((BASE/'runtime/IMAGE.json').read_text())
-    h.IMAGE_NAME=image['name'];h.EXPECTED_IMAGE_PREFIX=image['id'].removeprefix('sha256:')
     grant=json.loads(APPROVAL.read_text())
-    assert grant['approved'] and grant['campaignId']==CAMPAIGN
-    h.APPROVED_CAMPAIGN_ID=CAMPAIGN;h.APPROVED_CAMPAIGN_CAP_SEC=grant['aggregateCeilingSeconds']
+    if args.execute:assert grant['approved'] and grant['campaignId']==CAMPAIGN,'Campaign '+CAMPAIGN+' is not approved; nothing run'
+    try:image=NP.apply_to_harness(h,PROFILE,grant,BASE)
+    except NP.ProfileError as error:
+        if args.execute:raise
+        image={'error':str(error)}
     script=OUT/(args.phase+'.js')
-    inputs={str(p.relative_to(BASE)):sha(p) for p in [script,Path(__file__),ROOT/'server-addons/economy/tools/bedrock/harness.py',BASE/'runtime/IMAGE.json']}
+    # The image record is an input: IMAGE.json for the legacy machine, the profile otherwise.
+    inputs={str(p.relative_to(BASE)):sha(p) for p in [script,Path(__file__),ROOT/'server-addons/economy/tools/bedrock/harness.py']}
+    inputs.update(profile_inputs())
     if args.phase=='knockout':inputs[str((OUT/'casual_player.json').relative_to(BASE))]=sha(OUT/'casual_player.json')
     if args.phase=='knockout_buffer':inputs[str((OUT/'buffer_player.json').relative_to(BASE))]=sha(OUT/'buffer_player.json')
     manifest=None
@@ -111,7 +133,11 @@ def main():
             entities=bp/'entities';entities.mkdir(exist_ok=True)
             shutil.copyfile(OUT/'buffer_player.json',entities/'player.json')
         world=folder/'worlds/Bedrock level'
-        shutil.copyfile('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat',world/'level.dat')
+        fixture=Path(PROFILE['fixtures']['bankSetupLevelDat'])
+        expected=PROFILE['fixtures'].get('bankSetupLevelDatSha256')
+        assert fixture.is_file(),'Fixture world missing for profile '+PROFILE['id']+': run native_profile.py bootstrap-fixture'
+        assert LEGACY or sha(fixture)==expected,'Fixture world changed since it was recorded in the profile'
+        shutil.copyfile(fixture,world/'level.dat')
         permissions=folder/'config/default/permissions.json';permissions.parent.mkdir(parents=True,exist_ok=True)
         permissions.write_text(json.dumps({'allowed_modules':['@minecraft/server','@minecraft/server-ui','@minecraft/server-gametest']}))
         if args.phase in ['solutions','shelf_rotation'] or args.phase.startswith('bank_setup'):
@@ -130,40 +156,56 @@ def main():
     if args.phase=='bank_setup_shelves' or restoring:required+=['nativeServiceNineOwnedSamples','nativeSixDisplaySlotsWithin162','nativeServiceRotationAndRelinkFence','nativeServiceOriginalMetadataAndAllReturns','nativeServiceColdReplyLossRecovery','nativeExtractionDamageProtected','nativeSampleClosureAndEmptyTransit','noSurfaceTransferMachinery']
     h.validate_receipt=lambda r: [] if r and r.get('status')=='PASS' and all(r.get('checks',{}).get(k) is True for k in required) else ['Incomplete capability observations']
     grant=json.loads(APPROVAL.read_text())
+    limit=bank_run_seconds(args.phase,grant)
     if not args.execute:
-        print(json.dumps({'approval':grant,'inputs':inputs,'image':image,'nativeUsedSeconds':h.load_budget(str(BUDGET))['automated_used_sec']},indent=2));return
+        used=h.load_budget(str(BUDGET))['automated_used_sec'] if BUDGET.is_file() else 0
+        fixture=Path(PROFILE['fixtures']['bankSetupLevelDat'])
+        print(json.dumps({'profile':PROFILE['id'],'campaign':CAMPAIGN,'approved':grant['approved'],'runsLeft':grant['maximumRuns']-grant['usedRuns'],
+          'image':image,'fixture':{'path':str(fixture),'exists':fixture.is_file()},'scratch':str(SCRATCH),'resultFile':str(result_path(args.phase,grant['usedRuns']+1).name),
+          'inputs':len(inputs),'nativeUsedSeconds':used,'maximumRunSecondsIncludingShutdown':limit},indent=2));return
     with h.GlobalBDSLock():
         grant=json.loads(APPROVAL.read_text())
         assert grant['approved'] and grant['campaignId']==CAMPAIGN
-        assert grant['usedRuns']<grant['maximumRuns'] and grant['chargedSeconds']+45<=grant['maximumAdditionalChargedSeconds']
+        limit=bank_run_seconds(args.phase,grant)
+        assert grant['usedRuns']<grant['maximumRuns'] and grant['chargedSeconds']+limit<=grant['maximumAdditionalChargedSeconds']
         def current_pass(index,attempt):
             if attempt['phase']!=args.phase or attempt['status']!='PASS':return False
-            previous=OUT/f'RESULT_{args.phase}_{index}.json'
+            previous=result_path(args.phase,index)
             if not previous.is_file():return False
             old=json.loads(previous.read_text())
             return old.get('inputs')==inputs
         assert not any(current_pass(index,a) for index,a in enumerate(grant['attempts'],1)),'Stop after current-source scoped PASS'
-        h.check_budget_available('automated',str(BUDGET),reserve_sec=185,campaign_id=CAMPAIGN)
+        SCRATCH.mkdir(parents=True,exist_ok=True)
+        h.check_budget_available('automated',str(BUDGET),reserve_sec=grant['cleanupReserveSeconds']+limit,campaign_id=CAMPAIGN)
+        h.inspect_docker_image(h.IMAGE_NAME,h.EXPECTED_IMAGE_PREFIX)  # a missing image reserves no run
+        before=NP.budget_runs(h,str(BUDGET))
         grant['usedRuns']+=1;APPROVAL.write_text(json.dumps(grant,indent=2)+'\n')
-        folder=h.validate_disposable_root(str(SCRATCH/('competitive-2660-'+args.phase+'-'+uuid.uuid4().hex[:8])))
-        # Reserve five seconds for normal shutdown inside the disclosed 45-second run slot.
+        try:folder=h.validate_disposable_root(str(SCRATCH/('competitive-2660-'+args.phase+'-'+uuid.uuid4().hex[:8])))
+        except Exception as error:
+            grant['attempts'].append({'phase':args.phase,'status':'ERROR','chargedSeconds':None,'errors':[f'{type(error).__name__}: {error}']});APPROVAL.write_text(json.dumps(grant,indent=2)+'\n');raise
+        # Reserve five seconds for normal shutdown inside the approved run slot.
         paired=SCRATCH/('native-paired-backup-competitive-'+uuid.uuid4().hex[:10]) if args.phase=='bank_setup_capture' else None
         def collect(container):backup_helper.collect(container,paired,include_resource_packs=True)
-        result=h.run_bds_harness(folder,None,40,script,budget_file=str(BUDGET),campaign_id=CAMPAIGN,artifact_collector=collect if paired else None,interactive_console=bool(paired) or restoring)
+        try:result=h.run_bds_harness(folder,None,limit-5,script,budget_file=str(BUDGET),campaign_id=CAMPAIGN,artifact_collector=collect if paired else None,interactive_console=bool(paired) or restoring)
+        except Exception as error:
+            # Record the reserved run even when the harness itself fails.
+            charged=NP.charged_since(h,str(BUDGET),before,CAMPAIGN)
+            if charged is not None:grant['chargedSeconds']=round(grant['chargedSeconds']+charged,2)
+            grant['attempts'].append({'phase':args.phase,'status':'ERROR','chargedSeconds':charged,'scratchPath':str(folder),'errors':[f'{type(error).__name__}: {error}']});APPROVAL.write_text(json.dumps(grant,indent=2)+'\n');raise
         if paired:
             try:backup_helper.verify_backup(paired)
             except Exception as error:result['status']='FAIL';result['errors'].append('Stopped paired backup not verified: '+str(error))
         result.update(pairedBackupPath=str(paired) if paired else None,restoredBackupPath=str(args.restore) if restoring else None,restoredBackupManifestSha256=sha(args.restore/'paired_backup.json') if restoring else None)
         if 'Version: 1.26.60.6' not in (folder/'bds_logs.txt').read_text():
             result['status']='FAIL';result['errors'].append('Wrong actual engine')
-        if result['budget']['charged_sec']>45:
+        if result['budget']['charged_sec']>limit:
             result['status']='FAIL';result['errors'].append('Run exceeded disclosed wall allowance; stop campaign for review')
         staged={str(p.relative_to(folder)):sha(p) for category in ['behavior_packs','resource_packs'] for p in (folder/category).rglob('*') if p.is_file()}
-        result.update(inputs=inputs,imagePinned=image,scratchPath=str(folder),stagedPackHashes=staged,clientTested=False,excludedGeneratedGates=manifest.get('excludedGeneratedGates',[]) if manifest else [])
+        result.update(inputs=inputs,imagePinned=image,maximumRunSecondsIncludingShutdown=limit,nativeProfile=PROFILE['id'],scratchPath=str(folder),stagedPackHashes=staged,clientTested=False,excludedGeneratedGates=manifest.get('excludedGeneratedGates',[]) if manifest else [])
         grant['chargedSeconds']=round(grant['chargedSeconds']+result['budget']['charged_sec'],2)
         grant['attempts'].append({'phase':args.phase,'status':result['status'],'chargedSeconds':result['budget']['charged_sec'],'scratchPath':str(folder)})
         APPROVAL.write_text(json.dumps(grant,indent=2)+'\n')
-        output=OUT/f'RESULT_{args.phase}_{grant["usedRuns"]}.json'
+        output=result_path(args.phase,grant['usedRuns'])
         output.write_text(json.dumps(result,indent=2)+'\n')
         print(json.dumps({k:result[k] for k in ['status','errors','receipt','budget']},indent=2))
         raise SystemExit(0 if result['status']=='PASS' else 1)

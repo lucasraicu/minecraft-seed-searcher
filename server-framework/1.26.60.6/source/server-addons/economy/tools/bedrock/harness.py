@@ -309,9 +309,19 @@ def validate_receipt(receipt: dict) -> list:
     return errors
 
 
-def validate_run_timeout(timeout_sec: int, campaign_id: str = None, approved_timeout_limit: int = 120):
+def validate_run_timeout(timeout_sec: int, campaign_id: str = None, approved_timeout_limit: int = 120, map_phase=None):
     # Legacy/default callers keep the120second ceiling. A larger bounded run
     # requires the same explicitly approved campaign and a caller-supplied cap.
+    if map_phase == 'full_wall':
+        grant_file = pathlib.Path(__file__).resolve().parents[4] / 'reviews/client-polish-2026-11-30/native/NATIVE_APPROVAL.lraicu.json'
+        grant = json.loads(grant_file.read_text())
+        extra = grant['mapCreationCoverageCampaign']
+        if (grant['approved'] is not True or campaign_id != grant['campaignId'] or campaign_id != APPROVED_CAMPAIGN_ID
+                or not extra['afterAttempt'] < grant['usedRuns'] <= min(extra['afterAttempt'] + extra['maximumRuns'], grant['maximumRuns'] - 3)
+                or type(timeout_sec) is not int or timeout_sec != approved_timeout_limit or not 1 <= timeout_sec <= 3500
+                or grant['chargedSeconds'] - extra['baselineChargedSeconds'] + timeout_sec + 140 + grant['cleanupReserveSeconds'] > extra['maxAdditionalSecondsIncludingCleanup']):
+            raise ValueError('Full map wall run exceeds its dedicated approval')
+        return
     if type(approved_timeout_limit) is not int or not 1 <= approved_timeout_limit <= 175:
         raise ValueError("Approved native timeout limit must be1..175seconds")
     if approved_timeout_limit > 120 and campaign_id != APPROVED_CAMPAIGN_ID:
@@ -320,8 +330,8 @@ def validate_run_timeout(timeout_sec: int, campaign_id: str = None, approved_tim
         raise ValueError(f"Timeout must be positive and cannot exceed{approved_timeout_limit}seconds, got{timeout_sec}")
 
 
-def run_bds_harness(root_path: pathlib.Path, bank_path: pathlib.Path, timeout_sec: int, probe_js_path: pathlib.Path, category: str = "automated", budget_file: str = DEFAULT_BUDGET_FILE, campaign_id: str = None, artifact_collector=None, interactive_console: bool = False, approved_timeout_limit: int = 120):
-    validate_run_timeout(timeout_sec,campaign_id,approved_timeout_limit)
+def run_bds_harness(root_path: pathlib.Path, bank_path: pathlib.Path, timeout_sec: int, probe_js_path: pathlib.Path, category: str = "automated", budget_file: str = DEFAULT_BUDGET_FILE, campaign_id: str = None, artifact_collector=None, interactive_console: bool = False, approved_timeout_limit: int = 120, map_phase=None):
+    validate_run_timeout(timeout_sec,campaign_id,approved_timeout_limit,map_phase)
 
     check_budget_available(category, budget_file, reserve_sec=timeout_sec + 140, campaign_id=campaign_id)
     start_time = time.time()

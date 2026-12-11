@@ -55,13 +55,13 @@ EXCLUDED_EXTS = {".pyc", ".pem", ".key", ".ts", ".map"}
 APPROVED_DISTRIBUTABLE_STRUCTURES = {
     "structures/bank.mcstructure",
     "structures/arena_colosseum.mcstructure",
-    "structures/bounty_board_monument.mcstructure",
     "structures/world_map_monument.mcstructure",
     "structures/lottery_final.mcstructure",
     "structures/nether_portal_hub.mcstructure",
-    "structures/city_fountain.mcstructure",
-    "structures/lamp_post_medieval.mcstructure",
 }
+
+# The standalone Bounty Board monument was replaced by the gazebo Bounties NPC.
+RETIRED_STRUCTURE_NAMES = {"bounty_board_monument.mcstructure"}
 
 
 def is_approved_distributable_structure(rel_path: str) -> bool:
@@ -70,6 +70,9 @@ def is_approved_distributable_structure(rel_path: str) -> bool:
         if norm.startswith(bp_prefix):
             norm = norm[len(bp_prefix):]
             break
+    # Retired civic assets stay in source/structures for rollback and must never ship again.
+    if norm.split("/")[-1] in RETIRED_STRUCTURE_NAMES:
+        return False
     if norm in ("structures/economy/bank_empty.mcstructure", "templates/bank-empty.mcstructure"):
         return True
     if norm in APPROVED_DISTRIBUTABLE_STRUCTURES:
@@ -346,6 +349,14 @@ def add_dir_to_zip(zf: zipfile.ZipFile, source_dir: Path, archive_prefix: str = 
                 # Generated, validated empty template is injected separately.
                 if posix_rel == "structures/bank.mcstructure":
                     continue
+                # Both callable namespaces have their own explicit paths. Omit a
+                # third flat export only when it contains exactly the same bytes.
+                if rel.parent == Path("structures"):
+                    namespaced = [p.parent / namespace / p.name for namespace in ("economy", "mystructure")]
+                    if all(alias.is_file() for alias in namespaced):
+                        data = p.read_bytes()
+                        if all(alias.read_bytes() == data for alias in namespaced):
+                            continue
             entries.append((posix_rel, p))
     entries.sort(key=lambda x: x[0])
     for posix_rel, p in entries:
@@ -695,12 +706,11 @@ def build_packages(economy_dir: Path) -> dict:
             "## 2. World Activation\n"
             "Add the pack UUIDs to your world's `world_behavior_packs.json` and `world_resource_packs.json`.\n\n"
             "## 3. Permissions Configuration (Guide Only)\n"
-            "Do NOT overwrite existing server configurations. Ensure your server's\n"
-            "`config/default/permissions.json` grants only the required runtime modules:\n"
-            "  - `@minecraft/server`\n"
-            "  - `@minecraft/server-ui`\n"
-            "Do NOT grant elevated admin, gametest, or network modules (`@minecraft/server-admin`,\n"
-            "`@minecraft/server-gametest`, `@minecraft/server-net`) unless required by other dedicated systems.\n\n"
+            "The map surveyor uses the GameTest module on Bedrock Dedicated Server.\n"
+            "Configure the Economy script module in "
+            "`config/0b5d4c36-7f8a-4e9d-1c23-4a5b6c7d8e9f/permissions.json`.\n"
+            "Its `allowed_modules` list needs `@minecraft/server`, `@minecraft/server-ui` "
+            "and `@minecraft/server-gametest`. Preserve existing settings when updating this file.\n\n"
             "## 4. Bank Structure Verification\n"
             "The empty bank template is loaded via identifier `economy:bank_empty`.\n"
         )

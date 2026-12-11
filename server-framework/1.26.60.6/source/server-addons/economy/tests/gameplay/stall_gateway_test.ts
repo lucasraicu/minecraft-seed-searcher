@@ -7,11 +7,13 @@ import { handleStallInteraction } from "../../src/gameplay/stall_ui.js";
 const formQueue: any[] = [];
 const shownModals: any[] = [];
 const shownMessages: { title?: string; body?: string }[] = [];
+const shownActions: { title?: string; body?: string }[] = [];
 function queueResponse(resp: any) {
   formQueue.push(resp);
 }
 
 ActionFormData.prototype.show = async function (_player: any) {
+  shownActions.push({title:(this as any).titleText,body:(this as any).bodyText});
   const response = formQueue.shift();
   return typeof response === "function" ? response() : response ?? { canceled: true };
 };
@@ -488,6 +490,7 @@ test("listing capacity: 10 ACTIVE lots under configured 20 allows opening new li
     stallId: "stall-001",
     ownerAccountId: "acc-uuid-owner-1",
     displayName: "Steve Shop",
+    tier: 20,
     lotIds,
   });
 
@@ -547,6 +550,7 @@ test("listing capacity: 19 active lots plus old SOLD/DELISTED lots (>20 total lo
     stallId: "stall-001",
     ownerAccountId: "acc-uuid-owner-1",
     displayName: "Steve Shop",
+    tier: 20,
     lotIds,
   });
 
@@ -605,7 +609,7 @@ test("listing capacity: configured cap of a custom number (e.g. 5) allows listin
 test("listing capacity: stall at configured cap blocks opening new listing with truthful message showing actual configured number", async () => {
   formQueue.length = 0;
   shownModals.length = 0;
-  shownMessages.length = 0;
+  shownActions.length = 0;
 
   const sampleItem: any = {
     typeId: "minecraft:diamond",
@@ -642,10 +646,10 @@ test("listing capacity: stall at configured cap blocks opening new listing with 
 
   assert.equal(shownModals.length, 0, "Item selection modal must NEVER open when at cap");
   assert.equal(calls.listLot.length, 0, "listLot must not be called");
-  assert.equal(shownMessages.length, 1);
-  assert.equal(shownMessages[0].title, "§cListing Limit Reached");
+  assert.equal(shownActions.filter(row=>row.title==="Listing Limit Reached").length,1);
+  assert.equal(shownActions.at(-1)!.title, "Listing Limit Reached");
   assert.equal(
-    shownMessages[0].body,
+    shownActions.at(-1)!.body,
     "This stall already has the maximum of 5 active listings.",
     "Message must contain truthful actual configured limit, no hardcoded 10"
   );

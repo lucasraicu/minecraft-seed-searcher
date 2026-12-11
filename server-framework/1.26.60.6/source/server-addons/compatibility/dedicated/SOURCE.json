@@ -10,6 +10,7 @@
   "local_changes": [
     "server API dependency 2.4.0 -> 2.11.0-beta for system.sendScriptEvent",
     "verified-account milestone hook after matching pending verification",
-    "one-time successful authenticated relay synchronization health message"
+    "one-time successful authenticated relay synchronization health message",
+    "exclude the ID-tagged map surveyor from online player lists and voice join/leave bookkeeping"
   ]
 }

@@ -41,6 +41,7 @@ import {
   civilToDays,
   daysToCivil,
   formatDateKey,
+  parseDateKey,
   assertValidEpoch,
 } from './lottery_schedule.js';
 
@@ -67,6 +68,8 @@ export const MEGA_QUORUM_ACCOUNTS = 3;
 export const MEGA_DRAW_TARGET_HOUR = 22;
 export const MEGA_DRAW_TARGET_MINUTE = 0;
 export const MEGA_DRAW_TARGET_SECOND = 0;
+export const MEGA_FUNDING_DEADLINE_HOUR = 12;
+export const MEGA_FUNDING_DEADLINE_MINUTE = 0;
 
 export const SUNDAY_DAY_OF_WEEK = 0;
 export const SATURDAY_DAY_OF_WEEK = 6;
@@ -102,6 +105,7 @@ export interface MegaRoundSchedule {
   readonly startDateKey: string;
   readonly drawDateKey: string;
   readonly weekStartEpochMs: number;
+  readonly fundingCloseEpochMs?: number;
   readonly salesCloseEpochMs: number;
   readonly drawTargetEpochMs: number;
   readonly roundEndEpochMs: number;
@@ -233,6 +237,16 @@ export function computeMegaRoundSchedule(epochMs: number): Readonly<MegaRoundSch
     0
   ).epochMs;
 
+  const fundingCloseEpochMs = chicagoCivilToUtcEpoch(
+    saturdayCivil.year,
+    saturdayCivil.month,
+    saturdayCivil.day,
+    MEGA_FUNDING_DEADLINE_HOUR,
+    MEGA_FUNDING_DEADLINE_MINUTE,
+    0,
+    0
+  ).epochMs;
+
   const salesCloseEpochMs = chicagoCivilToUtcEpoch(
     saturdayCivil.year,
     saturdayCivil.month,
@@ -260,6 +274,7 @@ export function computeMegaRoundSchedule(epochMs: number): Readonly<MegaRoundSch
     startDateKey,
     drawDateKey,
     weekStartEpochMs,
+    fundingCloseEpochMs,
     salesCloseEpochMs,
     drawTargetEpochMs,
     roundEndEpochMs,
@@ -267,9 +282,83 @@ export function computeMegaRoundSchedule(epochMs: number): Readonly<MegaRoundSch
 }
 
 /**
+ * Returns Saturday 12:00:00 Chicago funding cutoff epoch for a Mega schedule,
+ * falling back to drawDateKey for persisted rounds created before fundingCloseEpochMs existed.
+ */
+export function megaFundingCloseEpochMs(schedule: MegaRoundSchedule): number {
+  if (schedule.fundingCloseEpochMs !== undefined) return schedule.fundingCloseEpochMs;
+  const civil = parseDateKey(schedule.drawDateKey);
+  return chicagoCivilToUtcEpoch(
+    civil.year,
+    civil.month,
+    civil.day,
+    MEGA_FUNDING_DEADLINE_HOUR,
+    MEGA_FUNDING_DEADLINE_MINUTE,
+    0,
+    0
+  ).epochMs;
+}
+
+export type MegaWeekPhase =
+  | 'OPEN'
+  | 'SALES_CLOSED'
+  | 'DRAWN'
+  | 'CANCELLED'
+  | 'AWAITING_FUNDING'
+  | 'MISSED_FUNDING_CUTOFF';
+
+export interface MegaWeekStatus {
+  readonly phase: MegaWeekPhase;
+  readonly currentWeek: Readonly<MegaRoundSchedule>;
+  readonly fundingCloseEpochMs: number;
+  readonly currentRound?: MegaRoundState;
+  readonly latestRound?: MegaRoundState;
+  readonly freeTreasuryCoins: number;
+  readonly missingCoins: number;
+}
+
+/**
+ * Classifies the active Mega Lottery week from shared schedule, round state, and free treasury reserve.
+ */
+export function getMegaWeekStatus(
+  round: MegaRoundState | undefined,
+  freeTreasuryCoins: number,
+  nowEpochMs: number
+): MegaWeekStatus {
+  const currentWeek = computeMegaRoundSchedule(nowEpochMs);
+  const fundingCloseEpochMs = megaFundingCloseEpochMs(currentWeek);
+  const currentRound = round && round.roundId === currentWeek.roundId ? round : undefined;
+  const free = Math.max(0, Math.floor(freeTreasuryCoins));
+  const missingCoins = Math.max(0, MEGA_PRIZE_COINS - free);
+  let phase: MegaWeekPhase;
+  if (currentRound?.status === 'OPEN') {
+    phase = isMegaSalesWindowOpen(currentRound, nowEpochMs) ? 'OPEN' : 'SALES_CLOSED';
+  } else if (currentRound?.status === 'CLOSED_WAITING_DRAW') {
+    phase = 'SALES_CLOSED';
+  } else if (currentRound?.status === 'DRAWN') {
+    phase = 'DRAWN';
+  } else if (currentRound?.status === 'CANCELLED') {
+    phase = 'CANCELLED';
+  } else if (nowEpochMs < fundingCloseEpochMs) {
+    phase = 'AWAITING_FUNDING';
+  } else {
+    phase = 'MISSED_FUNDING_CUTOFF';
+  }
+  return {
+    phase,
+    currentWeek,
+    fundingCloseEpochMs,
+    currentRound,
+    latestRound: round,
+    freeTreasuryCoins: free,
+    missingCoins,
+  };
+}
+
+/**
  * Determines whether ticket sales are currently open for a given round at nowEpochMs.
  */
-export function isMegaSalesWindowOpen(state: MegaRoundState, nowEpochMs: number): boolean {
+export function isMegaSalesWindowOpen(state: Pick<MegaRoundState,'status'|'schedule'>, nowEpochMs: number): boolean {
   if (state.status !== 'OPEN') return false;
   return nowEpochMs >= state.schedule.weekStartEpochMs && nowEpochMs < state.schedule.salesCloseEpochMs;
 }
@@ -474,6 +563,20 @@ export function closeMegaSales(state: MegaRoundState, nowEpochMs: number): Reado
   });
 }
 
+type MegaPicker = (() => number) | {pickIndex:(population:number)=>number};
+
+export function selectMegaTicketIndex(population: number, rng: MegaPicker): number {
+  if (typeof rng === 'function') {
+    const fraction = rng();
+    const bounded = Math.max(0, Math.min(0.999999999999, Number.isFinite(fraction) ? fraction : 0));
+    return Math.floor(bounded * population);
+  }
+  const index = rng.pickIndex(population);
+  if (!Number.isSafeInteger(index) || index < 0 || index >= population)
+    throw new MegaLotteryError('INVALID_STATE', 'Ticket index outside the current draw');
+  return index;
+}
+
 /**
  * Evaluates the Saturday Mega Jackpot draw at Saturday 22:00:00 America/Chicago:
  * - Quorum requirement: distinctBuyerCount >= 3.
@@ -492,7 +595,7 @@ export function closeMegaSales(state: MegaRoundState, nowEpochMs: number): Reado
 export function evaluateMegaDraw(
   state: MegaRoundState,
   nowEpochMs: number,
-  rng: () => number = Math.random
+  rng: MegaPicker = Math.random
 ): Readonly<MegaDrawEvaluationResult> {
   assertValidEpoch(nowEpochMs, 'nowEpochMs');
 
@@ -518,9 +621,7 @@ export function evaluateMegaDraw(
       throw new MegaLotteryError('INVALID_STATE', 'Quorum met but zero tickets in pool');
     }
 
-    const randomVal = rng();
-    const clampedRandom = Math.max(0, Math.min(0.999999999999, Number.isFinite(randomVal) ? randomVal : 0));
-    const winningTicketIndex = Math.floor(clampedRandom * state.tickets.length);
+    const winningTicketIndex = selectMegaTicketIndex(state.tickets.length, rng);
     const winningTicket = state.tickets[winningTicketIndex];
     const winnerAccountId = winningTicket.accountId;
 

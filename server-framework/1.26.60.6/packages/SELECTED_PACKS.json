@@ -1,5 +1,7 @@
 {
   "target": "1.26.60.6",
+  "purpose": "Preserved 19-pack migration baseline",
+  "deviceCandidateManifest": "source/reviews/competitive-survival-2026-10-28/RELEASE_STACK.json",
   "packs": [
     {
       "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",

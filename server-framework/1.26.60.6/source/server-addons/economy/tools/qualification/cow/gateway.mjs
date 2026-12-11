@@ -16,6 +16,7 @@ import {
   lookupRecordInTree,
   cacheVerifiedPage,
   COW_COUNTERS,
+  jsonStringByteLength,
 } from './tree.mjs';
 import {
   ExecutionFence,
@@ -744,7 +745,7 @@ export class StorageGateway {
         } else {
           const entryObj = { key: recordKey, data: clonedRec };
           Object.defineProperty(entryObj, '_bytes', {
-            value: 18 + utf8ByteLength(recordKey) + encodedBytes,
+            value: 16 + jsonStringByteLength(recordKey) + encodedBytes,
             writable: false,
             enumerable: false,
             configurable: true,
@@ -858,7 +859,7 @@ export class StorageGateway {
         } else {
           const entryObj = { key: recordKey, data: clonedRec };
           Object.defineProperty(entryObj, '_bytes', {
-            value: 18 + utf8ByteLength(recordKey) + encodedBytes,
+            value: 16 + jsonStringByteLength(recordKey) + encodedBytes,
             writable: false,
             enumerable: false,
             configurable: true,
@@ -1294,7 +1295,7 @@ export class StorageGateway {
           } else {
             const entryObj = { key, data: rec };
             Object.defineProperty(entryObj, '_bytes', {
-              value: 18 + utf8ByteLength(key) + encodedBytes,
+              value: 16 + jsonStringByteLength(key) + encodedBytes,
               writable: false,
               enumerable: false,
               configurable: true,
@@ -1526,7 +1527,7 @@ export class StorageGateway {
           } else {
             const entryObj = { key, data: rec };
             Object.defineProperty(entryObj, '_bytes', {
-              value: 18 + utf8ByteLength(key) + encodedBytes,
+              value: 16 + jsonStringByteLength(key) + encodedBytes,
               writable: false,
               enumerable: false,
               configurable: true,

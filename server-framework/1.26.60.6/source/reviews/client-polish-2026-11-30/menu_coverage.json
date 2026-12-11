@@ -1,0 +1,274 @@
+{
+ "scanned": "/Users/lraicu/minecraft-native/1.26.60.6/codex-stock-followup-2026-12-03/server-framework/1.26.60.6/source/server-addons",
+ "rows": [
+  {
+   "file": "compatibility/vendor/grave/scripts/grave-recovery-menu.js",
+   "helper": 2,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "compatibility/vendor/landclaim/scripts/protection-manager.js",
+   "helper": 1,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "compatibility/vendor/landclaim/scripts/ui-admin.js",
+   "helper": 0,
+   "directMenus": 8,
+   "directInputForms": 5
+  },
+  {
+   "file": "compatibility/vendor/landclaim/scripts/ui-main.js",
+   "helper": 1,
+   "directMenus": 0,
+   "directInputForms": 5
+  },
+  {
+   "file": "compatibility/vendor/stalkers/scripts/config.js",
+   "helper": 0,
+   "directMenus": 4,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/admin_recovery_tools.ts",
+   "helper": 0,
+   "directMenus": 4,
+   "directInputForms": 4
+  },
+  {
+   "file": "economy/src/gameplay/admin_ui.ts",
+   "helper": 0,
+   "directMenus": 13,
+   "directInputForms": 6
+  },
+  {
+   "file": "economy/src/gameplay/arena_height_move_ui.ts",
+   "helper": 0,
+   "directMenus": 3,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/arena_modes_ui.ts",
+   "helper": 4,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/arena_setup_ui.ts",
+   "helper": 0,
+   "directMenus": 1,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/bank_setup.ts",
+   "helper": 0,
+   "directMenus": 1,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/blocked_recovery_review.ts",
+   "helper": 0,
+   "directMenus": 0,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/bounty_rewards_ui.ts",
+   "helper": 2,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/card_ui.ts",
+   "helper": 1,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/catalog_ui.ts",
+   "helper": 3,
+   "directMenus": 0,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/civic_placement_ui.ts",
+   "helper": 0,
+   "directMenus": 3,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/civic_setup.ts",
+   "helper": 0,
+   "directMenus": 3,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/combat_ui.ts",
+   "helper": 13,
+   "directMenus": 0,
+   "directInputForms": 3
+  },
+  {
+   "file": "economy/src/gameplay/competition_setup.ts",
+   "helper": 0,
+   "directMenus": 1,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/crown_auction_ui.ts",
+   "helper": 13,
+   "directMenus": 0,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/display_samples_ui.ts",
+   "helper": 3,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/financial_gameplay.ts",
+   "helper": 14,
+   "directMenus": 0,
+   "directInputForms": 2
+  },
+  {
+   "file": "economy/src/gameplay/gazebo_host_setup.ts",
+   "helper": 0,
+   "directMenus": 1,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/gazebo_service.ts",
+   "helper": 1,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/leaderboard_ui.ts",
+   "helper": 5,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/map_setup_ui.ts",
+   "helper": 1,
+   "directMenus": 7,
+   "directInputForms": 3
+  },
+  {
+   "file": "economy/src/gameplay/market_owner_ui.ts",
+   "helper": 4,
+   "directMenus": 0,
+   "directInputForms": 4
+  },
+  {
+   "file": "economy/src/gameplay/player_services_ui.ts",
+   "helper": 2,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/profiles_ui.ts",
+   "helper": 1,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/ready_to_collect.ts",
+   "helper": 7,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/restock_ui.ts",
+   "helper": 8,
+   "directMenus": 0,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/slayer_standings.ts",
+   "helper": 3,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/special_requests_ui.ts",
+   "helper": 7,
+   "directMenus": 0,
+   "directInputForms": 2
+  },
+  {
+   "file": "economy/src/gameplay/staff_reserve_setup.ts",
+   "helper": 0,
+   "directMenus": 4,
+   "directInputForms": 1
+  },
+  {
+   "file": "economy/src/gameplay/stall_selection.ts",
+   "helper": 1,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/stall_ui.ts",
+   "helper": 13,
+   "directMenus": 0,
+   "directInputForms": 4
+  },
+  {
+   "file": "economy/src/gameplay/start_guide.ts",
+   "helper": 2,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/storage_builder.ts",
+   "helper": 0,
+   "directMenus": 2,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/storefront_setup.ts",
+   "helper": 0,
+   "directMenus": 4,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/teams_ui.ts",
+   "helper": 2,
+   "directMenus": 0,
+   "directInputForms": 2
+  },
+  {
+   "file": "economy/src/gameplay/teller_ui.ts",
+   "helper": 9,
+   "directMenus": 0,
+   "directInputForms": 2
+  },
+  {
+   "file": "economy/src/gameplay/template_shop_ui.ts",
+   "helper": 1,
+   "directMenus": 0,
+   "directInputForms": 0
+  },
+  {
+   "file": "economy/src/gameplay/transfers_ui.ts",
+   "helper": 2,
+   "directMenus": 0,
+   "directInputForms": 1
+  },
+  {
+   "file": "server_milestones/server_milestones_bp/scripts/main.js",
+   "helper": 0,
+   "directMenus": 2,
+   "directInputForms": 0
+  }
+ ],
+ "totals": {
+  "helper": 126,
+  "directMenus": 61,
+  "directInputForms": 54
+ }
+}

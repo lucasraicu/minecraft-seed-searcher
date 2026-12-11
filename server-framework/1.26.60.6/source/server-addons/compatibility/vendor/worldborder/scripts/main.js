@@ -1,3 +1,4 @@
+import { mapWallBorder } from './map-wall.js';
 /**
  * BedrockWorldBorder - Main Entry Point
  * @author Rob 'myGen' Hall
@@ -14,6 +15,10 @@ import { VERSION } from './constants.js';
 
 const worldBorderManager = new WorldBorderManager();
 const menu = new BorderMenu(worldBorderManager);
+system.afterEvents.scriptEventReceive.subscribe(event=>{
+    const response=mapWallBorder(worldBorderManager,event);
+    if(response)system.sendScriptEvent('economy:map_wall_geometry',JSON.stringify(response));
+}, {namespaces:['economy']});
 
 // All configuration is done through the menu UI. Automation (command blocks,
 // functions, other addons) goes through scriptevents - see scriptevents.js.

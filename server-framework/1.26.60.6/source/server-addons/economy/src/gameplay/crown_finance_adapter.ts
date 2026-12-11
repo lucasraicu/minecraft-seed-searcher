@@ -1,3 +1,6 @@
+import {gameplayPlayers} from '../runtime/map_surveyor_identity.js';
+import { crownPeekStatus, unlockCrownPeek } from '../core/crown_peek.js';
+import { utcEpochToChicagoCivil } from '../core/lottery_schedule.js';
 import {crownBidderEvidence} from '../core/auction_bid_evidence.js';
 import {prepareNativeCrownDelivery} from '../runtime/crown_delivery.js';
 import { world, type Player } from '@minecraft/server';
@@ -9,6 +12,19 @@ import type { CrownAuctionClaim } from '../core/auction_calendar.js';
 
 function claimRevision(claim: CrownAuctionClaim): number {
   return claim.status === 'PENDING' ? 1 : claim.status === 'DELIVERY_INTENT' ? 2 : claim.status === 'BLOCKED' ? 3 : 4;
+}
+
+function chicagoTime(epochMs: number): string {
+  const { hour, minute } = utcEpochToChicagoCivil(epochMs);
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+/** Returns today's scheduled Crown Auction lot in Chicago time, if any. */
+export function todaysCrownAuction(platform: EconomyPlatform, now = Date.now()) {
+  const today = utcEpochToChicagoCivil(now).dateKey;
+  return [...platform.engine.getLedger().auctions.values()].find(
+    (lot) => utcEpochToChicagoCivil(lot.startEpochMs).dateKey === today
+  );
 }
 
 /** Native per-day capability is explicit. A generic boolean/API presence is not evidence. */
@@ -25,13 +41,13 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
     try {
       return (
         player.isValid &&
-        world.getAllPlayers().some((p) => p === player) &&
+        gameplayPlayers().some((p) => p === player) &&
         platform.account(player) === boundAccount &&
         platform.engine.getBankCommission()?.commissioned === true &&
         !platform.bank.isMaintenance() &&
         platform.engine.getDiagnostics().healthy &&
         requireBankAccess(player, platform) &&
-        (service === 'claims' ? platform.bank.canUseTeller(player) : (platform.bank.cardAllowed(player)||serviceAccess?.()===true))
+        serviceAccess?.()===true
       );
     } catch {
       return false;
@@ -48,16 +64,21 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
       allowed: allowed(service),
       reason:
         service === 'claims'
-          ? 'Return to a commissioned teller with your paired Bank Card.'
-          : 'Use your Bank Card within bank service range.',
+          ? 'Visit the auction host with your paired Server Card.'
+          : 'Visit the auction host with your paired Server Card.',
     }),
+    peek: (account, auctionId) => {
+      if (account !== boundAccount || !allowed('auction') || !platform.services) throw Error('Auction access changed.');
+      return unlockCrownPeek(platform.services.gateway, account, auctionId, Date.now());
+    },
     snapshot: (account) => {
       if (account !== boundAccount) throw Error('Claim owner mismatch');
       const acc = platform.engine.getAccount(account);
       if (!acc) throw Error('Bank account missing');
-      const auction = [...platform.engine.getLedger().auctions.values()].sort(
-        (a, b) => b.startEpochMs - a.startEpochMs
-      )[0];
+      const now = Date.now();
+      const auction = todaysCrownAuction(platform, now);
+      const claims = [...platform.engine.getLedger().auctionClaims.values()];
+      const awardedRecipe = auction?.status === 'SETTLED' ? claims.find(claim => claim.auctionId === auction.id)?.rewardSpec : undefined;
       let supported = true;
       if (auction?.status === 'OPEN') {
         try {
@@ -72,6 +93,7 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
         supported = false;
       }
       return {
+        peek: platform.services && crownPeekStatus(platform.services.gateway, account, now),
         activated: acc.bankCardActivated === true,
         availableCoins: acc.coins,
         maxBidCoins: supported
@@ -94,17 +116,19 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
               ownBidCoins: auction.highBidderAccountId === account ? auction.currentBid : 0,
               closesAt: auction.endEpochMs,
               settlesAt: auction.settlementEpochMs ?? auction.endEpochMs,
+              settledAt: auction.settledAt,
               status: auction.status,
+              rewardSpec: awardedRecipe,
             }
           : null,
-        claims: [...platform.engine.getLedger().auctionClaims.values()]
-          .filter((c) => c.winnerAccountId === account)
+        claims: claims.filter((c) => c.winnerAccountId === account)
           .map((c) => ({
             id: c.id,
             day: c.day,
             revision: claimRevision(c),
             winningBidCoins: c.winningBidAmount,
             status: c.status,
+            rewardSpec: c.rewardSpec,
           })),
       };
     },
@@ -132,13 +156,13 @@ export function crownFinancePort(player: Player, platform: EconomyPlatform,servi
       return result.ok
         ? {
             ok: true,
-            message: `Bid of ${result.value.currentBid} coins reserved. Bidding closes at ${result.value.timingPolicyVersion===3?'22:00':'21:30'}; settlement at22:00 Chicago.`,
+            message: `Bid of ${result.value.currentBid} coins reserved. Bidding closes at ${chicagoTime(result.value.endEpochMs)}. Settlement at ${chicagoTime(result.value.settlementEpochMs ?? result.value.endEpochMs)} Chicago.`,
           }
         : { ok: false, message: result.error.message };
     },
     claim: (request) => {
       if (request.accountId !== boundAccount || !allowed('claims')) {
-        return { ok: false, message: 'Return to a teller with your paired card.' };
+        return { ok: false, message: 'Return to the auction host with your paired card.' };
       }
       const claim = platform.engine.getLedger().auctionClaims.get(request.claimId);
       if (!claim || claim.winnerAccountId !== boundAccount || claimRevision(claim) !== request.expectedRevision) {
@@ -166,5 +190,5 @@ export async function openAuctionService(
 ): Promise<void> {
   const port = crownFinancePort(player, platform,serviceAccess);
   if (claimsOnly) await openCrownClaimsMenu(player, port, { callerOwnsSession });
-  else await openCrownAuctionMenu(player, port, { callerOwnsSession });
+  else await openCrownAuctionMenu(player, port, { callerOwnsSession, allowClaimWinnings: Boolean(serviceAccess) });
 }

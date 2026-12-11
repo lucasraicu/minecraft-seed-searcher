@@ -1,3 +1,6 @@
+import {isMapSurveyor,isGameplayPlayer} from './map-surveyor.js';
+import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
+installHudNoticeClient('stalkers');
 import { system, world } from "@minecraft/server"
 import { getStalkerConfig } from "./config.js"
 import { canBreakBlocks } from "./server-policy.js"
@@ -1443,7 +1446,7 @@ export function shouldDespawnDoorWatch(dim, entity) {
 	const eloc = entity.location
 	let nearestDist = Infinity
 	let faceToFace = false
-	for (const player of world.getPlayers()) {
+	for (const player of world.getPlayers().filter(isGameplayPlayer)) {
 		if (!player.isValid || player.dimension !== dim) continue
 		const pl = player.location
 		const dist = Math.hypot(pl.x - eloc.x, pl.y - eloc.y, pl.z - eloc.z)
@@ -1554,15 +1557,15 @@ const SCARE_UI_CLEAR_TICKS = 70
 
 function showHudJumpscare(player, uiKey) {
 	if (!player?.isValid || !uiKey) return
-	try {
-		system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: SCARE_UI_CLEAR_TICKS + 10 }))
-	} catch { /* Preserve the scare when economy is unavailable. */ }
-	player.onScreenDisplay.setActionBar(uiKey)
+	// The scare payload is drawn by the Stalkers RP HUD. Clear it afterwards only if it is
+	// still ours: a newer message from another pack must not be wiped (STYLE.md).
+	const token = showSharedHudNotice(player, uiKey, { priority: "event", ticks: SCARE_UI_CLEAR_TICKS + 10 })
+	if (!token) return
 	const playerId = player.id
 	system.runTimeout(() => {
-		for (const p of world.getAllPlayers()) {
+		for (const p of world.getAllPlayers().filter(isGameplayPlayer)) {
 			if (p.id !== playerId || !p.isValid) continue
-						p.onScreenDisplay.setActionBar("")
+			clearSharedHudNotice(p, token)
 			return
 		}
 	}, SCARE_UI_CLEAR_TICKS)

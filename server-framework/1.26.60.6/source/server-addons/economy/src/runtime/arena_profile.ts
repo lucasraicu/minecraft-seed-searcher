@@ -155,6 +155,13 @@ export const ARENA_PROFILE = {
       "support": "minecraft:stone"
     },
     {
+      "role": "attendant",
+      "x": 35.5,
+      "y": 3,
+      "z": 22.5,
+      "support": "minecraft:stone"
+    },
+    {
       "role": "team_a_0",
       "x": 19.5,
       "y": 3,

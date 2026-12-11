@@ -10,7 +10,7 @@ export async function resolve(specifier, context, nextResolve) {
   if (specifier === '@minecraft/server' || specifier === '@minecraft/server-ui') {
     return {
       shortCircuit: true,
-      url: 'data:text/javascript,' + encodeURIComponent('export class Player {}; export const system = { beforeEvents: { startup: { subscribe: () => {} } }, runInterval: () => 0, runTimeout: () => 0, run: () => 0, clearRun: () => {} }; export const world = { beforeEvents: {}, afterEvents: { worldLoad: { subscribe: () => {} }, playerSpawn: { subscribe: () => {} }, entityDie: { subscribe: () => {} }, playerLeave: { subscribe: () => {} }, playerDimensionChange: { subscribe: () => {} } } }; export const CommandPermissionLevel = {}; export const CustomCommandStatus = {}; export const CustomCommandParamType = {}; export const EntityDamageCause = {}; export const GameMode = {}; export const BlockPermutation = { resolve: () => ({}) }; export class ActionFormData {}; export class MessageFormData {}; export class ModalFormData {};')
+      url: 'data:text/javascript,' + encodeURIComponent('export class Player {}; export const system = { beforeEvents: { startup: { subscribe: () => {} } }, runInterval: () => 0, runTimeout: () => 0, run: () => 0, clearRun: () => {} }; export const world = { beforeEvents: {}, afterEvents: { worldLoad: { subscribe: () => {} }, playerSpawn: { subscribe: () => {} }, entityDie: { subscribe: () => {} }, playerLeave: { subscribe: () => {} }, playerDimensionChange: { subscribe: () => {} } } }; export const ScriptEventSource = { Block: "Block", Entity: "Entity", NPCDialogue: "NPCDialogue", Server: "Server" }; export const CommandPermissionLevel = {}; export const CustomCommandStatus = {}; export const CustomCommandParamType = {}; export const EntityDamageCause = {}; export const GameMode = {}; export const BlockPermutation = { resolve: () => ({}) }; export class ActionFormData {}; export class MessageFormData {}; export class ModalFormData {};')
     };
   }
   return nextResolve(specifier, context);
@@ -312,7 +312,13 @@ test("Encounter Lifecycle: at most ONE global encounter per night across all pla
 test("Stalker Repulsion Contract: status is unproven in Stalkers 3.0.1", () => {
 	assert.equal(STALKER_REPULSION_CONTRACT.status, "unproven_in_stalkers_3.0.1");
 	assert.match(STALKER_REPULSION_CONTRACT.reason, /stalker forcing the player away/i);
-	assert.match(STALKER_REPULSION_CONTRACT.reason, /must not be fabricated/i);
+	// The "must not be fabricated" sentence was replaced (b9ebb2f) when genuine eye-contact
+	// retreats moved to STALKER_EYE_CONTACT_CONTRACT. Non-fabrication itself is asserted
+	// behaviourally by the gating test below (zero events for unproven claims).
+	assert.match(STALKER_REPULSION_CONTRACT.reason, /no player-initiated physical stalker repulsion/i);
+	assert.match(STALKER_REPULSION_CONTRACT.reason, /despawn .* is escape\/despawn, not repulsion/i);
+	assert.match(STALKER_REPULSION_CONTRACT.reason, /STALKER_EYE_CONTACT_CONTRACT/);
+	assert.equal(STALKER_REPULSION_CONTRACT.eventId, "economy:stalker_repulsed");
 });
 
 test("Stalker Repulsion Gating: rejects despawn, escape, proximity, and unproven claims", () => {
@@ -366,9 +372,9 @@ test("Stalker Repulsion Gating: rejects despawn, escape, proximity, and unproven
 // 6. Source Scan Supplementary Verification
 // ---------------------------------------------------------------------------
 test("Source scan: verify main.js, config.js, and util.js contain required policy guards", () => {
-	const mainSrc = fs.readFileSync("server-addons/compatibility/vendor/stalkers/scripts/main.js", "utf-8");
-	const cfgSrc = fs.readFileSync("server-addons/compatibility/vendor/stalkers/scripts/config.js", "utf-8");
-	const utilSrc = fs.readFileSync("server-addons/compatibility/vendor/stalkers/scripts/util.js", "utf-8");
+	const mainSrc = fs.readFileSync(new URL("../scripts/main.js", import.meta.url), "utf-8");
+	const cfgSrc = fs.readFileSync(new URL("../scripts/config.js", import.meta.url), "utf-8");
+	const utilSrc = fs.readFileSync(new URL("../scripts/util.js", import.meta.url), "utf-8");
 
 	// Config defaults
 	assert.match(cfgSrc, /chaseDamage:\s*14/);

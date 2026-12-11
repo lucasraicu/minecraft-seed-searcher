@@ -584,6 +584,23 @@ describe('Colosseum Engine - 2v2 Match Lifecycle, Disconnects & Solo Clutch', ()
     );
   });
 
+  it('preserves both team shares when a knocked-out winner leaves, including a saved match', () => {
+    for (const stake of [5, 10, 25] as const) {
+      const active = startCombat(startStaging(createTest2v2(stake), 1000), 2000);
+      const out = recordKnockout(active, 'a1', 3000);
+      for (const disconnectAt of [3000, 4000]) {
+        const departed = recordDisconnect(out, 'a1', disconnectAt);
+        const saved = JSON.parse(JSON.stringify(departed));
+        if (disconnectAt > 3000) delete saved.participants.find((p: {playerId:string}) => p.playerId === 'a1').disconnectedWhileAlive;
+        const won = recordSimultaneousKnockout(saved, ['b1', 'b2'], 5000);
+        const settlement = settleMatch(won, 15000).settlement!;
+        const winners = settlement.playerSettlements.filter(p => p.team === 'team_a');
+        assert.deepEqual(winners.map(p => p.payout), [stake * 1.8, stake * 1.8]);
+        assert.equal(settlement.totalPayouts + settlement.houseFee, stake * 4);
+      }
+    }
+  });
+
   it('2v2 Tier 25 Solo Clutch: awards 90 coins to solo winner, 10 house fee, 0 to disconnected', () => {
     const m0 = createTest2v2(25); // pot 100, fee 10, team purse 90
     const m1 = startStaging(m0, 1000);

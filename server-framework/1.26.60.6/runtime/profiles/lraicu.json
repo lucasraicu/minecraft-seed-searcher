@@ -1,0 +1,48 @@
+{
+  "id": "lraicu",
+  "description": "macOS account lraicu. Image built from the portable recipe; creative flat test world (user preference: latest world tests are flat).",
+  "match": {
+    "home": "/Users/lraicu"
+  },
+  "docker": {
+    "bin": "/Applications/Docker.app/Contents/Resources/bin"
+  },
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+    "recipe": "runtime/portable/Dockerfile",
+    "recipeFiles": [
+      "runtime/portable/Dockerfile",
+      "runtime/portable/entrypoint.sh"
+    ],
+    "serverZipSha256": "cbbd5414fa6a310353ed1fc76a0ba691c3fd1ea852fd04bb76764ee4c1afdb98",
+    "recipeSha256": "4fc671ad7691e15ea6eed3bdf7dc0d83c672c9249ef98dcf3b6d0f2ea44d398c",
+    "builtAt": "2026-11-30T23:09:12+00:00"
+  },
+  "scratchRoot": "~/minecraft-native/1.26.60.6",
+  "budgetFile": "~/minecraft-native/1.26.60.6/budget.json",
+  "fixtures": {
+    "bankSetupLevelDat": "~/minecraft-native/1.26.60.6/fixtures/creative-flat/level.dat",
+    "bankSetupLevelDatSha256": "df1c6c6241fed0e630e05047b67692d9d50de16b95925f18341d1a21ae16adc2",
+    "world": {
+      "generator": "flat",
+      "gameMode": "creative",
+      "seed": 12345,
+      "spawn": [
+        0,
+        4,
+        0
+      ],
+      "cheats": true,
+      "betaApis": true,
+      "defaultPermission": "operator"
+    }
+  },
+  "campaigns": {
+    "bankSetup": {
+      "id": "client-polish-lraicu-2026-11-30",
+      "approval": "source/reviews/client-polish-2026-11-30/native/NATIVE_APPROVAL.lraicu.json"
+    }
+  },
+  "resultSuffix": "lraicu"
+}

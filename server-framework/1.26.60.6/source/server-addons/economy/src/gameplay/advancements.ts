@@ -1,3 +1,4 @@
+import {gameplayPlayers,afterGameplaySpawn,isMapSurveyor} from '../runtime/map_surveyor_identity.js';
 /**
  * Central Bank & Player Economy — BedrockAdvancements (BA) Integration & Milestones Companion
  * Corrected external client protocol matching BA 2.0.6 bridge specifications.
@@ -90,6 +91,7 @@ export type PendingRetryProvider = (player: Player) => void;
 interface ExternalHookEntry {
   readonly milestone: string;
   readonly verifier?: ExternalMilestoneVerifier;
+  readonly receiveProof?: ExternalMilestoneVerifier;
 }
 
 interface SleepCandidate {
@@ -100,6 +102,7 @@ interface SleepCandidate {
 }
 
 export const CONFIRMED_MILESTONES_PROPERTY = "server_milestones:confirmed";
+const LEGACY_STALKER_MILESTONE = "server_milestones:dont_blink";
 
 export const ALLOWED_MILESTONE_IDS: readonly string[] = [
   "server_milestones:welcome_to_smp",
@@ -112,7 +115,7 @@ export const ALLOWED_MILESTONE_IDS: readonly string[] = [
   "server_milestones:open_for_business",
   "server_milestones:market_maker",
   "server_milestones:special_delivery",
-  "server_milestones:dont_blink",
+  LEGACY_STALKER_MILESTONE,
   "server_milestones:central_banker",
   "server_milestones:back_in_stock",
   "server_milestones:help_wanted",
@@ -123,6 +126,7 @@ export const ALLOWED_MILESTONE_IDS: readonly string[] = [
 export const ALLOWED_MILESTONE_SET = new Set<string>(ALLOWED_MILESTONE_IDS);
 
 export const MAX_CONFIRMED_MILESTONES = ALLOWED_MILESTONE_IDS.length;
+export const CURRENT_MILESTONE_IDS = ALLOWED_MILESTONE_IDS.filter(id => id !== LEGACY_STALKER_MILESTONE);
 export const APPLICATION_UTF8_BUDGET = 1024;
 
 /**
@@ -216,7 +220,7 @@ export class BAClient {
 
             if (!advId) return;
 
-            const player = world.getAllPlayers().find((p) => {
+            const player = gameplayPlayers().find((p) => {
               if (!p.isValid) return false;
               if (playerId && p.id === playerId) return true;
               if (!playerId && playerName && p.name === playerName) return true;
@@ -493,9 +497,12 @@ export const SERVER_MILESTONES_DEFINITIONS: BADefinitions = {
       tab: "server_milestones",
       parent: "welcome_to_smp",
       title: "Don't Blink",
-      description: "Maintain eye contact with a Stalker mob in the Overworld until it retreats.",
+      description: "Legacy milestone earned during a Stalker encounter.",
       icon: "textures/items/ender_pearl",
       frame: "challenge",
+      hidden: true,
+      toast: false,
+      announce: false,
       criteria: { stalker_retreat: { trigger: "event", event: "server_milestones:dont_blink" } },
     },
     {
@@ -572,7 +579,7 @@ export const SERVER_MILESTONES_DEFINITIONS: BADefinitions = {
     "server_milestones:special_delivery.title": "Special Delivery",
     "server_milestones:special_delivery.description": "Fulfill and deliver your first paid eligible Special Request.",
     "server_milestones:dont_blink.title": "Don't Blink",
-    "server_milestones:dont_blink.description": "Maintain eye contact with a Stalker mob in the Overworld until it retreats.",
+    "server_milestones:dont_blink.description": "Legacy milestone earned during a Stalker encounter.",
     "server_milestones:central_banker.title": "Central Banker",
     "server_milestones:central_banker.description": "Accumulate 500 verified wealth coins across available, pending, and funded request rewards.",
     "server_milestones:back_in_stock.title": "Back in Stock",
@@ -637,7 +644,7 @@ export class ServerMilestonesCompanion {
 
     // Block interaction listener (afterEvent to avoid phantom cancel triggers)
     world.afterEvents.playerInteractWithBlock.subscribe((event) => {
-      this.handleBlockInteraction(event.player, event.block);
+      if(!isMapSurveyor(event.player))this.handleBlockInteraction(event.player, event.block);
     });
 
     // Script event listener for registered external integration hooks
@@ -647,7 +654,7 @@ export class ServerMilestonesCompanion {
     });
 
     // Player join hook to load persisted milestones and retry pending milestone #8
-    world.afterEvents.playerSpawn.subscribe((event) => {
+    world.afterEvents.playerSpawn.subscribe((event) => afterGameplaySpawn(event.player,()=>{
       if (event.initialSpawn && event.player.isValid) {
         this.loadPlayerConfirmedMilestones(event.player);
         system.runTimeout(() => {
@@ -656,7 +663,7 @@ export class ServerMilestonesCompanion {
           }
         }, 20);
       }
-    });
+    }));
   }
 
   /**
@@ -666,12 +673,13 @@ export class ServerMilestonesCompanion {
   public registerExternalHook(
     milestoneId: string,
     scriptEventId: string,
-    verifier?: ExternalMilestoneVerifier
+    verifier?: ExternalMilestoneVerifier,
+    receiveProof?: ExternalMilestoneVerifier
   ): void {
     const cleanMilestone = milestoneId.startsWith("server_milestones:")
       ? milestoneId
       : `server_milestones:${milestoneId}`;
-    this.externalHooks.set(scriptEventId, { milestone: cleanMilestone, verifier });
+    this.externalHooks.set(scriptEventId, { milestone: cleanMilestone, verifier, receiveProof });
   }
 
   public onMilestoneConfirmed(callback: MilestoneConfirmedListener): void {
@@ -797,7 +805,7 @@ export class ServerMilestonesCompanion {
   }
 
   private retryAllPendingOnline(): void {
-    for (const player of world.getAllPlayers()) {
+    for (const player of gameplayPlayers()) {
       if (player.isValid) {
         this.retryPendingMilestone(player);
       }
@@ -976,7 +984,7 @@ export class ServerMilestonesCompanion {
     const currentTick = system.currentTick;
     const activePlayerIds = new Set<string>();
 
-    for (const player of world.getAllPlayers()) {
+    for (const player of gameplayPlayers()) {
       if (!player.isValid) continue;
       activePlayerIds.add(player.id);
 
@@ -1156,9 +1164,9 @@ export class ServerMilestonesCompanion {
         const pid = typeof parsed.playerId === "string" ? parsed.playerId : "";
         const pname = typeof parsed.player === "string" ? parsed.player : "";
         if (pid) {
-          player = world.getAllPlayers().find((p) => p.id === pid);
+          player = gameplayPlayers().find((p) => p.id === pid);
         } else if (pname) {
-          player = world.getAllPlayers().find((p) => p.name === pname || p.id === pname);
+          player = gameplayPlayers().find((p) => p.name === pname || p.id === pname);
         }
       } catch {
         // Not a JSON payload
@@ -1166,6 +1174,12 @@ export class ServerMilestonesCompanion {
     }
 
     if (!player || !player.isValid) return;
+
+    if (hook.receiveProof) {
+      try {
+        if (!hook.receiveProof(player, JSON.parse(message))) return;
+      } catch { return; }
+    }
 
     // If milestone is already confirmed durably, run confirmation cleanup and do not grant again
     if (this.loadPersistedMilestones(player).has(hook.milestone)) {

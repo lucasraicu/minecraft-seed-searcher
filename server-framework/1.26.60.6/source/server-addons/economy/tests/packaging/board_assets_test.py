@@ -123,8 +123,8 @@ def validate_bp_block_schema(data: dict, expected_id: str, is_thin_board: bool =
     else:
         # Full block terminal
         geom = comps.get("minecraft:geometry")
-        if geom != "geometry.full_block":
-            raise ValueError(f"Expected geometry.full_block for terminal, got {geom}")
+        if geom != "minecraft:geometry.full_block":
+            raise ValueError(f"Expected minecraft:geometry.full_block for terminal, got {geom}")
 
 
 class TestBoardAssets(unittest.TestCase):
@@ -267,7 +267,7 @@ class TestBoardAssets(unittest.TestCase):
         expected_names = {
             "tile.economy:market_board.name": "Market Listings Directory",
             "tile.economy:wealth_board.name": "Wealth Leaderboard",
-            "tile.economy:job_board.name": "Job Bounty Board",
+            "tile.economy:job_board.name": "Item Requests Board",
             "tile.economy:lottery_terminal.name": "Gazebo Lottery Terminal",
         }
         for key, name in expected_names.items():
@@ -358,7 +358,7 @@ class TestBoardAssets(unittest.TestCase):
         corrupted_term["minecraft:block"]["components"]["minecraft:geometry"] = "geometry.custom_terminal"
         with self.assertRaises(ValueError) as ctx:
             validate_bp_block_schema(corrupted_term, "economy:lottery_terminal", is_thin_board=False)
-        self.assertIn("Expected geometry.full_block", str(ctx.exception))
+        self.assertIn("Expected minecraft:geometry.full_block", str(ctx.exception))
 
 
 if __name__ == "__main__":

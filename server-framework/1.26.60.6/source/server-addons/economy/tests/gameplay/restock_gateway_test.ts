@@ -44,3 +44,24 @@ test('teller collects only the owner buffer and refuses a confirmation after acc
   await openBufferReturns(f.player as any,f.platform);assert.equal(f.restock.buffers()[0].status,'CONSUMED');assert.equal(f.writes(),2);
  }finally{ActionFormData.prototype.show=show;MessageFormData.prototype.show=confirm;SessionManager.release(f.player as any);}
 });
+
+test('template deletion requires its own confirmation and leaves the original lot for sale',async()=>{
+ const f=fixture(),show=ActionFormData.prototype.show,confirm=MessageFormData.prototype.show;
+ const template=f.restock.create(f.account,f.stall.lotIds[0],1,Date.now());
+ let decide=false;
+ try{
+  ActionFormData.prototype.show=async function(){
+   const label=(this as any).titleText;
+   return {canceled:false,selection:label==='Automatic Restocking'?1:2} as any;
+  };
+  MessageFormData.prototype.show=async function(){
+   assert.match((this as any).bodyText,/already listed stay for sale/);
+   return {canceled:false,selection:decide?0:1} as any;
+  };
+  await openRestockMenu(f.player as any,f.platform,f.stall);
+  assert.equal(f.restock.templates().length,1);decide=true;
+  await openRestockMenu(f.player as any,f.platform,f.stall);
+  assert.equal(f.restock.templates().length,0);
+  assert.equal(f.engine.getLedger().lots.get(template.currentLotId)?.status,'ACTIVE');
+ }finally{ActionFormData.prototype.show=show;MessageFormData.prototype.show=confirm;SessionManager.release(f.player as any);}
+});

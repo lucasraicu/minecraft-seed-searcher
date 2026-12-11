@@ -1,6 +1,7 @@
+import {COUNTER_WINDOW,type EncounterEvidence} from '../core/combat_encounters.js';
 import type {CombatLogDeparture,CombatLogLocation} from '../core/combat_log_recovery.js';
 interface Hit {opponent:string;at:number;}
-interface Observation {accountId:string;sessionId:string;lifeSequence:number;location:CombatLogLocation;inArena:boolean;}
+interface Observation {accountId:string;sessionId:string;lifeSequence:number;location:CombatLogLocation;inArena:boolean;counter?:EncounterEvidence;}
 /** Volatile accepted-hit evidence. Never restores tags from a previous boot or
  * treats absent players as departures. Before-leave only captures a read-only
  * observation; after-leave schedules confirm in writable execution. */
@@ -27,11 +28,12 @@ export class CombatLogDepartures {
    !Number.isSafeInteger(observation.lifeSequence)||observation.lifeSequence<1)throw Error('Invalid departure observation');
   this.candidates.delete(entityId);
   if(observation.inArena)return;
-  const hit=this.hits.get(observation.accountId);
-  if(!hit||now<hit.at||now>=hit.at+10000)return;
+  const counter=observation.counter;
+  const hit=counter?{opponent:counter.defender,at:counter.lastHitAt}:this.hits.get(observation.accountId);
+  if(!hit||now<hit.at||now>=hit.at+(counter?COUNTER_WINDOW:10000))return;
   if(this.candidates.size>=this.maximumPlayers)throw Error('Departure observation capacity reached');
   this.candidates.set(entityId,{accountId:observation.accountId,sessionId:observation.sessionId,lifeSequence:observation.lifeSequence,
-   location:{...observation.location},departedAt:now,lastAcceptedHitAt:hit.at,opponentAccountId:hit.opponent});
+   ...(counter?{counter:{...counter}}:{}),location:{...observation.location},departedAt:now,lastAcceptedHitAt:hit.at,opponentAccountId:hit.opponent});
  }
  afterLeave(entityId:string,schedule:(callback:()=>void)=>void,confirm:(departure:CombatLogDeparture)=>void):void {
   const departure=this.candidates.get(entityId);this.candidates.delete(entityId);

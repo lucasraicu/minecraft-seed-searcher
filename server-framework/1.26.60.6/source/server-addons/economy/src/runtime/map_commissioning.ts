@@ -15,7 +15,7 @@ const signature=()=>{const value=zone();return JSON.stringify([value.dimension,v
 export function mapCommission():MapCommissionRecord|undefined{
  const raw=world.getDynamicProperty(KEY);if(raw===undefined)return;
  const value=JSON.parse(String(raw)) as MapCommissionRecord;
- if(value.version!==1||value.zoneSignature!==signature()||![0,90,180,270].includes(value.rotation)||!Number.isSafeInteger(value.revision)||value.revision<1||typeof value.townFinalReported!=='boolean'||!Array.isArray(value.reports)||value.reports.length>64||new Set(value.reports.map(row=>`${row.row}:${row.column}`)).size!==value.reports.length||new Set(value.reports.map(row=>row.mapId)).size!==value.reports.length||value.reports.some(row=>!Number.isSafeInteger(row.row)||row.row<1||row.row>8||!Number.isSafeInteger(row.column)||row.column<1||row.column>8||typeof row.mapId!=='string'||!validMapId(row.mapId)||row.mapId!==BigInt(row.mapId).toString()||[row.filled,row.locked,row.mounted,row.restartObserved].some(flag=>typeof flag!=='boolean')||row.locked&&!row.filled||row.mounted&&!row.locked||row.restartObserved&&!row.mounted||typeof row.operator!=='string'||!row.operator||!Number.isSafeInteger(row.at)||row.at<1))throw Error('Map commissioning record needs operator review');
+ if(value.version!==1||value.zoneSignature!==signature()||![0,90,180,270].includes(value.rotation)||!Number.isSafeInteger(value.revision)||value.revision<1||typeof value.townFinalReported!=='boolean'||!Array.isArray(value.reports)||value.reports.length>64||new Set(value.reports.map(row=>`${row.row}:${row.column}`)).size!==value.reports.length||new Set(value.reports.map(row=>row.mapId)).size!==value.reports.length||value.reports.some(row=>!Number.isSafeInteger(row.row)||row.row<1||row.row>8||!Number.isSafeInteger(row.column)||row.column<1||row.column>8||typeof row.mapId!=='string'||!validMapId(row.mapId)||row.mapId!==BigInt(row.mapId).toString()||[row.filled,row.locked,row.mounted,row.restartObserved].some(flag=>typeof flag!=='boolean')||(row.locked||row.mounted)&&!row.filled||row.restartObserved&&!row.mounted||typeof row.operator!=='string'||!row.operator||!Number.isSafeInteger(row.at)||row.at<1))throw Error('Map commissioning record needs operator review');
  return value;
 }
 function save(value:MapCommissionRecord):void{const encoded=JSON.stringify(value);if(encoded.length>24000)throw Error('Map report exceeds its bound');world.setDynamicProperty(KEY,encoded);if(world.getDynamicProperty(KEY)!==encoded)throw Error('Map report save could not be verified');}
@@ -27,7 +27,7 @@ export function initializeMapCommission(player:Player,rotation:MapCommissionReco
  save({version:1,zoneSignature:signature(),rotation,revision:(previous?.revision??0)+1,townFinalReported,...(townFinalReported?{townFinalAt:previous?.townFinalAt??Date.now()}:{}),reports:previous?.reports??[]});
 }
 export function mapFramePoint(record:MapCommissionRecord,row:number,column:number):CivicPoint{
- const frame=CIVIC_CATALOG.map.frames.find(frame=>frame.row===row&&frame.column===column);if(!frame)throw Error('Choose a map row and column from1to8');
+ const frame=CIVIC_CATALOG.map.frames.find(frame=>frame.row===row&&frame.column===column);if(!frame)throw Error('Choose a map row and column from 1 to 8');
  return civicTransform(frame,zone().min,record.rotation,CIVIC_CATALOG.map.dimensions[0],CIVIC_CATALOG.map.dimensions[2]);
 }
 export function recordMapObservation(player:Player,expectedRevision:number,report:Omit<MapCellReport,'operator'|'at'>):void{
@@ -39,6 +39,6 @@ export function recordMapObservation(player:Player,expectedRevision:number,repor
  const mapId=String(report.mapId).trim();if(!validMapId(mapId))throw Error('Enter the actual numeric map identity from the world inspection record');const canonical=BigInt(mapId).toString();
  if(record.reports.some(row=>row.mapId===canonical&&(row.row!==report.row||row.column!==report.column)))throw Error('This map identity is already assigned to another cell');
  if([report.filled,report.locked,report.mounted,report.restartObserved].some(value=>typeof value!=='boolean'))throw Error('Record explicit map preparation observations');
- if(report.locked&&!report.filled||report.mounted&&!report.locked||report.restartObserved&&!report.mounted)throw Error('Fill, align and lock before mounting; observe the mounted map after restart last');
+ if((report.locked||report.mounted)&&!report.filled||report.restartObserved&&!report.mounted)throw Error('Fill, align and mount the map before checking it after restart');
  save({...record,revision:record.revision+1,reports:[...record.reports.filter(row=>row.row!==report.row||row.column!==report.column),{...report,mapId:canonical,operator:player.id,at:Date.now()}]});
 }

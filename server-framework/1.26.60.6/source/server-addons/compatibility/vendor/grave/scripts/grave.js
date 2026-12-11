@@ -1,8 +1,10 @@
+import { installHudNoticeClient, showSharedHudNotice, clearSharedHudNotice } from './hud-notice-client.js';
+installHudNoticeClient('grave');
 import { openGraveRecovery } from './grave-recovery-menu.js'
 import { ArenaRespawns } from './arena-respawn.js'
 import { CombatLogGraves } from './combat-log-recovery.js'
 import { createCombatLogPort } from './combat-log-port.js'
-import { world, EquipmentSlot, ItemStack, ItemLockMode, system, MolangVariableMap } from "@minecraft/server"
+import { world, EquipmentSlot, ItemLockMode, system, MolangVariableMap, ScriptEventSource } from "@minecraft/server"
 const equipmentSlots = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand]
 const arenaRespawns = new ArenaRespawns(world);
 
@@ -71,6 +73,21 @@ function insideBank(dimension, location) {
     const { min, max } = zone.bounds;
     return location.x >= min.x && location.x < max.x + 1 && location.z >= min.z && location.z < max.z + 1 && location.y >= min.y && location.y <= max.y + 1;
 }
+// Bound each search to the 80 neighbors in a four-block radius. Never
+// replace an adjacent marker or overwrite an unverified block on fallback.
+function nearbyGraveSpace(dimension,origin) {
+    for(let radius=1;radius<=4;radius++){
+        for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){
+            if(Math.max(Math.abs(dx),Math.abs(dz))!==radius)continue;
+            const point={x:origin.x+dx,y:origin.y,z:origin.z+dz};
+            try{
+                const block=dimension.getBlock(point);
+                if(block?.typeId==='minecraft:air'&&!insideBank(dimension,point)&&
+                    !dimension.getEntitiesAtBlockLocation(point).some(e=>e.typeId==='entity:grave_inventory'))return point;
+            }catch{ /* An unloaded neighbor cannot establish safe placement. */ }
+        }
+    }
+}
 function safeBankGraveLocation(dimension, location) {
     const zone = readBankZone(); if (invalidBankZone) return undefined; if (!zone || dimension.id !== zone.dimension) return location;
     const {min,max}=zone.bounds, cx=Math.floor((min.x+max.x)/2), cz=Math.floor((min.z+max.z)/2);
@@ -103,8 +120,8 @@ system.afterEvents.scriptEventReceive.subscribe(event => {
 });
 // A held grave still owns its real native inventory. No items are reconstructed.
 system.runInterval(() => {
-    const zone=readBankZone();if(!zone)return;
-    let dimension;try {dimension=world.getDimension(zone.dimension);}catch(_){return;}
+    for(const id of ['minecraft:overworld','minecraft:nether','minecraft:the_end']){
+    let dimension;try {dimension=world.getDimension(id);}catch(_){continue;}
     for(const grave of dimension.getEntities({type:'entity:grave_inventory'})) {
         if(!grave.getDynamicProperty('bank_placement_pending'))continue;
         try {
@@ -114,7 +131,7 @@ system.runInterval(() => {
             const ownMarker=sameTarget && !insideBank(dimension,p) && b?.typeId===graves[grave.getProperty('grave:model')] &&
                 dimension.getEntitiesAtBlockLocation(p).filter(e=>e.typeId==='entity:grave_inventory').every(e=>e.id===grave.id);
             if(ownMarker) {b.setPermutation(b.permutation.withState('block:destructible',1));grave.setDynamicProperty('bank_placement_pending',undefined);grave.setDynamicProperty('bank_placement_target',undefined);continue;}
-            const target=safeBankGraveLocation(dimension,p);if(!target)continue;
+            const target=insideBank(dimension,p)?safeBankGraveLocation(dimension,p):nearbyGraveSpace(dimension,p);if(!target)continue;
             grave.setDynamicProperty('bank_placement_target',target);
             grave.setDynamicProperty('coords',target);grave.teleport(target,{dimension});
             try { const record=navigationRecords().get(grave.id);if(record)rememberGrave(grave,record.owner); } catch {}
@@ -125,6 +142,7 @@ system.runInterval(() => {
             grave.setDynamicProperty('bank_placement_pending',undefined);
             grave.setDynamicProperty('bank_placement_target',undefined);
         }catch(_){/* Keep real contents held for the next bounded attempt. */}
+    }
     }
 },20);
 
@@ -143,8 +161,19 @@ const graves = [
 // These access items remain movable inside the inventory, but cannot be dropped.
 // Bounty compasses stay available to economy's death revocation even when this
 // handler runs first; never bury an expired, inventory-locked license in a grave.
-const portableItems = new Set(['effect99:key', 'economy:bank_card', 'ba:advancements_book', 'economy:bounty_compass'])
-const combatLogGraves = new CombatLogGraves(world,createCombatLogPort(world,arenaRespawns,insideBank,equipmentSlots,portableItems));
+const portableItems = new Set(['effect99:key', 'economy:bank_card', 'ba:advancements_book', 'economy:rules_guide', 'economy:bounty_compass'])
+// Economy's unplaced team Hunting Cache token stays with its holder like the portable items above. Only the exact
+// protected form qualifies: the economy:hunting_cache type, one item, inventory-locked, kept on death, with its
+// saved cache id. Any other item of that type goes to the grave as before.
+function staysWithPlayer(item) {
+    if (!item) return false
+    if (portableItems.has(item.typeId)) return true
+    try {
+        return item.typeId === 'economy:hunting_cache' && item.amount === 1 && item.lockMode === ItemLockMode.inventory && item.keepOnDeath === true &&
+            typeof item.getDynamicProperty === 'function' && typeof item.getDynamicProperty('economy:cache_id') === 'string'
+    } catch { return false }
+}
+const combatLogGraves = new CombatLogGraves(world,createCombatLogPort(world,arenaRespawns,insideBank,equipmentSlots,portableItems,staysWithPlayer));
 function acknowledgeCombatLog(record) {
     if(!record)return;
     const phase=record.phase==='GRAVE_READY'&&record.retrievalUnlocked!==true?'HELD':record.phase;
@@ -182,7 +211,8 @@ function protectGraveKey(item) {
 
 function protectPlayerGraveKeys(player) {
     const inventory = player.getComponent('inventory').container
-    for (let slot = 0; slot < Math.min(36, inventory.size); slot++) {
+    // Capacity cannot change during this synchronous scan: read it once instead of once per slot.
+    for (let slot = 0, end = Math.min(36, inventory.size); slot < end; slot++) {
         const item = inventory.getItem(slot)
         if (protectGraveKey(item)) inventory.setItem(slot, item)
     }
@@ -299,13 +329,22 @@ function reloadAndRetryPendingRelease(player) {
     }
 }
 
+system.runInterval(() => {
+    for (const player of world.getAllPlayers()) reloadAndRetryPendingRelease(player);
+}, 200);
+
 world.afterEvents.playerSpawn.subscribe(({ player }) => {
+    // Spawned and disconnected in the same tick: the next real spawn restores and protects.
+    if (!player || (typeof player.isValid === 'boolean' && !player.isValid)) return;
     try{arenaRespawns.afterSpawn(player);}catch(error){console.warn('[Grave] Arena return held: '+String(error));}
     protectPlayerGraveKeys(player);
     try {
         reloadAndRetryPendingRelease(player);
     } catch (_) {}
 })
+
+// The stock nameplate range is 64 blocks on the pinned Bedrock build.
+const GRAVE_LABEL_RENDER_DISTANCE = 32;
 
 // The publisher's player-id tag controls ownership; names are display-only.
 function syncGraveOwnerLabel(grave, owner) {
@@ -320,6 +359,8 @@ function syncGraveOwnerLabel(grave, owner) {
     const name = canonical || known || legacy
     const label = name ? `§e${name}'s Grave§r\n§7R.I.P` : "§eGravestone§r\n§7Owner name pending"
     if (grave.nameTag !== label) grave.nameTag = label
+    if (grave.nameplateRenderDistance !== GRAVE_LABEL_RENDER_DISTANCE)
+        grave.nameplateRenderDistance = GRAVE_LABEL_RENDER_DISTANCE
 }
 
 function graveInventories(block) {
@@ -518,17 +559,85 @@ function graveCardMessage(player, item) {
     return `§pUnclaimed grave: §c${target.x}, ${target.y}, ${target.z}\n§7Block distance: §f${distance}`
 }
 
+// Stacked HUD (device findings, December 5). While Economy's shared HUD writer is running it
+// announces itself every 5 seconds, and grave directions go to it as the row between the
+// balance line and the item tooltip. Without that announcement (Economy absent or older),
+// directions take the action bar through the shared arbitration client as before.
+const HUD_DIRECTION_EVENT = 'economy:hud_direction';
+const HUD_STACK_READY_EVENT = 'economy:hud_stack_ready';
+const HUD_STACK_STALE_TICKS = 300;
+const GRAVE_DIRECTION_TICKS = 30;
+let hudStackSeenAt;
+const directionShown = new Map();
+
+system.afterEvents?.scriptEventReceive?.subscribe?.((event) => {
+    if (event.id !== HUD_STACK_READY_EVENT) return;
+    if (event.sourceType !== ScriptEventSource.Server || event.sourceEntity || event.sourceBlock) return;
+    hudStackSeenAt = Number(system.currentTick) || 0;
+});
+
+function hudStackAvailable() {
+    return hudStackSeenAt !== undefined && (Number(system.currentTick) || 0) - hudStackSeenAt <= HUD_STACK_STALE_TICKS;
+}
+
+function sendHudDirection(player, text) {
+    const payload = JSON.stringify(text === undefined
+        ? { player: player.id, source: 'grave', clear: true }
+        : { player: player.id, source: 'grave', text, ticks: GRAVE_DIRECTION_TICKS });
+    try {
+        if (typeof system.sendScriptEvent === 'function') system.sendScriptEvent(HUD_DIRECTION_EVENT, payload);
+        else player.dimension.runCommand(`scriptevent ${HUD_DIRECTION_EVENT} ${payload}`);
+        return true;
+    } catch { return false; }
+}
+
+function showGraveDirections(player, item) {
+    let message;
+    try { message = graveCardMessage(player, item) }
+    catch { message = '§7Grave status is unavailable.\nYour card still opens your graves.' }
+    if (hudStackAvailable() && sendHudDirection(player, message)) {
+        directionShown.set(player.id, { stacked: true });
+        return;
+    }
+    // Standing directions: refreshed every second, yields to any event or critical notice.
+    const token = showHudNotice(player, message, 'direction', GRAVE_DIRECTION_TICKS);
+    if (token) directionShown.set(player.id, { stacked: false, token });
+}
+
+/** Clears grave directions as soon as the Grave Key is no longer selected. */
+function clearGraveDirections(player) {
+    const shown = directionShown.get(player.id);
+    if (!shown) return;
+    directionShown.delete(player.id);
+    if (shown.stacked) sendHudDirection(player, undefined);
+    else clearSharedHudNotice(player, shown.token);
+}
+
+function updateSelectedGraveDirections(player) {
+    try {
+        const item = player.getComponent('inventory')?.container?.getItem(player.selectedSlotIndex);
+        if (item?.typeId === 'effect99:key') showGraveDirections(player, item);
+        else clearGraveDirections(player);
+    } catch { /* A player may disconnect during the update. */ }
+}
+
+world.afterEvents.playerHotbarSelectedSlotChange?.subscribe?.(({player}) => updateSelectedGraveDirections(player));
+world.afterEvents.playerInventoryItemChange?.subscribe?.(({player, inventoryType, slot, beforeItemStack, itemStack}) => {
+    if (inventoryType === 'Hotbar' && slot === player.selectedSlotIndex &&
+        (beforeItemStack?.typeId === 'effect99:key' || itemStack?.typeId === 'effect99:key')) {
+        updateSelectedGraveDirections(player);
+    }
+});
+world.afterEvents.playerLeave?.subscribe?.(({ playerId }) => { directionShown.delete(playerId); });
+
 system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
         try {
             protectPlayerGraveKeys(player);
             reloadAndRetryPendingRelease(player);
             const item = player.getComponent('inventory')?.container?.getItem(player.selectedSlotIndex);
-            if (item?.typeId !== 'effect99:key') continue;
-            let message;
-            try { message = graveCardMessage(player, item) }
-            catch { message = '§7Grave status is unavailable.\nYour card still opens your graves.' }
-            showHudNotice(player, message);
+            if (item?.typeId !== 'effect99:key') { clearGraveDirections(player); continue; }
+            showGraveDirections(player, item);
         } catch { /* A player may disconnect during the update. */ }
     }
 }, 20)
@@ -703,7 +812,13 @@ system.afterEvents.scriptEventReceive.subscribe(e => {
     if (entity.getDynamicProperty("bank_placement_pending") || insideBank(entity.dimension, entity.location)) return
     if (e.id === "grave:model") entity.runCommand(`setblock ~ ~ ~ ${graves[entity.getProperty("grave:model")]} [\"block:destructible\"=1]`)
     else if (e.id === "grave:immovable") {
-        entity.teleport(entity.getDynamicProperty("coords") ?? centerCoords(entity.location), { keepVelocity: false })
+        // Graves have no gravity, collision or push response, so one is normally exactly where it was
+        // last put. Teleporting it onto its own position every tick changes nothing but costs a native
+        // move and a movement packet, so only a grave displaced by more than 1 mm is moved back.
+        const target = entity.getDynamicProperty("coords") ?? centerCoords(entity.location)
+        const at = entity.location
+        if (Math.abs(at.x - target.x) > 0.001 || Math.abs(at.y - target.y) > 0.001 || Math.abs(at.z - target.z) > 0.001)
+            entity.teleport(target, { keepVelocity: false })
         syncGraveOwnerLabel(entity)
     }
 })
@@ -738,7 +853,7 @@ function breakGrave(player, block, ownerMining = false) {
     const inventory = player.getComponent('inventory')?.container
     const item = inventory?.getItem(player.selectedSlotIndex)
     if (!ownerMining && (!item || item.typeId !== 'effect99:key')) {
-        showHudNotice(player, "§7Use a grave key to retrieve your items.")
+        showHudNotice(player, "§7Use a grave key or hit your own gravestone to open recovery.")
         return
     }
     const keyed = item?.typeId === 'effect99:key';
@@ -763,7 +878,7 @@ function breakGrave(player, block, ownerMining = false) {
             for(let i=0;i<12;i++)try{
                 block.dimension.spawnParticle('effect99:souls', {...block.location,x:block.location.x+0.5,y:block.location.y+0.5,z:block.location.z+0.5},new MolangVariableMap());
             }catch{ }
-            showHudNotice(player, '§aGravestone removed. Your reusable key is kept.');
+            showHudNotice(player, keyed ? '§aGravestone removed. Your reusable key is kept.' : '§aGravestone removed.');
         },
     });
 }
@@ -777,44 +892,37 @@ world.afterEvents.entityDie.subscribe(e => {
             const arenaDeath=arenaRespawns.beforeDeath(entity);
             let { x, y, z } = entity.location
             x = Math.floor(x) + 0.5; y = (dimension?.id === 'minecraft:the_end') ? Math.max(Math.floor(y), 1) : Math.floor(y); z = Math.floor(z) + 0.5
-            let block = dimension.getBlock({ x, y, z })
+            let block;try {block=dimension.getBlock({x,y,z});}catch { /* Unloaded primary position. */ }
             if (dimension.id === 'minecraft:the_end') {
                 dimension.runCommand(`fill ${x + 1} 0 ${z + 1} ${x - 1} 0 ${z - 1} minecraft:end_stone`)
             }
             let setLocation = { x, y, z }
-            if (graves.includes(block.typeId) || block.typeId === 'minecraft:end_portal_frame') {
-                function newLocation({ x, y, z }) {
-                    const locations = [{ x: x + 1, y, z }, { x: x - 1, y, z }, { x, y, z: z + 1 }, { x, y, z: z - 1 }, { x: x + 1, y, z: z + 1 }, { x: x - 1, y, z: z - 1 }, { x: x - 1, y, z: z + 1 }, { x: x + 1, y, z: z - 1 }]
-                    const graveFounds = []
-                    let notFound = true
-
-                    for (const { x, y, z } of locations) {
-                        const isGrave = dimension.getBlock({ x, y, z }).typeId
-                        if (!graves.includes(isGrave) && isGrave != 'minecraft:end_portal_frame') {
-                            setLocation = { x, y, z }
-                            notFound = false
-                            break
-                        }
-                        else { graveFounds.push({ x, y, z }) }
-                    }
-                    if (notFound) {
-                        newLocation(graveFounds[Math.floor(Math.random() * graveFounds.length)])
-                    }
-                }
-                newLocation({ x, y, z })
-            }
-            else if (!insideBank(dimension, setLocation) && (block.typeId === 'minecraft:lava' || block.typeId === 'minecraft:flowing_lava')) {
-                entity.runCommand(`fill ~1 ~1 ~1 ~-1 ~-1 ~-1 magma replace lava`)
-                entity.runCommand(`fill ~1 ~1 ~1 ~-1 ~-1 ~-1 magma replace flowing_lava`)
-            }
             let bankPlacementPending = false
+            if (!block || graves.includes(block.typeId) || block.typeId === 'minecraft:end_portal_frame') {
+                const nearby=nearbyGraveSpace(dimension,setLocation)
+                if(nearby)setLocation=nearby
+                else bankPlacementPending=true
+            } else if (!insideBank(dimension, setLocation) && (block.typeId === 'minecraft:lava' || block.typeId === 'minecraft:flowing_lava')) {
+                for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) for (let dz=-1; dz<=1; dz++) {
+                    const point={x:Math.floor(x)+dx,y:y+dy,z:Math.floor(z)+dz};
+                    if (insideBank(dimension,point)) continue;
+                    try {
+                        const liquid=dimension.getBlock(point)?.typeId;
+                        if (liquid==='minecraft:lava'||liquid==='minecraft:flowing_lava')
+                            dimension.setBlockType(point,'minecraft:magma');
+                    } catch { /* Unloaded edge cells cannot prevent grave recovery. */ }
+                }
+            }
             if (insideBank(dimension, setLocation)) {
                 const safe = safeBankGraveLocation(dimension, setLocation)
-                if (safe) setLocation = safe
+                if (safe) {setLocation = safe;bankPlacementPending=false;}
                 else bankPlacementPending = true
             }
             x = setLocation.x; y = setLocation.y; z = setLocation.z;
-            block = dimension.getBlock(setLocation)
+            if(!bankPlacementPending){
+                try {block=dimension.getBlock(setLocation);}catch {block=undefined;}
+                if(!block)bankPlacementPending=true
+            }
 
             const inventory = entity.getComponent("inventory").container
             protectPlayerGraveKeys(entity)
@@ -843,7 +951,7 @@ world.afterEvents.entityDie.subscribe(e => {
 
             for (let i = 0; i < 36; i++) {
                 const item = inventory.getItem(i)
-                if (portableItems.has(item?.typeId)) continue
+                if (staysWithPlayer(item)) continue
                 inventory.moveItem(i, i, graveInventory)
                 if (item) isEmpty = false
             }
@@ -851,32 +959,29 @@ world.afterEvents.entityDie.subscribe(e => {
             let i = 37
             for (const slot of equipmentSlots) {
                 const item = equipment.getEquipmentSlot(slot).getItem()?.clone()
-                if (portableItems.has(item?.typeId)) { i++; continue }
+                if (staysWithPlayer(item)) { i++; continue }
                 graveInventory.setItem(i, item)
                 equipment.setEquipment(slot)
                 if (item) isEmpty = false
                 i++
             }
             // Retain empty graves so their owner label and protection survive.
-            const permutation = block.permutation
-            if (!bankPlacementPending) block.setPermutation(permutation.withState("minecraft:cardinal_direction", ["north", "south", "west", "east"][Math.floor(Math.random() * 4)]).withState("block:destructible", 1))
+            if (!bankPlacementPending) block.setPermutation(block.permutation.withState("minecraft:cardinal_direction", ["north", "south", "west", "east"][Math.floor(Math.random() * 4)]).withState("block:destructible", 1))
 
             {
-                // Empty graves also need a key so their owner can remove them.
+                // Economy owns issuance. Update any retained key with this grave location.
                 let keySlot = -1
                 for (let slot = 0; slot < 36; slot++) {
                     if (inventory.getItem(slot)?.typeId === 'effect99:key') { keySlot = slot; break }
                 }
                 const offhandKey = equipment.getEquipmentSlot(EquipmentSlot.Offhand).getItem()
                 const useOffhand = keySlot < 0 && offhandKey?.typeId === 'effect99:key'
-                const key = keySlot >= 0 ? inventory.getItem(keySlot) : useOffhand ? offhandKey : new ItemStack('effect99:key')
-                protectGraveKey(key)
-                key.setLore([`§r§9Place of death: §c${x - 0.5}, ${y}, ${z - 0.5}`, `§r§8${dimension.id}`, "§r§7Reusable: opens all YOUR gravestones"])
-                if (keySlot >= 0) inventory.setItem(keySlot, key)
-                else if (useOffhand) equipment.setEquipment(EquipmentSlot.Offhand, key)
-                else {
-                    const leftover = inventory.addItem(key)
-                    if (leftover) dimension.spawnItem(leftover, setLocation)
+                const key = keySlot >= 0 ? inventory.getItem(keySlot) : useOffhand ? offhandKey : undefined
+                if (key) {
+                    protectGraveKey(key)
+                    key.setLore([`§r§9Place of death: §c${x - 0.5}, ${y}, ${z - 0.5}`, `§r§8${dimension.id}`, "§r§7Reusable: opens all YOUR gravestones"])
+                    if (useOffhand) equipment.setEquipment(EquipmentSlot.Offhand, key)
+                    else inventory.setItem(keySlot, key)
                 }
             }
             try { rememberGrave(graveEntity, entity.id) } catch { /* Contents and ownership are independent of navigation. */ }
@@ -901,16 +1006,10 @@ function initializeGraveRetention() {
 if(world.afterEvents.worldInitialize?.subscribe)world.afterEvents.worldInitialize.subscribe(initializeGraveRetention);
 else system.run(initializeGraveRetention);
 
-// Let the economy HUD yield while a warning or navigation message is visible.
-function showHudNotice(player, text) {
-    try {
-        if (typeof system.sendScriptEvent === 'function') {
-            system.sendScriptEvent("economy:hud_notice", JSON.stringify({ player: player.id, ticks: 80 }));
-        } else {
-            const dimension = player?.dimension ?? world.getDimension('minecraft:overworld');
-            dimension.runCommand('scriptevent economy:hud_notice ' + JSON.stringify({ player: player.id, ticks: 80 }));
-        }
-    } catch { /* The original message still works without the economy bridge. */ }
-    player.onScreenDisplay.setActionBar(text);
+// Action-bar writes go through the shared arbitration client (STYLE.md § Action bar):
+// a lower-priority message can't overwrite a higher one, and '' clears only our own.
+function showHudNotice(player, text, priority = 'event', ticks = 80) {
+    if (text === '') return clearSharedHudNotice(player);
+    return showSharedHudNotice(player, text, { priority, ticks });
 }
 

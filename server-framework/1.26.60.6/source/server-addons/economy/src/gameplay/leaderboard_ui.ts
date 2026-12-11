@@ -1,3 +1,4 @@
+import {showMenu} from './ui/menu.js';
 import {friendlyItemName} from './item_presentation.js';
 /**
  * Central Bank & Player Economy — Wealth Registry & Terminal UI
@@ -9,7 +10,8 @@ import { ActionFormData, type ActionFormResponse } from "@minecraft/server-ui";
 import { world, type Player } from "@minecraft/server";
 import type { EconomyPlatform } from "./types.js";
 import { SessionManager } from "./validation.js";
-import { handleFinancialCommand } from "./financial_gameplay.js";
+import {showProfile} from './profiles_ui.js';
+import { financialServices,handleFinancialCommand } from "./financial_gameplay.js";
 import { requireBankAccess } from "./bank_access.js";
 import {
   computeRankedWealthEntries,
@@ -149,7 +151,7 @@ export async function openTerminalLeaderboard(
           `§7Your Wealth: §eRank #${myEntry.rank} §7— §6${myEntry.coins.toLocaleString()} coins ` +
           `§7(§b${myEntry.diamonds.toLocaleString()} diamonds§7, §a${myEntry.percentOfSupply}§7)\n\n`;
       } else {
-        personalStatus = "§7Your Wealth: §8(No registered account)\n\n";
+        personalStatus = "§7Your Wealth: §7(No registered account)\n\n";
       }
 
       let bodyText =
@@ -161,51 +163,12 @@ export async function openTerminalLeaderboard(
         personalStatus +
         `§fServer Accounts (select an account for details):`;
 
-      const form = new ActionFormData()
-        .title("§6SMP Wealth Registry")
-        .body(bodyText);
-
-      for (const e of pageEntries) {
-        form.button(
-          `#${e.rank} §f${e.displayName}\n§6${e.coins.toLocaleString()} coins §7(§b${e.diamonds} dia§7, §a${e.percentOfSupply}§7)`,
-          "textures/items/gold_ingot"
-        );
-      }
-
-      let buttonIndex = pageEntries.length;
-      let prevIndex = -1;
-      let nextIndex = -1;
-
-      if (currentPage > 0) {
-        prevIndex = buttonIndex++;
-        form.button("§b« Previous Page", "textures/ui/left_arrow");
-      }
-      if (currentPage < totalPages - 1) {
-        nextIndex = buttonIndex++;
-        form.button("§bNext Page »", "textures/ui/right_arrow");
-      }
-      const closeIndex = buttonIndex++;
-      form.button("§cClose", "textures/ui/cancel");
-
-      const res: ActionFormResponse = await form.show(player);
-      if (res.canceled || res.selection === undefined) return;
-
-      if (res.selection === closeIndex) {
-        return;
-      }
-
-      if (res.selection === prevIndex) {
-        currentPage = Math.max(0, currentPage - 1);
-        continue;
-      }
-
-      if (res.selection === nextIndex) {
-        currentPage = Math.min(totalPages - 1, currentPage + 1);
-        continue;
-      }
-
-      // Account entry selected (res.selection < pageEntries.length)
-      const selected = pageEntries[res.selection];
+      const res=await showMenu(player,{area:'SMP Wealth Registry',body:[bodyText],pager:{page:currentPage,pages:totalPages},exit:'close',
+        buttons:pageEntries.map(e=>({id:'account:'+e.accountId,label:'#'+e.rank+' '+e.displayName,detail:e.coins.toLocaleString()+' coins · '+e.diamonds+' dia · '+e.percentOfSupply,icon:'textures/items/gold_ingot'}))});
+      if(res.kind!=='selected'||res.id==='exit')return;
+      if(res.id==='previous'){currentPage--;continue;}
+      if(res.id==='next'){currentPage++;continue;}
+      const selected=pageEntries.find(entry=>'account:'+entry.accountId===res.id);
       if (!selected) continue;
 
       // Re-fetch data to check current state and handle disappearing accounts gracefully
@@ -213,17 +176,17 @@ export async function openTerminalLeaderboard(
       const freshEntry = freshData.entries.find((e) => e.accountId === selected.accountId);
 
       if (!freshEntry) {
-        const notFoundForm = new ActionFormData()
-          .title("§6Account Details")
-          .body(`§cAccount for "§f${selected.displayName}§c" is no longer available in the registry.`)
-          .button("§b« Back to Registry", "textures/ui/left_arrow")
-          .button("§cClose", "textures/ui/cancel");
-
-        const nfRes: ActionFormResponse = await notFoundForm.show(player);
-        if (nfRes.canceled || nfRes.selection !== 0) return;
+        const detail=await showMenu(player,{area:"Account Details",body:[`§cAccount for "§f${selected.displayName}§c" is no longer available in the registry.`],exit:'close',buttons:[{id:'back',label:'Back to Registry',icon:'textures/ui/arrow_left'}]});
+      if(detail.kind!=='selected'||detail.id!=='back')return;
         continue;
       }
 
+      const state=financialServices();
+      if(state?.platform===platform){
+        const token=SessionManager.token(player);
+        await showProfile(player,state,{kind:'player',id:freshEntry.accountId},()=>player.isValid&&SessionManager.isCurrent(player,token)&&platform.account(player)===myAccountId);
+        continue;
+      }
       // Read-only account detail dialog without internal IDs or operator controls
       const detailBody =
         `§eAccount Wealth Breakdown\n\n` +
@@ -237,14 +200,8 @@ export async function openTerminalLeaderboard(
         `§7Reserve Diamonds: §b${freshData.totalDiamonds.toLocaleString()} diamonds\n` +
         `§7Active Market Lots: §f${freshData.activeLotsCount}`;
 
-      const detailForm = new ActionFormData()
-        .title("§6Account Details")
-        .body(detailBody)
-        .button("§b« Back to Registry", "textures/ui/left_arrow")
-        .button("§cClose", "textures/ui/cancel");
-
-      const detailRes: ActionFormResponse = await detailForm.show(player);
-      if (detailRes.canceled || detailRes.selection !== 0) return;
+      const detail=await showMenu(player,{area:"Account Details",body:[detailBody],exit:'close',buttons:[{id:'back',label:'Back to Registry',icon:'textures/ui/arrow_left'}]});
+      if(detail.kind!=='selected'||detail.id!=='back')return;
     }
   } finally {
     SessionManager.release(sessionPlayerId);
@@ -328,69 +285,20 @@ export async function openMarketBoardDirectory(
         `§7Page: §f${currentPage + 1} / ${totalPages}\n\n` +
         `Browse stalls to view listed goods or check the daily Crown Auction:`;
 
-      const form = new ActionFormData()
-        .title("§6Market Stall Directory")
-        .body(body);
-
-      // Add stall buttons for current page
-      for (let i = 0; i < pageStalls.length; i++) {
-        const stall = pageStalls[i];
-        const owner = ledger.accounts.get(stall.ownerAccountId)?.displayName ?? "Merchant";
-        const stallLots = activeLots.filter((l) => l.stallId === stall.stallId).length;
-        const globalIdx = currentPage * STALL_PAGE_SIZE + i + 1;
-        form.button(`§e#${globalIdx} ${stall.displayName}\n§7${owner} • ${stallLots} lot(s)`);
+      const buttons=pageStalls.map((stall,i)=>{
+        const owner=ledger.accounts.get(stall.ownerAccountId)?.displayName??'Merchant',count=activeLots.filter(l=>l.stallId===stall.stallId).length;
+        return {id:'stall:'+stall.stallId,label:'#'+(currentPage*STALL_PAGE_SIZE+i+1)+' '+stall.displayName,detail:owner+' · '+count+' listings',icon:'textures/blocks/chest_front'};
+      });
+      buttons.push({id:'auction',label:'Browse Crown Auction',detail:'View the current lot',icon:'textures/items/gold_ingot'});
+      const res=await showMenu(player,{area:'Market Stall Directory',body:[body],buttons,pager:{page:currentPage,pages:totalPages},exit:'close'});
+      if(res.kind!=='selected'||res.id==='exit'||!revalidateDirectoryContext(player,platform,boundAccountId))return;
+      if(res.id==='previous'){currentPage--;continue;}
+      if(res.id==='next'){currentPage++;continue;}
+      if(res.id==='auction'){
+        ownsSession=false;SessionManager.release(sessionPlayerId);await handleFinancialCommand(player,'!auction');return;
       }
-
-      let btnIndex = pageStalls.length;
-      let prevIndex = -1;
-      let nextIndex = -1;
-
-      if (currentPage > 0) {
-        prevIndex = btnIndex++;
-        form.button("§b« Previous Page", "textures/ui/left_arrow");
-      }
-      if (currentPage < totalPages - 1) {
-        nextIndex = btnIndex++;
-        form.button("§bNext Page »", "textures/ui/right_arrow");
-      }
-
-      const auctionIndex = btnIndex++;
-      form.button("§6Browse Crown Auction", "textures/ui/icon_recipe_nature");
-
-      const closeIndex = btnIndex++;
-      form.button("§cClose", "textures/ui/cancel");
-
-      const res: ActionFormResponse = await form.show(player);
-      if (res.canceled || res.selection === undefined) return;
-
-      // Revalidate after form await
-      if (!revalidateDirectoryContext(player, platform, boundAccountId)) return;
-
-      if (res.selection === closeIndex) {
-        return;
-      }
-
-      if (res.selection === prevIndex) {
-        currentPage = Math.max(0, currentPage - 1);
-        continue;
-      }
-
-      if (res.selection === nextIndex) {
-        currentPage = Math.min(totalPages - 1, currentPage + 1);
-        continue;
-      }
-
-      if (res.selection === auctionIndex) {
-        // Release market_board session BEFORE routing so Crown Auction can acquire its session
-        ownsSession = false;
-        SessionManager.release(sessionPlayerId);
-        await handleFinancialCommand(player, "!auction");
-        return;
-      }
-
-      // Stall selected (res.selection < pageStalls.length)
-      if (res.selection < pageStalls.length) {
-        const selectedStall = pageStalls[res.selection];
+      const selectedStall=pageStalls.find(stall=>'stall:'+stall.stallId===res.id);
+      if(selectedStall){
         const subAction = await openStallDetailsView(player, selectedStall, platform, boundAccountId);
         if (subAction === "back") {
           continue; // seamlessly redisplay directory at currentPage
@@ -440,7 +348,7 @@ async function openStallDetailsView(
     `§7Active Listings: §f${lots.length}\n\n`;
 
   if (lots.length === 0) {
-    body += `§8(No items currently listed for sale)`;
+    body += `§7(No items currently listed for sale)`;
   } else {
     body += `§fCurrent Lots for Sale:\n`;
     for (const lot of lots) {
@@ -449,20 +357,6 @@ async function openStallDetailsView(
     }
   }
 
-  const form = new ActionFormData()
-    .title(`§6${currentStall.displayName}`)
-    .body(body)
-    .button("§a« Back to Directory", "textures/ui/left_arrow")
-    .button("§cClose", "textures/ui/cancel");
-
-  const res: ActionFormResponse = await form.show(player);
-  if (res.canceled || res.selection === undefined || res.selection === 1) {
-    return "close";
-  }
-
-  if (res.selection === 0) {
-    return "back";
-  }
-
-  return "close";
+  const choice=await showMenu(player,{area:currentStall.displayName,body:[body],buttons:[{id:'directory',label:'Back to Directory',icon:'textures/ui/arrow_left'}],exit:'close'});
+  return choice.kind==='selected'&&choice.id==='directory'?'back':'close';
 }

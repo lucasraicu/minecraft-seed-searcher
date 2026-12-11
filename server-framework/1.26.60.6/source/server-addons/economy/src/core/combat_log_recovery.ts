@@ -1,11 +1,15 @@
+import {validateEncounter,COUNTER_WINDOW,type EncounterEvidence} from './combat_encounters.js';
+import type {FinancialDraft} from './financial_gateway.js';
+import type {KillCredit} from './weekly_competition.js';
 import {FinancialGateway} from './financial_gateway.js';
 
 export interface CombatLogLocation {dimension:string;x:number;y:number;z:number;}
 export interface CombatLogDeparture {
  accountId:string;lifeSequence:number;opponentAccountId:string;sessionId:string;
- departedAt:number;lastAcceptedHitAt:number;location:CombatLogLocation;
+ counter?:EncounterEvidence;departedAt:number;lastAcceptedHitAt:number;location:CombatLogLocation;
 }
 export interface CombatLogRecord extends CombatLogDeparture {
+ counterResult?:{amount:number;credit:KillCredit};
  version:1;consequenceId:string;phase:'READY'|'EXECUTING'|'DEATH_CONFIRMED'|'HELD'|'COMPLETE'|'EXEMPT';
  safety?:{requestId:string;status:'PENDING'|'UNSAFE'|'SAFE';checkedAt?:number;claimId?:string};
  bootId?:string;executingAt?:number;graveId?:string;emptyCustody?:boolean;
@@ -22,7 +26,11 @@ function validateDeparture(value:CombatLogDeparture):void {
  token(value.accountId,'account');token(value.opponentAccountId,'opponent');token(value.sessionId,'session');
  if(value.accountId===value.opponentAccountId)throw Error('Combat-log requires a distinct opponent');
  integer(value.lifeSequence,'life',1);integer(value.departedAt,'departure');integer(value.lastAcceptedHitAt,'hit');
- if(value.departedAt<value.lastAcceptedHitAt||value.departedAt-value.lastAcceptedHitAt>=10000)throw Error('Combat-log tag expired or clock regressed');
+ if(value.counter){
+  const hit=validateEncounter(value.counter);
+  if(!hit.huntEpisode||hit.initiator!==value.accountId||hit.defender!==value.opponentAccountId||hit.initiatorLife!==value.lifeSequence||hit.lastHitAt!==value.lastAcceptedHitAt)throw Error('Invalid combat-log counter evidence');
+ }
+ if(value.departedAt<value.lastAcceptedHitAt||value.departedAt-value.lastAcceptedHitAt>=(value.counter?COUNTER_WINDOW:10000))throw Error('Combat-log tag expired or clock regressed');
  if(!value.location||!['minecraft:overworld','minecraft:nether','minecraft:the_end'].includes(value.location.dimension)||
   ![value.location.x,value.location.y,value.location.z].every(Number.isFinite)||
   Math.abs(value.location.x)>30000000||Math.abs(value.location.z)>30000000||value.location.y < -2048||value.location.y>2048)throw Error('Invalid combat-log location');
@@ -51,6 +59,12 @@ function validate(value:CombatLogRecord,owner:string):CombatLogRecord {
   if(value.safety.status!=='PENDING'){integer(value.safety.checkedAt!,'safety observation');if(value.safety.checkedAt!<value.departedAt||value.safety.checkedAt!>value.departedAt+5000)throw Error('Departure safety observation is stale');}
   if(value.safety.status==='SAFE')token(value.safety.claimId,'protected claim',160);
  }
+ if(value.counterResult){
+  const result=value.counterResult;
+  if(!value.counter||value.safety?.status!=='UNSAFE'||!Number.isSafeInteger(result.amount)||result.amount<0||result.amount>5||
+    !result.credit||typeof result.credit.eligible!=='boolean'||typeof result.credit.teamPoint!=='boolean'||result.credit.teamPoint&&!result.credit.eligible)
+    throw Error('Invalid settled hunter departure');
+ }
  if(value.phase==='EXEMPT'&&(value.safety?.status!=='SAFE'||value.bootId||value.executingAt!==undefined||value.deathAcknowledged||value.financialAcknowledged||value.graveId||value.emptyCustody))throw Error('Safe departure cannot erase an executed consequence');
  return value;
 }
@@ -70,7 +84,7 @@ export class CombatLogRecovery {
   if(existing&&!['COMPLETE','EXEMPT'].includes(existing.phase)){
    if(existing.lifeSequence===departure.lifeSequence&&existing.departedAt===departure.departedAt&&
     JSON.stringify(existing.location)===JSON.stringify(departure.location)&&existing.sessionId===departure.sessionId&&
-    existing.opponentAccountId===departure.opponentAccountId&&existing.lastAcceptedHitAt===departure.lastAcceptedHitAt)return existing;
+    existing.opponentAccountId===departure.opponentAccountId&&existing.lastAcceptedHitAt===departure.lastAcceptedHitAt&&JSON.stringify(existing.counter)===JSON.stringify(departure.counter))return existing;
    throw Error('Previous combat-log consequence unresolved');
   }
   if(existing&&(departure.lifeSequence<existing.lifeSequence||departure.lifeSequence===existing.lifeSequence&&!(existing.phase==='EXEMPT'&&departure.departedAt>existing.departedAt)))throw Error('Combat-log life already consumed');
@@ -84,16 +98,20 @@ export class CombatLogRecovery {
    validate(record,departure.accountId);draft.state(key(departure.accountId),record);return record;
   });
  }
- acknowledgeDepartureSafety(owner:string,consequenceId:string,requestId:string,receipt:{safe:boolean;claimId?:string;checkedAt:number},now:number):CombatLogRecord {
+ acknowledgeDepartureSafety(owner:string,consequenceId:string,requestId:string,receipt:{safe:boolean;claimId?:string;checkedAt:number},now:number,onCounter?:(draft:FinancialDraft,record:CombatLogRecord)=>void):CombatLogRecord {
   token(requestId,'safety request',240);integer(receipt.checkedAt,'safety observation');
   if(typeof receipt.safe!=='boolean')throw Error('Departure safety acknowledgement must be explicit');
-  return this.change(owner,consequenceId,'safety',now,record=>{
+  return this.change(owner,consequenceId,'safety',now,(record,draft)=>{
    if(record.phase!=='READY'||record.bootId||record.deathAcknowledged||record.financialAcknowledged||record.graveId||record.emptyCustody||record.safety?.status!=='PENDING'||record.safety.requestId!==requestId)throw Error('Departure safety request changed or a consequence already exists');
    if(receipt.checkedAt<record.departedAt||receipt.checkedAt>record.departedAt+5000||now<receipt.checkedAt||now>record.departedAt+5000)throw Error('Departure safety observation is stale');
    if(receipt.safe)token(receipt.claimId,'protected claim',160);
    record.safety={requestId,status:receipt.safe?'SAFE':'UNSAFE',checkedAt:receipt.checkedAt,...(receipt.safe?{claimId:receipt.claimId}:{})};
    if(receipt.safe)record.phase='EXEMPT';
-  });
+   else if(record.counter){
+     if(!onCounter)throw Error('Counter departure settlement unavailable');
+     onCounter(draft,record);
+   }
+  },{accountId:owner,consequenceId,requestId});
  }
  beginExecution(owner:string,consequenceId:string,lifeSequence:number,bootId:string,now:number,session?:{entityId:string;sessionId:string}):CombatLogRecord {
   token(bootId,'boot');integer(now,'execution');
@@ -139,11 +157,11 @@ export class CombatLogRecovery {
   if(record?.consequenceId===consequenceId&&(record.phase==='COMPLETE'||record.phase==='EXEMPT'||record.phase==='HELD'&&record.heldReason===reason))return record;
   return this.change(owner,consequenceId,'review',now,value=>{value.phase='HELD';value.heldReason=reason;});
  }
- private change(owner:string,id:string,action:string,now:number,edit:(record:CombatLogRecord,draft:import('./financial_gateway.js').FinancialDraft)=>void):CombatLogRecord {
+ private change(owner:string,id:string,action:string,now:number,edit:(record:CombatLogRecord,draft:import('./financial_gateway.js').FinancialDraft)=>void,departureSafety?:{readonly accountId:string;readonly consequenceId:string;readonly requestId:string}):CombatLogRecord {
   const record=this.read(owner);if(!record||record.consequenceId!==id)throw Error('Combat-log consequence identity changed');
   integer(now,'update');if(now<record.departedAt)throw Error('Combat-log update clock regressed');
   const issuer=`disconnect_${action}:${owner}`;
-  return this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{consequenceId:id},now},draft=>{
+  return this.gateway.transact({issuer,sequence:this.gateway.nextSequence(issuer),body:{consequenceId:id},now,...(departureSafety?{departureSafety}:{})},draft=>{
    const current=validate(draft.data<CombatLogRecord>(key(owner))!,owner);if(current.consequenceId!==id)throw Error('Combat-log consequence identity changed');
    edit(current,draft);
    if(current.deathAcknowledged&&current.financialAcknowledged&&(current.graveId||current.emptyCustody)){current.phase='COMPLETE';delete current.heldReason;}

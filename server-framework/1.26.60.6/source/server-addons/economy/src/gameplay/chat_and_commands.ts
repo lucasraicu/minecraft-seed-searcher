@@ -1,3 +1,9 @@
+import { configureTestStreak } from './streak_test_mode.js';
+import { financialServices } from './financial_gameplay.js';
+import { clearPortableIssuance } from './portable_items.js';
+import {openCommunityLink} from './community_links.js';
+import {openRulesGuide} from './rules_guide_ui.js';
+import {openStartGuide} from './start_guide.js';
 /**
  * Central Bank & Player Economy — Custom Commands, Chat Aliases & Leaderboard Broadcasts
  * Registers namespaced custom commands via actualCustomCommandRegistry during startup beforeEvents.
@@ -260,7 +266,7 @@ export function registerCustomCommands(registry: CustomCommandRegistry): void {
 /**
  * Handles CLI execution of /economy:admin for Console and Operators.
  */
-function handleAdminCliCommand(
+export function handleAdminCliCommand(
   adminId: string,
   action?: string,
   arg1?: string,
@@ -276,6 +282,44 @@ function handleAdminCliCommand(
   const act = action?.toLowerCase();
 
   switch (act) {
+    case "teststreak": {
+      if (!player?.isValid || player.playerPermissionLevel !== PlayerPermissionLevel.Operator || !arg1) {
+        return { status: CustomCommandStatus.Failure, message: 'Operator usage: /economy:admin teststreak <enable|disable|0|3|5|7> [online gamertag]' };
+      }
+      system.run(() => {
+        if (!player.isValid) return;
+        try {
+          const target = arg2 ? world.getAllPlayers().find(candidate => candidate.name.toLowerCase() === arg2.toLowerCase()) : player;
+          if (!target) throw Error('The player must be online');
+          const finance = financialServices();
+          const targetAccount=finance&&platform.account(target);
+          const inWilderness = !!targetAccount && finance?.classify?.(target) === 'WILDERNESS' &&
+            !finance.combat.isArenaAdmitted(targetAccount) && (finance.combatTagUntil?.(targetAccount)??0)<=Date.now() &&
+            !finance.combatLog?.recovery.blocksGameplay(targetAccount);
+          player.sendMessage(configureTestStreak(player, target, arg1.toLowerCase(), inWilderness));
+        } catch (error) {
+          player.sendMessage(String(error));
+        }
+      });
+      return { status: CustomCommandStatus.Success };
+    }
+    case "reissueitem": {
+      if (!player?.isValid || player.playerPermissionLevel !== PlayerPermissionLevel.Operator || !arg1 || !arg2) {
+        return { status: CustomCommandStatus.Failure, message: 'Operator usage: /economy:admin reissueitem <online gamertag> <item id>' };
+      }
+      system.run(() => {
+        if (!player.isValid) return;
+        try {
+          const target = world.getAllPlayers().find(candidate => candidate.name.toLowerCase() === arg1.toLowerCase());
+          if (!target) throw Error('The player must be online');
+          const changed = clearPortableIssuance(player, target, arg2);
+          player.sendMessage(changed ? 'Cleared one issuance record. The next inventory refresh checks for the item.' : 'No issuance record exists for that player and item.');
+        } catch (error) {
+          player.sendMessage(String(error));
+        }
+      });
+      return { status: CustomCommandStatus.Success };
+    }
     case "status": {
       const diag = platform.engine.getDiagnostics();
       const isMaint = platform.bank.isMaintenance();
@@ -297,13 +341,14 @@ function handleAdminCliCommand(
     }
 
     case "maintenance": {
-      if (!arg1) {
+      const setting = arg1?.toLowerCase();
+      if (setting !== "enable" && setting !== "disable") {
         return {
           status: CustomCommandStatus.Failure,
           message: "Usage: /economy:admin maintenance <enable|disable>",
         };
       }
-      const enable = arg1.toLowerCase() === "enable";
+      const enable = setting === "enable";
       if (!player) {
         return {
           status: CustomCommandStatus.Failure,
@@ -375,6 +420,7 @@ function handleAdminCliCommand(
         return { status: CustomCommandStatus.Failure, message: err };
       }
 
+      platform.stallSelection?.reconcile();
       platform.bank.refreshDisplays();
       const out =
         `§a[Admin] Stall ${stallId} foreclosed.\n` +
@@ -417,7 +463,7 @@ export function initializeChatAndBroadcasts(platform: EconomyPlatform): void {
         lower === "!bal" ||
         lower === "!balance" ||
         lower === "!bank" ||
-        lower === "!shop" ||
+        lower === "!claims" || lower === "!help" || lower === "!rules" || lower === "!shop" ||
         lower === "!admin" ||
         lower === "!arena" ||
         lower === "!colosseum" ||
@@ -427,7 +473,7 @@ export function initializeChatAndBroadcasts(platform: EconomyPlatform): void {
         lower === "!mega" ||
         lower === "!lottery" ||
         lower === "!daily" ||
-        lower === "!team" || lower === "!teams" || lower === "!crowns" || lower === "!teamcache" ||
+        lower === "!profile" || lower === "!team" || lower === "!teams" || lower === "!crowns" || lower === "!teamcache" ||
         lower === "!treasury" ||
         lower === "!auction" ||
         lower === "!auctionclaims" ||
@@ -480,6 +526,10 @@ function handleChatAlias(sender: Player, message: string, platform: EconomyPlatf
   const cmd = parts[0].toLowerCase();
 
   switch (cmd) {
+    case "!claims":
+      void openCommunityLink(sender,'claims');break;
+    case "!help":
+      void openStartGuide(sender).catch(error=>console.warn('[Start guide] '+String(error)));break;
     case "!admin":
       console.warn(`[ECONOMY_ADMIN] route=chat operator=${sender.playerPermissionLevel === PlayerPermissionLevel.Operator}`);
       if (sender.playerPermissionLevel !== PlayerPermissionLevel.Operator) {
@@ -528,6 +578,10 @@ function handleChatAlias(sender: Player, message: string, platform: EconomyPlatf
       );
       break;
     }
+
+    case "!rules":
+      void openRulesGuide(sender, platform, { retryOnBusy: true });
+      break;
 
     case "!shop": {
       sender.sendMessage(

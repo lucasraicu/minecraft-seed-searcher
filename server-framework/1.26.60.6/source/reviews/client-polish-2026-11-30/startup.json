@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "serverStarted": true,
+  "receipt": {
+    "probe": "client-polish-a1",
+    "bank": true
+  },
+  "image": "sha256:541c5da1506729e9aa3d26548028594ae5329ba0905773c5f6959621a55bdeff",
+  "stack": "d3f028d4334b6564ed860410edb95a5c92bef3445eb00710efec81e24aa36bcd",
+  "engine": "1.26.60.6",
+  "archiveSha256": "cbbd5414fa6a310353ed1fc76a0ba691c3fd1ea852fd04bb76764ee4c1afdb98",
+  "consoleSha256": "928d31ae7fb701ba9a9ebefbac27fb4a160fc3971860bb32fb1e113a6c32198e",
+  "contentLogSha256": "4222c31a5f37e3dc6538cbe53187911a89596d77d0d458f27da79f202e876860",
+  "consoleDiagnostics": [
+    "[2026-11-30 20:21:49:244 WARN] [Scripting] [ECONOMY_COMMANDS] registered",
+    "[2026-11-30 20:21:49:246 WARN] [Scripting] Custom Command alias [admin] already in use. Required to use full name [ba:admin].",
+    "[2026-11-30 20:21:49:249 WARN] [Scripting] Custom Command alias [menu] already in use. Required to use full name [vcmc:menu].",
+    "[2026-11-30 20:21:49:249 WARN] [Scripting] Custom Command alias [admin] already in use. Required to use full name [vcmc:admin].",
+    "[2026-11-30 20:21:51:036 WARN] [Scripting] [ECONOMY_COMMANDS] chat aliases subscribed",
+    "[2026-11-30 20:21:51:041 WARN] [Scripting] [ECONOMY_BANK_ASSET] {\"identifier\":\"economy:bank_empty\",\"available\":true,\"size\":{\"z\":37,\"y\":32,\"x\":33}}",
+    "[2026-11-30 20:21:51:043 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {\"identifier\":\"economy:arena_colosseum\",\"available\":true,\"size\":{\"z\":43,\"y\":24,\"x\":43}}",
+    "[2026-11-30 20:21:51:044 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {\"identifier\":\"economy:lottery_final\",\"available\":true,\"size\":{\"z\":31,\"y\":10,\"x\":31}}",
+    "[2026-11-30 20:21:51:046 WARN] [Scripting] [ECONOMY_CIVIC_ASSET] {\"identifier\":\"mystructure:nether_portal_hub\",\"available\":true,\"size\":{\"z\":25,\"y\":37,\"x\":27}}",
+    "[2026-11-30 20:21:51:046 WARN] [Scripting] [ECONOMY_RUNTIME] {\"healthy\":true,\"invariantHolds\":true,\"discrepancyCoins\":0,\"commissioned\":false,\"registered\":false,\"maintenance\":true,\"totalAccounts\":0,\"totalCoins\":0,\"reserveDiamonds\":0,\"activeStalls\":0,\"activeLots\":0,\"quarantineCount\":0,\"pendingQuarantineCount\":0,\"competitiveNativeProof\":\"59a74f7b22188213332a4f11ae457b0972fafb8612ee9020f934ce41681e12b3\",\"bankSetupNativeProof\":\"b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f\",\"currentGeneration\":2,\"shardCount\":15,\"warnings\":[],\"tick\":0,\"commandsRegistered\":true,\"chatAliasesAvailable\":true,\"bankStructureHash\":\"5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84\"}",
+    "[2026-11-30 20:21:51:046 WARN] [Scripting] [ECONOMY_SETUP] Bank is in maintenance. Operator: /economy:admin for placement, claim certification and commissioning.",
+    "[2026-11-30 20:21:51:500 WARN] [Scripting] [ECONOMY_ADVANCEMENTS] All Java and Bedrock goals enabled and visible; progress preserved.",
+    "[2026-11-30 20:21:52:264 WARN] [Scripting] [ECONOMY_VCMC] Authenticated relay synchronization ready",
+    "[2026-11-30 20:22:01:660 WARN] [Scripting] [ECONOMY_RECEIPT]{\"probe\":\"client-polish-a1\",\"bank\":true}"
+  ],
+  "contentDiagnostics": [
+    "20:21:49[Scripting][warning]-[ECONOMY_COMMANDS] registered",
+    "20:21:49[Scripting][warning]-Custom Command alias [admin] already in use. Required to use full name [ba:admin].",
+    "20:21:49[Scripting][warning]-Custom Command alias [menu] already in use. Required to use full name [vcmc:menu].",
+    "20:21:49[Scripting][warning]-Custom Command alias [admin] already in use. Required to use full name [vcmc:admin].",
+    "20:21:51[Scripting][warning]-[ECONOMY_COMMANDS] chat aliases subscribed",
+    "20:21:51[Scripting][warning]-[ECONOMY_BANK_ASSET] {\"identifier\":\"economy:bank_empty\",\"available\":true,\"size\":{\"z\":37,\"y\":32,\"x\":33}}",
+    "20:21:51[Scripting][warning]-[ECONOMY_CIVIC_ASSET] {\"identifier\":\"economy:arena_colosseum\",\"available\":true,\"size\":{\"z\":43,\"y\":24,\"x\":43}}",
+    "20:21:51[Scripting][warning]-[ECONOMY_CIVIC_ASSET] {\"identifier\":\"economy:lottery_final\",\"available\":true,\"size\":{\"z\":31,\"y\":10,\"x\":31}}",
+    "20:21:51[Scripting][warning]-[ECONOMY_CIVIC_ASSET] {\"identifier\":\"mystructure:nether_portal_hub\",\"available\":true,\"size\":{\"z\":25,\"y\":37,\"x\":27}}",
+    "20:21:51[Scripting][warning]-[ECONOMY_RUNTIME] {\"healthy\":true,\"invariantHolds\":true,\"discrepancyCoins\":0,\"commissioned\":false,\"registered\":false,\"maintenance\":true,\"totalAccounts\":0,\"totalCoins\":0,\"reserveDiamonds\":0,\"activeStalls\":0,\"activeLots\":0,\"quarantineCount\":0,\"pendingQuarantineCount\":0,\"competitiveNativeProof\":\"59a74f7b22188213332a4f11ae457b0972fafb8612ee9020f934ce41681e12b3\",\"bankSetupNativeProof\":\"b683d2103839f56be9fc4503d6de90bcc042d8f4482d66fe5675b9f59e01604f\",\"currentGeneration\":2,\"shardCount\":15,\"warnings\":[],\"tick\":0,\"commandsRegistered\":true,\"chatAliasesAvailable\":true,\"bankStructureHash\":\"5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84\"}",
+    "20:21:51[Scripting][warning]-[ECONOMY_SETUP] Bank is in maintenance. Operator: /economy:admin for placement, claim certification and commissioning.",
+    "20:21:51[Scripting][warning]-[ECONOMY_ADVANCEMENTS] All Java and Bedrock goals enabled and visible; progress preserved.",
+    "20:21:52[Scripting][warning]-[ECONOMY_VCMC] Authenticated relay synchronization ready",
+    "20:22:01[Scripting][warning]-[ECON"
+  ],
+  "clientTested": false
+}

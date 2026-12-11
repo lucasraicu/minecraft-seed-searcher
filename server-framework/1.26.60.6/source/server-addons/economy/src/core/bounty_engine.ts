@@ -966,14 +966,14 @@ export class BountyEngine {
       );
     }
 
-    if (nowUtcMs > contract.expiryUtcMs) {
+    if (nowUtcMs >= contract.expiryUtcMs) {
       throw new BountyEngineError(
         'CANNOT_CLAIM_EXPIRED_BOUNTY',
         `Bounty contract ${contract.contractId} expired at 21:30 Chicago and target survived`
       );
     }
 
-    if(isBountyGracePeriod(nowUtcMs))throw new BountyEngineError('INVALID_ARGUMENT','Bounty claims pause from21:30 to midnight Chicago');
+    if(isBountyGracePeriod(nowUtcMs))throw new BountyEngineError('INVALID_ARGUMENT','Bounty claims pause from 21:30 to midnight Chicago');
     const civicPayout = contract.civicPool; // 50 coins
     const playerPoolPayout = contract.playerPool; // up to 50 coins
     const hunterPayout = civicPayout + playerPoolPayout; // up to 100 coins

@@ -1,0 +1,456 @@
+{
+  "backupManifestSha256": "bbbca73268dab4d0be377aff651285a85ba9d01720600b7aaca8be2037d459f9",
+  "archiveId": "-8589934590",
+  "fullyDrawnSlots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "archived": [
+    {
+      "slot": 0,
+      "mapId": "-8589934587",
+      "opaquePixels": 16384,
+      "pixelHash": "bbf9a2d1c83a2350f2eacdafe4bf8dfe2d87bdd9f4eca9d1a51fc5358dbc3abc"
+    },
+    {
+      "slot": 1,
+      "mapId": "-8589934536",
+      "opaquePixels": 16384,
+      "pixelHash": "794966bb76d61d4caa699c7ced6c91f47c0b7feb50ac301458740a3d993363a2"
+    },
+    {
+      "slot": 2,
+      "mapId": "-8589934496",
+      "opaquePixels": 16384,
+      "pixelHash": "794966bb76d61d4caa699c7ced6c91f47c0b7feb50ac301458740a3d993363a2"
+    },
+    {
+      "slot": 3,
+      "mapId": "-8589934449",
+      "opaquePixels": 16384,
+      "pixelHash": "794966bb76d61d4caa699c7ced6c91f47c0b7feb50ac301458740a3d993363a2"
+    },
+    {
+      "slot": 4,
+      "mapId": "-8589934403",
+      "opaquePixels": 16384,
+      "pixelHash": "794966bb76d61d4caa699c7ced6c91f47c0b7feb50ac301458740a3d993363a2"
+    },
+    {
+      "slot": 5,
+      "mapId": "-8589934364",
+      "opaquePixels": 16384,
+      "pixelHash": "794966bb76d61d4caa699c7ced6c91f47c0b7feb50ac301458740a3d993363a2"
+    },
+    {
+      "slot": 6,
+      "mapId": "-8589934316",
+      "opaquePixels": 16384,
+      "pixelHash": "794966bb76d61d4caa699c7ced6c91f47c0b7feb50ac301458740a3d993363a2"
+    },
+    {
+      "slot": 7,
+      "mapId": "-8589934273",
+      "opaquePixels": 16384,
+      "pixelHash": "794966bb76d61d4caa699c7ced6c91f47c0b7feb50ac301458740a3d993363a2"
+    },
+    {
+      "slot": 8,
+      "mapId": "-8589934233",
+      "opaquePixels": 16384,
+      "pixelHash": "bbf9a2d1c83a2350f2eacdafe4bf8dfe2d87bdd9f4eca9d1a51fc5358dbc3abc"
+    },
+    {
+      "slot": 9,
+      "mapId": "-8589934192",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 10,
+      "mapId": "-8589934149",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 11,
+      "mapId": "-8589934110",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 12,
+      "mapId": "-8589934071",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 13,
+      "mapId": "-8589934031",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 14,
+      "mapId": "-8589933988",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 15,
+      "mapId": "-8589933954",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 16,
+      "mapId": "-8589933914",
+      "opaquePixels": 16384,
+      "pixelHash": "bbf9a2d1c83a2350f2eacdafe4bf8dfe2d87bdd9f4eca9d1a51fc5358dbc3abc"
+    },
+    {
+      "slot": 17,
+      "mapId": "-8589933870",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 18,
+      "mapId": "-8589933826",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 19,
+      "mapId": "-8589933778",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 20,
+      "mapId": "-8589933735",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 21,
+      "mapId": "-8589933699",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 22,
+      "mapId": "-8589933655",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 23,
+      "mapId": "-8589933613",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 24,
+      "mapId": "-8589933569",
+      "opaquePixels": 16384,
+      "pixelHash": "bbf9a2d1c83a2350f2eacdafe4bf8dfe2d87bdd9f4eca9d1a51fc5358dbc3abc"
+    },
+    {
+      "slot": 25,
+      "mapId": "-8589933530",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 26,
+      "mapId": "-8589933492",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 27,
+      "mapId": "-8589933449",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 28,
+      "mapId": "-8589933411",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 29,
+      "mapId": "-8589933368",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 30,
+      "mapId": "-8589933330",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 31,
+      "mapId": "-8589933286",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 32,
+      "mapId": "-8589933242",
+      "opaquePixels": 16384,
+      "pixelHash": "bbf9a2d1c83a2350f2eacdafe4bf8dfe2d87bdd9f4eca9d1a51fc5358dbc3abc"
+    },
+    {
+      "slot": 33,
+      "mapId": "-8589933203",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 34,
+      "mapId": "-8589933164",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 35,
+      "mapId": "-8589933119",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 36,
+      "mapId": "-8589933082",
+      "opaquePixels": 16384,
+      "pixelHash": "610e23c8ffd9af64d943a6abe08ad9863fd239a54eb4a1569eabf9b0377539f7"
+    },
+    {
+      "slot": 37,
+      "mapId": "-12884901851",
+      "opaquePixels": 16384,
+      "pixelHash": "f7265d0180266f8b979eb6d83fd51fba10c1d2014504fa0f561b1d705cdbaf2f"
+    },
+    {
+      "slot": 38,
+      "mapId": "-12884901801",
+      "opaquePixels": 16384,
+      "pixelHash": "cef384a7ff8ab1f61c5f924d79188aaf4a973042dc2cfac33de577ed134bde62"
+    },
+    {
+      "slot": 39,
+      "mapId": "-12884901756",
+      "opaquePixels": 16384,
+      "pixelHash": "503bec23a4af0669c4e1deaa8862db02623f2da2da11420d180b9f456c1474c6"
+    },
+    {
+      "slot": 40,
+      "mapId": "-12884901707",
+      "opaquePixels": 16384,
+      "pixelHash": "cef384a7ff8ab1f61c5f924d79188aaf4a973042dc2cfac33de577ed134bde62"
+    },
+    {
+      "slot": 41,
+      "mapId": "-12884901664",
+      "opaquePixels": 16384,
+      "pixelHash": "cef384a7ff8ab1f61c5f924d79188aaf4a973042dc2cfac33de577ed134bde62"
+    },
+    {
+      "slot": 42,
+      "mapId": "-12884901622",
+      "opaquePixels": 16384,
+      "pixelHash": "cef384a7ff8ab1f61c5f924d79188aaf4a973042dc2cfac33de577ed134bde62"
+    },
+    {
+      "slot": 43,
+      "mapId": "-12884901574",
+      "opaquePixels": 16384,
+      "pixelHash": "cef384a7ff8ab1f61c5f924d79188aaf4a973042dc2cfac33de577ed134bde62"
+    },
+    {
+      "slot": 44,
+      "mapId": "-12884901535",
+      "opaquePixels": 16384,
+      "pixelHash": "4bfe872b5468b70d970baaa8db4e14602e3ca3d5cf67532a2ef7d41370f243f9"
+    },
+    {
+      "slot": 45,
+      "mapId": "-12884901497",
+      "opaquePixels": 16384,
+      "pixelHash": "3aedee70ff3a23edd9b1cf64309f32d805a0ddd8fd46f6228e62813159169861"
+    },
+    {
+      "slot": 46,
+      "mapId": "-12884901461",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 47,
+      "mapId": "-12884901427",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 48,
+      "mapId": "-12884901377",
+      "opaquePixels": 16384,
+      "pixelHash": "d9c6749981e7b7608251804218abb655ca3998c26d2a8b6ef01a273a7752854d"
+    },
+    {
+      "slot": 49,
+      "mapId": "-12884901339",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 50,
+      "mapId": "-12884901307",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 51,
+      "mapId": "-12884901272",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 52,
+      "mapId": "-12884901234",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 53,
+      "mapId": "-12884901195",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 54,
+      "mapId": "-12884901145",
+      "opaquePixels": 16384,
+      "pixelHash": "b73664256c85c748e337c061c482c4875928e63bb3e5aa5fd4bc183773cb1aec"
+    },
+    {
+      "slot": 55,
+      "mapId": "-12884901102",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 56,
+      "mapId": "-12884901063",
+      "opaquePixels": 16384,
+      "pixelHash": "d9c6749981e7b7608251804218abb655ca3998c26d2a8b6ef01a273a7752854d"
+    },
+    {
+      "slot": 57,
+      "mapId": "-12884901020",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 58,
+      "mapId": "-12884900975",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 59,
+      "mapId": "-12884900931",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 60,
+      "mapId": "-12884900882",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 61,
+      "mapId": "-12884900832",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 62,
+      "mapId": "-12884900784",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    },
+    {
+      "slot": 63,
+      "mapId": "-12884900742",
+      "opaquePixels": 16384,
+      "pixelHash": "55a992706c4cac80178b4692fdffee5e6733279be8cbdaec226a267681edc4a5"
+    }
+  ]
+}

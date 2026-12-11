@@ -1,0 +1,51 @@
+{
+  "status": "FAIL",
+  "run_id": "d908f4efef34",
+  "image": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
+    "prefix_verified": true
+  },
+  "container_started": true,
+  "server_started": true,
+  "receipt": {
+    "probe": "full-map-wall",
+    "phase": "full_wall",
+    "status": "FAIL",
+    "errors": [
+      "Error: Survey terrain load timed out at 160.5, 64.5"
+    ],
+    "origin": {
+      "x": 240,
+      "y": 70,
+      "z": 240
+    },
+    "restored": false,
+    "cells": 0,
+    "partialSource": "3264914ff38ba1471fe814c73f3fc876387edf9e8984a2fa46853c6fc71d6ffa"
+  },
+  "errors": [
+    "Error: Survey terrain load timed out at 160.5, 64.5",
+    "Framed map native observation missing"
+  ],
+  "headless_limitations": [
+    "No client attached: UI forms cannot be displayed or interactively validated.",
+    "Player session authentication and offline-identity unproven without client connections.",
+    "Structure placement unresolved in unloaded chunks without player presence."
+  ],
+  "budget": {
+    "category": "automated",
+    "charged_sec": 56.99,
+    "cumulative_sec": 9131.3,
+    "cap_sec": 12970.81,
+    "exceeded": false,
+    "campaign_id": "client-polish-lraicu-2026-11-30"
+  },
+  "imagePinned": {
+    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba"
+  },
+  "nativeProfile": "lraicu",
+  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/competitive-2660-map_surveyor-655f9b8f36",
+  "clientTested": false
+}

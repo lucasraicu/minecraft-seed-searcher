@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {EconomyEngine} from '../../src/core/engine.js';
 import {FinancialGateway} from '../../src/core/financial_gateway.js';
 import {TeamService} from '../../src/core/teams.js';
-import {WeeklyCompetition,type EligibleDeathInput} from '../../src/core/weekly_competition.js';
+import {WeeklyCompetition,extractPairedCutoffEvidence,type EligibleDeathInput} from '../../src/core/weekly_competition.js';
+import {EveningCoordinator} from '../../src/core/evening_coordinator.js';
 import {competitionWeek} from '../../src/core/competitive_policy.js';
 import {chicagoCivilToUtcEpoch} from '../../src/core/lottery_schedule.js';
 import {MockStoragePort,MockInventoryPort,MockEscrowPort} from './mock_ports.js';
@@ -22,20 +23,41 @@ function fixture(){
  };
  return {storage,escrow,inventory,engine,gateway,teams,weekly,T,create,join,credit,seq};
 }
-test('hourly credit follows the attacking team; repeats do not extend expiry and persisted state survives cold load',()=>{
- const f=fixture(),team=f.create();f.join(team,'b');const week=competitionWeek(f.T).weekKey;
- assert.equal(f.credit('a').teamPoint,true);assert.equal(f.credit('b','v',f.T+HOUR/2).eligible,false);
+test('all four teammates can score the same victim; 29:59 is blocked and 30:00 passes after cold reopen',()=>{
+ const f=fixture(),team=f.create();for(const teammate of ['b','c','d'])f.join(team,teammate);
+ const week=competitionWeek(f.T).weekKey;
+ for(const teammate of ['a','b','c','d'])assert.equal(f.credit(teammate).teamPoint,true);
  const cold=new EconomyEngine(f.storage,f.escrow,f.inventory,{storageBackend:'cow'});assert.equal(cold.initialize().ok,true);
- const restored=new WeeklyCompetition(new FinancialGateway(cold));assert.equal(restored.teamScore(week,team).kills,1);
- const next=f.credit('b','v',f.T+HOUR);assert.equal(next.eligible,true);assert.equal(next.teamPoint,true);assert.equal(f.weekly.teamScore(week,team).kills,2);
- assert.equal(f.engine.getDiagnostics().invariantHolds,true);
+ const gateway=new FinancialGateway(cold),restored=new WeeklyCompetition(gateway);
+ function tryCredit(now:number){
+  const issuer='credit_after_reopen',lifeSequence=gateway.nextSequence(issuer);
+  return gateway.transact({issuer,sequence:lifeSequence,body:{now},now},draft=>restored.captureCredit(draft,
+   {killer:'a',victim:'v',now,lifeSequence,serverVerified:true,wilderness:true}));
+ }
+ const refused=tryCredit(f.T+29*60_000+59_000);
+ assert.equal(refused.reason,'RECENT_VICTIM');assert.equal(refused.until,f.T+30*60_000);
+ assert.equal(restored.teamScore(week,team).kills,4);
+ assert.equal(tryCredit(f.T+30*60_000).teamPoint,true);
+ assert.equal(restored.teamScore(week,team).kills,5);
+ assert.equal(cold.getDiagnostics().invariantHolds,true);
+});
+test('an old window derives credit time from its one-hour expiry, then keeps the replacement window at thirty minutes',()=>{
+ const f=fixture();
+ f.gateway.transact({issuer:'seed_legacy_credit',sequence:1,body:{},now:f.T},draft=>{
+  draft.state('competition:credit:v',{version:1,victim:'v',lastAt:f.T,entries:[{attacker:'a',group:'solo:a',until:f.T+HOUR}]});return {};
+ });
+ assert.equal(f.credit('a','v',f.T+30*60_000-1).until,f.T+30*60_000);
+ assert.equal(f.credit('a','v',f.T+30*60_000).eligible,true);
+ assert.equal(f.gateway.read<{version:number}>('competition:credit:v')?.version,2);
+ assert.equal(f.credit('a','v',f.T+HOUR-1).until,f.T+HOUR);
+ assert.equal(f.credit('a','v',f.T+HOUR).eligible,true);
 });
 test('an independent attacker cannot reset their victim cooldown by creating a team, while another independent remains eligible',()=>{
  const f=fixture();assert.equal(f.credit('a').eligible,true);f.create('a',f.T+1);
  assert.equal(f.credit('a','v',f.T+2).reason,'RECENT_VICTIM');assert.equal(f.credit('b','v',f.T+3).eligible,true);
  assert.equal(f.weekly.playerScore(competitionWeek(f.T).weekKey,'a').kills,1);
 });
-test('former teammates remain excluded for24hours after departure, independently of ordinary hourly credit',()=>{
+test('former teammates remain excluded for24hours after departure, independently of ordinary repeat credit',()=>{
  const f=fixture(),team=f.create();f.join(team,'v');assert.equal(f.credit('a').reason,'SAME_TEAM');
  f.teams.leave('v',f.teams.team(team)!.revision,true,f.seq('v'),f.T+1);
  assert.equal(f.credit('a','v',f.T+HOUR*2).reason,'FORMER_TEAMMATE');
@@ -80,4 +102,35 @@ test('lifetime standings combine warmup and earlier weeks, preserve original tea
  const standings=new WeeklyCompetition(new FinancialGateway(cold)).killStandings(competitionWeek(later).weekKey);
  assert.deepEqual(standings.players.get('a'),{weekly:1,allTime:3});
  assert.deepEqual(standings.teams.get(team),{weekly:0,allTime:2});
+});
+
+test('held-week recovery preserves historical kill standings and blocks late death credits on the recovered week',()=>{
+ const f=fixture(),team=f.create('a',f.T),week=competitionWeek(f.T);
+ let now=f.T;
+ const coord=new EveningCoordinator(f.gateway,{now:()=>now,verifiedWealth:()=>[]});
+ coord.tick();
+ assert.equal(f.credit('a','v1',now+10).teamPoint,true);
+ // Capture paired backup before cutoff while coordinator witness matches generation.
+ const backup=new MockStoragePort();for(const [k,v] of f.storage.shards)backup.shards.set(k,v);
+ now=week.cutoffAt;
+ coord.tick();
+ assert.equal(f.weekly.result(week.weekKey)!.status,'HELD','Missing verified wealth holds week while preserving kill scores');
+ assert.equal(f.weekly.killStandings(week.weekKey).teams.get(team)!.weekly,1);
+ const paired=new EconomyEngine(backup,new MockEscrowPort(),new MockInventoryPort(),{storageBackend:'cow'});
+ assert.equal(paired.initialize().ok,true);
+ const evidence=extractPairedCutoffEvidence(paired.getLedger(),week.weekKey,'credit_backup');
+ const recovered=f.weekly.recoverHeldWeek({
+  operator:'admin',weekKey:week.weekKey,now:now+1000,reason:'Recover held week with paired pre-cutoff backup',
+  evidence,assertAuthorized:()=>{},assertTrustedEvidence:()=>{},
+ });
+ assert.equal(recovered.result.status,'FROZEN');
+ assert.deepEqual(recovered.result.wildernessWinners,[team]);
+ assert.equal(f.weekly.teamSnapshot(week.weekKey,team)!.kills,1);
+ assert.deepEqual(f.weekly.killStandings(week.weekKey).teams.get(team),{weekly:1,allTime:1});
+ // Later week kill still works while the recovered week stays frozen against late credits.
+ const later=week.nextStartAt+HOUR;
+ assert.equal(f.credit('a','v2',later).teamPoint,true);
+ assert.deepEqual(f.weekly.killStandings(competitionWeek(later).weekKey).teams.get(team),{weekly:1,allTime:2});
+ assert.throws(()=>f.gateway.transact({issuer:'late_credit',sequence:1,body:{},now:f.T+20},draft=>
+  f.weekly.captureCredit(draft,{killer:'a',victim:'v3',lifeSequence:1,now:f.T+20,serverVerified:true,wilderness:true})),/frozen weekly result/);
 });
