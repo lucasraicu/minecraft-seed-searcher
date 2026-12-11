@@ -63,7 +63,12 @@ def compatibility(identity):
             raise ValueError('Native source/policy identity is required')
     else:
         native_id = identity.get('native_build', identity.get('backend'))
-    return {'policy': policy, 'native': native_id,
+    game_version = (cfg or {}).get('game', {}).get('target_version')
+    recorded = native.get('bedrock_profile') if isinstance(native, dict) else None
+    profile = recorded or ('bedrock-' + game_version if game_version else 'bedrock-26.52')
+    if game_version and profile != 'bedrock-' + game_version:
+        raise ValueError('Native profile differs from source game identity')
+    return {'profile': profile, 'policy': policy, 'native': native_id,
             'sequence': (cfg or {}).get('search', {}).get('sequence', 'permutation'),
             'run_key': str((cfg or {}).get('search', {}).get('run_key', '0')),
             'low32': (cfg or {}).get('search', {}).get('low32', 0)}
@@ -84,7 +89,17 @@ def _equal_rows(existing, incoming):
     return True
 
 
-def merge_runs(sources, destination, *, strict=True):
+def merge_runs(sources, destination, *, strict=True, manifest=None):
+    campaign = json.loads(Path(manifest).read_text()) if manifest else None
+    if campaign is not None:
+        if campaign['version'] != 1:
+            raise ValueError('Unsupported campaign manifest')
+        campaign_id = hashlib.sha256(canonical(campaign).encode()).hexdigest()
+        assignments = campaign['partition']
+        if not assignments or any(a > b for a,b in assignments) or any(
+                left[1] != right[0] for left,right in zip(assignments, assignments[1:])):
+            raise ValueError('Noncontiguous campaign partition')
+        remaining = {i for i, (a,b) in enumerate(assignments) if a < b}
     destination = Path(destination).resolve()
     target = destination if destination.suffix == '.sqlite' else destination / 'realm.sqlite'
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -104,12 +119,14 @@ def merge_runs(sources, destination, *, strict=True):
             if not isinstance(identity, dict) or meta.get('aggregate_contract'):
                 raise ValueError(f'Original Realm source identity is required: {db}')
             signature = compatibility(identity)
+            if signature['profile'] != 'bedrock-26.52' and campaign is None:
+                raise ValueError('A campaign manifest is required for this profile')
             if expected is None:
                 expected = signature
             if (signature['policy'] != expected['policy'] or signature['run_key'] != expected['run_key'] or
                 signature['sequence'] != expected['sequence'] or signature.get('low32') != expected.get('low32')):
                 raise ValueError(f'Policy hash mismatch or seed-domain mismatch: {db}')
-            if signature['native'] != expected['native']:
+            if signature['native'] != expected['native'] or signature['profile'] != expected['profile']:
                 raise ValueError(f'Native build identity mismatch: {db}')
             if signature['sequence'] not in ('permutation', 'strided'):
                 raise ValueError(f"Aggregate coverage requires permutation or strided index domain, got '{signature['sequence']}'")
@@ -120,8 +137,25 @@ def merge_runs(sources, destination, *, strict=True):
                 validate_sequence_range(first, end-first, signature['sequence'])
             # Durable identity + configured interval distinguishes shards, even if their directory names match.
             shard = json.loads(meta.get('range', 'null'))
+            if campaign is not None:
+                receipt_path = db.parent / 'campaign-launch.json'
+                if not receipt_path.is_file():
+                    raise ValueError(f'Missing campaign launch receipt: {receipt_path}')
+                receipt = json.loads(receipt_path.read_text())
+                node = receipt.get('node')
+                if (receipt.get('campaign') != campaign_id or type(node) is not int or
+                        node not in remaining or shard != assignments[node]):
+                    raise ValueError('Wrong campaign or duplicate assignment')
+                if (campaign['profile'] != signature['profile'] or campaign['expected_native'] != signature['native']
+                        or campaign['config'] != identity.get('config')):
+                    raise ValueError('Source differs from frozen campaign identity')
+                if union_intervals(intervals) != [tuple(shard)] or sum(b-a for a,b in intervals) != shard[1]-shard[0]:
+                    raise ValueError('Incomplete or overlapping shard coverage')
+                remaining.remove(node)
             source_id = hashlib.sha256(canonical({'identity': semantic_identity(identity), 'range': shard}).encode()).hexdigest()
             snapshots.append((conn, db, source_id, identity, intervals))
+        if campaign is not None and remaining:
+            raise ValueError('Missing shard assignments')
         if not snapshots:
             raise ValueError('At least one original source is required')
         dest = stack.enter_context(closing(sqlite3.connect(target)))
@@ -129,11 +163,22 @@ def merge_runs(sources, destination, *, strict=True):
             saved = dict(dest.execute('SELECT key,value FROM meta'))
             if saved.get('aggregate_contract') != canonical(CONTRACT):
                 raise ValueError('Destination is not a read-only aggregate; original runs must never be modified')
-            if json.loads(saved['compatibility']) != expected:
+            previous = json.loads(saved['compatibility'])
+            previous.setdefault('profile', 'bedrock-26.52')
+            previous.setdefault('low32', 0)
+            if saved.get('campaign') != (campaign_id if campaign is not None else None):
+                raise ValueError('Existing aggregate belongs to another campaign')
+            if campaign is not None:
+                prior_ids = {r[0] for r in dest.execute('SELECT source_id FROM merged_source_runs')}
+                if prior_ids and prior_ids != {r[2] for r in snapshots}:
+                    raise ValueError('Existing aggregate contains different shard runs')
+            if previous != expected:
                 raise ValueError('Policy hash mismatch or native identity mismatch with existing aggregate')
         dest.executescript(SCHEMA_SCRIPT)
         with dest:
             dest.execute("INSERT OR IGNORE INTO meta VALUES ('aggregate_contract',?)", (canonical(CONTRACT),))
+            if campaign is not None:
+                dest.execute("INSERT OR IGNORE INTO meta VALUES ('campaign',?)", (campaign_id,))
             dest.execute("INSERT OR IGNORE INTO meta VALUES ('compatibility',?)", (canonical(expected),))
         # This contract must survive a conflicting merge transaction so a
         # corrected source can be retried safely against the same destination.
@@ -177,9 +222,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inputs','-i', nargs='+', required=True, type=Path)
     parser.add_argument('--output','-o', required=True, type=Path)
+    parser.add_argument('--manifest', type=Path)
     parser.add_argument('--strict', action='store_true', help='Compatibility option; conflict rejection is already the default')
     args = parser.parse_args()
-    print(json.dumps(merge_runs(args.inputs,args.output),indent=2))
+    print(json.dumps(merge_runs(args.inputs,args.output,manifest=args.manifest),indent=2))
 
 
 if __name__ == '__main__':

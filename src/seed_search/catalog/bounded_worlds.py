@@ -193,6 +193,7 @@ class _Workers:
 
 def run(root,config,*,extract=None,publisher=None,clock=time.monotonic,wallclock=None,sleep=time.sleep,max_worlds=4):
     from . import automation
+    automation.preflight_enrichment(root, config, extract)
     from .harvest_native import tree_bytes
     from .store import AutomationStore
     from .publication_fast import PublicationStore

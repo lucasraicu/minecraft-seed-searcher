@@ -30,6 +30,13 @@ TOOLS = Path(__file__).with_name('bds_tools')
 CLEANUP_GUARD = Path(tempfile.gettempdir())/'realm-pinned-bds-verifier.blocked.json'
 
 
+def bds_provider():
+    from ..profile import profile_settings
+    pins = profile_settings()['bds']
+    available = pins['enabled'] and pins['version'] == BUILD
+    return {'available': available, 'version': BUILD if available else None}
+
+
 def pinned_world_settings():
     """The tested server.properties values; seed is the separate request identity."""
     return {key:value for line in (TOOLS/'poc-server.properties').read_text().splitlines()
@@ -76,7 +83,7 @@ def validate_bds_pins(cfg):
     for supplied in [cfg.get('world_settings'),game.get('world_settings'),options.get('world_settings')]:
         if supplied is not None and (not isinstance(supplied,dict) or any(key not in settings or value!=settings[key] for key,value in supplied.items())):
             raise ValueError('world_settings must match tested server.properties string values; unsupported overrides require a new validated runtime')
-    return options
+    return {**options, 'enabled': options.get('enabled', pins['enabled'])}
 
 
 def tooling_identity():

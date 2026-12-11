@@ -912,6 +912,7 @@ class SweepManager:
             return empty
 
     def get_status(self, include_candidates: bool = False) -> dict:
+        from seed_search.realm.verification import bds_provider
         with self.lock:
             now = time.time()
             if self.status == "running":
@@ -981,6 +982,7 @@ class SweepManager:
                 "effectiveConfig": self.effective_config,
                 "launch": self.launch_receipt,
                 "history": list(self.history),
+                "bdsProvider": bds_provider(),
                 "logs": self.logs[:30],
                 "candidates": candidates,
             }
@@ -988,6 +990,9 @@ class SweepManager:
     def verify_bds_candidate(self, seed: str | int | None = None, candidate_id: str | None = None) -> dict:
         """Start an owned real surface-point job; never promote Realm eligibility."""
         with self.lock:
+            from seed_search.realm.verification import bds_provider
+            if not bds_provider()['available']:
+                return {'ok': False, 'error': 'BDS verification unavailable for this Bedrock profile'}
             point_path=None
             if (self.process is not None and self.process.poll() is None) or self.status in ('stopping','bds_verifying'):
                 return {'ok':False,'error':'Pause active processing before verifying a candidate'}

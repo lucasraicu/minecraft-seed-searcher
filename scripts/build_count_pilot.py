@@ -97,9 +97,12 @@ def build_source(root=ROOT):
 
 def build(output=DEFAULT_OUTPUT,bedrock_profile=None):
     # One Bedrock profile per build, matching this checkout unless chosen explicitly.
-    from seed_search.profile import default_build_profile
+    from seed_search.profile import default_build_profile, require_legacy_profile
+    require_legacy_profile("Count pilot builder")
     bedrock_profile=default_build_profile(bedrock_profile)
-    flags=['-O3','-std=c11','-fwrapv']+(['-DSS_BEDROCK_2670=1'] if bedrock_profile=='26.70' else [])
+    if bedrock_profile != '26.52':
+        raise ValueError('Count pilot builder requires Bedrock 26.52')
+    flags=['-O3','-std=c11','-fwrapv']
     output=Path(output).resolve();output.mkdir(parents=True,exist_ok=True)
     ffi=FFI();header=(ROOT/'native/bridge.h').read_text()
     ffi.cdef('\n'.join(s for s in header.splitlines() if not s.startswith('#'))+'''

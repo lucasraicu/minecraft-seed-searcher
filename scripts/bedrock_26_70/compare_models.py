@@ -13,7 +13,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from paired_worlds import ROOT, load_ledger
+from paired_worlds import ROOT
+from compare import latest_reports
+from score_verification import locate_result
 
 TYPES = {'monument': 8, 'shipwreck': 7}
 OUT = ROOT / 'fixtures/bedrock-26.70/paired-check/model-comparison.json'
@@ -29,7 +31,10 @@ def aliases():
 
 def run_probe(binary, lines):
     out = subprocess.run([binary], input='\n'.join(lines) + '\n', capture_output=True, text=True, check=True).stdout
-    return out.splitlines()
+    replies = out.splitlines()
+    if len(replies) != len(lines):
+        raise ValueError('Model probe reply length differs from request')
+    return replies
 
 
 def main():
@@ -37,17 +42,18 @@ def main():
     names = aliases()
     names.setdefault('hell', 'nether_wastes')  # Bedrock ids that differ from model names
     names.setdefault('soulsand_valley', 'soul_sand_valley')
-    reports = {}
-    for a in load_ledger()['attempts']:
-        if a['status'] == 'observed':
-            reports[(a['version'], a['seed'])] = json.loads(Path(a['report']).read_text())
+    reports = latest_reports()
     seeds = sorted({s for _, s in reports})
     result = dict(biomes={}, structures=[])
     # Biomes
     for version, probe in probes.items():
+        unknown = 0
         lines, expected = [], []
         for seed in seeds:
             for p in reports[(version, seed)]['points']:
+                if 'error' in p or not p.get('biome'):
+                    unknown += 1
+                    continue
                 dim = 0 if p['dimension'] == 'overworld' else -1
                 lines.append(f"B {seed} {dim} {p['x']} {p['y']} {p['z']}")
                 game = p['biome'].removeprefix('minecraft:')
@@ -57,18 +63,26 @@ def main():
                       for (s, p, g), m in zip(expected, got) if g != m]
         result['biomes'][version] = dict(points=len(expected), matches=len(expected) - len(mismatches),
                                          mismatches=mismatches)
+        if unknown:
+            result['biomes'][version]['unknown'] = unknown
     # Structures: every monument/shipwreck position reported by either game version
     for seed in seeds:
         for structure, type_id in TYPES.items():
             reported = {}
+            unknown = set()
             for version in probes:
                 for q in reports[(version, seed)]['locates']:
                     if q['structure'] == structure:
+                        if locate_result(q, q['origin'], 0)[2] is None:
+                            unknown.add(version)
+                            continue
                         m = re.search(r'at block (-?\d+), \(y\?\), (-?\d+)', q['output'])
                         if m:
                             reported.setdefault((int(m[1]), int(m[2])), set()).add(version)
             for (x, z), versions in sorted(reported.items()):
                 row = dict(seed=seed, structure=structure, position=[x, z], reported_by=sorted(versions))
+                if unknown:
+                    row['unknown_in'] = sorted(unknown)
                 for version, probe in probes.items():
                     # Starts within one chunk of the reported block, with viability.
                     out = run_probe(probe, [f'P {seed} {type_id} {x - 16} {z - 16} {x + 16} {z + 16}'])[0]

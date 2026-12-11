@@ -294,6 +294,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
           generation: data.generation ?? prev.generation,
           lastContactTime: now,
           isStale: Boolean(data.progressReadError),
+          bdsProvider: data.bdsProvider,
           progressReadError: data.progressReadError,
           progressUpdatedAt: data.progressUpdatedAt,
           candidatePageUrl: data.candidatePageUrl ?? prev.candidatePageUrl ?? '/api/candidates',
@@ -608,6 +609,8 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
 
   const handleBeginBDSParity = useCallback(
     async (targetCandidate?: SeedCandidate | null) => {
+      const provider = telemetry.bdsProvider;
+      if (!provider?.available) return;
       const cand = targetCandidate || selectedCandidate || candidates[0];
       if (!cand) {
         showToast('Select a candidate first to begin BDS parity');
@@ -616,7 +619,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
       setVerificationPending(true);
       showToast(`🛡️ Launching BDS surface observation job for seed ${cand.seed}...`);
       setLogs((prev) => [
-        `[BDS] Launching Bedrock Dedicated Server 1.26.52.3 verification for seed ${cand.seed}...`,
+        `[BDS] Launching Bedrock Dedicated Server ${provider.version} verification for seed ${cand.seed}...`,
         ...prev,
       ]);
 
@@ -646,7 +649,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
         setVerificationPending(false);
       }
     },
-    [selectedCandidate, candidates, showToast, postCommand]
+    [selectedCandidate, candidates, showToast, postCommand, telemetry.bdsProvider]
   );
 
   const handleExport = () => {
@@ -762,7 +765,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
           onInspectCandidate={setInspectedCandidate}
           onCopyNotice={showToast}
           onClearCandidates={() => setCandidates([])}
-          onVerifyBDS={handleBeginBDSParity}
+          onVerifyBDS={telemetry.bdsProvider?.available ? handleBeginBDSParity : undefined}
           isVerifyingBDS={isVerifyingBDS}
         />
       </div>
@@ -787,7 +790,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
           candidate={inspectedCandidate}
           onClose={() => setInspectedCandidate(null)}
           onCopyNotice={showToast}
-          onVerifyBDS={handleBeginBDSParity}
+          onVerifyBDS={telemetry.bdsProvider?.available ? handleBeginBDSParity : undefined}
           isVerifyingBDS={isVerifyingBDS}
         />
       )}

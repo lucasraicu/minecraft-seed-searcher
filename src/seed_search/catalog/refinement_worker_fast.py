@@ -1,13 +1,14 @@
 """Pinned native bulk tiles; scalar/game-backed worker remains its own oracle."""
 import time
 from numbers import Integral
-from .refinement_worker import NativeProvider
+from .refinement_worker import NativeProvider, preflight_provider
 from .refinement import make_tile,decode_tile
 
 
 def execute_one(queue,provider_factory,*,seconds=60,quantum=1024):
     if type(seconds) is not int or not 1<=seconds<=60:raise ValueError('Tile worker budget1..60s')
     if type(quantum) is not int or quantum not in (256,1024):raise ValueError('Invalid native quantum')
+    preflight_provider(provider_factory)
     claim=queue.claim(lease_seconds=seconds+30)
     if claim is None:return dict(status='no_ready_work')
     start=time.monotonic();spec=claim['spec'];ctx=spec['context']
@@ -41,6 +42,7 @@ class BulkNativeProvider(NativeProvider):
     def __init__(self,context,*,threads):
         super().__init__(context);self.threads=threads
     def __enter__(self):
+        self.preflight()
         from ..backend import Backend,native_runtime,biome_name,model_metadata
         from ..realm.native_identity import native_source_fingerprint
         from .. import _native
@@ -66,6 +68,8 @@ class BulkNativeSession:
     Full contexts are frozen on first use per dimension. There is no global
     validation cache, and every new session validates its actual native runtime.
     """
+    preflight = staticmethod(NativeProvider.preflight)
+
     def __init__(self,identity,*,threads):
         from copy import deepcopy
         from .models import validate_identity

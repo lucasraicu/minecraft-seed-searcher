@@ -15,8 +15,9 @@ then, and are never edited afterwards.
   - `labels.json`: found or missing in each version, for every queried site.
   - `shipwreck-rule-sites.json`: every shipwreck checked before the rule was chosen, with its
     label and Ice Caves tops by radius. The shipwreck rule was fitted on these.
-- `verification/`: held-out test of every kind of 26.52/26.70 predictor disagreement, plus
-  controls and biome points (8 seeds on 1.26.70.3; 2 of them also on 1.26.52.3).
+- `verification/`: selected predictor disagreements and controls on eight 1.26.70.3 seeds,
+  including 15 Y=160 observations. Two seeds were also run on 1.26.52.3. Final-rule
+  wreck figures reuse these observations.
   - `cases.json`: frozen queries (`make_verification.py`).
   - `results.json`: scored answers (`score_verification.py`).
 - `shipwreck-holdout/`: held-out test of the final shipwreck rule (2 seeds on 1.26.70.3).
@@ -25,6 +26,7 @@ then, and are never edited afterwards.
 - `physical-check/`: blocks read at dropped and kept monument and shipwreck sites (1 seed,
   1.26.70.3).
   - `cases.json`: frozen probes, presence rules and expectations (`make_physical_check.py`).
+  - Ran 60 of 64 requests. Neither positive wreck control produced a block hit. Zero-hit wreck sites are inconclusive.
   - `results.json`: scored probes, Ice Caves reads and locates (`score_physical_check.py`).
   - `saved-chunks.json`: post-hoc, not pre-registered. Every block of the 10 chunks the world
     saved, read offline (`read_saved_world.py`).

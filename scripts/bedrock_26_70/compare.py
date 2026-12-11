@@ -6,11 +6,13 @@ fixtures/bedrock-26.70/paired-check/comparison.json and prints a summary.
 A query counts as identical only when both versions answered it; anything
 unanswered stays 'unknown', never 'identical'.
 """
+import hashlib
 import json
+from score_verification import aligned_locates, selected_reports, validate_points, locate_result
 import re
 from pathlib import Path
 
-from paired_worlds import CASES, ROOT, RUNTIME, load_ledger
+from paired_worlds import CASES, ROOT
 
 OUT = ROOT / 'fixtures/bedrock-26.70/paired-check/comparison.json'
 OLD, NEW = '1.26.52.3', '1.26.70.3'
@@ -22,10 +24,17 @@ def normalize(text):
 
 
 def latest_reports():
-    found = {}
-    for a in load_ledger()['attempts']:
-        if a['status'] == 'observed':
-            found[(a['version'], a['seed'])] = json.loads(Path(a['report']).read_text())
+    raw = CASES.read_bytes()
+    cases = json.loads(raw)
+    found = selected_reports(hashlib.sha256(raw).hexdigest())
+    expected = {(version, c['seed']) for version in (OLD, NEW) for c in cases['seeds']}
+    if found.keys() != expected:
+        raise ValueError('Missing or unexpected paired reports')
+    for c in cases['seeds']:
+        for version in (OLD, NEW):
+            r = found[version, c['seed']]
+            r['locates'] = list(aligned_locates(c.get('locates', cases['locates']), r['locates']))
+            validate_points(c.get('points', cases['points']), r['points'])
     return found
 
 
@@ -35,14 +44,14 @@ def main():
     seeds, totals = [], dict(locate_identical=0, locate_different=0, point_identical=0, point_different=0, unknown_seeds=0)
     for case in cases['seeds']:
         seed = case['seed']
-        old, new = reports.get((OLD, seed)), reports.get((NEW, seed))
-        if old is None or new is None:
-            totals['unknown_seeds'] += 1
-            seeds.append(dict(seed=seed, role=case['role'], status='unknown',
-                              missing=[v for v, r in ((OLD, old), (NEW, new)) if r is None]))
-            continue
+        old, new = reports[OLD, seed], reports[NEW, seed]
+        unknown = False
         locate_diffs = []
         for a, b in zip(old['locates'], new['locates']):
+            if any(locate_result(row, row['origin'], 0)[2] is None for row in (a,b)):
+                totals['locate_unknown'] = totals.get('locate_unknown', 0) + 1
+                unknown = True
+                continue
             same = normalize(a['output']) == normalize(b['output'])
             totals['locate_identical' if same else 'locate_different'] += 1
             if not same:
@@ -50,11 +59,16 @@ def main():
                                          old=a['output'], new=b['output']))
         point_diffs = []
         for a, b in zip(old['points'], new['points']):
-            same = 'error' not in a and 'error' not in b and a['biome'] == b['biome'] and a['block'] == b['block']
+            if any('error' in row or not row.get('biome') or not row.get('block') for row in (a,b)):
+                totals['point_unknown'] = totals.get('point_unknown', 0) + 1
+                unknown = True
+                continue
+            same = a['biome'] == b['biome'] and a['block'] == b['block']
             totals['point_identical' if same else 'point_different'] += 1
             if not same:
                 point_diffs.append(dict(old=a, new=b))
-        seeds.append(dict(seed=seed, role=case['role'], status='identical' if not locate_diffs and not point_diffs else 'different',
+        totals['unknown_seeds'] += int(unknown)
+        seeds.append(dict(seed=seed, role=case['role'], status='different' if locate_diffs or point_diffs else 'unknown' if unknown else 'identical',
                           locates=len(old['locates']), points=len(old['points']),
                           locate_differences=locate_diffs, point_differences=point_diffs))
     result = dict(old=OLD, new=NEW, cases_sha256=next(iter(reports.values()))['cases_sha256'] if reports else None,

@@ -3,13 +3,24 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from functools import partial
 import time
+from ..profile import require_legacy_profile
 from .refinement_queue import RefinementQueue
 from .refinement import sample_tile,decode_tile,make_tile
 
 
+def preflight_provider(factory):
+    while isinstance(factory, partial):
+        factory = factory.func
+    check = getattr(factory, 'preflight', None)
+    if check is not None:
+        check()
+
+
 def execute_one(queue,provider_factory,*,seconds=60):
     if type(seconds)is not int or not 1<=seconds<=60:raise ValueError('Tile worker budget1..60s')
+    preflight_provider(provider_factory)
     claim=queue.claim(lease_seconds=seconds+30)
     if claim is None:return dict(status='no_ready_work')
     start=time.monotonic();spec=claim['spec']
@@ -28,8 +39,13 @@ def execute_one(queue,provider_factory,*,seconds=60):
 
 
 class NativeProvider:
+    @staticmethod
+    def preflight():
+        require_legacy_profile('Catalog refinement')
+
     def __init__(self,context):self.context=context
     def __enter__(self):
+        self.preflight()
         if self.context['provider']!='procedural_model_v1':raise ValueError('This CLI only runs native model tiles; game-backed providers need an explicit offline oracle')
         from ..backend import Backend,native_runtime,biome_name,model_metadata
         from ..realm.native_identity import native_source_fingerprint

@@ -1,16 +1,26 @@
 """Validated Python boundary around isolated native count-N kernels."""
 from __future__ import annotations
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import numpy as np
 from seed_search.backend import STRUCTURES
 ROOT=Path(__file__).resolve().parents[1]
 IDENTITY=ROOT/'runs/count-bits-2026-10-11/native/identity.json'
-module_path=json.loads(IDENTITY.read_text())['extension']
+from seed_search.profile import LEGACY_PROFILE, extension_profile, require_legacy_profile
+require_legacy_profile('Count pilot')
+identity = json.loads(IDENTITY.read_text())
+module_path = Path(identity['extension']).resolve()
+if (identity.get('bedrock_profile', LEGACY_PROFILE) != LEGACY_PROFILE or
+        not module_path.is_relative_to(IDENTITY.parent.resolve()) or
+        hashlib.sha256(module_path.read_bytes()).hexdigest() != identity['extension_sha256']):
+    raise ValueError('Count pilot extension differs from pinned 26.52 build')
 spec=importlib.util.spec_from_file_location('_count_pilot',module_path)
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 ffi,lib=module.ffi,module.lib
+if extension_profile(ffi,lib) != LEGACY_PROFILE:
+    raise ValueError('Count pilot requires a compiled 26.52 extension')
 TYPES={name:int(lib.ss_structure_type(name.encode())) for name in STRUCTURES}
 NETHER={'fortress','bastion','ruined_portal_nether'}
 DIM={name:-1 if name in NETHER else 1 if name=='end_city' else 0 for name in STRUCTURES}

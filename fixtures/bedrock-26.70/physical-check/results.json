@@ -14,10 +14,16 @@
   },
   "shipwreck": {
    "controls_seen": "0/2",
-   "missing_absent": "4/4",
+   "missing_absent": "0/0",
    "missing_with_blocks": [],
    "not_observed": [],
-   "reading": "inconclusive"
+   "reading": "inconclusive",
+   "missing_inconclusive": [
+    "S1",
+    "S3",
+    "S5",
+    "S6"
+   ]
   },
   "ice_reads": "48/48",
   "locates_as_labelled": "14/14",
@@ -757,8 +763,8 @@
      "match": true
     }
    ],
-   "physically": "absent",
-   "as_expected": true,
+   "physically": "inconclusive",
+   "as_expected": null,
    "mineshaft_possible": false,
    "locate_as_labelled": true
   },
@@ -822,8 +828,8 @@
    },
    "mineshaft_flags": 0,
    "ice_reads": [],
-   "physically": "absent",
-   "as_expected": false,
+   "physically": "inconclusive",
+   "as_expected": null,
    "mineshaft_possible": false,
    "locate_as_labelled": true
   },
@@ -955,8 +961,8 @@
      "match": true
     }
    ],
-   "physically": "absent",
-   "as_expected": true,
+   "physically": "inconclusive",
+   "as_expected": null,
    "mineshaft_possible": false,
    "locate_as_labelled": true
   },
@@ -1021,8 +1027,8 @@
    },
    "mineshaft_flags": 0,
    "ice_reads": [],
-   "physically": "absent",
-   "as_expected": false,
+   "physically": "inconclusive",
+   "as_expected": null,
    "mineshaft_possible": false,
    "locate_as_labelled": true
   },
@@ -1148,8 +1154,8 @@
      "match": true
     }
    ],
-   "physically": "absent",
-   "as_expected": true,
+   "physically": "inconclusive",
+   "as_expected": null,
    "mineshaft_possible": false,
    "locate_as_labelled": true
   },
@@ -1279,8 +1285,8 @@
      "match": true
     }
    ],
-   "physically": "absent",
-   "as_expected": true,
+   "physically": "inconclusive",
+   "as_expected": null,
    "mineshaft_possible": false,
    "locate_as_labelled": true
   },
@@ -1632,6 +1638,28 @@
    "site": "S5",
    "kind": "probe",
    "seconds": 2.45
+  }
+ ],
+ "skipped_tail": [
+  {
+   "index": 60,
+   "site": "S6",
+   "kind": "probe"
+  },
+  {
+   "index": 61,
+   "site": "S6",
+   "kind": "probe"
+  },
+  {
+   "index": 62,
+   "site": "S6",
+   "kind": "probe"
+  },
+  {
+   "index": 63,
+   "site": "S6",
+   "kind": "probe"
   }
  ]
 }

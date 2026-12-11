@@ -9,6 +9,7 @@ scripts/merge_runs.py.
 from __future__ import annotations
 
 import argparse
+import json
 from dataclasses import dataclass
 import os
 from pathlib import Path
@@ -28,8 +29,12 @@ DEFAULT_CHUNK_SIZE: int = 100_000_000
 DEFAULT_THREADS: int = 34
 DEFAULT_NODES: int = 4
 DEFAULT_OUTPUT_DIR: str = "runs/campaign_shard_{node_id}"
-DEFAULT_CONFIG: str = "config/realm.yaml"
-DEFAULT_PRESET: Optional[str] = None
+from seed_search.profile import loaded_profile, LEGACY_PROFILE
+LEGACY = loaded_profile() == LEGACY_PROFILE
+DEFAULT_CONFIG = "config/realm.yaml" if LEGACY else None
+DEFAULT_BUILD = None if LEGACY else "runs/bedrock-26.70/native-openmp"
+DEFAULT_BATCH = 4096 if LEGACY else 16384
+DEFAULT_PRESET = None if LEGACY else "dynamic2048"
 DEFAULT_SEQUENCE: str = "permutation"
 DEFAULT_LOW32: int = 0
 
@@ -60,92 +65,57 @@ class ShardSpec:
     output_dir: str
     threads: int
     config: Optional[str] = None
-    batch_size: int = 4096
+    batch_size: int = DEFAULT_BATCH
     max_misses: Optional[int] = None
     preset: Optional[str] = None
     sequence: str = "permutation"
     low32: int = 0
 
+    native_build: Optional[str] = DEFAULT_BUILD
+
     def __post_init__(self):
+        if not self.config and not self.preset:
+            object.__setattr__(self, 'config', DEFAULT_CONFIG)
+            object.__setattr__(self, 'preset', DEFAULT_PRESET)
         if self.max_misses is None:
             object.__setattr__(self, 'max_misses', campaign_budget(self.config, self.preset))
 
     @property
     def cli_command(self) -> str:
-        policy_arg = f"--config {shlex.quote(self.config)}" if self.config else f"--profile {shlex.quote(self.preset or DEFAULT_PRESET)}"
-        seq_args = ""
-        if self.sequence != "permutation":
-            seq_args = f" \\\n  --sequence {shlex.quote(self.sequence)}"
-            if self.sequence == "strided":
-                seq_args += f" \\\n  --low32 {self.low32}"
-        return (
-            f"python -m seed_search {policy_arg} scan \\\n"
-            f"  --executor native \\\n"
-            f"  --native-threads {self.threads} \\\n"
-            f"  --native-batch-size {self.batch_size} \\\n"
-            f"  --retention survivors \\\n"
-            f"  --max-misses {self.max_misses} \\\n"
-            f"  --prediction-scale{seq_args} \\\n"
-            f"  --start-index {self.start_index} \\\n"
-            f"  --count {self.count} \\\n"
-            f"  --output {shlex.quote(self.output_dir)}"
-        )
+        # Existing callers also use the ordinary scan arguments for CLI dry runs.
+        policy = (['--config', self.config, 'scan'] if self.config else
+                  ['scan', '--profile', self.preset or 'dynamic2048'])
+        args = [*policy, '--executor', 'native', '--native-threads', str(self.threads),
+                '--native-batch-size', str(self.batch_size), '--retention', 'survivors',
+                '--max-misses', str(self.max_misses), '--prediction-scale',
+                '--start-index', str(self.start_index), '--count', str(self.count),
+                '--output', self.output_dir]
+        if self.native_build:
+            args.extend(['--native-build', self.native_build])
+        if self.sequence == 'strided':
+            args.extend(['--sequence', 'strided', '--low32', str(self.low32)])
+        return '"$PYTHON" -m seed_search ' + shlex.join(args)
+
+    def launch_command(self) -> str:
+        args = ['"$PYTHON"', '-m seed_search.realm.campaign_manifest', '--manifest "$MANIFEST"',
+                f'--node {self.node_id}', f'--threads "${{THREADS:-{self.threads}}}"',
+                f'--batch-size "${{BATCH_SIZE:-{self.batch_size}}}"',
+                f'--start-index {self.start_index}', f'--count {self.count}', '--output "$OUTPUT"']
+        if self.sequence == "strided":
+            args.extend(["--sequence strided", f"--low32 {self.low32}"])
+        args.append('--native-build "$NATIVE_BUILD"')
+        return ' '.join(args)
 
     def render_script(self) -> str:
-        policy_arg = f"--config {shlex.quote(self.config)}" if self.config else f"--profile {shlex.quote(self.preset or DEFAULT_PRESET)}"
-        seq_args = ""
-        seq_comment = ""
-        if self.sequence != "permutation":
-            seq_args = f" \\\n  --sequence {shlex.quote(self.sequence)}"
-            if self.sequence == "strided":
-                seq_args += f" \\\n  --low32 {self.low32}"
-                seq_comment = f"\n# Sequence: strided (low32={self.low32})"
-            else:
-                seq_comment = f"\n# Sequence: {self.sequence}"
-        return f"""#!/usr/bin/env bash
-# ==============================================================================
-# Minecraft Seed Searcher - Campaign Shard {self.node_id} of {self.nodes}
-# Seed Index Range: [{self.start_index:,}, {self.end_index:,})
-# Total Seeds: {self.count:,} ({self.chunks} chunk{'s' if self.chunks != 1 else ''}){seq_comment}
-# Output Directory: {self.output_dir}
-# OpenMP Threads: {self.threads}
-# ==============================================================================
-set -euo pipefail
-
-# Locate python binary (prefer .venv if present)
-if [[ -z "${{PYTHON:-}}" ]]; then
-  if [[ -f ".venv/bin/python" ]]; then
-    PYTHON=".venv/bin/python"
-  else
-    PYTHON="python"
-  fi
-fi
-
-echo "=============================================================================="
-echo "Starting Campaign Shard {self.node_id}/{self.nodes}"
-echo "Seed Range: [{self.start_index:,}, {self.end_index:,}) ({self.count:,} seeds)"
-echo "Output: {self.output_dir}"
-echo "Threads: {self.threads}"
-echo "=============================================================================="
-
-mkdir -p {shlex.quote(self.output_dir)}
-
-"$PYTHON" -m seed_search {policy_arg} scan \\
-  --executor native \\
-  --native-threads {self.threads} \\
-  --native-batch-size {self.batch_size} \\
-  --retention survivors \\
-  --max-misses {self.max_misses} \\
-  --prediction-scale{seq_args} \\
-  --start-index {self.start_index} \\
-  --count {self.count} \\
-  --output "{self.output_dir}"
-
-echo "=============================================================================="
-echo "Shard {self.node_id} scan finished successfully."
-echo "Checkpoint database: {self.output_dir}/realm.sqlite"
-echo "=============================================================================="
-"""
+        lines = ['#!/usr/bin/env bash', 'set -euo pipefail',
+                 'MANIFEST=${MANIFEST:-"$(cd "$(dirname "$0")" && pwd)/campaign.json"}',
+                 'cd "${CHECKOUT:-$PWD}"', 'export PYTHONPATH=src',
+                 'if [[ -z "${PYTHON:-}" ]]; then',
+                 '  if [[ -x .venv/bin/python ]]; then PYTHON="$PWD/.venv/bin/python"; else PYTHON=python; fi',
+                 'fi', 'export PYTHON', 'OUTPUT=${OUTPUT:-' + shlex.quote(self.output_dir) + '}',
+                 'NATIVE_BUILD=${NATIVE_BUILD:-' + shlex.quote(self.native_build or '') + '}',
+                 self.launch_command()]
+        return '\n'.join(lines) + '\n'
 
 
 def partition_campaign(
@@ -154,16 +124,21 @@ def partition_campaign(
     chunk_size: int = DEFAULT_CHUNK_SIZE,
     threads: int = DEFAULT_THREADS,
     output_dir_pattern: str = DEFAULT_OUTPUT_DIR,
-    config: Optional[str] = DEFAULT_CONFIG,
-    batch_size: int = 4096,
+    config: Optional[str] = None,
+    batch_size: int = DEFAULT_BATCH,
     max_misses: Optional[int] = None,
     start_offset: int = 0,
     preset: Optional[str] = DEFAULT_PRESET,
     sequence: str = DEFAULT_SEQUENCE,
     low32: int = DEFAULT_LOW32,
+    native_build: Optional[str] = DEFAULT_BUILD,
 ) -> List[ShardSpec]:
     if total_seeds is None:
         total_seeds = DEFAULT_32BIT_SEEDS if sequence == "strided" else DEFAULT_TOTAL_SEEDS
+    if config:
+        preset = None
+    elif not preset:
+        config, preset = DEFAULT_CONFIG, DEFAULT_PRESET
     max_misses = campaign_budget(config=config, preset=preset, override=max_misses)
     if nodes <= 0:
         raise ValueError(f"Nodes must be >= 1, got {nodes}")
@@ -184,7 +159,7 @@ def partition_campaign(
                 node_id=i, nodes=nodes, start_index=start_offset, end_index=start_offset,
                 count=0, chunks=0, output_dir=out, threads=threads, config=config,
                 batch_size=batch_size, max_misses=max_misses, preset=preset,
-                sequence=sequence, low32=low32,
+                sequence=sequence, low32=low32, native_build=native_build,
             ))
         return shards
 
@@ -212,7 +187,7 @@ def partition_campaign(
                 node_id=i, nodes=nodes, start_index=node_start, end_index=node_end,
                 count=node_count, chunks=num_chunks, output_dir=out, threads=threads,
                 config=config, batch_size=batch_size, max_misses=max_misses, preset=preset,
-                sequence=sequence, low32=low32,
+                sequence=sequence, low32=low32, native_build=native_build,
             ))
             current_chunk = chunk_end
     else:
@@ -231,7 +206,7 @@ def partition_campaign(
                 node_id=i, nodes=nodes, start_index=node_start, end_index=node_end,
                 count=node_count, chunks=num_chunks, output_dir=out, threads=threads,
                 config=config, batch_size=batch_size, max_misses=max_misses, preset=preset,
-                sequence=sequence, low32=low32,
+                sequence=sequence, low32=low32, native_build=native_build,
             ))
             current_seed = node_end
 
@@ -349,12 +324,33 @@ def run_self_tests() -> bool:
     return all_passed
 
 
+def save_manifest(shards, directory):
+    from tempfile import NamedTemporaryFile
+    from seed_search.realm.campaign_manifest import make_manifest
+    manifest = make_manifest(shards)
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / 'campaign.json'
+    # Publish only a complete file, without replacing an existing campaign.
+    with NamedTemporaryFile('w', dir=directory, delete=False) as temp:
+        try:
+            json.dump(manifest, temp, indent=2, sort_keys=True)
+            temp.close()
+            try:
+                os.link(temp.name, path)
+            except FileExistsError:
+                if json.loads(path.read_text()) != manifest:
+                    raise ValueError('Existing manifest differs from campaign')
+        finally:
+            Path(temp.name).unlink(missing_ok=True)
+
+
 def generate_scripts(
     shards: List[ShardSpec],
     target_dir: Path = Path("."),
     node_id: Optional[int] = None,
 ) -> List[Path]:
     target_dir.mkdir(parents=True, exist_ok=True)
+    save_manifest(shards, target_dir)
     generated = []
     
     selected_shards = shards if node_id is None else [s for s in shards if s.node_id == node_id]
@@ -373,17 +369,11 @@ def build_merge_command(
     shards: List[ShardSpec],
     master_output: str = "runs/campaign_master",
     multiline: bool = False,
+    manifest="campaign.json",
 ) -> str:
-    inputs = [f"{s.output_dir}/realm.sqlite" for s in shards]
-    if multiline:
-        formatted_inputs = " \\\n    ".join(inputs)
-        return (
-            f"python scripts/merge_runs.py \\\n"
-            f"  --inputs \\\n"
-            f"    {formatted_inputs} \\\n"
-            f"  --output {master_output}"
-        )
-    return f"python scripts/merge_runs.py --inputs {' '.join(inputs)} --output {master_output}"
+    inputs = [shlex.quote(f"{s.output_dir}/realm.sqlite") for s in shards if s.count]
+    return ('"$PYTHON" scripts/merge_runs.py --manifest ' + shlex.quote(str(manifest)) +
+            ' --inputs ' + ' '.join(inputs) + ' --output ' + shlex.quote(master_output))
 
 
 def main():
@@ -457,7 +447,7 @@ def main():
     parser.add_argument(
         "--preset",
         type=str,
-        default=DEFAULT_PRESET,
+        default=None,
         choices=["dynamic2048", "dynamic1664", "dynamic1664_v1", "marine2048", "twoGroup2048"],
         help=f"Seed search profile preset (default: '{DEFAULT_PRESET}')",
     )
@@ -470,8 +460,8 @@ def main():
     parser.add_argument(
         "--batch-size",
         type=int,
-        default=4096,
-        help="Native batch size (default: 4096)",
+        default=DEFAULT_BATCH,
+        help=f"Native batch size (default: {DEFAULT_BATCH})",
     )
     parser.add_argument(
         "--max-misses",
@@ -492,6 +482,8 @@ def main():
         help="Destination directory for generated shell scripts (default: current directory)",
     )
 
+    parser.add_argument("--native-build", default=DEFAULT_BUILD)
+    parser.add_argument("--start-index", type=int, default=0)
     args = parser.parse_args()
 
     total_seeds = args.total_seeds
@@ -501,7 +493,7 @@ def main():
     effective_config = args.config
     effective_preset = args.preset
     if not effective_config and not effective_preset:
-        effective_config = DEFAULT_CONFIG
+        effective_config, effective_preset = DEFAULT_CONFIG, DEFAULT_PRESET
 
     default_total = DEFAULT_32BIT_SEEDS if args.sequence == "strided" else DEFAULT_TOTAL_SEEDS
 
@@ -513,6 +505,7 @@ def main():
         if (args.nodes != DEFAULT_NODES or
             total_seeds != default_total or
             args.chunk_size != DEFAULT_CHUNK_SIZE or
+            args.start_index != 0 or
             args.sequence != DEFAULT_SEQUENCE):
             custom_shards = partition_campaign(
                 total_seeds=total_seeds,
@@ -525,9 +518,9 @@ def main():
                 max_misses=args.max_misses,
                 preset=effective_preset,
                 sequence=args.sequence,
-                low32=args.low32,
+                low32=args.low32, native_build=args.native_build, start_offset=args.start_index,
             )
-            v, errs = validate_partition(custom_shards, total_seeds)
+            v, errs = validate_partition(custom_shards, total_seeds, args.start_index)
             if v:
                 print(f"[PASS] Custom CLI configuration: {args.nodes} nodes, {total_seeds:,} seeds ({args.sequence}), chunk {args.chunk_size:,} -> 0 gaps, 0 overlaps")
             else:
@@ -551,10 +544,10 @@ def main():
         max_misses=args.max_misses,
         preset=effective_preset,
         sequence=args.sequence,
-        low32=args.low32,
+        low32=args.low32, native_build=args.native_build, start_offset=args.start_index,
     )
 
-    valid, errors = validate_partition(shards, total_seeds)
+    valid, errors = validate_partition(shards, total_seeds, args.start_index)
     if not valid:
         print("Error: Generated partition failed mathematical validation:", file=sys.stderr)
         for err in errors:
@@ -573,7 +566,7 @@ def main():
     print(f"Config Policy:   {policy_desc}")
     domain_label = "32-bit [0, 2^32)" if args.sequence == "strided" else "64-bit [0, 2^64)"
     print(f"Domain:          {domain_label}")
-    print(f"Coverage:        100.0% ([0, {total_seeds:,})) | 0 gaps | 0 overlaps")
+    print(f"Coverage:        100.0% ([{args.start_index:,}, {args.start_index + total_seeds:,})) | 0 gaps | 0 overlaps")
     print("=" * 80)
 
     for s in shards:
@@ -592,7 +585,7 @@ def main():
 
     if args.merge_command or not args.generate_scripts:
         print("AGGREGATE MERGE COMMAND:")
-        print(build_merge_command(shards, master_output=args.master_output, multiline=True))
+        print(build_merge_command(shards, master_output=args.master_output, multiline=True, manifest=args.scripts_dir / "campaign.json"))
         print("=" * 80)
 
 
