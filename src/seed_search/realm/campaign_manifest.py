@@ -1,5 +1,6 @@
 """Portable release and assignment checks for distributed Realm scans."""
 import argparse
+from contextlib import suppress
 import ctypes
 import hashlib
 import json
@@ -127,8 +128,8 @@ def launch(args):
     if args.count == 0:
         return
     output = args.output.resolve()
-    output.mkdir(parents=True, exist_ok=True)
-    if (output / 'realm.sqlite').exists():
+    database = output / 'realm.sqlite'
+    if database.exists():
         raise ValueError('Shard output already contains a run')
     extensions = [module.__file__ for module in (_native, _blueprint_batch)]
     receipt = {'campaign': digest(manifest), 'node': args.node, 'python': sys.executable,
@@ -136,10 +137,19 @@ def launch(args):
                                        for path in extensions},
                'native_build': args.native_build, 'threads': args.threads, 'batch_size': args.batch_size}
     launch_receipt = output / 'campaign-launch.json'
-    with launch_receipt.open('x') as stream:
-        json.dump(receipt, stream)
-    # Pass the frozen policy to the existing scan CLI, including all sequence pins.
+    created_output = False
+    created_receipt = False
     try:
+        try:
+            output.mkdir(parents=True)
+            created_output = True
+        except FileExistsError:
+            if not output.is_dir():
+                raise
+        with launch_receipt.open('x') as stream:
+            created_receipt = True
+            json.dump(receipt, stream)
+        # Pass the frozen policy to the existing scan CLI, including all sequence pins.
         with tempfile.NamedTemporaryFile('w', suffix='.json') as policy:
             json.dump(cfg, policy)
             policy.flush()
@@ -151,9 +161,13 @@ def launch(args):
                 argv.extend(['--native-build', args.native_build])
             return scan(argv)
     finally:
-        if not (output / 'realm.sqlite').exists():
-            launch_receipt.unlink()
-
+        if not database.exists():
+            if created_receipt:
+                launch_receipt.unlink(missing_ok=True)
+            if created_output:
+                # Keep any diagnostics or other files the scan wrote before refusing.
+                with suppress(OSError):
+                    output.rmdir()
 
 
 if __name__ == '__main__':

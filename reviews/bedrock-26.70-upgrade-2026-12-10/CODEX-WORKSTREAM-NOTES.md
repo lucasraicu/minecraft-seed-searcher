@@ -41,7 +41,7 @@ Commit `cf5c03a`.
 - A focused 26.52 run in a separate scratch checkout with C0's matched packaged extensions ended with 80 passed, one expected 26.70-only refusal-test skip, and the two C0 checkpoint-profile failures. Their error text exactly matched C0 (pinned OpenMP environment). This run included the legacy successful mocked BDS launch and the guarded catalog providers. Built the private 26.52 count pilot in that scratch checkout and passed all nine native count-pilot tests.
 - `npm ci` used local dependencies. `npm run build` passed, `npm run lint` returned success with 25 warnings, and both BDS and telemetry rendering checks passed.
 - The focused 26.70 run ended with 51 passed and 23 failed. Two failures match C0's existing checkpoint profile failures. The other 21 came from the new required profile refusals in `tests/catalog/test_native_execution.py` (9), `tests/catalog/test_serial_costs.py` (11), and `tests/catalog/test_automation_runtime.py` (1). Errors were `Catalog refinement is pinned to Bedrock 26.52; this checkout runs the bedrock-26.70 build` or the same wording for catalog enrichment. The independent mocked web test also fails its expected legacy success assertion when the 26.70 endpoint correctly returns unavailable.
-- Integration request for Claude: run the existing catalog-native worker and enrichment tests through a matched 26.52 subprocess under both suite profiles, and retain the separate 26.70 refusal assertions. The existing tests are outside X's ownership. See `/private/tmp/codex-2670/x4.log`, `x4-web-contract.log`, and `x-legacy.log` for exact IDs, tracebacks, and results. The merged release suite remains gated on this work.
+- Integration decision: Claude will mark the 22 legacy-provider cases as 26.52-only with explicit catalog or BDS reasons. They continue to run under 26.52, and the separate 26.70 refusal tests remain in the suite. See `/private/tmp/codex-2670/x4.log`, `x4-web-contract.log`, and `x-legacy.log` for exact IDs, tracebacks, and results. The merged release suite remains gated on this work.
 - The count-pilot parity tests import the historical binary at collection. A fresh 26.70 baseline checkout already got two collection errors because that sidecar was absent. C should run the experimental count and diversity suites with their built 26.52 dependencies and use `test_2670_guards_rest.py` for the supported 26.70 boundary.
 
 ## Antigravity review
@@ -141,7 +141,9 @@ the active 26.70 default is `dynamic2048`. Keep the manifest beside every
 script or set `MANIFEST` to its local path. Use `CHECKOUT`, `PYTHON`,
 `NATIVE_BUILD`, `OUTPUT`, `THREADS` and `BATCH_SIZE` for host overrides.
 Copy the completed databases and their sibling launch receipts to the merge
-host. Use a fresh output for a new campaign or a changed build identity.
+host. Every 26.70 merge requires a campaign manifest and matching launch receipts,
+even when one host scanned the entire campaign. Use a fresh output for a new
+campaign or a changed build identity.
 Run `"$PYTHON" scripts/polish_finalists.py RUN_OR_AGGREGATE` to write the
 exhaustive 8-block `polished.json` for its published population.
 
@@ -155,3 +157,13 @@ exhaustive 8-block `polished.json` for its published population.
    counts and mark zero-hit wreck probes inconclusive.
 4. Guard catalog-native and count-pilot entry points and advertise the actual BDS adapter
    state in web telemetry. C owns the remaining test integration and the release rebuild.
+
+
+## Cross-review follow-up
+
+The launcher removes a newly created empty output directory after a pre-run refusal.
+An existing directory or any diagnostics written by the scan are preserved. Polish
+refuses a single run when its native pipeline records an error and directs the operator
+to resume it first. The build and launch text above explains manifest requirements for
+single-host merges. The three cleanup cases, the three polish cases, and the generated
+known-hit shard comparison passed in focused runs.

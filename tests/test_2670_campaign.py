@@ -5,9 +5,11 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 from seed_search.profile import active_profile
+from seed_search.realm import campaign_manifest, cli
 from seed_search.realm.cli import load
 from scripts.merge_runs import merge_runs
 from scripts.shard_campaign import partition_campaign, generate_scripts
@@ -101,3 +103,31 @@ def test_merge_rejects_modified_source(tmp_path):
         db.commit()
         with pytest.raises(ValueError, match='identity'):
             merge_runs([source], tmp_path / 'out', manifest=manifest)
+
+
+@pytest.mark.parametrize('output_state', ['new', 'existing', 'diagnostic'])
+def test_refused_scan_cleans_up_only_its_empty_output(tmp_path, monkeypatch, output_state):
+    output = tmp_path / 'node-0'
+    shards = partition_campaign(1, 1, threads=1, output_dir_pattern=str(tmp_path / 'node-{node_id}'))
+    generate_scripts(shards, tmp_path)
+    if output_state == 'existing':
+        output.mkdir()
+
+    def refuse(argv):
+        assert (output / 'campaign-launch.json').is_file()
+        if output_state == 'diagnostic':
+            (output / 'diagnostic.txt').write_text('scan refused')
+        raise SystemExit(2)
+
+    monkeypatch.setattr(cli, 'main', refuse)
+    monkeypatch.setenv('PYTHON', sys.executable)
+    args = SimpleNamespace(manifest=tmp_path / 'campaign.json', output=output, node=0,
+                           start_index=0, count=1, sequence='permutation', low32=0,
+                           native_build=shards[0].native_build, threads=1, batch_size=16384)
+    with pytest.raises(SystemExit) as error:
+        campaign_manifest.launch(args)
+    assert error.value.code == 2
+    assert not (output / 'campaign-launch.json').exists()
+    assert output.exists() == (output_state != 'new')
+    if output_state == 'diagnostic':
+        assert (output / 'diagnostic.txt').read_text() == 'scan refused'

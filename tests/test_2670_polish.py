@@ -43,3 +43,15 @@ def test_standalone_polish_preserves_input(tmp_path, aggregate):
     if active_profile() == 'bedrock-26.70':
         assert record['anchors'][0]['evaluation_center'] == [56,-640]
         assert record['anchors'][0]['baseline_score_observed'] == 396
+
+
+def test_polish_refuses_failed_native_pipeline(tmp_path):
+    database = tmp_path / 'realm.sqlite'
+    with sqlite3.connect(database) as db:
+        db.executescript(SCHEMA_SCRIPT)
+        state = {'error': 'final leaderboard publication failed'}
+        db.execute("insert into meta values ('native_pipeline', ?)", (json.dumps(state),))
+    output = tmp_path / 'polished.json'
+    with pytest.raises(ValueError, match='Resume the run before polishing'):
+        polish(tmp_path, output)
+    assert not output.exists()

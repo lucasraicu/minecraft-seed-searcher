@@ -36,6 +36,9 @@ def population(source):
                     records.append(dict(index=int(idx), seed=seed, anchors=[json.loads(raw)]))
                     seen.add(seed)
         else:
+            pipeline = json.loads(meta.get('native_pipeline', 'null')) or {}
+            if pipeline.get('error'):
+                raise ValueError('Native pipeline recorded an error. Resume the run before polishing finalists.')
             identities = [json.loads(meta['identity'])]
             policy = identities[0]['config']
             selection = json.loads((db.parent / 'top50.json.selection.json').read_text())
