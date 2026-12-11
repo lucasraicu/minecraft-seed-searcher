@@ -79,3 +79,33 @@ def test_unknown_never_enters_accuracy_denominator(scorers, monkeypatch, tmp_pat
     r['points'] = []
     with pytest.raises(ValueError):
         scoring.main()
+
+
+def test_physical_unsampled_site_stays_inconclusive(scorers, monkeypatch, tmp_path):
+    import hashlib
+    _, physical, _ = scorers
+    requests = [
+        dict(site='positive', kind='probe', points=[['overworld', 0, 63, 0]]),
+        dict(site='positive', kind='ice', points=[['overworld', 0, 0, 0]], predicted=['ice_caves']),
+        dict(site='unknown', kind='probe', points=[['overworld', 8, 63, 8]]),
+    ]
+    entry = dict(seed='1', locates=[], requests=requests, sites=[
+        dict(id='positive', structure='monument', role='present', expected='present'),
+        dict(id='unknown', structure='monument', role='missing', expected='absent'),
+    ])
+    cases = tmp_path / 'cases.json'
+    cases.write_text(json.dumps(dict(seeds=[entry], presence={
+        'shipwreck':{'regex':'wood'}, 'monument':{'contains':['prismarine'], 'ids':[]}, 'mineshaft_flags':[],
+    })))
+    report = tmp_path / 'report.json'
+    report.write_text(json.dumps(dict(seed='1', version='1.26.70.3', status='observed',
+        cases_sha256=hashlib.sha256(cases.read_bytes()).hexdigest(), locates=[], skipped_requests=1,
+        batches=[dict(rows=1, seconds=1), dict(rows=1, seconds=1)],
+        points=[dict(dimension='overworld', x=0,y=63,z=0,block='prismarine'),
+                dict(dimension='overworld', x=0,y=0,z=0,biome=None)])))
+    monkeypatch.setattr(sys, 'argv', ['physical', '--cases', str(cases), '--report', str(report)])
+    physical.main()
+    result = json.loads((tmp_path / 'results.json').read_text())
+    assert result['summary']['monument']['reading'] == 'inconclusive'
+    assert result['summary']['monument']['missing_with_blocks'] == []
+    assert result['summary']['ice_reads'] == '0/0'

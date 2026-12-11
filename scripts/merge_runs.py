@@ -63,7 +63,12 @@ def compatibility(identity):
             raise ValueError('Native source/policy identity is required')
     else:
         native_id = identity.get('native_build', identity.get('backend'))
-    return {'profile': (native or {}).get('bedrock_profile', 'bedrock-26.52') if isinstance(native, dict) else 'bedrock-26.52', 'policy': policy, 'native': native_id,
+    game_version = (cfg or {}).get('game', {}).get('target_version')
+    recorded = native.get('bedrock_profile') if isinstance(native, dict) else None
+    profile = recorded or ('bedrock-' + game_version if game_version else 'bedrock-26.52')
+    if game_version and profile != 'bedrock-' + game_version:
+        raise ValueError('Native profile differs from source game identity')
+    return {'profile': profile, 'policy': policy, 'native': native_id,
             'sequence': (cfg or {}).get('search', {}).get('sequence', 'permutation'),
             'run_key': str((cfg or {}).get('search', {}).get('run_key', '0')),
             'low32': (cfg or {}).get('search', {}).get('low32', 0)}
@@ -133,9 +138,13 @@ def merge_runs(sources, destination, *, strict=True, manifest=None):
             # Durable identity + configured interval distinguishes shards, even if their directory names match.
             shard = json.loads(meta.get('range', 'null'))
             if campaign is not None:
-                receipt = json.loads((db.parent / 'campaign-launch.json').read_text())
-                node = receipt['node']
-                if receipt['campaign'] != campaign_id or node not in remaining or shard != assignments[node]:
+                receipt_path = db.parent / 'campaign-launch.json'
+                if not receipt_path.is_file():
+                    raise ValueError(f'Missing campaign launch receipt: {receipt_path}')
+                receipt = json.loads(receipt_path.read_text())
+                node = receipt.get('node')
+                if (receipt.get('campaign') != campaign_id or type(node) is not int or
+                        node not in remaining or shard != assignments[node]):
                     raise ValueError('Wrong campaign or duplicate assignment')
                 if (campaign['profile'] != signature['profile'] or campaign['expected_native'] != signature['native']
                         or campaign['config'] != identity.get('config')):
@@ -156,6 +165,7 @@ def merge_runs(sources, destination, *, strict=True, manifest=None):
                 raise ValueError('Destination is not a read-only aggregate; original runs must never be modified')
             previous = json.loads(saved['compatibility'])
             previous.setdefault('profile', 'bedrock-26.52')
+            previous.setdefault('low32', 0)
             if saved.get('campaign') != (campaign_id if campaign is not None else None):
                 raise ValueError('Existing aggregate belongs to another campaign')
             if campaign is not None:

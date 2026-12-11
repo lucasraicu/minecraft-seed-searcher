@@ -70,8 +70,6 @@ def main():
             raise ValueError('Truncated request')
         part = rows[offset:offset + batch['rows']]
         offset += batch['rows']
-        if [(r['x'], r['y'], r['z']) for r in part] != [tuple(p[1:]) for p in req['points']]:
-            raise SystemExit(f"rows of request {len(done)} do not match its points")
         validate_points(req['points'], part)
         done.append(dict(site=req['site'], kind=req['kind'], seconds=batch['seconds']))
         s = sites[req['site']]
@@ -88,11 +86,11 @@ def main():
                     s['hit_blocks'][r['block']] += 1
         else:
             for r, want in zip(part, req['predicted'], strict=True):
-                game = r.get('biome', 'error').removeprefix('minecraft:')
+                game = None if 'error' in r or not r.get('biome') else r['biome'].removeprefix('minecraft:')
                 game = names.get(game, game)
-                s['ice_reads'].append(dict(point=[r['x'], r['y'], r['z']], predicted=want, game=game, match=None if 'error' in r or not r.get('biome') else game == want))
+                s['ice_reads'].append(dict(point=[r['x'], r['y'], r['z']], predicted=want, game=game, match=None if game is None else game == want))
     if offset != len(rows):
-        raise SystemExit('report has rows beyond its recorded requests')
+        raise ValueError('Report has rows beyond its recorded requests')
     failed_controls = {s['structure'] for s in sites.values() if s['role'] == 'present' and not s['hits']}
     out_sites = []
     for s in sites.values():
@@ -112,13 +110,19 @@ def main():
         missing = [s for s in of if s['role'] == 'missing']
         sensitive = bool(controls) and all(s['physically'] == 'present' for s in controls)
         resolved = [s for s in missing if s['physically'] in ('absent', 'present')]
+        detected = [s['id'] for s in missing if s['physically'] == 'present']
+        reading = 'inconclusive'
+        if sensitive:
+            if detected:
+                reading = 'structure blocks at a missing site'
+            elif len(resolved) == len(missing):
+                reading = 'absent'
         summary[st] = dict(
             controls_seen=f"{sum(s['physically'] == 'present' for s in controls)}/{len(controls)}",
             missing_absent=f"{sum(s['physically'] == 'absent' for s in missing)}/{len(resolved)}",
-            missing_with_blocks=[s['id'] for s in missing if s['physically'] == 'present'],
+            missing_with_blocks=detected,
             not_observed=[s['id'] for s in of if s['physically'] is None],
-            reading='absent' if sensitive and all(s['physically'] == 'absent' for s in missing) else
-                    'inconclusive' if not sensitive else 'structure blocks at a missing site')
+            reading=reading)
         if len(resolved) != len(missing):
             summary[st]['missing_inconclusive'] = [s['id'] for s in missing if s not in resolved]
     reads = [r for s in out_sites for r in s['ice_reads']]

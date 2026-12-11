@@ -64,13 +64,16 @@ def checked_runtime(cfg, directory, threads):
         validate_compiled_sources(module.ffi, module.lib)
         if extension_profile(module.ffi, module.lib) != active_profile():
             raise ValueError('Packaged profile mismatch')
-    prototype = Prototype(directory, cfg)
+    prototype = Prototype(directory or None, cfg)
     if directory and not Path(prototype.module.__file__).resolve().is_relative_to(Path(directory).resolve()):
         raise ValueError('Private extension outside selected build')
     if threads > 1:
         if not prototype.lib.ss_openmp_enabled():
             raise ValueError('OpenMP required for multiple threads')
-        runtime = Path(os.fsdecode(prototype.ffi.string(prototype.lib.ss_openmp_library()))).resolve()
+        library = prototype.lib.ss_openmp_library()
+        if library == prototype.ffi.NULL:
+            raise ValueError('OpenMP build does not identify its runtime')
+        runtime = Path(os.fsdecode(prototype.ffi.string(library))).resolve()
         if (not prototype.identity.get('runtime') or
                 runtime != Path(prototype.identity['runtime']).resolve() or
                 loaded_openmp_paths() != {runtime}):
@@ -101,7 +104,7 @@ def make_manifest(shards):
 def launch(args):
     from .cli import main as scan
     manifest = json.loads(args.manifest.read_text())
-    python = shutil.which(os.environ['PYTHON'])
+    python = shutil.which(os.environ.get('PYTHON', sys.executable))
     if not python or Path(python).absolute() != Path(sys.executable).absolute():
         raise ValueError('Wrong Python interpreter')
     if not 0 <= args.node < len(manifest['partition']):

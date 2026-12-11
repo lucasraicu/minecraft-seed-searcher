@@ -74,6 +74,9 @@ class ShardSpec:
     native_build: Optional[str] = DEFAULT_BUILD
 
     def __post_init__(self):
+        if not self.config and not self.preset:
+            object.__setattr__(self, 'config', DEFAULT_CONFIG)
+            object.__setattr__(self, 'preset', DEFAULT_PRESET)
         if self.max_misses is None:
             object.__setattr__(self, 'max_misses', campaign_budget(self.config, self.preset))
 
@@ -100,8 +103,7 @@ class ShardSpec:
                 f'--start-index {self.start_index}', f'--count {self.count}', '--output "$OUTPUT"']
         if self.sequence == "strided":
             args.extend(["--sequence strided", f"--low32 {self.low32}"])
-        if self.native_build:
-            args.append('--native-build "$NATIVE_BUILD"')
+        args.append('--native-build "$NATIVE_BUILD"')
         return ' '.join(args)
 
     def render_script(self) -> str:
@@ -503,6 +505,7 @@ def main():
         if (args.nodes != DEFAULT_NODES or
             total_seeds != default_total or
             args.chunk_size != DEFAULT_CHUNK_SIZE or
+            args.start_index != 0 or
             args.sequence != DEFAULT_SEQUENCE):
             custom_shards = partition_campaign(
                 total_seeds=total_seeds,
@@ -580,8 +583,6 @@ def main():
             print(f"  - {p} (chmod +x)")
         print("=" * 80)
 
-    if not args.generate_scripts:
-        save_manifest(shards, args.scripts_dir)
     if args.merge_command or not args.generate_scripts:
         print("AGGREGATE MERGE COMMAND:")
         print(build_merge_command(shards, master_output=args.master_output, multiline=True, manifest=args.scripts_dir / "campaign.json"))
