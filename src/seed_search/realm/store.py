@@ -6,6 +6,9 @@ import json
 import math
 import shutil
 import sqlite3
+import subprocess
+import sys
+import tempfile
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -108,12 +111,40 @@ class CheckpointView:
         """Nothing is held open; present so callers can treat it like a closed RealmStore."""
 
 
+def _snapshot_file(source, target):
+    """Copy one file for private reading; an APFS clone when possible, else a byte copy."""
+    if sys.platform == "darwin":
+        if subprocess.run(["/bin/cp", "-c", str(source), str(target)], capture_output=True).returncode == 0:
+            return
+    shutil.copyfile(source, target)
+
+
+def _read_checkpoint_meta(uri):
+    db = sqlite3.connect(uri, uri=True, timeout=30)
+    try:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone():
+            raise ValueError("Unsupported Realm checkpoint schema")
+        if db.execute("SELECT 1 FROM meta WHERE key='aggregate_contract'").fetchone():
+            raise ValueError('Read-only aggregate is not a resumable Realm checkpoint; use the original source run')
+        return {key: json.loads(value) for key, value in db.execute("SELECT key,value FROM meta")}
+    finally:
+        db.close()
+
+
+def require_resume_range(view, start, end):
+    """RealmStore.configure_range's resume refusal, checked read-only before any write."""
+    existing = view.get_state("range") if view is not None else None
+    if existing is not None and existing != [start, end]:
+        raise ValueError("Resume range differs from checkpoint")
+
+
 def inspect_checkpoint(run, identity=None, resume=False):
     """Apply RealmStore's refusal rules without creating, opening for write, or touching files.
 
     Returns None for a fresh output, otherwise a CheckpointView. A cleanly closed checkpoint is
-    read immutably (no -wal/-shm side files); one with a WAL is read with mode=ro, which leaves
-    the database file itself unchanged. Raises the same ValueErrors RealmStore raises.
+    read immutably (no -wal/-shm side files). One with a live WAL is read from a private copy
+    of the database and its WAL, because SQLite would otherwise create or update the -shm
+    index beside the checkpoint. Raises the same ValueErrors RealmStore raises.
     """
     path = Path(run) / "realm.sqlite"
     if path.exists() and not resume:
@@ -123,16 +154,19 @@ def inspect_checkpoint(run, identity=None, resume=False):
     if not path.exists():
         return None
     wal = path.with_name(path.name + "-wal")
-    query = "?mode=ro" if wal.exists() else "?mode=ro&immutable=1"
-    db = sqlite3.connect(path.absolute().as_uri() + query, uri=True, timeout=30)
-    try:
-        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone():
-            raise ValueError("Unsupported Realm checkpoint schema")
-        if db.execute("SELECT 1 FROM meta WHERE key='aggregate_contract'").fetchone():
-            raise ValueError('Read-only aggregate is not a resumable Realm checkpoint; use the original source run')
-        states = {key: json.loads(value) for key, value in db.execute("SELECT key,value FROM meta")}
-    finally:
-        db.close()
+    if wal.exists():
+        with tempfile.TemporaryDirectory(prefix="realm-inspect-") as private:
+            copy = Path(private) / path.name
+            # Database before WAL: a WAL frame always describes a page at least as new as the
+            # database copy. The run lock excludes a concurrent writer on every launch path.
+            _snapshot_file(path, copy)
+            _snapshot_file(wal, copy.with_name(copy.name + "-wal"))
+            try:
+                states = _read_checkpoint_meta(copy.absolute().as_uri() + "?mode=ro")
+            except sqlite3.DatabaseError as exc:
+                raise ValueError("Realm checkpoint could not be read consistently; is another scan writing it?") from exc
+    else:
+        states = _read_checkpoint_meta(path.absolute().as_uri() + "?mode=ro&immutable=1")
     if states.get("schema") != SCHEMA:
         raise ValueError("Unsupported Realm checkpoint schema")
     saved = states.get("identity")

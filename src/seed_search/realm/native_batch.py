@@ -589,7 +589,7 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
     if retention not in ('full','survivors'):raise ValueError('Unknown retention mode')
     if isinstance(max_misses,bool) or not isinstance(max_misses,int) or not 0<=max_misses<=25 or (retention=='full' and max_misses):raise ValueError('Invalid retention threshold')
     require_supported_policy(prototype.cfg,'A native Realm scan')
-    from seed_search.realm.store import inspect_checkpoint
+    from seed_search.realm.store import inspect_checkpoint,require_resume_range
     def checkpoint_preflight(identity=None):
         # Read-only: the refusals below otherwise happen only after RealmStore has opened
         # (and so written to) the checkpoint.
@@ -624,6 +624,7 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
 
     def preflight():
         view=checkpoint_preflight(identity)
+        require_resume_range(view,start_index,start_index+count)
         if view is not None:
             saved_selection=view.get_state('top_selection')
             if saved_selection is not None and saved_selection!=selection:

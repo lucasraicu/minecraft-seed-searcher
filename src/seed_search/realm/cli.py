@@ -319,13 +319,15 @@ def main(argv=None):
     store=None
     try:
         profile_arg = requested_profile(args)
-        if args.command=='resume':
-            # A resume launch validates read-only first; RealmStore opens only inside run_scan.
-            store=inspect_checkpoint(args.run,resume=True)
-            cfg=store.identity['config']
-        elif hasattr(args,'run'):
-            store=RealmStore(args.run,resume=True)
-            cfg=store.identity['config']
+        if hasattr(args,'run'):
+            # Generation commands decide every refusal read-only: RealmStore (which migrates and
+            # writes) opens only after the explicit configuration and the version guard pass, and
+            # a resume never opens it here (run_scan does, under the run lock). Inspection
+            # commands keep reading the live checkpoint directly, e.g. a running scan's status.
+            inspection=args.command in INSPECTION_COMMANDS
+            view=RealmStore(args.run,resume=True) if inspection else inspect_checkpoint(args.run,resume=True)
+            store=view if inspection else None
+            cfg=view.identity['config']
             if args.config or profile_arg:
                 explicit=load(args.config, profile_arg)
                 from .store import semantic_identity
@@ -335,6 +337,8 @@ def main(argv=None):
         if args.command not in INSPECTION_COMMANDS:
             from .config import require_supported_policy
             require_supported_policy(cfg,f'realm {args.command}')
+        if hasattr(args,'run') and store is None:
+            store=view if args.command=='resume' else RealmStore(args.run,resume=True)
         if store and args.command in ('resume','terrain','verify-terrain','verify-biomes','verify-realm'):
             from .reports import ensure_score_revision_complete
             ensure_score_revision_complete(store)

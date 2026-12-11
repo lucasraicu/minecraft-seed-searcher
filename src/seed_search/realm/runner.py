@@ -19,7 +19,7 @@ from time import monotonic
 
 from ..seeds import seed_from_index
 from .config import memory_budget_gib
-from .store import LIMIT, RealmStore, canonical, index_key, inspect_checkpoint
+from .store import LIMIT, RealmStore, canonical, index_key, inspect_checkpoint, require_resume_range
 from .resources import disk_policy, disk_status, WorkspaceCapacityError
 
 THREAD_ENV = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS")
@@ -282,8 +282,13 @@ def run_scan(cfg, output, count, start_index=0, workers=None, resume=False, iden
     if identity is None:
         identity = {"config": cfg, "count": count, "start_index": start_index, "evaluator": evaluator}
 
+    batch_size = search.get("batch_size", 32)
+    if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size < 1:
+        raise ValueError("Invalid finite range or batch size")
+
     def preflight():
-        inspect_checkpoint(output, identity, resume)
+        view = inspect_checkpoint(output, identity, resume)
+        require_resume_range(view, start_index, start_index + count)
         _scale_gate(cfg, output, count, allow_prediction_scale, report=compatibility)
 
     def admit():
@@ -292,7 +297,7 @@ def run_scan(cfg, output, count, start_index=0, workers=None, resume=False, iden
         _scale_gate(cfg, output, count, allow_prediction_scale)
 
     with _scan_lock(output, preflight, admit), RealmStore(output, identity, resume) as store:
-        store.configure_range(start_index, start_index + count, search.get("batch_size", 32))
+        store.configure_range(start_index, start_index + count, batch_size)
         recovered = store.recover_assignments()
         stats = store.get_state("worker_statistics") or {"batches": 0, "worker_seconds": 0.0, "workers": {}}
         stats.update({"requested_workers": workers, "numerical_threads": 1, "native_threads":native_threads,

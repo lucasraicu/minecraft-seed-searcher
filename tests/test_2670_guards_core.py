@@ -322,6 +322,125 @@ def test_a_held_lock_refuses_without_rewriting_the_lock_file(stored_run, tmp_pat
     assert snapshot(run) == before
 
 
+# Cross-review regressions (Codex, 9d7110d) -----------------------------------------------------
+
+@pytest.mark.parametrize('argv,match', [
+    (['--profile', 'v2', 'resume'], 'Run configuration differs'),
+    (['resume', '--profile', 'v2'], 'Run configuration differs'),
+    (['resume', '--profile', 'no-such-profile'], 'no-such-profile'),
+    (['--config', 'MISSING', 'resume'], 'MISSING'),
+])
+def test_resume_honours_explicit_profile_and_config(argv, match, stored_run, capsys, tmp_path):
+    run = copy_run(stored_run, tmp_path)
+    argv = [str(tmp_path / 'missing.yaml') if a == 'MISSING' else a for a in argv]
+    match = str(tmp_path / 'missing.yaml') if match == 'MISSING' else match
+    before = snapshot(run)
+    refused([*argv, '--run', str(run)], capsys, match)
+    assert snapshot(run) == before
+
+
+def test_resume_with_a_matching_explicit_profile_is_accepted(stored_run, tmp_path):
+    run = copy_run(stored_run, tmp_path)
+    status = cli.main(['resume', '--profile', 'dynamic2048', '--run', str(run)])
+    assert status['completed_seeds'] == 8
+
+
+@only_2670
+def test_python_scan_api_refuses_a_v3_config_pinned_to_another_version(tmp_path):
+    from seed_search.realm.runner import run_scan
+    cfg = dynamic_v3_blueprint_config()
+    cfg['game']['target_version'] = '26.52'
+    out = tmp_path / 'pinned'
+    for execution in ('python', 'native'):
+        with pytest.raises(ValueError, match='targets Bedrock'):
+            run_scan(cfg, out, 4, execution=execution, **({'native_threads': 2} if execution == 'native' else {}))
+    assert not out.exists()
+
+
+@only_2670
+@pytest.mark.parametrize('command', [['terrain'], ['verify-terrain', '--variant', 'v1'], ['inventory']])
+def test_refused_command_on_an_old_policy_checkpoint_changes_nothing(command, capsys, tmp_path):
+    run = _stored_policy_run(tmp_path, dynamic_v2_blueprint_config())
+    db = sqlite3.connect(run / 'realm.sqlite')  # an older checkpoint: RealmStore would migrate it
+    db.execute('DROP TABLE inventory_work')
+    db.commit()
+    db.close()
+    before = snapshot(run)
+    refused([command[0], '--run', str(run), *command[1:]], capsys, 'supports only the v3 dynamic2048 policy')
+    assert snapshot(run) == before
+
+
+def _set_meta(run, key, value, keep_open=False):
+    db = sqlite3.connect(run / 'realm.sqlite')
+    db.execute('PRAGMA wal_autocheckpoint=0')
+    db.execute("INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+               (key, json.dumps(value)))
+    db.commit()
+    if keep_open:
+        return db
+    db.close()
+
+
+def test_resume_with_a_conflicting_stored_range_changes_nothing(stored_run, capsys, tmp_path):
+    run = copy_run(stored_run, tmp_path)
+    _set_meta(run, 'range', [0, 4])
+    assert not (run / 'realm.sqlite-wal').exists()
+    before = snapshot(run)
+    refused(['resume', '--run', str(run)], capsys, 'Resume range differs from checkpoint')
+    assert snapshot(run) == before
+
+
+def test_python_resume_with_a_conflicting_stored_range_changes_nothing(tmp_path):
+    from seed_search.realm.runner import run_scan
+    from seed_search.realm.store import RealmStore
+    cfg = dynamic_v3_blueprint_config()
+    identity = {'config': cfg, 'count': 4, 'start_index': 0, 'evaluator': 'seed_search.realm.baseline:evaluate_seed'}
+    run = tmp_path / 'python'
+    with RealmStore(run, identity=identity) as store:
+        store.configure_range(0, 4)
+    (run / '.realm-scan.lock').write_text('')
+    before = snapshot(run)
+    with pytest.raises(ValueError, match='Resume range differs from checkpoint'):
+        run_scan(cfg, run, 8, resume=True, identity=identity, compatibility=cli.report(cfg))
+    assert snapshot(run) == before
+
+
+def _crashed_copy(stored_run, tmp_path, key, value):
+    """A checkpoint as a killed writer leaves it: the change only in a live WAL, no -shm."""
+    import shutil
+    live = copy_run(stored_run, tmp_path)
+    db = _set_meta(live, key, value, keep_open=True)
+    try:
+        crashed = tmp_path / 'crashed'
+        crashed.mkdir()
+        for name in ('realm.sqlite', 'realm.sqlite-wal', 'compatibility.json', '.realm-scan.lock'):
+            shutil.copy2(live / name, crashed / name)
+    finally:
+        db.close()
+    assert (crashed / 'realm.sqlite-wal').stat().st_size > 0
+    return crashed
+
+
+def test_inspection_of_a_live_wal_reads_it_and_changes_nothing(stored_run, capsys, tmp_path):
+    from seed_search.realm.store import inspect_checkpoint
+    run = _crashed_copy(stored_run, tmp_path, 'range', [0, 4])
+    before = snapshot(run)
+    assert inspect_checkpoint(run, resume=True).get_state('range') == [0, 4]  # read from the WAL
+    refused(['resume', '--run', str(run)], capsys, 'Resume range differs from checkpoint')
+    refused(['resume', '--profile', 'v2', '--run', str(run)], capsys, 'Run configuration differs')
+    assert snapshot(run) == before
+    assert not (run / 'realm.sqlite-shm').exists()
+
+
+def test_status_reads_a_checkpoint_whose_writer_is_live(stored_run, tmp_path):
+    run = copy_run(stored_run, tmp_path)
+    writer = _set_meta(run, 'sentinel', 1, keep_open=True)
+    try:
+        assert cli.main(['status', '--run', str(run)])['completed_seeds'] == 8
+    finally:
+        writer.close()
+
+
 # Valid launches ---------------------------------------------------------------------------------
 
 def test_valid_above_pilot_scan_publishes_the_report_then_resumes(capsys, tmp_path):

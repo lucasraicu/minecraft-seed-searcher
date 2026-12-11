@@ -422,6 +422,9 @@ def require_supported_policy(cfg,what='Generation'):
         raise ValueError(f'{what} under {BEDROCK_PROFILE} supports only the v3 dynamic2048 policy '
                          f'({SUPPORTED_2670_REVISION}, 2048/1024 deployment); this configuration is '
                          f'{revision or "a historical policy"}. Use a Bedrock 26.52 checkout for other presets.')
+    # The full validation also refuses a v3 configuration pinned to another Bedrock version,
+    # which matters for programmatic launches that never pass through load().
+    validate_config(cfg)
 
 
 def prediction_source():
