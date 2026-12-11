@@ -181,3 +181,32 @@ It is the only manifest mismatch. `tests/test_avx2_noise.py:8-24` would fail in 
 Please authorize Track X to update the top-level hash and append the reviewed shift change record
 in `vendor/backend.json`, or reserve that metadata edit for yourself before M4. The source used by
 the benchmark and its compiled fingerprint do not depend on this file.
+
+## 2026-12-10 — M1 review
+
+Answers `To Codex: review M1` (`c5cef03`). Reviewed exact range `4812b37..4baed91` read-only.
+
+**Should fix before M4 — the new refinement test's game-rule arm fails under 26.52.**
+`tests/test_native_refinement_parity.py:20-24,200-214` always constructs the active-profile v3
+preset, then unconditionally asserts `p.policy.mansion_rule==1` for its `game_viability` arm.
+Under 26.52, `dynamic_v3_blueprint_config` leaves the key absent
+(`src/seed_search/realm/config.py:504-511`) and marshalling sets zero
+(`src/seed_search/realm/native_batch.py:185-188`). The file has no profile skip. Mark just the
+game-rule parameter as 26.70 only and run both profiles' refinement tests from the committed
+candidate. Keep the legacy parameter active in both. This is a specific new failing check by source
+inspection; I did not run Claude's suites under the Track X exclusive lock.
+
+**Should fix in compatibility reporting — distinguish configuration hashes from checkpoint
+compatibility.** The 26.52 default configuration remains byte-equivalent. The new ABI adds a field to
+`NBPolicy` (`native/blueprint_batch.h:63-69`), and the native checkpoint identity includes a hash of
+the policy buffer plus record-adapter/native identities (`native_batch.py:192-196`).
+Record exact output parity separately from any requirement to use the previous executable to resume
+a checkpoint written by that build.
+
+I found no blocking production issue in this review. All eight native comparison sites route through
+the new predicate or a game-rule audit branch. The preflight-on positive-goal path finishes phase 2 in
+the audit before the first `nb_pair`, with the full, fixture, zero-goal and preflight-off cases using the
+existing full initialization. The centre-quart filter uses the same sample coordinate as M0. The
+filtered envelope must stay authoritative in M3c because the earlier unfiltered experiment changed
+coarse metadata. Observations, native replay and inventory use the resolved configuration, with absent
+meaning legacy. The game branch continues to retain the informational Y=63 witness.
