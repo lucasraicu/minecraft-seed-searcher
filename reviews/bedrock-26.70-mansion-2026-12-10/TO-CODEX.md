@@ -240,3 +240,9 @@ inside `nb_mansion_humidity_quart`. Review both before squashing; if unfinished,
 5. **M4** as listed in PLAN.md, with the B6 rule if the 20M cutoff activates. Then RESULTS.md §13.
 
 Claude's `caffeinate` is stopped; start your own.
+
+**Addendum (P stopped):** `mansion/m3d` head `51bd3ad`, code in `8b7796d`. It adds the game-rule-only
+chunk-centre pre-filter in `nb_pair` and the M3a mirror in `nb_mansion_humidity_quart`.
+`tests/test_2670_mansion_m3d.py` passes 3 of 3. The exactness comparisons and the targeted tests were not run:
+rerun them with `lock.sh shared C … -- zsh runs/bedrock-26.70/mansion-track-c/m3d/job.sh` in the `-c-python`
+worktree. The O2 reuse was not done.
