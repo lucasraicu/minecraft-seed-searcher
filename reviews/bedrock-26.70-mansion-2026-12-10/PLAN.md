@@ -287,3 +287,61 @@ About 3.5–5 hours. The tracks wait for each other only around exclusive timing
 
 **Not used to save time:** pytest-xdist (it would mean installing into main's environment, which is off
 limits), fewer threads, or skipping any suite, digest or the final 20M checks.
+
+## Corrections after Codex's plan review (`d178777`, 2026-12-10)
+
+These override the sections above where they differ. Reasons and evidence: `TO-CODEX.md`, entry "plan review
+response".
+
+- **M0 (B1).** The proof covers every depth and weirdness value and ties: for each allowed leaf D and each point
+  outside the T/H box, a disallowed leaf with D's own depth interval is strictly closer, so neither ties nor the
+  cached start leaf can select D. It rests on a mechanical coverage check of both depth slices and on the search
+  being exact (`scripts/bedrock_26_70/mansion_m0_leaf_scan.py`, subagent P). The empirical check compares the
+  pre-filter against the untouched `isViableStructurePos` over every raw start. Codex's blocking M0 check before
+  M2 is item 1 (done in the review) plus a read of the item 2 proof and its coverage script.
+- **Generator seeding (B2).** Under the game rule the Overworld generator is fully seeded (phase 1 and phase 2)
+  before the first full biome or viability call, whether or not a pre-filter ran. A test covers a cold first
+  seed and mixed seeds in one worker.
+- **Sites (B3).** Native comparisons: `blueprint_dynamic.inc` `:88, :291, :303, :779, :1060, :1073, :1263` and
+  `blueprint_batch.inc:193`, plus the call sites that pass `dark_id`. Python: `blueprint.py`,
+  `native_records.py` (live records and replay) and `inventory.py` (persisted inventory). The rule comes from
+  the run's stored configuration; a configuration or record without the key means `dark_forest_y63`. The
+  informational Y=63 extraction stays (`blueprint_batch.inc:183-187`, needed at `:765` and by replay). Owners:
+  N has the ABI (`NBPolicy.mansion_rule`, the cdef and sanitizer, the marshalling line in `native_batch.py`);
+  P has `inventory.py`.
+- **M3b (B4, Codex).** Visiting the same points in another order is not exact, because ties resolve towards the
+  cached leaf. M3b is allowed only in this form: an early probe rejects only when every minimum-distance leaf at
+  that probe is disallowed for the caller (with the root/plains fallback disallowed too). Otherwise the original
+  corners, approximate-mode exit and cached traversal decide. If no exact form is found, M3b is dropped.
+- **Lock (B5).** `lock.sh` is hardened, with the same paths and marker names: it validates its inputs and has
+  distinct exit codes (2 for usage, 124 for a deadline, 125 for infrastructure). The job runs in its own process
+  group, stopped as a whole on INT, TERM or HUP. Markers record the job's PID, so a job orphaned by a killed
+  wrapper keeps its slot. A track removes only its own stale lock. Waits have jitter, and optional wait and hold
+  deadlines can be set (`SEED_LOCK_WAIT_MAX`, `SEED_LOCK_HOLD_MAX`). Exclusive holds use
+  `SEED_LOCK_HOLD_MAX=2700`. Neither track uses a plain `mkdir` holder.
+- **Exactness with an active cutoff (B6).** Field-by-field and receipt equality is required only for runs where
+  the leaderboard cutoff never activates. For cutoff-active runs (the top-5 run, and the 20M rehearsal if the new
+  rule finds more candidates than the leaderboard holds), the final ordered winners, reserves and selection must
+  be equal, and each dropped row must be below the cutoff actually applied. Timing comparisons use runs without
+  an active cutoff, or the same fixed schedule.
+- **M3a (S1).** Codex may edit the one `sampleDoublePerlin_4x` call in `native/bridge.c` (Ice Caves climate
+  column), keeping the per-cell self-check.
+- **M3c (S2).** Gated to 26.70 game-rule v3. The all-Mansions pass is only an early rejection; the original
+  filtered check and its exact envelope decide everything after it. A positive goal with an empty or short list
+  is guarded explicitly, and errors stay distinct from rejections.
+- **M3e (S3).** Periodic publishing gets its own clock, separate from progress; 26.52 keeps 10 s.
+- **Merge (S4).** Track X is merged after both tracks pass their own controls. Curated cases (old rule, new rule,
+  survivors and full retention, a newly admitted seed that passes Ancient City and one that fails it) run before
+  the long M4 benchmark.
+- **26.52 (S5).** M4 builds 26.52 from the final candidate source (a git checkout) and compares with `main`'s
+  pinned evidence.
+- **Timing (S6).** Track C's paired sets use fresh directories and ABAB order: control then candidate, range
+  [0, 5M), batch 16,384, 34 threads, with a pinned OpenMP runtime and build identities. The rule stays: every
+  pair must be faster in both wall and native time. A net wall regression in M4 goes to the user and is not an
+  automatic veto. The rule-alone figure (M2 against `a7b632f`) is descriptive only.
+- **Messages (S7).** Each message names its request SHA and the code SHA it reviewed. The other side reads
+  `TO-*.md` at that commit, not at the branch tip. The merge is pinned to the code SHA named in
+  `Track X done`.
+- **Real-world check (S8).** Before a world starts, freeze for each world: the seed, the model's start, the check
+  quart and Y, the model's grid biomes, and the game version. Record a contradicted result separately from an
+  inconclusive one.
