@@ -197,10 +197,17 @@ def test_refined_sweep_applies_cutoff_and_retains_provenance():
                 assert a['center_selection']['fine_points']>0
 
 
-def test_count_raster_respects_filtered_mansions_and_custom_goals():
+@pytest.mark.parametrize('rule',['dark_forest_y63','game_viability'])
+def test_count_raster_respects_filtered_mansions_and_custom_goals(rule):
     p,inp,owned,inventory,palette,variants=make_case()
     inp.macro[0].mansion_ids[0]=p.policy.pale_id
-    inventory['mansion']=inventory['mansion'][1:]
+    if rule=='dark_forest_y63':
+        # Historical rule: a start whose Y=63 witness is not Dark Forest does not count.
+        p.policy.mansion_rule=0
+        inventory['mansion']=inventory['mansion'][1:]
+    else:
+        # Game rule (the 26.70 v3 preset): every viable start counts; Y=63 is information only.
+        assert p.policy.mansion_rule==1
     coords=p.ffi.new('int[]',[0,0,-8,8]);out=p.ffi.new('NBRefinementResult[2]')
     assert p.lib.nb_dynamic_v3_score_centers(inp,coords,2,out)==0
     assert native_rank(out[0])==python_rank((0,0),inventory,palette,variants,p.cfg)

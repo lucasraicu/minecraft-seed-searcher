@@ -130,7 +130,9 @@ def test_policy_marshalling(monkeypatch, value, expected):
     # Config validation of the key is the Python track's; isolate the native marshalling.
     monkeypatch.setattr(native_batch, 'validate_config', lambda cfg: None)
     cfg = dynamic_v3_blueprint_config()
-    if value is not None:
+    if value is None:
+        cfg['structures'].pop('mansion_rule', None)  # absent key: the historical rule
+    else:
         cfg['structures']['mansion_rule'] = value
     if expected is ValueError:
         with pytest.raises(ValueError, match='Mansion rule'):

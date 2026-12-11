@@ -67,6 +67,12 @@ Paired check: the same frozen queries on fresh normal worlds in both versions, 6
 1. **Overworld biomes:** the `MC_26_60` biome table (adds Ice Caves). Nether biomes, structure
    placement and structure validity stay on the verified `MC_26_50` code. Of trial chambers, mineshafts and strongholds, only trial chambers use this biome viability check.
    A change in the biome table alone does not establish a corresponding mineshaft or stronghold rule.
+   **Woodland Mansion (Mansion plan, 2026-12-10):** a Mansion counts when the game's own viability rule
+   accepts it: Dark Forest or Pale Garden over the 32-block area around the chunk centre
+   (`structures.mansion_rule: game_viability`, set only in the 26.70 v3 preset). The search's former extra
+   requirement, Dark Forest at the start at Y=63, is gone under 26.70. It wrongly dropped hillside Dark Forest
+   Mansions, where Y=63 is a cave, and Pale Garden Mansions. Under 26.52 and every historical preset the key
+   is absent and the old rule applies. The Y=63 biome is still recorded, as information only. See section 13.
 2. **Ice Caves rules for monuments and shipwrecks** (`native/bridge.c`). The scan covers every
    4-block biome cell inside the radius, up to Y 63.
    - Monument: dropped when Ice Caves reach **Y ≥ −4 within 28 blocks** of its site.
@@ -361,6 +367,9 @@ Indices 0–20M, private OpenMP builds, 34 threads, same settings:
   Check the final top seeds in real 1.26.70.3 worlds with `scripts/bedrock_26_70/` before
   choosing the Christmas seed. That needs new approval: 1 attempt per seed, and the approved
   budget is used up.
+- The Mansion rule follows the cubiomes model of the game's viability check (`isViableStructurePos`). At
+  rare biome boundaries the model and the game can disagree. No Pale Garden or hillside Dark Forest Mansion
+  had been checked in a real 1.26.70.3 world before section 13's check.
 - Predictions are not certification. The final world should still be checked in game.
 
 ## 10. Build and run (26.70 worktree only)

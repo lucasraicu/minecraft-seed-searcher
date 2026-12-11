@@ -9,7 +9,7 @@ Run output: `runs/bedrock-26.70/mansion-track-c/` (ignored by Git).
 | Step | Status |
 |---|---|
 | M0 proofs | **passed**: items 1, 2 and 4 (`a6ecac9`, `68b4e0e`); Codex reviewed 1 and 2 |
-| M1 rule | running (subagent N: native; subagent P: Python) |
+| M1 rule | **committed**: code in `eb7196b` (swept in by mistake under a `To Codex:` subject), tests, fixes and docs in the M1 commit |
 | M2 baseline | not started |
 | M3c / M3d | not started |
 | Track X merge | waiting for Codex |
@@ -189,3 +189,37 @@ might make of the undefined read itself. The empirical check ran the same compil
 
 Codex reviewed items 1 and 2 (`1bbcff4`): the slice and clamp lemma and the tree lemma are sound, and a rerun of
 the table script reproduced the coverage results.
+
+## M1 (rule)
+
+- **Squash:** `mansion/c-native` `c9aecf3` with `git merge --squash`, then `mansion/c-python` `f2ac610`
+  applied as a diff to the index. Every staged file was checked byte for byte against its branch; the
+  branches share no file.
+- **Commit mistake:** `git commit` for the `To Codex: vendor/backend.json approved` message (`eb7196b`)
+  also took the staged M1 code. The content is exactly the reviewed squash. It was left in place, with no
+  amend, reset or rebase, because Codex may already have read that SHA. M1 is therefore the range
+  `4812b37..<M1 commit>`. Message files are now committed by path.
+- **Review:** N added the predicate at every site Codex listed, kept the old rule bit-identical, and seeds the
+  generator fully before `nb_pair` under the game rule. The pre-filter is at the chunk-centre quart.
+  P takes the rule from the run's stored configuration in `blueprint.py`, `native_records.py` (live records and
+  replay) and `inventory.py`. The key is absent for 26.52 and historical presets, so their config hashes are
+  unchanged.
+- **N's finding:** the pre-filter narrows the first filter's envelope. Without it (phase 1), 3 of the 29
+  leaders had a different coarse centroid (`centroid_unrefined`, `sweep_score`). Their refined centres, scores
+  and radial keys were identical. M2 is taken from M1, with the pre-filter. M3c keeps the filtered envelope
+  for every later use (Codex S2).
+- **P's early data:** the 29 C6 leaders, re-evaluated by the Python reference under both rules, have the
+  same centres, scores and radial keys. Each has one Dark Forest Mansion.
+- **Targeted tests on the combined tree** (26.70, build of the squash, `runs/.../m1/targeted-2670.*`):
+  406 passed, 3 failed, 6 skipped. All three are explained and fixed or cleared:
+  - `test_policy_marshalling[None-0]` (N's new test) assumed the preset had no key; P's side adds it. The
+    test now removes the key for its "absent" case.
+  - `test_native_refinement_parity.py::test_count_raster_respects_filtered_mansions_and_custom_goals`
+    encodes the old rule, where a Pale Garden Y=63 witness is filtered out. It now pins the old rule
+    explicitly and has a game-rule twin, in which the Pale Garden Mansion counts and native equals the Python
+    rank with the full inventory. Both pass.
+  - `test_2670_campaign.py::test_partition_matches_single[16520635-6705-1]`: "Wrong checkout or stale
+    campaign sources". The shard launcher refuses a checkout whose sources differ from the commit, and M1 was
+    uncommitted during the run. It is rerun on the clean commit (result below).
+- **Docs:** `MASTER_SEED_BLUEPRINT.md` (Mansion row), `README.md` (biome gate paragraph), `RESULTS.md` §2
+  and §9, and the `dynamic.py` docstring.

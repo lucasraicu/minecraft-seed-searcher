@@ -88,7 +88,9 @@ def candidate_centers(inventories, floors, ideals, weights, max_misses=2, centro
     """Yield all floor/budget-eligible equivalence cells in exact density order.
 
     ``inventories`` are complete, viable macro-envelope coordinates. The
-    mansion list must already be filtered to Dark Forest starts at Y=63.
+    mansion list must already be filtered by the run's Mansion rule
+    (``structures.mansion_rule``: every game-viable start, or Dark Forest
+    starts at Y=63 under the historical rule).
     Biome lattice events are included here; a palette check on the returned
     representative therefore applies to the entire event rectangle.
     """

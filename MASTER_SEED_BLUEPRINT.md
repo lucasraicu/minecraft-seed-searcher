@@ -97,7 +97,7 @@ Counts are complete predictor counts within the selected window. Hard floors con
 | Structure Category | Dimension | Guaranteed Hard Floor | Progressive Surplus Points Schedule (+) | Scoring & Realm Role |
 | :--- | :---: | :---: | :--- | :--- |
 | 🏰 **Stronghold** | Overworld | **$\ge 1$** | 2nd = **+30 pts**, 3rd = **+20 pts** (**+50 max**) | **Non-negotiable.** Predicted End-access start; portal room unverified. |
-| 🏛️ **Woodland Mansion** | Overworld | **$\ge 1$** | 2nd = **+45 pts**, 3rd+ = **+25 pts** (**+70 max**) | **Mandatory $\ge 1$.** Guaranteed Dark Forest start at Y=63. |
+| 🏛️ **Woodland Mansion** | Overworld | **$\ge 1$** | 2nd = **+45 pts**, 3rd+ = **+25 pts** (**+70 max**) | **Mandatory $\ge 1$.** Bedrock 26.70: the game's own viability rule (Dark Forest or Pale Garden over the 32-block area at the chunk centre; `structures.mansion_rule: game_viability`). Bedrock 26.52: also Dark Forest at the start, Y=63. |
 | 🗿 **Ocean Monument** | Overworld | **$\ge 1$** | 2nd = **+25 pts**, 3rd = **+15 pts**, 4th+ = **+10 pts** (**+50 max**) | **Mandatory $\ge 1$.** Prismarine, sponges, conduit core. |
 | 🏴‍☠️ **Pillager Outpost** | Overworld | **$\ge 1$** | 2nd = **+20**, 3rd = **+20**, 4th+ = **+10** (**+50 max**) | **Mandatory $\ge 1$.** Infinite Bad Omen & raid farming. |
 | 🔥 **Nether Fortress** | Nether | **$\ge 1$** | 2nd = **+20**, 3rd = **+15**, 4th+ = **+15** (**+50 max**) | **Mandatory $\ge 1$** inside $1024 \times 1024$ Nether. Blaze rods & skulls. |
