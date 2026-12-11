@@ -43,7 +43,9 @@ const VALID_TELEMETRY_STATUSES: TelemetryState['status'][] = [
 
 function SweepWorkspace({active = true}: {active?: boolean}) {
   const [config, setConfig] = useState<SearchConfig>(INITIAL_CONFIG);
+  const [chosenScanMode, setScanMode] = useState<'single' | 'parallel' | null>(null);
   const [lastLaunch, setLastLaunch] = useState<LaunchReceipt | null>(null);
+  const scanMode = chosenScanMode ?? lastLaunch?.controls.mode ?? 'single';
   const [preview, setPreview] = useState<{ key: string; receipt: LaunchReceipt | null; error: string }>({
     key: '',
     receipt: null,
@@ -52,11 +54,11 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
 
   const request = useMemo(() => {
     try {
-      return { body: buildSweepRequest(config), error: '' };
+      return { body: { ...buildSweepRequest(config), mode: scanMode }, error: '' };
     } catch (error) {
       return { body: null, error: error instanceof Error ? error.message : String(error) };
     }
-  }, [config]);
+  }, [config, scanMode]);
 
   const previewKey = JSON.stringify(request.body);
   useEffect(() => {
@@ -536,7 +538,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
         showToast('Sweep stopped; checkpoint retained');
         return;
       }
-      const data = await postCommand('/api/sweep/start', () => resolvePublicCatalogRoot(buildSweepRequest(config)));
+      const data = await postCommand('/api/sweep/start', () => resolvePublicCatalogRoot({ ...buildSweepRequest(config), mode: scanMode }));
       applyLaunch(data, true);
       setTelemetry((prev) => ({
         ...prev,
@@ -557,12 +559,12 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
     } catch (error) {
       showToast(`Sweep command failed: ${error instanceof Error ? error.message : String(error)}`);
     }
-  }, [telemetry.status, config, showToast, postCommand, applyLaunch]);
+  }, [telemetry.status, config, scanMode, showToast, postCommand, applyLaunch]);
 
   const handleResumeSweep = useCallback(
     async (runId: string) => {
       try {
-        const data = await postCommand('/api/sweep/resume', { runId });
+        const data = await postCommand('/api/sweep/resume', { runId, mode: scanMode });
         applyLaunch(data, true);
         setDataMode('live');
         setTelemetry((prev) => ({ ...prev, status: 'running', isStale: false }));
@@ -572,7 +574,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
         showToast(`Resume failed: ${error instanceof Error ? error.message : String(error)}`);
       }
     },
-    [showToast, postCommand, applyLaunch]
+    [scanMode, showToast, postCommand, applyLaunch]
   );
 
   const handlePauseSweep = useCallback(async () => {
@@ -593,7 +595,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
   const handleContinueSweep = useCallback(async () => {
     try {
       showToast('Resuming sweep...');
-      const data = await postCommand('/api/sweep/continue', { runId: telemetry.runId });
+      const data = await postCommand('/api/sweep/continue', { runId: telemetry.runId, mode: scanMode });
       applyLaunch(data, true);
       setDataMode('live');
       setTelemetry((prev) => ({ ...prev, status: 'running', isStale: false }));
@@ -605,7 +607,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
     } catch (error) {
       showToast(`Continue failed: ${error instanceof Error ? error.message : String(error)}`);
     }
-  }, [telemetry.runId, telemetry.totalScanned, showToast, postCommand, applyLaunch]);
+  }, [telemetry.runId, telemetry.totalScanned, scanMode, showToast, postCommand, applyLaunch]);
 
   const [verificationPending, setVerificationPending] = useState(false);
   const isVerifyingBDS = verificationPending || telemetry.status === 'bds_verifying';
@@ -717,6 +719,8 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
         onToggleSweep={handleToggleSweep}
         onPauseSweep={handlePauseSweep}
         onContinueSweep={handleContinueSweep}
+        scanMode={scanMode}
+        onChangeScanMode={setScanMode}
         onOpenFunnel={() => setIsFunnelOpen(true)}
         onExport={handleExport}
         onBeginBDSParity={() => handleBeginBDSParity(selectedCandidate)}

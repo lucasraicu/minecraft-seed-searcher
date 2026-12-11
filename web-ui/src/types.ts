@@ -226,11 +226,11 @@ export interface SearchConfig {
 }
 
 export interface LaunchReceipt {
-  kind: 'preview' | 'scan' | 'resume';
+  kind: 'preview' | 'scan' | 'resume' | 'parallel_sweep';
   command: string[];
   shellCommand: string;
   cwd: string;
   policyYaml: string;
   mansionRule?: 'game_viability' | 'dark_forest_y63';
-  controls: { catalog_enabled?:boolean; catalog_root?:string|null; count: number; start_index: string; threads: number; batch_size: number | null; max_misses: number; profile?: string };
+  controls: { mode?: 'single' | 'parallel'; workers_per_scan?: number; ranges?: [string, string][]; catalog_enabled?:boolean; catalog_root?:string|null; count: number; start_index: string; threads: number; batch_size: number | null; max_misses: number; profile?: string };
 }

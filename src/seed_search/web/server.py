@@ -18,6 +18,7 @@ import os
 import platform
 import re
 import resource
+import signal
 import shutil
 import shlex
 import sqlite3
@@ -35,6 +36,7 @@ from seed_search.realm.config import DEFAULT as REALM_DEFAULT, dynamic_blueprint
 PREDICTOR_TARGET = REALM_DEFAULT['game']['target_version']
 from seed_search.realm.runner import process_tree_resources
 from seed_search.realm.spawn import player_inspection_statuses
+from seed_search.web import parallel_sweep as parallel
 
 
 class CandidateReserveError(sqlite3.Error):
@@ -139,6 +141,12 @@ class SweepManager:
         if not isinstance(run_id, str) or not re.fullmatch(r'web-sweep-[0-9]{8}-[0-9]{6}(?:-[0-9a-f]{8})?', run_id):
             raise ValueError('Invalid saved run ID')
         directory = RUNS_DIR / run_id
+        if directory.is_symlink() or directory.resolve().parent != RUNS_DIR.resolve():
+            raise ValueError('Saved checkpoint must be a direct run directory')
+        plan = parallel.load(directory)
+        if plan is not None:
+            completed, _ = parallel.progress(directory, plan)
+            return directory, self._parallel_identity(plan), completed
         db = directory / 'realm.sqlite'
         if directory.is_symlink() or directory.resolve().parent != RUNS_DIR.resolve() or db.is_symlink() or not db.is_file():
             raise ValueError('Saved checkpoint must be a direct run directory')
@@ -176,7 +184,8 @@ class SweepManager:
             self.scanned_count = completed
             self.effective_config = identity.get('config')
             try:
-                self.launch_receipt = json.loads((directory/'launch.json').read_text())
+                receipt_path = directory / parallel.LAUNCH_RECEIPT
+                self.launch_receipt = json.loads((receipt_path if receipt_path.is_file() else directory/'launch.json').read_text())
             except (OSError, ValueError):
                 self.launch_receipt = None
             self.status = 'completed' if completed == self.target_count else 'paused'
@@ -285,6 +294,9 @@ class SweepManager:
     def preview_sweep(self, **kwargs):
         try:
             catalog_root=self._public_catalog_root(kwargs.pop('catalog_enabled',False),kwargs.pop('catalog_root',None))
+            mode = kwargs.pop('mode', 'single')
+            if mode not in parallel.MODES:
+                raise ValueError('Invalid scan mode')
             profile = kwargs.get('profile', 'dynamic2048')
             default_misses = 0 if profile == 'dynamic2048' else (3 if profile == 'dynamic1664' else 2)
             if kwargs.get('max_misses') is None:
@@ -297,6 +309,14 @@ class SweepManager:
             directory = RUNS_DIR / '<new-run>'
             cmd = self._scan_command(directory/'policy.yaml', directory, controls['count'], first,
                                      controls['threads'], controls['batch_size'], controls['max_misses'],catalog_root=catalog_root)
+            if mode == 'parallel':
+                if catalog_root:
+                    raise ValueError('Parallel scans do not support public catalog harvesting')
+                self._validate_parallel(cfg, DEFAULT_NATIVE_BUILD.resolve())
+                controls.update(mode=mode, threads=2 * parallel.WORKERS, workers_per_scan=parallel.WORKERS,
+                    ranges=[[str(lo),str(hi)] for lo,hi in parallel.partition(
+                        first, first+controls['count'], controls['batch_size'])])
+                cmd = [sys.executable, '-m', 'seed_search.web.parallel_sweep', '--run', str(directory), '--mode', mode]
             return {'ok': True, 'effectiveConfig': cfg,
                     'launch': self._launch_receipt(cmd, cfg,dict(controls,catalog_enabled=catalog_root is not None,catalog_root=catalog_root), 'preview')}
         except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
@@ -314,6 +334,7 @@ class SweepManager:
         biomes: list | None = None,
         catalog_enabled: bool = False,
         catalog_root: str | None = None,
+        mode: str = 'single',
     ) -> dict:
         default_misses = 0 if profile == 'dynamic2048' else (3 if profile == 'dynamic1664' else 2)
         if max_misses is None:
@@ -323,7 +344,14 @@ class SweepManager:
             cfg,start_index=self._resolve_sweep(count,threads,batch_size,max_misses,counts,start_index,profile,biomes)
             if not (DEFAULT_NATIVE_BUILD/'identity.json').is_file():raise ValueError('Native search build is unavailable; rebuild the active engine')
             from seed_search.realm.native_batch import Prototype
-            Prototype(DEFAULT_NATIVE_BUILD,cfg)
+            if mode not in parallel.MODES:
+                raise ValueError('Invalid scan mode')
+            if mode == 'parallel' and catalog_root:
+                raise ValueError('Parallel scans do not support public catalog harvesting')
+            if mode == 'parallel':
+                native = self._validate_parallel(cfg, DEFAULT_NATIVE_BUILD.resolve())
+            else:
+                Prototype(DEFAULT_NATIVE_BUILD, cfg)
             self._check_sweep_disk(cfg, count)
         except (ValueError,KeyError,TypeError,OSError,ImportError,RuntimeError) as exc:
             return {'ok':False,'error':str(exc)}
@@ -361,6 +389,11 @@ class SweepManager:
                 self.candidates = []
                 self.candidate_total = 0
 
+                if mode == 'parallel':
+                    plan = parallel.create(self.run_dir, first=start_index, count=count, completed=0,
+                        batch=batch_size, cfg=cfg, build=DEFAULT_NATIVE_BUILD.resolve(), original=False,
+                        native=native)
+                    return self._launch_parallel(plan, mode, 0)
                 cmd = self._scan_command(policy_path, self.run_dir, count, start_index, threads, batch_size, max_misses,catalog_root=catalog_root)
                 receipt = self._launch_receipt(cmd, cfg, {
                     'count': count, 'start_index': str(start_index), 'threads': threads,
@@ -404,9 +437,51 @@ class SweepManager:
                 self.process = None
                 self.launch_receipt = None
                 self.logs.insert(0, f"Failed to start sweep: {e}")
-                if dir_created and self.run_dir and self.run_dir.exists():
+                if dir_created and self.run_dir and self.run_dir.exists() and not (self.run_dir / parallel.MANIFEST).exists():
                     shutil.rmtree(self.run_dir, ignore_errors=True)
                 return {"ok": False, "error": str(e)}
+
+    @staticmethod
+    def _parallel_identity(plan):
+        return dict(count=plan['end']-plan['start'], start_index=plan['start'],
+                    config=plan['config'], native_build=plan['build'], execution='native',
+                    retention={'mode': 'survivors'})
+
+    @staticmethod
+    def _validate_parallel(cfg, build):
+        from seed_search.realm.config import dynamic_v3_policy
+        from seed_search.realm.native_batch import Prototype
+        if (not dynamic_v3_policy(cfg) or cfg['game']['target_version'] != '26.70'
+                or cfg['search'].get('sequence') != 'permutation' or cfg['search']['top_k'] < 1):
+            raise ValueError('Parallel scans require the Bedrock 26.70 dynamic2048 permutation sweep with a leaderboard')
+        native = Prototype(Path(build), cfg).identity
+        if not native.get('openmp'):
+            raise ValueError('Parallel scans require a matching OpenMP build')
+        return native
+
+    def _launch_parallel(self, plan, mode, completed):
+        cfg = plan['config']
+        cmd = [sys.executable, '-m', 'seed_search.web.parallel_sweep', '--run',
+               str(self.run_dir), '--mode', mode]
+        receipt = self._launch_receipt(cmd, cfg, {
+            'mode': mode, 'count': self.target_count, 'start_index': str(self.start_index),
+            'threads': 34, 'workers_per_scan': parallel.WORKERS if mode == 'parallel' else 34,
+            'batch_size': plan['batch'], 'max_misses': cfg['search']['max_misses'],
+            'ranges': [[str(lo), str(hi)] for lo, hi in plan['ranges']],
+        }, 'parallel_sweep')
+        # Publish the receipt before spawning so a failed write cannot orphan a worker.
+        (self.run_dir/parallel.LAUNCH_RECEIPT).write_text(json.dumps(receipt, indent=2)+'\n')
+        self.process = subprocess.Popen(cmd, cwd=str(PROJECT_ROOT), env=self._launch_environment(),
+                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                        text=True, start_new_session=True)
+        self.launch_receipt = receipt
+        self.threads = 34
+        self.resume_baseline = completed
+        self.monitor_thread = threading.Thread(target=self._monitor_process,
+            args=(self.process, self.run_dir, self.generation), daemon=True)
+        self.monitor_thread.start()
+        return {'ok': True, 'runId': self.run_id, 'status': 'running', 'scannedCount': completed,
+                'effectiveConfig': cfg, 'command': cmd, 'launch': receipt}
 
     def _saved_run(self, run_id):
         if not isinstance(run_id,str) or not re.fullmatch(r"web-sweep-[0-9]{8}-[0-9]{6}-[0-9a-f]{8}",run_id):
@@ -414,6 +489,13 @@ class SweepManager:
         directory=RUNS_DIR/run_id
         if directory.is_symlink() or directory.resolve().parent!=RUNS_DIR.resolve():
             raise ValueError("Saved run must be a direct run directory")
+        plan = parallel.load(directory)
+        if plan is not None:
+            current = self._validate_parallel(plan['config'], plan['build'])
+            if any(current.get(key) != plan[key] for key in ('extension_sha256', 'runtime_sha256')):
+                raise ValueError('Saved parallel sweep uses a different native build')
+            completed, _ = parallel.progress(directory, plan)
+            return directory, self._parallel_identity(plan), completed, {'batch_size': plan['batch']}
         db=directory/'realm.sqlite'
         if not db.is_file() or db.is_symlink():raise ValueError("Saved checkpoint is unavailable")
         with contextlib.closing(sqlite3.connect(f"file:{db}?mode=ro",uri=True)) as conn:
@@ -466,7 +548,7 @@ class SweepManager:
                 wal = directory / 'realm.sqlite-wal'
                 cache_key = (dir_mtime, db_mtime, wal.stat().st_mtime_ns if wal.exists() else 0)
                 cached = self._runs_cache.get(directory.name)
-                if cached is not None and cached[0] == cache_key:
+                if not (directory / parallel.MANIFEST).exists() and cached is not None and cached[0] == cache_key:
                     _, identity, completed, pipeline = cached
                 else:
                     _, identity, completed, pipeline = self._saved_run(directory.name)
@@ -479,14 +561,23 @@ class SweepManager:
                 continue
         return {'runs':runs}
 
-    def resume_sweep(self, run_id):
+    def resume_sweep(self, run_id, mode=None):
         with self.lock:
             if not run_id:
                 return {'ok': False, 'error': 'No run specified to continue'}
             if (self.process is not None and self.process.poll() is None) or self.status == 'stopping':
                 return {'ok':False,'error':'A sweep is already actively running' if self.status != 'stopping' else 'A sweep is currently stopping','runId':self.run_id}
             try:
+                if mode is not None and mode not in parallel.MODES:
+                    raise ValueError('Invalid scan mode')
                 directory,identity,completed,pipeline=self._saved_run(run_id)
+                plan = parallel.load(directory)
+                if mode is None:
+                    mode = 'single'
+                    if plan is not None and (directory/parallel.LAUNCH_RECEIPT).is_file():
+                        mode = json.loads((directory/parallel.LAUNCH_RECEIPT).read_text()).get('controls', {}).get('mode', mode)
+                if mode not in parallel.MODES:
+                    raise ValueError('Invalid saved scan mode')
                 if completed>=identity['count']:raise ValueError('Saved sweep is already complete')
                 from seed_search.realm.resources import disk_policy,disk_status
                 disk_status(directory,disk_policy(identity['config']['search'],retention=identity.get('retention',{}).get('mode','full')),remaining_seeds=identity['count']-completed)
@@ -499,7 +590,18 @@ class SweepManager:
                 self.status='running';self.error_message=None
                 self._last_candidates_sig=None
                 self.candidates = []
+                if plan is None and mode == 'parallel':
+                    if identity.get('catalog_harvest'):
+                        raise ValueError('Parallel scans do not support public catalog harvesting')
+                    cfg = identity['config']
+                    build = identity['native_build']
+                    native = self._validate_parallel(cfg, build)
+                    plan = parallel.create(directory, first=self.start_index, count=self.target_count,
+                        completed=completed, batch=pipeline.get('batch_size') or 16384, cfg=cfg,
+                        build=build, original=True, native=native)
                 self._query_sqlite_progress()
+                if plan is not None:
+                    return self._launch_parallel(plan, mode, completed)
                 cmd=[sys.executable,'-m','seed_search','resume',
                      '--run',str(directory),'--native-build',str(identity['native_build']),'--prediction-scale']
                 receipt=self._launch_receipt(cmd,self.effective_config,{
@@ -527,7 +629,8 @@ class SweepManager:
             proc = self.process
             if proc is None or proc.poll() is not None or self.status not in ("running",):
                 return {"ok": False, "error": "No active sweep to pause"}
-            self.status = "paused"
+            self.status = "stopping"
+            split = (self.run_dir / parallel.MANIFEST).exists() if self.run_dir else False
             self.logs.insert(0, "Pausing sweep: waiting for current seed/batch to complete cleanly...")
             gen = self.generation
         try:
@@ -540,7 +643,13 @@ class SweepManager:
                 try:
                     proc.wait(timeout=2.0)
                 except subprocess.TimeoutExpired:
-                    proc.kill()
+                    if split:
+                        try:
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    else:
+                        proc.kill()
                     proc.wait()
         except Exception as exc:
             with self.lock:
@@ -609,6 +718,12 @@ class SweepManager:
         db_path = self.run_dir / "realm.sqlite"
         conn = None
         try:
+            plan = parallel.load(self.run_dir)
+            if plan is not None:
+                self.scanned_count, self.candidate_total = parallel.progress(self.run_dir, plan)
+                self.progress_updated_at = time.time()
+                self.progress_read_error = None
+                return
             conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=0.2)
             conn.execute('BEGIN')
             row = conn.execute("SELECT value FROM meta WHERE key='completed_seeds'").fetchone()
@@ -661,15 +776,24 @@ class SweepManager:
             if proc is None or proc.poll() is not None or self.status in ("stopped", "stopping"):
                 return {"ok": False, "error": "No active sweep to stop"}
             verifying=self.status=='bds_verifying'
+            split = not verifying and self.run_dir is not None and (self.run_dir / parallel.MANIFEST).exists()
             self.status = "stopping"
             self.logs.insert(0, "Stopping owned verification job." if verifying else "Sweep stopped by user.")
             gen = self.generation
         try:
             if verifying:
-                import signal
                 proc.send_signal(signal.SIGINT)
                 try:proc.wait(timeout=30)
                 except subprocess.TimeoutExpired:proc.kill()
+            elif split:
+                proc.send_signal(signal.SIGINT)
+                try:
+                    proc.wait(timeout=6)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
             else:proc.kill()
             try:
                 proc.wait(timeout=2.0)
@@ -737,6 +861,18 @@ class SweepManager:
         }
         if not run_dir:
             return empty
+        plan = parallel.load(run_dir)
+        if plan is not None:
+            policy, records, primary_count, reserve_count = parallel.leaderboard(
+                run_dir, plan, view=view, offset=offset, limit=limit)
+            parsed = []
+            for seed, score, result, tier, misses in records:
+                candidate = parse_candidate_row(seed, score, result, ranking_tier=tier, unmet_requirements=misses)
+                if candidate:
+                    parsed.append(candidate)
+            return {**empty, 'candidates': parsed, 'total': primary_count if view == 'primary' else reserve_count,
+                    'view': view, 'candidate_policy': policy, 'primary_count': primary_count,
+                    'reserve_count': reserve_count, 'evidence_status': 'predicted'}
         db_path = Path(run_dir) / "realm.sqlite"
         if not db_path.exists():
             return empty
@@ -988,6 +1124,7 @@ class SweepManager:
                 "sweepProgress": min(100.0, progress_pct),
                 "memoryRssGib": rss_gib,
                 "activeThreads": self.threads if self.status == "running" else 0,
+                "executionMode": ((self.launch_receipt or {}).get('controls') or {}).get('mode', 'single'),
                 "throughputScope": "new durable SQLite completed inputs / current invocation wall seconds",
                 "effectiveConfig": self.effective_config,
                 "launch": self.launch_receipt,
@@ -1007,15 +1144,23 @@ class SweepManager:
             if (self.process is not None and self.process.poll() is None) or self.status in ('stopping','bds_verifying'):
                 return {'ok':False,'error':'Pause active processing before verifying a candidate'}
             try:
-                if not self.run_dir or not (self.run_dir/'realm.sqlite').is_file():
+                if not self.run_dir:
                     raise ValueError('Select a saved run first')
                 if not isinstance(candidate_id,str) or not candidate_id:
                     raise ValueError('An exact candidateId is required')
                 from seed_search.seeds import parse_seed
-                with contextlib.closing(sqlite3.connect(f'file:{self.run_dir / "realm.sqlite"}?mode=ro',uri=True)) as conn:
-                    row=conn.execute('SELECT result FROM candidates WHERE id=?',(candidate_id,)).fetchone()
-                if not row:raise ValueError('Candidate does not belong to the selected run')
-                candidate=json.loads(row[0])
+                selected_run = self.run_dir
+                plan = parallel.load(selected_run)
+                if plan is not None:
+                    candidate_run, raw = parallel.candidate_source(selected_run, plan, candidate_id)
+                else:
+                    candidate_run = selected_run
+                    with contextlib.closing(parallel.open_checkpoint(candidate_run)) as conn:
+                        row = conn.execute('SELECT result FROM candidates WHERE id=?', (candidate_id,)).fetchone()
+                    raw = row[0] if row else None
+                if raw is None:
+                    raise ValueError('Candidate does not belong to the selected run')
+                candidate = json.loads(raw)
                 if seed is not None and parse_seed(seed)!=parse_seed(candidate['seed']):
                     raise ValueError('Seed and candidate identity differ')
                 if candidate.get('qualification') not in ('PREDICTED','VERIFIED'):
@@ -1027,10 +1172,10 @@ class SweepManager:
                 if not points:raise ValueError('Candidate has no explicit Y=63 witness points to verify')
                 # The CLI revalidates containment, image/tooling identity, attempt budget,
                 # provider locking and cache identity before publishing observations.
-                point_path=self.run_dir/f'web-surface-points-{uuid.uuid4().hex}.json'
+                point_path=candidate_run/f'web-surface-points-{uuid.uuid4().hex}.json'
                 point_path.write_text(json.dumps(points)+'\n')
                 cmd=[sys.executable,'-m','seed_search',
-                     'verify-biomes','--run',str(self.run_dir),'--candidate',candidate_id,'--points',str(point_path)]
+                     'verify-biomes','--run',str(candidate_run),'--candidate',candidate_id,'--points',str(point_path)]
                 env=self._launch_environment()
                 previous=self.status
                 self.generation+=1
@@ -1601,10 +1746,10 @@ class WebSearchHandler(http.server.SimpleHTTPRequestHandler):
                 if not isinstance(req_data, dict):
                     raise ValueError('JSON body must be an object')
                 allowed = (
-                    {'count', 'startIndex', 'threads', 'batchSize', 'maxMisses', 'counts', 'profile', 'biomes', 'catalogEnabled', 'catalogRoot'}
+                    {'count', 'startIndex', 'threads', 'batchSize', 'maxMisses', 'counts', 'profile', 'biomes', 'catalogEnabled', 'catalogRoot', 'mode'}
                     if path in ('/api/sweep/start','/api/sweep/preview')
-                    else {'runId'}
-                    if path in ('/api/sweep/resume', '/api/sweep/select-run', '/api/sweep/continue')
+                    else {'runId', 'mode'} if path in ('/api/sweep/resume', '/api/sweep/continue')
+                    else {'runId'} if path == '/api/sweep/select-run'
                     else {'seed', 'candidateId'}
                     if path == '/api/bds/verify'
                     else set()
@@ -1636,6 +1781,7 @@ class WebSearchHandler(http.server.SimpleHTTPRequestHandler):
                 profile=profile,
                 biomes=req_data.get('biomes'),
                 catalog_enabled=req_data.get('catalogEnabled',False),catalog_root=req_data.get('catalogRoot'),
+                **({'mode': req_data['mode']} if 'mode' in req_data else {}),
             )
             self.send_response(200 if result.get("ok") else 400)
             self.send_header("Content-Type", "application/json")
@@ -1644,7 +1790,8 @@ class WebSearchHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         elif path in ("/api/sweep/resume", "/api/sweep/continue"):
-            result = MANAGER.resume_sweep(req_data.get("runId", MANAGER.run_id) if path == "/api/sweep/continue" else req_data.get("runId"))
+            run_id = req_data.get("runId", MANAGER.run_id) if path == "/api/sweep/continue" else req_data.get("runId")
+            result = MANAGER.resume_sweep(run_id, **({'mode': req_data['mode']} if 'mode' in req_data else {}))
             self.send_response(200 if result.get("ok") else 400)
             self.send_header("Content-Type", "application/json")
             self.end_headers()

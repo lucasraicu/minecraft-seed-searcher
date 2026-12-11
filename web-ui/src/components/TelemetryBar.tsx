@@ -12,6 +12,8 @@ interface TelemetryBarProps {
   onToggleSweep: () => void;
   onPauseSweep?: () => void;
   onContinueSweep?: () => void;
+  scanMode: 'single' | 'parallel';
+  onChangeScanMode: (mode: 'single' | 'parallel') => void;
   onOpenFunnel: () => void;
   onExport: () => void;
   onBeginBDSParity?: () => void;
@@ -27,6 +29,8 @@ export const TelemetryBar: React.FC<TelemetryBarProps> = ({
   onToggleSweep,
   onPauseSweep,
   onContinueSweep,
+  scanMode,
+  onChangeScanMode,
   onOpenFunnel,
   onExport,
   onBeginBDSParity,
@@ -345,6 +349,19 @@ export const TelemetryBar: React.FC<TelemetryBarProps> = ({
             <span>{!telemetry.bdsProvider?.available ? 'BDS unavailable' : telemetry.status === 'bds_verifying' ? 'Verifying BDS...' : 'Sample Surface'}</span>
           </button>
         )}
+
+        <label className="flex items-center gap-1.5 text-xs text-slate-300">
+          Scan mode
+          <select
+            value={scanMode}
+            onChange={(event) => onChangeScanMode(event.target.value === 'parallel' ? 'parallel' : 'single')}
+            disabled={telemetry.status === 'running' || telemetry.status === 'bds_verifying'}
+            className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-2 text-xs text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-60"
+          >
+            <option value="single">Single scan</option>
+            <option value="parallel">Two scans · 17 workers each</option>
+          </select>
+        </label>
 
         {telemetry.status === 'running' ? (
           <div className="flex items-center gap-2">
