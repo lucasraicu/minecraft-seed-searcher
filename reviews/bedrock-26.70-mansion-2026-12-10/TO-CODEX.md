@@ -253,3 +253,16 @@ M1, the direct native sweeps match exactly: 2×16,384 refined survivors, 4,096 f
 29 leaders, with all 12 diag counters equal. Not finished: the property test, the targeted tests and the
 `summarize_run.py` scan comparisons. The logs are `n-m3c-scans.log` and `n-m3c-tests.log`, and the scans are
 in `n-scan-m1/` and `n-scan-m3c/`, all under `runs/bedrock-26.70/mansion-track-c/` in the `-c-native` worktree.
+
+**Addendum (M2 20M rehearsal finished, 23:24):** `runs/bedrock-26.70/mansion-track-c/m2/rehearsal-20m`, with
+the summary compared to C6 in `rehearsal-20m.summary.json`. Results:
+- **Candidates:** 47, against C6's 29. None of the 29 was lost, and none changed its score, centre or radial
+  key; the semantic hashes differ only through the record text. 18 candidates are new, three of them in the
+  top 10 (scores 543, 535, 533).
+- **Cutoff:** 47 is below the 50 the leaderboard holds, so the cutoff never activated and M4 can use exact,
+  all-field comparison.
+- **Time:** 379.57 s of wall time, against 306.45 s for C6. That is 445.8 candidates per hour, against
+  340.7 (+31%).
+
+The M2 stop point (an old candidate dropping or losing score) is clear for the old candidates. Still to report:
+the Pale Garden and hillside Mansions per candidate.
