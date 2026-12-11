@@ -1,0 +1,872 @@
+{
+ "analysis": {
+  "1.26.52.3 game vs its own table": {
+   ">= 2000: predicted lush / game lush": 37,
+   ">= 2000: predicted other / game other": 45,
+   "all: predicted deep_dark / game deep_dark": 52,
+   "all: predicted dripstone / game dripstone": 39,
+   "all: predicted lush / game lush": 37,
+   "all: predicted other / game dripstone": 1,
+   "all: predicted other / game other": 1064,
+   "control: predicted deep_dark / game deep_dark": 52,
+   "control: predicted dripstone / game dripstone": 11,
+   "control: predicted other / game other": 959,
+   "middle: predicted dripstone / game dripstone": 28,
+   "middle: predicted other / game dripstone": 1,
+   "middle: predicted other / game other": 60,
+   "very_humid: predicted lush / game lush": 37,
+   "very_humid: predicted other / game other": 45
+  },
+  "1.26.70.3 game vs its own table": {
+   ">= 2000: predicted ice_caves / game ice_caves": 187,
+   ">= 2000: predicted lush / game lush": 224,
+   ">= 2000: predicted other / game other": 361,
+   ">= 5000: predicted lush / game lush": 108,
+   ">= 5000: predicted other / game other": 37,
+   "all: predicted deep_dark / game deep_dark": 89,
+   "all: predicted dripstone / game dripstone": 51,
+   "all: predicted ice_caves / game ice_caves": 1001,
+   "all: predicted lush / game lush": 224,
+   "all: predicted other / game other": 2047,
+   "control: predicted deep_dark / game deep_dark": 84,
+   "control: predicted dripstone / game dripstone": 22,
+   "control: predicted ice_caves / game ice_caves": 671,
+   "control: predicted other / game other": 1414,
+   "middle: predicted deep_dark / game deep_dark": 5,
+   "middle: predicted dripstone / game dripstone": 29,
+   "middle: predicted ice_caves / game ice_caves": 295,
+   "middle: predicted other / game other": 456,
+   "very_humid: predicted ice_caves / game ice_caves": 35,
+   "very_humid: predicted lush / game lush": 224,
+   "very_humid: predicted other / game other": 177
+  },
+  "cells_by_band": {
+   "control": 2408,
+   "middle": 785,
+   "very_humid": 436
+  },
+  "competing_paired_cells": [],
+  "dripstone_to_lush_in_1.26.70.3": [],
+  "humidity_range_observed": [
+   -6921,
+   5538
+  ],
+  "lush_or_dripstone_errors": [
+   {
+    "cell": [
+     48,
+     0,
+     -60
+    ],
+    "continentalness": 3957,
+    "depth": 4043,
+    "game": "dripstone_caves",
+    "humidity": 1750,
+    "mixed": [],
+    "predicted": "frozen_river",
+    "seed": "-1835926627166167224",
+    "version": "1.26.52.3"
+   }
+  ],
+  "new_game_only_cells": {
+   "agree_with_MC_26_60": 2301,
+   "cells": 2436,
+   "seeds": 12
+  },
+  "paired transitions (band: old game -> new game | MC_26_50, MC_26_60)": {
+   "control: deep_dark -> deep_dark | deep_dark, deep_dark": 52,
+   "control: dripstone -> dripstone | dripstone, dripstone": 11,
+   "control: other -> ice_caves | other, ice_caves": 128,
+   "control: other -> other | other, other": 614,
+   "middle: dripstone -> dripstone | dripstone, dripstone": 28,
+   "middle: dripstone -> dripstone | other, dripstone": 1,
+   "middle: other -> ice_caves | other, ice_caves": 8,
+   "middle: other -> other | other, other": 52,
+   "very_humid: lush -> lush | lush, lush": 37,
+   "very_humid: other -> other | other, other": 45
+  },
+  "paired_summary": {
+   "any_game_change": 136,
+   "competing_cells": 0,
+   "competing_seeds": 0,
+   "game_changes": {
+    "frozen_ocean -> ice_caves": 127,
+    "snowy_plains -> ice_caves": 9
+   },
+   "paired_cells": 976,
+   "paired_seeds": 7,
+   "paired_very_humid": 82
+  }
+ },
+ "decision": {
+  "checks": {
+   "no lush/dripstone errors of MC_26_60 against 1.26.70.3": true,
+   "no systematic Dripstone->Lush disagreement": true,
+   "paired competing cells on >= 3 seeds": false
+  },
+  "competing_seeds": 0,
+  "dripstone_to_lush": 0,
+  "errors": 0,
+  "verdict": "inconclusive"
+ },
+ "id_map": {
+  "0": "ocean",
+  "1": "plains",
+  "11": "frozen_river",
+  "12": "snowy_plains",
+  "140": "ice_spikes",
+  "185": "grove",
+  "187": "lush_caves",
+  "188": "dripstone_caves",
+  "190": "deep_dark",
+  "196": "ice_caves",
+  "21": "jungle",
+  "24": "deep_ocean",
+  "29": "dark_forest",
+  "30": "snowy_taiga",
+  "35": "savanna",
+  "4": "forest",
+  "45": "deep_cold_ocean",
+  "46": "frozen_ocean",
+  "47": "deep_frozen_ocean"
+ },
+ "impact": {
+  "summary": {
+   "natural": {
+    "both_witnesses_new": 947,
+    "both_witnesses_old": 947,
+    "dripstone_witness_humidity_max": 6843,
+    "gained_with_new_table": 0,
+    "lost_with_new_table": 0,
+    "passing_windows_all_dripstone_witnesses_humidity_>= 2000": 7,
+    "passing_windows_all_dripstone_witnesses_humidity_>= 3000": 1,
+    "passing_windows_all_dripstone_witnesses_humidity_>= 5000": 0,
+    "point_changes": {
+     "lush->ice_caves": 1689,
+     "lush->other": 19,
+     "other->dripstone": 1,
+     "other->ice_caves": 25931,
+     "other->lush": 4,
+     "other->other": 162
+    },
+    "windows": 1000
+   },
+   "structure-qualified (caves relaxed)": {
+    "both_witnesses_new": 29,
+    "both_witnesses_old": 29,
+    "dripstone_witness_humidity_max": 6472,
+    "gained_with_new_table": 0,
+    "lost_with_new_table": 0,
+    "passing_windows_all_dripstone_witnesses_humidity_>= 2000": 0,
+    "passing_windows_all_dripstone_witnesses_humidity_>= 3000": 0,
+    "passing_windows_all_dripstone_witnesses_humidity_>= 5000": 0,
+    "point_changes": {
+     "lush->ice_caves": 9,
+     "other->ice_caves": 98,
+     "other->other": 3
+    },
+    "windows": 29
+   }
+  },
+  "windows": []
+ },
+ "inventory": {
+  "distinct_seeds_with_cave_data": 15,
+  "note": "Several 1.26.70.3 worlds share a seed (the calibration seed was reused); their blocks are merged per seed and must agree, so each location counts once.",
+  "saved_overworld_chunks": {
+   "1.26.52.3": 16,
+   "1.26.70.3": 45
+  },
+  "unknown_cave_blocks": {},
+  "worlds": [
+   {
+    "cave_sections": 10,
+    "overworld_data3d_chunks": [
+     [
+      -38,
+      -38
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "points": 46,
+    "seed": "-3509659830737203357",
+    "skipped": [],
+    "token": "3c9674ba76",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 10,
+    "overworld_data3d_chunks": [
+     [
+      -38,
+      -38
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "points": 46,
+    "seed": "-3509659830737203357",
+    "skipped": [],
+    "token": "1362d0f4dc",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 10,
+    "overworld_data3d_chunks": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "points": 46,
+    "seed": "-9103892851552028103",
+    "skipped": [],
+    "token": "e13c67efc8",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 15,
+    "overworld_data3d_chunks": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      62,
+      0
+     ]
+    ],
+    "points": 46,
+    "seed": "-9103892851552028103",
+    "skipped": [],
+    "token": "c74693a5a1",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 5,
+    "overworld_data3d_chunks": [
+     [
+      -63,
+      0
+     ]
+    ],
+    "points": 46,
+    "seed": "12345",
+    "skipped": [],
+    "token": "5229ed4fec",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 10,
+    "overworld_data3d_chunks": [
+     [
+      -63,
+      0
+     ],
+     [
+      -38,
+      -38
+     ]
+    ],
+    "points": 46,
+    "seed": "12345",
+    "skipped": [],
+    "token": "9061124ad6",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 10,
+    "overworld_data3d_chunks": [
+     [
+      -63,
+      0
+     ],
+     [
+      37,
+      -38
+     ]
+    ],
+    "points": 46,
+    "seed": "3871710990570120116",
+    "skipped": [],
+    "token": "10b31fc70f",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 10,
+    "overworld_data3d_chunks": [
+     [
+      -38,
+      -38
+     ],
+     [
+      37,
+      -38
+     ]
+    ],
+    "points": 46,
+    "seed": "3871710990570120116",
+    "skipped": [],
+    "token": "fd1a648c1c",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 46,
+    "seed": "5568508881333213433",
+    "skipped": [],
+    "token": "9db73d7f48",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 5,
+    "overworld_data3d_chunks": [
+     [
+      0,
+      0
+     ]
+    ],
+    "points": 46,
+    "seed": "5568508881333213433",
+    "skipped": [],
+    "token": "674268998f",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 5,
+    "overworld_data3d_chunks": [
+     [
+      62,
+      0
+     ]
+    ],
+    "points": 46,
+    "seed": "-8559863113775180749",
+    "skipped": [],
+    "token": "9aa5784864",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 10,
+    "overworld_data3d_chunks": [
+     [
+      0,
+      0
+     ],
+     [
+      62,
+      0
+     ]
+    ],
+    "points": 46,
+    "seed": "-8559863113775180749",
+    "skipped": [],
+    "token": "c8dbc12445",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "-1968500195078655351",
+    "skipped": [],
+    "token": "df67320000",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "8668486598675641166",
+    "skipped": [],
+    "token": "0b68f380f9",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "367557501791657985",
+    "skipped": [],
+    "token": "354d5ac428",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "8461863610616213128",
+    "skipped": [],
+    "token": "588cbb72b1",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "-6007979029710777654",
+    "skipped": [],
+    "token": "e6e10ffac3",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "7958555574221702012",
+    "skipped": [],
+    "token": "c9b0cb0d2d",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "-1968500195078655351",
+    "skipped": [],
+    "token": "7ea8eee267",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "8668486598675641166",
+    "skipped": [],
+    "token": "a3d028e6a6",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "367557501791657985",
+    "skipped": [],
+    "token": "736347e9e7",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "8461863610616213128",
+    "skipped": [],
+    "token": "e115d2fc46",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "-6007979029710777654",
+    "skipped": [],
+    "token": "f1ded2013b",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "7958555574221702012",
+    "skipped": [],
+    "token": "7cfbad316c",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 5,
+    "overworld_data3d_chunks": [
+     [
+      -8,
+      -32
+     ]
+    ],
+    "points": 25,
+    "seed": "-427042152067281488",
+    "skipped": [],
+    "token": "5e8da77460",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 25,
+    "overworld_data3d_chunks": [
+     [
+      -113,
+      31
+     ],
+     [
+      -113,
+      32
+     ],
+     [
+      -44,
+      -86
+     ],
+     [
+      -43,
+      -86
+     ],
+     [
+      24,
+      -30
+     ]
+    ],
+    "points": 25,
+    "seed": "-1835926627166167224",
+    "skipped": [],
+    "token": "9a2ad93659",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 10,
+    "overworld_data3d_chunks": [
+     [
+      -14,
+      -22
+     ],
+     [
+      96,
+      43
+     ]
+    ],
+    "points": 25,
+    "seed": "1457507799045005445",
+    "skipped": [],
+    "token": "d43fa45e8b",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 5,
+    "overworld_data3d_chunks": [
+     [
+      76,
+      36
+     ]
+    ],
+    "points": 24,
+    "seed": "783251221508928753",
+    "skipped": [],
+    "token": "3996e47753",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 25,
+    "overworld_data3d_chunks": [
+     [
+      -99,
+      10
+     ],
+     [
+      -32,
+      -89
+     ],
+     [
+      -31,
+      -89
+     ],
+     [
+      -31,
+      -88
+     ],
+     [
+      9,
+      62
+     ]
+    ],
+    "points": 24,
+    "seed": "-5756592558440410313",
+    "skipped": [],
+    "token": "c10985f171",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 15,
+    "overworld_data3d_chunks": [
+     [
+      -10,
+      76
+     ],
+     [
+      -10,
+      77
+     ],
+     [
+      9,
+      72
+     ]
+    ],
+    "points": 25,
+    "seed": "-6625720659497516053",
+    "skipped": [],
+    "token": "0c0bc64865",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 15,
+    "overworld_data3d_chunks": [
+     [
+      116,
+      -15
+     ],
+     [
+      116,
+      -14
+     ],
+     [
+      117,
+      -14
+     ]
+    ],
+    "points": 24,
+    "seed": "7034434570962960979",
+    "skipped": [],
+    "token": "7b11356209",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 15,
+    "overworld_data3d_chunks": [
+     [
+      -67,
+      -117
+     ],
+     [
+      -51,
+      -110
+     ],
+     [
+      63,
+      -6
+     ]
+    ],
+    "points": 24,
+    "seed": "3956183545087113865",
+    "skipped": [],
+    "token": "7ea90cc7af",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 15,
+    "overworld_data3d_chunks": [
+     [
+      -19,
+      -57
+     ],
+     [
+      -18,
+      -57
+     ],
+     [
+      -8,
+      -32
+     ]
+    ],
+    "points": 25,
+    "seed": "-427042152067281488",
+    "skipped": [],
+    "token": "ee0ce70907",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 25,
+    "overworld_data3d_chunks": [
+     [
+      -113,
+      31
+     ],
+     [
+      -113,
+      32
+     ],
+     [
+      -44,
+      -86
+     ],
+     [
+      -43,
+      -86
+     ],
+     [
+      24,
+      -30
+     ]
+    ],
+    "points": 25,
+    "seed": "-1835926627166167224",
+    "skipped": [],
+    "token": "963ed65502",
+    "unknown_cave_sections": 0,
+    "version": "1.26.52.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "3049659703828074742",
+    "skipped": [],
+    "token": "73d0b1cb30",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 0,
+    "overworld_data3d_chunks": [],
+    "points": 0,
+    "seed": "-7718637811523434103",
+    "skipped": [],
+    "token": "62e02de7a2",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   },
+   {
+    "cave_sections": 50,
+    "overworld_data3d_chunks": [
+     [
+      -122,
+      12
+     ],
+     [
+      -116,
+      11
+     ],
+     [
+      -109,
+      80
+     ],
+     [
+      -85,
+      81
+     ],
+     [
+      -78,
+      41
+     ],
+     [
+      -77,
+      41
+     ],
+     [
+      -34,
+      74
+     ],
+     [
+      -12,
+      85
+     ],
+     [
+      -11,
+      84
+     ],
+     [
+      40,
+      72
+     ]
+    ],
+    "points": 2128,
+    "seed": "8461863610616213128",
+    "skipped": [],
+    "token": "816065f425",
+    "unknown_cave_sections": 0,
+    "version": "1.26.70.3"
+   }
+  ]
+ },
+ "point_agreement": {
+  "agree": 767,
+  "no stored value": 4
+ },
+ "point_checks": {
+  "negative / stored": 72,
+  "non-negative / stored": 699,
+  "transposed axes would give / other id": 3,
+  "transposed axes would give / same id": 768
+ },
+ "rules": {
+  "bands": {
+   "control": "< 1000",
+   "sensitivity": [
+    ">= 2000",
+    ">= 5000"
+   ],
+   "very_humid": ">= 3000"
+  },
+  "competing_cell": "a very humid cell where any of old game, new game, MC_26_50 or MC_26_60 gives dripstone_caves or sulfur_caves (the biomes the change says lose to Lush)",
+  "declared_in": "reviews/bedrock-26.70-upgrade-2026-12-10/PLAN-CLAUDE.md, C1 (before outcomes were read)",
+  "humidity_units": "C climate sampler, x10000 (np[1])",
+  "otherwise": "inconclusive or failed: the user decides; nothing else waits on this gate",
+  "pass": [
+   "paired very humid competing cells on at least 3 distinct seeds",
+   "no unexplained game/prediction error that would change whether a seed qualifies",
+   "no systematic Dripstone->Lush disagreement (predicted dripstone or sulfur, game lush) in 1.26.70.3 worlds: 3 or more cells, or cells on 2 or more seeds"
+  ]
+ },
+ "selector_check": {
+  "1.26.52.3 blocks": 266240,
+  "1.26.52.3 cells observed": 1193,
+  "1.26.52.3 cells with one game biome": 1193,
+  "1.26.52.3 stored order agrees with its table": 222181,
+  "1.26.52.3 transposed order agrees with its table": 197900,
+  "1.26.70.3 blocks": 748800,
+  "1.26.70.3 cells observed": 3412,
+  "1.26.70.3 cells with one game biome": 3412,
+  "1.26.70.3 stored order agrees with its table": 707457,
+  "1.26.70.3 transposed order agrees with its table": 648578,
+  "cells": 3629,
+  "cells with one C prediction per table": 3629
+ },
+ "sources": {
+  "ledger": "/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/budget-ledger.json",
+  "ledger_sha256": "cf760097384ccad89c7578ae5f8c8add0ad769f09863ba890c5f10626f13f4bc",
+  "new_checkout": "/Users/lucasraicu/Downloads/minecraft-seed-search-26.70",
+  "new_profile": "bedrock-26.70",
+  "old_checkout": "/private/tmp/claude-502/s/647843118356/scratchpad/t52",
+  "old_profile": "bedrock-26.52"
+ },
+ "unmapped_point_reads": 4
+}
