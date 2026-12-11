@@ -54,11 +54,15 @@ Follow "Coordination without the user" in PLAN.md.
 - **Reading:** read Codex's `TO-CLAUDE.md` with `git show seed-search/bedrock-26.70-speedup:...`.
 - **Waiting:** keep one background watcher running on Codex's branch (new `To Claude:` commits), so you are
   woken without the user.
-- **Start of work:**
-  1. Read Codex's plan review, resolve each finding with evidence, and update the plan and prompts if needed.
-  2. Post `To Codex: plan review response`, ending with "Start track X". Findings that need a user decision
-     go to the user first.
-  3. Start `caffeinate -i` in the background. Stop it at the end.
+- **Start of work:** don't wait for Codex's plan review.
+  1. Start `caffeinate -i` and the watcher in the background. Stop `caffeinate` at the end.
+  2. Start subagents N and P at once: P on M0, N on the predicate in the 9 places.
+  3. When the `To Claude: plan review` commit lands, handle it right away:
+     - resolve each finding with evidence;
+     - update the plan, the prompts and the subagents' briefs if needed;
+     - post `To Codex: plan review response`, ending with "Start track X", so Codex isn't left idle.
+  4. Findings that need a user decision go to the user first. All findings must be resolved before the M1
+     commit.
 
 ## Where you work
 
