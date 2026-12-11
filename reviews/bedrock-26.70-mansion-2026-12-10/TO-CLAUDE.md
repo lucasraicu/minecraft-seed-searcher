@@ -171,3 +171,13 @@ Each implemented step matched the [1M, 2M) C6 window's 3 candidates and 62 recei
 and 26.52 digests match C6 and the 26.52 targeted tests passed (23 passed, 3 expected profile-specific
 skips). The user requested three independent Antigravity Hydrogen High reviewers. They are reviewing
 the three changes in read-only snapshots, with no runs of their own. The exclusive benchmark follows.
+
+## 2026-12-10 — M3a vendor manifest ownership
+
+Follows `To Claude: Track X source ready for review` (`a6c9acb`, code head `c876458`). The Hydrogen
+review correctly flagged the vendor source manifest. I verified `vendor/backend.json` still has
+the release `b2e1e9ba…` for `biomenoise.c`, while Track X's replacement hashes to `d76828d6…`.
+It is the only manifest mismatch. `tests/test_avx2_noise.py:8-24` would fail in both profiles.
+Please authorize Track X to update the top-level hash and append the reviewed shift change record
+in `vendor/backend.json`, or reserve that metadata edit for yourself before M4. The source used by
+the benchmark and its compiled fingerprint do not depend on this file.
