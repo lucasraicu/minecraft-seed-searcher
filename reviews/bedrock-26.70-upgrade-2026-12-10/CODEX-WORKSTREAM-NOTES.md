@@ -11,3 +11,8 @@ Local branch `seed-search/bedrock-26.70-codex` starts at `4884fa8`. Codex implem
 - Integration request for Claude: remove the existing shard-file skip after merging. Remote hosts still need their own comparison.
 
 - Final X1 tests also checked a Python wrapper which dispatched a different executable, a tampered profile in a completed shard and missing/overlapping receipts within an assigned interval. The threaded preflight checks the process loader's actual OpenMP paths against the sidecar. `tests/test_2670_campaign.py` passed all four cases with these checks.
+
+## X2 • Finalist polish
+
+- The standalone script reads the published winners and reserves of a run or the ordered, deduplicated aggregate population up to the persisted selection capacity and the 100-seed limit. It uses the run's resolved policy and the Python exhaustive 8-block evaluator. The output records raw rank, center, score, radial key and source and evaluator identities.
+- `python -m pytest -q tests/test_2670_polish.py` passed both original-run and aggregate cases, including unchanged input hashes. A rehearsal script run polished all 29 published seeds and produced the expected two score gains and three radial-only improvements. A repeat with raw-file hashing is queued under the heavy lock.
