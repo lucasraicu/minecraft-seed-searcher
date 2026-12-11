@@ -14,14 +14,14 @@ from collections import Counter
 from pathlib import Path
 
 from paired_worlds import ROOT, load_ledger
-from score_verification import ANSWER, aliases
+from score_verification import aliases, aligned_locates, locate_result, validate_points
 
 CASES = ROOT / 'fixtures/bedrock-26.70/physical-check/cases.json'
 
 
 def find_report(digest):
     found = [Path(a['report']) for a in load_ledger()['attempts']
-             if a['version'] == '1.26.70.3' and a.get('report') and Path(a['report']).exists()
+             if a['status'] == 'observed' and a['version'] == '1.26.70.3' and a.get('report') and Path(a['report']).exists()
              and json.loads(Path(a['report']).read_text())['cases_sha256'] == digest]
     if len(found) != 1:
         raise SystemExit(f'expected one report for this case file, found {len(found)}')
@@ -39,7 +39,7 @@ def main():
     report = json.loads(report_path.read_text())
     if report['cases_sha256'] != digest:
         raise SystemExit('report was made from another case file')
-    entry = cases['seeds'][0]
+    entry, = cases['seeds']
     rules = cases['presence']
     wood = re.compile(rules['shipwreck']['regex'])
 
@@ -53,20 +53,26 @@ def main():
     names = aliases()
     sites = {s['id']: dict(s, locate=None, probes=0, probe_errors=0, hits=0, hit_blocks=Counter(),
                            blocks=Counter(), mineshaft_flags=0, ice_reads=[]) for s in entry['sites']}
-    for q, got in zip(entry['locates'], report['locates']):
+    if report['seed'] != entry['seed'] or report['version'] != '1.26.70.3' or report['status'] != 'observed':
+        raise ValueError('Wrong physical report identity')
+    for q, got in zip(entry['locates'], aligned_locates(entry['locates'], report['locates']), strict=True):
         if (got['structure'], got['origin']) != (q['structure'], q['origin']):
             raise SystemExit('report locate order differs from the frozen case')
-        m = ANSWER.search(got['output'])
-        answer = [int(m[1]), int(m[2])] if m else None
-        dist = max(abs(answer[0] - q['origin'][0]), abs(answer[1] - q['origin'][1])) if answer else None
-        sites[q['site']]['locate'] = dict(answer=answer, distance=dist, output=got['output'],
-                                          found=dist is not None and dist <= cases['method']['match_distance'][q['structure']])
+        answer, dist, found = locate_result(got, q['origin'], cases['method']['match_distance'][q['structure']])
+        sites[q['site']]['locate'] = dict(answer=answer, distance=dist, output=got['output'], found=found)
     rows, offset, done = report.get('points') or [], 0, []
-    for req, batch in zip(entry['requests'], report.get('batches') or []):
+    batches = report['batches']
+    skipped = report.get('skipped_requests', 0)
+    if type(skipped) is not int or skipped < 0 or len(batches) + skipped != len(entry['requests']):
+        raise ValueError('Undeclared or inconsistent skipped request tail')
+    for req, batch in zip(entry['requests'][:len(batches)], batches, strict=True):
+        if batch['rows'] != len(req['points']):
+            raise ValueError('Truncated request')
         part = rows[offset:offset + batch['rows']]
         offset += batch['rows']
         if [(r['x'], r['y'], r['z']) for r in part] != [tuple(p[1:]) for p in req['points']]:
             raise SystemExit(f"rows of request {len(done)} do not match its points")
+        validate_points(req['points'], part)
         done.append(dict(site=req['site'], kind=req['kind'], seconds=batch['seconds']))
         s = sites[req['site']]
         if req['kind'] == 'probe':
@@ -81,20 +87,21 @@ def main():
                     s['hits'] += 1
                     s['hit_blocks'][r['block']] += 1
         else:
-            for r, want in zip(part, req['predicted']):
+            for r, want in zip(part, req['predicted'], strict=True):
                 game = r.get('biome', 'error').removeprefix('minecraft:')
                 game = names.get(game, game)
-                s['ice_reads'].append(dict(point=[r['x'], r['y'], r['z']], predicted=want, game=game, match=game == want))
+                s['ice_reads'].append(dict(point=[r['x'], r['y'], r['z']], predicted=want, game=game, match=None if 'error' in r or not r.get('biome') else game == want))
     if offset != len(rows):
         raise SystemExit('report has rows beyond its recorded requests')
+    failed_controls = {s['structure'] for s in sites.values() if s['role'] == 'present' and not s['hits']}
     out_sites = []
     for s in sites.values():
         observed = s['probes'] - s['probe_errors']
-        s['physically'] = None if not observed else 'present' if s['hits'] else 'absent'
-        s['as_expected'] = None if s['expected'] is None or not observed else s['physically'] == s['expected']
+        s['physically'] = None if not observed else 'present' if s['hits'] else 'inconclusive' if s['structure'] in failed_controls else 'absent'
+        s['as_expected'] = None if s['expected'] is None or s['physically'] in (None, 'inconclusive') else s['physically'] == s['expected']
         s['mineshaft_possible'] = bool(s['hits'] and s['mineshaft_flags'] and s['structure'] == 'shipwreck')
         if s['locate']:
-            s['locate_as_labelled'] = s['locate']['found'] == s['found_1_26_70_3']
+            s['locate_as_labelled'] = None if s['locate']['found'] is None else s['locate']['found'] == s['found_1_26_70_3']
         s['blocks'] = dict(s['blocks'].most_common())
         s['hit_blocks'] = dict(s['hit_blocks'].most_common())
         out_sites.append(s)
@@ -104,27 +111,32 @@ def main():
         controls = [s for s in of if s['role'] == 'present']
         missing = [s for s in of if s['role'] == 'missing']
         sensitive = bool(controls) and all(s['physically'] == 'present' for s in controls)
+        resolved = [s for s in missing if s['physically'] in ('absent', 'present')]
         summary[st] = dict(
             controls_seen=f"{sum(s['physically'] == 'present' for s in controls)}/{len(controls)}",
-            missing_absent=f"{sum(s['physically'] == 'absent' for s in missing)}/{len(missing)}",
+            missing_absent=f"{sum(s['physically'] == 'absent' for s in missing)}/{len(resolved)}",
             missing_with_blocks=[s['id'] for s in missing if s['physically'] == 'present'],
             not_observed=[s['id'] for s in of if s['physically'] is None],
             reading='absent' if sensitive and all(s['physically'] == 'absent' for s in missing) else
                     'inconclusive' if not sensitive else 'structure blocks at a missing site')
+        if len(resolved) != len(missing):
+            summary[st]['missing_inconclusive'] = [s['id'] for s in missing if s not in resolved]
     reads = [r for s in out_sites for r in s['ice_reads']]
-    summary['ice_reads'] = f"{sum(r['match'] for r in reads)}/{len(reads)}"
-    summary['locates_as_labelled'] = f"{sum(s.get('locate_as_labelled', False) for s in out_sites)}/{len(out_sites)}"
+    summary['ice_reads'] = f"{sum(r['match'] is True for r in reads)}/{sum(r['match'] is not None for r in reads)}"
+    summary['locates_as_labelled'] = f"{sum(s.get('locate_as_labelled') is True for s in out_sites)}/{sum(s.get('locate_as_labelled') is not None for s in out_sites)}"
     summary['requests_run'] = f"{len(done)}/{len(entry['requests'])}"
     result = dict(cases_sha256=digest, report=str(report_path), status=report['status'],
                   wall_seconds=report.get('wall_seconds'), skipped_requests=report.get('skipped_requests', 0),
-                  summary=summary, sites=out_sites, requests=done)
+                  summary=summary, sites=out_sites, requests=done,
+                  skipped_tail=[dict(index=i, site=req['site'], kind=req['kind'])
+                                for i,req in enumerate(entry['requests']) if i >= len(done)])
     out = args.cases.with_name('results.json')
     out.write_text(json.dumps(result, indent=1) + '\n')
     print(json.dumps(summary, indent=1))
     for s in out_sites:
         loc = s['locate']['found'] if s['locate'] else None
         print(f"{s['id']} {s['structure']:9} {s['role']:8} locate={loc!s:5} probes={s['probes']:3} hits={s['hits']:3} "
-              f"physically={s['physically']} ice={sum(r['match'] for r in s['ice_reads'])}/{len(s['ice_reads'])} "
+              f"physically={s['physically']} ice={sum(r['match'] is True for r in s['ice_reads'])}/{len(s['ice_reads'])} "
               f"top={list(s['blocks'])[:4]}")
 
 
