@@ -131,6 +131,43 @@ def _read_checkpoint_meta(uri):
         db.close()
 
 
+def read_checkpoint_meta(run):
+    """Every meta row of an existing checkpoint, read without creating or changing any file.
+
+    A cleanly closed checkpoint is read immutably (no -wal/-shm side files). One with a live WAL
+    is read from a private copy of the database and its WAL, because SQLite would otherwise
+    create or update the -shm index beside the checkpoint.
+    """
+    path = Path(run) / "realm.sqlite"
+    wal = path.with_name(path.name + "-wal")
+    if not wal.exists():
+        return _read_checkpoint_meta(path.absolute().as_uri() + "?mode=ro&immutable=1")
+    def version():
+        return tuple((item.stat().st_mtime_ns, item.stat().st_size) for item in (path, wal))
+
+    # Database before WAL. A writer that checkpoints between the two copies changes the
+    # database file; such a pair is stale, so it is discarded and taken again.
+    for _ in range(5):
+        with tempfile.TemporaryDirectory(prefix="realm-inspect-") as private:
+            copy = Path(private) / path.name
+            try:
+                before = version()
+                _snapshot_file(path, copy)
+                _snapshot_file(wal, copy.with_name(copy.name + "-wal"))
+                changed = version()[0] != before[0]
+            except (FileNotFoundError, subprocess.SubprocessError):
+                if not wal.exists():  # the writer closed cleanly meanwhile
+                    return _read_checkpoint_meta(path.absolute().as_uri() + "?mode=ro&immutable=1")
+                continue
+            if changed:
+                continue
+            try:
+                return _read_checkpoint_meta(copy.absolute().as_uri() + "?mode=ro")
+            except sqlite3.DatabaseError:
+                continue
+    raise ValueError("Realm checkpoint could not be read consistently; is another scan writing it?")
+
+
 def require_resume_range(view, start, end):
     """RealmStore.configure_range's resume refusal, checked read-only before any write."""
     existing = view.get_state("range") if view is not None else None
@@ -153,20 +190,7 @@ def inspect_checkpoint(run, identity=None, resume=False):
         raise ValueError("No Realm checkpoint exists to resume")
     if not path.exists():
         return None
-    wal = path.with_name(path.name + "-wal")
-    if wal.exists():
-        with tempfile.TemporaryDirectory(prefix="realm-inspect-") as private:
-            copy = Path(private) / path.name
-            # Database before WAL: a WAL frame always describes a page at least as new as the
-            # database copy. The run lock excludes a concurrent writer on every launch path.
-            _snapshot_file(path, copy)
-            _snapshot_file(wal, copy.with_name(copy.name + "-wal"))
-            try:
-                states = _read_checkpoint_meta(copy.absolute().as_uri() + "?mode=ro")
-            except sqlite3.DatabaseError as exc:
-                raise ValueError("Realm checkpoint could not be read consistently; is another scan writing it?") from exc
-    else:
-        states = _read_checkpoint_meta(path.absolute().as_uri() + "?mode=ro&immutable=1")
+    states = read_checkpoint_meta(run)
     if states.get("schema") != SCHEMA:
         raise ValueError("Unsupported Realm checkpoint schema")
     saved = states.get("identity")

@@ -365,30 +365,79 @@ Indices 0–20M, private OpenMP builds, 34 threads, same settings:
 
 ## 10. Build and run (26.70 worktree only)
 
+The two packaged extensions and the private OpenMP prototype must be built from the campaign checkout on each
+machine, with that machine's interpreter and OpenMP installation. The OpenMP prefix has `include/omp.h` and the
+host runtime at `lib/libomp.dylib` (macOS) or `lib/libomp.so` (Linux). Keep one OpenMP runtime in the worker
+process. On the iMac, build under the shared heavy-job lock.
+
+**iMac** (this worktree; its own OpenMP copy from C4, LLVM OpenMP 17.0.6, see
+`runs/bedrock-26.70/openmp/PROVENANCE.md`)
+
 ```sh
 cd /Users/lucasraicu/Downloads/minecraft-seed-search-26.70
-PY=/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python
-export SEED_SEARCH_BEDROCK_PROFILE=26.70
-export SEED_SEARCH_OPENMP_PREFIX=/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install
-# packaged modules (both must be built with the profile exported)
-ARCHFLAGS='-arch x86_64' $PY native/build.py && $PY native/blueprint_build.py
-# private OpenMP search build used by the CLI and the web launcher
-PYTHONPATH=src $PY scripts/build_blueprint_batch.py --output runs/bedrock-26.70/native-openmp \
+export PYTHONPATH=src SEED_SEARCH_BEDROCK_PROFILE=26.70
+export PYTHON=/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python
+export SEED_SEARCH_OPENMP_PREFIX="$PWD/runs/bedrock-26.70/openmp/install"
+export ARCHFLAGS="-arch $(uname -m)"
+"$PYTHON" native/build.py
+"$PYTHON" native/blueprint_build.py
+"$PYTHON" scripts/build_blueprint_batch.py --output runs/bedrock-26.70/native-openmp \
   --openmp-prefix "$SEED_SEARCH_OPENMP_PREFIX" --bedrock-profile 26.70
-# search: the dynamic2048 (v3) preset follows the loaded build (game 26.70, BDS 1.26.70.3, adapter off)
-PYTHONPATH=src $PY -m seed_search --profile dynamic2048 scan --count N --start-index I \
+# one-machine search: the dynamic2048 (v3) preset follows the loaded build (game 26.70, BDS 1.26.70.3, adapter off)
+"$PYTHON" -m seed_search --profile dynamic2048 scan --count N --start-index I \
   --output /path/to/new-run --executor native --native-build runs/bedrock-26.70/native-openmp \
   --native-threads 34 --native-batch-size 16384 --retention survivors --prediction-scale
-# several machines: generate per-node scripts, then run each with PYTHONPATH=src on its machine
-PYTHONPATH=src:. $PY scripts/shard_campaign.py --preset dynamic2048 --nodes K --generate-scripts ...
 ```
+
+**Other macOS machines:** the same, with `PYTHON` and `SEED_SEARCH_OPENMP_PREFIX` set to absolute host-local paths.
+
+**Linux**
+
+```sh
+export PYTHONPATH=src SEED_SEARCH_BEDROCK_PROFILE=26.70
+export PYTHON=/absolute/path/to/venv/bin/python
+export SEED_SEARCH_OPENMP_PREFIX=/absolute/host/local/openmp
+unset ARCHFLAGS
+export CC=clang
+"$PYTHON" native/build.py
+"$PYTHON" native/blueprint_build.py
+"$PYTHON" scripts/build_blueprint_batch.py --output runs/bedrock-26.70/native-openmp \
+  --openmp-prefix "$SEED_SEARCH_OPENMP_PREFIX" --bedrock-profile 26.70
+```
+
+**Several machines: generate, qualify and run.** Use the release checkout and host-local interpreter. The local
+two-seed qualification uses a partition boundary immediately before 1,416,783.
+
+```sh
+"$PYTHON" scripts/shard_campaign.py --start-index 1416782 --total-seeds 2 \
+  --nodes 2 --chunk-size 1 --threads 2 --generate-scripts --merge-command \
+  --scripts-dir runs/qualification/scripts --output-dir 'runs/qualification/shard_{node_id}' \
+  --master-output runs/qualification/merged
+bash runs/qualification/scripts/run_shard_0.sh
+bash runs/qualification/scripts/run_shard_1.sh
+"$PYTHON" scripts/merge_runs.py --manifest runs/qualification/scripts/campaign.json \
+  --inputs runs/qualification/shard_0/realm.sqlite runs/qualification/shard_1/realm.sqlite \
+  --output runs/qualification/merged
+```
+
+- The expected seed is `-8282482395026432135`, center `[-56,-640]`, raw score 393 and radial key 830461648.
+  Before enrolling a host, match these fields and exact coverage against a one-shard run on it.
+- The iMac uses a default batch size of 16,384, and the active 26.70 default is `dynamic2048`.
+- Keep the manifest beside every script or set `MANIFEST` to its local path. Use `CHECKOUT`, `PYTHON`,
+  `NATIVE_BUILD`, `OUTPUT`, `THREADS` and `BATCH_SIZE` for host overrides.
+- Copy the completed databases and their sibling launch receipts to the merge host. Every 26.70 merge requires a
+  campaign manifest and matching launch receipts, even when one host scanned the entire campaign.
+- Use a fresh output for a new campaign or a changed build identity. The C4 rebuild changed the build identity,
+  so runs made before it need a fresh scan, not a resume.
+- `"$PYTHON" scripts/polish_finalists.py RUN_OR_AGGREGATE` writes the exhaustive 8-block `polished.json` for its
+  published population.
 
 - **Always run from the worktree with `PYTHONPATH=src`.** The shared virtual environment imports
   `seed_search` from `main`, which is the 26.52 code. Without `PYTHONPATH=src`, commands run the
   old version.
-- Private builds (`build_blueprint_batch.py`, `build_count_pilot.py`) pick their profile in this
-  order: `--bedrock-profile`, then `SEED_SEARCH_BEDROCK_PROFILE`, then the profile of the
-  checkout's packaged module.
+- The private build (`build_blueprint_batch.py`) picks its profile in this order: `--bedrock-profile`, then
+  `SEED_SEARCH_BEDROCK_PROFILE`, then the profile of the checkout's packaged module. `build_count_pilot.py`
+  builds for 26.52 only.
 - Mixed builds are refused. A packaged module built without the profile exported is a 26.52
   module, and the search will not pair it with a 26.70 module or config. To work on 26.52, use
   `main`.
@@ -397,3 +446,56 @@ PYTHONPATH=src:. $PY scripts/shard_campaign.py --preset dynamic2048 --nodes K --
   `--preset dynamic2048` for `shard_campaign.py`.
 - Each other machine needs this branch, with both packaged modules built under
   `SEED_SEARCH_BEDROCK_PROFILE=26.70`. Its private build is checked against that profile.
+- Under 26.70 only the v3 `dynamic2048` policy may generate. Other presets, YAML files and stored runs of
+  another policy are refused before anything is written; `status`, `results`, `calibration` and `rescore` still
+  read them. Catalog refinement, enrichment and the web BDS job stay on 26.52.
+
+## 11. Fix plan, workstream C (2026-12-10)
+
+Plan: [FIX-PLAN.md](FIX-PLAN.md), [PLAN-CLAUDE.md](PLAN-CLAUDE.md). Progress log and test numbers:
+[NOTES-CLAUDE.md](NOTES-CLAUDE.md). Workstream X: [CODEX-WORKSTREAM-NOTES.md](CODEX-WORKSTREAM-NOTES.md).
+
+**C1 cave gate (Lush vs. Dripstone).** Mojang's 26.60 notes say very humid caves now favour Lush over Dripstone
+or Sulfur, and the search requires both a Lush and a Dripstone witness. The saved worlds contain no very humid cell
+where the two compete (the rule needed 3 seeds), so the result is **inconclusive**. Where data exists, the
+26.70 table made no Lush or Dripstone error in 3,412 cells of 1.26.70.3 worlds. Modelled on 1,000 natural windows
+and on the 29 windows a 20M scan finds with the cave requirement removed, the new table loses or gains no window,
+and removing the requirement leaves the same 29 seeds. **The user decided to keep the requirement.** Fixtures:
+`fixtures/bedrock-26.70/cave-gate/`.
+
+**C2 leaderboard.** `top50.json` is published at startup and at orderly completion. In between, it is rewritten
+at a progress tick (every 10 s) only when the rankings changed. The rescore rebuild uses the run's saved selection. Writes and publish time are counted in the run status.
+
+**C3 cutoff ceiling.** The bound for scores above the native core is 625 under 26.70 (Ice Caves adds 25) and
+600 under 26.52, so a 26.70 seed can no longer be pruned while it could still reach the leaderboard. A score
+equal to the cutoff survives. v2 keeps 389.
+
+**C4 OpenMP.** The worktree has its own LLVM OpenMP 17.0.6 at `runs/bedrock-26.70/openmp/install`; all three
+modules load it from there. The rebuild changes the build identity, so earlier runs need a fresh scan.
+
+**C5 version guards.** Described in section 10. A launch refused by the preflight checks leaves its output
+byte-identical, including for a checkpoint whose writer was killed (live WAL). Those checks cover the policy, pins,
+an existing or incompatible checkpoint, the stored range, Top-K, a held lock and the scale gate. Prediction records name the biome table actually used:
+"MC_26_60 Overworld biome table (structures and Nether: MC_26_50) …". The Ice Caves luxury counts only for v3
+under 26.70.
+
+**Acceptance on the merged tree (2026-12-10).** Results are in `runs/bedrock-26.70/acceptance-c6-2026-12-10/`
+(ignored by Git). The baseline is C0, `runs/bedrock-26.70/baseline-2026-12-10/`.
+
+| Check | Result |
+|---|---|
+| 120-seed digests | 26.70 `132911…` and 26.52 `c7a613…`, both equal to C0 (26.52 equal to `main`) |
+| 20M rehearsal (26.70) | same 29 signed seeds, centers, scores, radial keys and order; 1,221 ranges with identical bounds; only `biomes/source` differs (the C5 label); 306 s (C0: 301 s); 18 leaderboard publishes |
+| 1M window [1M, 2M) | same 3 candidates; only `biomes/source` differs |
+| Full suite 26.70 | the 31 C0 failures (same IDs and messages) plus 3 intended X refusals not in X's list, since moved to the 26.52-only list; those files and the guard module rerun with no failures (127 passed, 5 skipped) |
+| Full suite 26.52 | the 31 C0 failures, same IDs and messages. 3 `test_shard_campaign.py` cases failed only because the test copy was not a git checkout (the manifest records the commit); they pass in a git checkout of the same tree (targeted rerun: 93 passed, 39 skipped as 26.70-only) |
+| OpenMP | all three modules load `runs/bedrock-26.70/openmp/install/lib/libomp.dylib` only; 259-seed threaded smoke test equal at 1 and 8 threads; bound 625 |
+| Polish | 29 published seeds polished; `realm.sqlite` and `top50.json` unchanged |
+| Shards | the two-seed qualification merges to seed `-8282482395026432135`, center `[-56,-640]`, score 393, radial key 830461648, with coverage equal to a one-shard run |
+| Cave gate | inconclusive; the user kept the requirement |
+
+**Cross-review.** Codex reviewed C read-only in two rounds. It found two missing guards: `resume` ignored an
+explicit profile or config, and the Python scan API accepted a v3 config pinned to 26.52. It also found four
+refusals that wrote before refusing. All six are fixed, each with a test that fails on the reviewed code. Claude
+reviewed X read-only and found no blocking issue; Codex addressed its three suggestions.
+

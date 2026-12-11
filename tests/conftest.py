@@ -16,10 +16,14 @@ _CATALOG = 'uses the public catalog'
 # These tests drive the scan engine, resume or terrain/verify commands with another policy; the engine is the
 # same code under both profiles and they still run under 26.52. tests/test_2670_guards_core.py covers 26.70.
 _PRESET = 'drives generation with a non-v3 search policy, which 26.70 refuses'
+# Workstream X pins catalog refinement/enrichment and the web BDS job to Bedrock 26.52; under 26.70 they refuse.
+# tests/test_2670_guards_rest.py covers those refusals.
+_LEGACY_PROVIDER = 'uses the catalog or web BDS provider that is pinned to Bedrock 26.52'
+_MERGE_MANIFEST = 'merges 26.70 runs without a campaign manifest, which 26.70 refuses'
+_COUNT_PILOT = 'builds the count pilot, which is pinned to Bedrock 26.52'
 LEGACY_ONLY = {
     'tests/catalog/test_harvest_bridge.py': _CATALOG,
     'tests/catalog/test_harvest_process_recovery.py::test_native_child_complete_checkpoint_reuses_features_and_sets_resources': _CATALOG,
-    'tests/test_shard_campaign.py': _CONFIG_FILES + ' (config/realm*.yaml); use --preset under 26.70',
     'tests/test_dynamic_integration.py::test_default_yaml_and_web_metadata_are_generated_from_policy': _CONFIG_FILES,
     'tests/test_marine_baseline.py::test_current_file_and_policy_have_strict_marine_counts': _CONFIG_FILES,
     'tests/test_realm_inclusive_terrain.py::test_default_and_explicit_active_profiles_have_same_terrain_preferences': _CONFIG_FILES,
@@ -129,6 +133,21 @@ LEGACY_ONLY = {
     'tests/test_realm_workers.py::test_worker_reproducibility_bounds_and_resume': _PRESET,
     'tests/test_two_group_config.py::test_v2_native_default_budget_and_mismatched_override': _PRESET,
     'tests/test_seeds.py::test_config_has_new_wood_requirement_and_bounded_grid': _HISTORICAL,
+    'tests/catalog/test_automation_runtime.py::test_idle_reclamation_receipt_prevents_repeated_work': _LEGACY_PROVIDER,
+    'tests/catalog/test_native_execution.py::test_aggregate_cpu_exhaustion_keeps_checkpoint_and_recoverable_claim': _LEGACY_PROVIDER,
+    'tests/catalog/test_native_execution.py::test_bulk_errors_keep_fenced_lease_and_recover': _LEGACY_PROVIDER,
+    'tests/catalog/test_native_execution.py::test_bulk_provider_closes_inherited_native_handle': _LEGACY_PROVIDER,
+    'tests/catalog/test_native_execution.py::test_expired_writer_cannot_complete_new_native_tile': _LEGACY_PROVIDER,
+    'tests/catalog/test_native_execution.py::test_full_tile_scalar_bulk_exact': _LEGACY_PROVIDER,
+    'tests/catalog/test_serial_costs.py::test_harvest_early_exit_closes_real_session_and_leaves_fenced_claim': _LEGACY_PROVIDER,
+    'tests/catalog/test_serial_costs.py::test_new_session_revalidates_runtime_and_failed_second_provider_closes_first': _LEGACY_PROVIDER,
+    'tests/catalog/test_serial_costs.py::test_session_closes_all_handles_on_all_exit_kinds': _LEGACY_PROVIDER,
+    'tests/catalog/test_serial_costs.py::test_session_rejects_context_changes_and_other_thread': _LEGACY_PROVIDER,
+    'tests/catalog/test_serial_costs.py::test_session_tiles_match_standalone_and_expired_claim_recovers': _LEGACY_PROVIDER,
+    'tests/test_dynamic_integration.py::test_web_bds_job_owns_exact_candidate_and_never_fabricates': _LEGACY_PROVIDER,
+    'tests/test_framework_fixes.py::test_merge_rejects_wrapped_strided_coverage': _MERGE_MANIFEST,
+    'tests/test_remaining_audit_fixes.py::test_merge_v2_summary_uses_score_before_deficits': _MERGE_MANIFEST,
+    'tests/test_count_pilot_build.py::test_fresh_count_pilot_build_preserves_positive_mineshaft_caps': _COUNT_PILOT,
 }
 
 

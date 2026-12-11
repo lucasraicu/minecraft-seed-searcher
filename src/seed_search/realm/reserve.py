@@ -1,6 +1,4 @@
 """Finite candidate capacities and historical resume contracts (no scoring changes)."""
-import json
-import sqlite3
 from pathlib import Path
 
 MAX_CANDIDATES = 1000
@@ -33,14 +31,14 @@ def selection_policy(top_k, *, saved=None, historical=False):
 def resume_policy(run, top_k, resume):
     if not resume:
         return selection_policy(top_k), True
-    path = Path(run).absolute() / 'realm.sqlite'
-    with sqlite3.connect(path.as_uri()+'?mode=ro',uri=True) as conn:
-        rows = dict(conn.execute("SELECT key,value FROM meta WHERE key IN ('identity','native_pipeline','top_selection')"))
-    identity = json.loads(rows.get('identity','{}'))
+    # Read without leaving -wal/-shm files beside the checkpoint (a refused resume changes nothing).
+    from .store import read_checkpoint_meta
+    rows = read_checkpoint_meta(run)
+    identity = rows.get('identity') or {}
     saved = identity.get('top_selection')
     if saved is None and 'top_selection' in rows:
-        saved = json.loads(rows['top_selection'])
-    previous = json.loads(rows.get('native_pipeline','{}'))
+        saved = rows['top_selection']
+    previous = rows.get('native_pipeline') or {}
     if 'top_k' in previous and previous['top_k'] != top_k:
         raise ValueError('Top-K capacity cannot change on resume; use a fresh run')
     return selection_policy(top_k,saved=saved,historical=saved is None), 'top_selection' in identity
@@ -56,10 +54,8 @@ def compatible_resume_identity(run, attempted):
     import ast
     import hashlib
     import copy
-    path=Path(run).absolute()/'realm.sqlite'
-    with sqlite3.connect(path.as_uri()+'?mode=ro',uri=True) as conn:
-        row=conn.execute("SELECT value FROM meta WHERE key='identity'").fetchone()
-    saved=json.loads(row[0])
+    from .store import read_checkpoint_meta
+    saved=read_checkpoint_meta(run)['identity']
     module=Path(__file__).with_name('native_batch.py')
     node=next(n for n in ast.parse(module.read_text()).body if isinstance(n,ast.ClassDef) and n.name=='Prototype')
     if hashlib.sha256(ast.dump(node).encode()).hexdigest()!='3ee6a3f35a5e475d5b77e024958f2c779650d23c48d68bd0ff919f6069aa0b75':

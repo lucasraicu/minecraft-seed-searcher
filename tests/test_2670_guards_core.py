@@ -457,6 +457,54 @@ def test_status_reads_a_checkpoint_whose_writer_is_live(stored_run, tmp_path):
         writer.close()
 
 
+@pytest.mark.parametrize('live_wal', [False, True])
+def test_reserve_reads_leave_the_checkpoint_unchanged(live_wal, stored_run, tmp_path):
+    from seed_search.realm.reserve import compatible_resume_identity, resume_policy
+    run = _crashed_copy(stored_run, tmp_path, 'sentinel', 1) if live_wal else copy_run(stored_run, tmp_path)
+    before = snapshot(run)
+    policy, bind = resume_policy(run, 50, True)
+    assert bind and policy['top_k'] == 50
+    with pytest.raises(ValueError, match='Top-K capacity cannot change'):
+        resume_policy(run, 3, True)
+    attempted = {'config': dynamic_v3_blueprint_config()}
+    assert compatible_resume_identity(run, attempted) == attempted
+    assert snapshot(run) == before
+    assert not (run / 'realm.sqlite-shm').exists()
+
+
+def test_a_checkpoint_between_the_two_copies_is_not_read_stale(stored_run, monkeypatch, tmp_path):
+    from seed_search.realm import store
+    run = copy_run(stored_run, tmp_path)
+    writer = _set_meta(run, 'range', [0, 4], keep_open=True)
+    real = store._snapshot_file
+    calls = []
+
+    def racing(source, target):
+        real(source, target)
+        calls.append(source.name)
+        if calls == ['realm.sqlite']:  # after the first database copy: change, then checkpoint
+            writer.execute("UPDATE meta SET value=? WHERE key='range'", (json.dumps([0, 6]),))
+            writer.commit()
+            writer.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+    monkeypatch.setattr(store, '_snapshot_file', racing)
+    try:
+        assert store.read_checkpoint_meta(run)['range'] == [0, 6]
+    finally:
+        writer.close()
+    assert calls.count('realm.sqlite') == 2
+
+
+@only_2670
+def test_merging_2670_runs_without_a_campaign_manifest_is_refused(stored_run, tmp_path):
+    """Kept under 26.70 for the merge tests that conftest skips there (they merge without a manifest)."""
+    from scripts.merge_runs import merge_runs
+    source = copy_run(stored_run, tmp_path)  # merge_runs reads with mode=ro, which leaves -wal/-shm beside a source
+    with pytest.raises(ValueError, match='A campaign manifest is required for this profile'):
+        merge_runs([source], tmp_path / 'merged')
+    # merge_runs creates the empty destination folder before refusing (workstream X follow-up); no file is written.
+    assert not [p for p in (tmp_path / 'merged').rglob('*') if p.is_file()]
+
+
 # Valid launches ---------------------------------------------------------------------------------
 
 def test_valid_above_pilot_scan_publishes_the_report_then_resumes(capsys, tmp_path):
