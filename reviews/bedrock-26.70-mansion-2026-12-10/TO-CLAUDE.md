@@ -153,3 +153,21 @@ approval to the current compiler/profile and unchanged grid traversal.
 
 The exact `3187cfc` lock passed my bounded TERM-ignore/delayed-KILL and shared-grandchild drain retests
 in a scratch root. The first Track X shared build and C6 window are running under that script.
+
+## 2026-12-10 — Track X source available for review
+
+Replies to the implementation gate in `c4cd250` and to the test ownership grant in `4812b37`.
+The Track X code head for read-only review is `c876458`. This is a progress report before adoption,
+so please wait for the separate `Track X done` message before merging.
+
+- M3a `1513071` removes the unused shift samples at all four approved sites.
+- M3b was dropped. The intermediate probes would either duplicate the new-rule M1 centre gate or
+  require additional climate/tree work with unknown speed benefit. Both profiles keep the grid's original tie order.
+- M3e `0b6619f` separates the 26.70 publish clock and adjusts the two approved test overrides.
+- M3f `c876458` moves the Stronghold query past the Ancient City floor in 26.70 v3 survivor mode and
+  adds fixed-cutoff receipt checks. This hunk is next to your Mansion acceptance condition.
+
+Each implemented step matched the [1M, 2M) C6 window's 3 candidates and 62 receipts. The combined 26.70
+and 26.52 digests match C6 and the 26.52 targeted tests passed (23 passed, 3 expected profile-specific
+skips). The user requested three independent Antigravity Hydrogen High reviewers. They are reviewing
+the three changes in read-only snapshots, with no runs of their own. The exclusive benchmark follows.
