@@ -74,7 +74,7 @@ December 10, 2026 · branch `seed-search/bedrock-26.70` at release `a7b632f` · 
   the maximum Mansion bonus; a test re-derives it.
 - **Docs:** `MASTER_SEED_BLUEPRINT.md` (Mansion row) and `RESULTS.md` §2 and §9.
 
-### M2. New baseline (about 20 min, heavy lock)
+### M2. New baseline (about 20 min; rehearsal exclusive, the rest shared)
 
 - 20M rehearsal, 1M window [1M, 2M) and the 120-seed digest under 26.70 with the new rule. These become the
   baseline for M3.
@@ -99,8 +99,12 @@ Each step:
   Adopt if the median gain is larger than the spread; the changes are exact, so there is no 5% minimum. 5M is
   noisier than 20M; these sets only need to show the direction and rough size. The number reported to the
   user comes from the final 20M test in M4. Measure steps one at a time only if a combined result disappoints.
-- **Lock use:** each hold of the heavy lock runs the build, the window, the timed and exactness runs, and the
-  targeted tests together, so the other track waits less often. Full suites run only in M4.
+- **Lock use:** a two-level lock, `lock.sh` in this folder.
+  - **Exclusive:** timing runs only (M2's rehearsal, the paired sets, M4's speed test). Nothing else heavy runs
+    while one is held.
+  - **Shared:** everything else, at most 2 jobs per track. The tracks' correctness work overlaps; results don't
+    depend on load. No time is ever read from a shared run.
+  - Full suites run only in M4.
 
 Track X: rule-independent, verified against `a7b632f`.
 
@@ -131,7 +135,7 @@ The other ideas Codex tested are dropped:
 - moving the Nether check earlier gains nothing (it rejects 4.2% of its entrants, 2.4 CPU-seconds in total);
 - compiler flags gain nothing and risk results that differ between machines.
 
-### M4. One final build and acceptance (about 1 h, heavy lock)
+### M4. One final build and acceptance (about 1 h; speed test exclusive, the rest shared)
 
 The steps stay as separate commits for review, but they are built and accepted together:
 1. **One build** of the merged tree, with every speed-up and the rule: the packaged modules, the private
@@ -184,8 +188,11 @@ it, the final Christmas seed's Mansion is checked in game anyway.
 
 ## Who does what
 
-- **Claude (track C):**
-  - implements M0, M1, M2, M3c, M3d, the merge and M4;
+- **Claude (track C), with two Claude subagents (user, 2026-12-10):**
+  - subagent N: native M1 and M3c; subagent P: M0, Python M1 and M3d. Each works in its own worktree and
+    branch;
+  - Claude reviews, squashes each step into one commit, and does M2, the docs, the timing sets, the merge
+    and M4;
   - files: `native/blueprint_dynamic.inc` (Mansion predicate, first filter, audit), `native/blueprint_batch.inc`,
     `config.py`, `blueprint.py`, `native_records.py` and tests;
   - read-only review of track X before the merge.
@@ -195,9 +202,9 @@ it, the final Christmas seed's Mansion is checked in game anyway.
     `native/blueprint_dynamic.inc`, and the publish interval in `native_batch.py` (Claude's C2 code, so
     Claude reviews it);
   - read-only review of M1 and of M3c/M3d, and an independent check of M0's leaf scan.
-- **Heavy jobs:** both tracks share the heavy lock.
-- **Helpers:** no subagents or Gemini workers for Claude. Codex may use up to 2 Gemini High workers, per
-  AGENTS.md.
+- **Heavy jobs:** both tracks use the two-level lock, `lock.sh`.
+- **Helpers:** two Claude subagents in track C, no Gemini for Claude. Codex may use up to 2 Gemini High
+  workers, per AGENTS.md.
 - **Prompts and budgets:** `CLAUDE-PROMPT.md` and `CODEX-PROMPT.md` in this folder. They set each track's
   wall time, lock time, approved runs, retries and disk.
 
@@ -217,12 +224,12 @@ it, the final Christmas seed's Mansion is checked in game anyway.
 
 | From go | Track C (Claude) | Track X (Codex) |
 |---|---|---|
-| 0–3 h | M0 proofs, M1 rule change and tests | M3a, M3b, M3e, M3f with window checks against `a7b632f` |
-| 3–3.5 h | M2 new baseline | combined paired 5M benchmark and exactness (4 pairs) |
-| 3.5–5 h | M3c, M3d and their 5M benchmark; Claude reviews track X | review of M1 and M3c/M3d |
-| 5–6 h | merge, one final build, M4 acceptance and the 20M total speed test (suites once, at the end, together) | |
+| 0–2 h | M0 (subagent P) and native M1 (subagent N) in parallel, then Python M1 (P); Claude reviews and squashes M1 | M3a, M3b, M3e, M3f with window checks against `a7b632f` |
+| 2–2.5 h | M2 new baseline | combined paired 5M benchmark and exactness (4 pairs) |
+| 2.5–3.5 h | M3c (N) and M3d (P) in parallel, then their 5M benchmark; Claude reviews track X | review of M1 and M3c/M3d |
+| 3.5–4.5 h | merge, one final build, M4 acceptance and the 20M total speed test (suites once, at the end, together) | |
 
-About 4–6 hours. The tracks sometimes wait for each other on the heavy lock; the estimate includes that.
+About 3.5–5 hours. The tracks wait for each other only around exclusive timing runs; the estimate includes that.
 
 **Not used to save time:** pytest-xdist (it would mean installing into main's environment, which is off
 limits), fewer threads, or skipping any suite, digest or the final 20M checks.

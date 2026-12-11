@@ -53,7 +53,8 @@ The control is always a build of `a7b632f`. You already have one, in
    identical to Claude's C6 reference,
    `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/runs/bedrock-26.70/acceptance-c6-2026-12-10/window-1m-1000000`
    (read only): the same 3 candidates and every field except timing metrics.
-2. **After all four steps:** one combined set, in one hold of the heavy lock:
+2. **After all four steps:** one combined set. The digests run in shared slots; the paired runs and the top-5
+   pair run in one exclusive hold:
    - both 120-seed digests:
      - 26.70: `132911622e63907aae61aa2bbaadb204cc8f04cb7d10aa9db1d702f3db03bb1c`;
      - 26.52: `c7a613e693cf10e8a0cd5ff98108e03f9785e6ac2cfed1b485dc3c763990fb9c`, with the same 31 failure
@@ -76,12 +77,13 @@ the step out of the branch until it is explained.
 | Resource | Allowance |
 |---|---|
 | Wall time | Target about 3.5 h. Allowed up to 5 h. Before you exceed it, stop, commit what is verified, and report. |
-| Heavy lock | Each hold at most 45 min; release between holds so Claude can run. In total, about 2 h of lock time for track X. Wait for the lock in the background, never in a foreground sleep. |
+| Exclusive lock (timing runs) | Each hold at most 45 min; in total about 1 h for track X. Wait in the background, never in a foreground sleep. |
+| Shared slots | Up to 2 shared heavy jobs at once for track X (Codex and its workers together); no time cap beyond the wall-time allowance. |
 | Approved runs | 4 windows (one per step); one combined set: both digests, 4 paired 5M runs and a top-5 pair. Only if the combined result disappoints: up to 4 more paired 5M sets, one per step. Targeted test files. No full suites: they run once, in Claude's final acceptance (M4). |
 | Retries | One rerun of a run that failed for an infrastructure reason (crash, disk, lock). Never rerun to clear a result mismatch. |
-| Threads | Inside the lock, the default thread count. Outside it, at most 8 threads and under 2 minutes. |
+| Threads | Scans use their default thread count (34), in a shared slot or the exclusive lock. Jobs outside both: at most 8 threads and under 2 minutes. |
 | Disk | New output under `runs/bedrock-26.70/mansion-track-x/`, at most 15 GB. About 211 GB is free now. Don't delete anything that isn't yours. |
-| Gemini | Optional: up to 2 Gemini High workers, per AGENTS.md, for the M3b sample test or the leaf-scan review. Shared Google quota. On a quota or auth failure, stop dispatching and note it. Workers never take the heavy lock and never commit. |
+| Gemini | Optional: up to 2 Gemini High workers, per AGENTS.md, for the M3b sample test or the leaf-scan review. Shared Google quota. On a quota or auth failure, stop dispatching and note it. Workers use shared slots only, never the exclusive lock, and never commit. |
 | BDS worlds | None. |
 
 ## Reviews you owe Claude (read only)
@@ -103,11 +105,17 @@ the step out of the branch until it is explained.
   - local commits only;
   - never push, merge, rebase, reset, stash or clean;
   - don't edit `CODEX_HANDOFF.md`.
-- **Heavy jobs:**
-  - Heavy means builds, multi-file test runs, scans over 100k seeds, more than 8 threads, or over 2 minutes.
-  - Run them only while holding `/Users/lucasraicu/Downloads/.seed-search-2670-heavy.lock`:
-    `mkdir`, write `X <date> <job>` to `owner`, run, then `rm -rf`.
-  - Release the lock even on failure. Never remove a lock you don't own.
+- **Heavy jobs** (builds, multi-file test runs, scans over 100k seeds, more than 8 threads, or over 2 minutes)
+  go through the two-level lock script,
+  `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-mansion-2026-12-10/lock.sh`
+  (run it from there, don't copy or edit it), as a background job:
+  - `lock.sh exclusive X "<job>" -- <command>` for **timing runs only**: the paired 5M runs and their top-5
+    pair. Nothing else heavy runs while it is held.
+  - `lock.sh shared X "<job>" -- <command>` for everything else: builds, windows, digests, targeted tests.
+    These may overlap Claude's shared jobs; at most 2 per track at once.
+  - Correctness doesn't depend on load, but never read a time from a shared run.
+  - The script releases on exit, failure included. Never remove a lock or marker you don't own.
+  - Your suite run that is going now holds the old lock directly; that counts as exclusive and is fine.
 - **Environment:** `PYTHONPATH=src` from your worktree, `SEED_SEARCH_BEDROCK_PROFILE=26.70` (26.52 where a
   26.52 check says so) and `/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python`. pytest
   imports your worktree's own `src` (`pythonpath` in pyproject). Scratch goes in `/private/tmp/codex-2670/`.

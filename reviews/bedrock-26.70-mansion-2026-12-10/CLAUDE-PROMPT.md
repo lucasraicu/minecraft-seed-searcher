@@ -9,6 +9,42 @@ worktree.
 2. `reviews/bedrock-26.70-upgrade-2026-12-10/RESULTS.md` §10 (build and run) and §11 (the C6 acceptance this
    work is measured against).
 
+## Team: you plus two Claude subagents (the user asked for them)
+
+You orchestrate, review, integrate and commit to `seed-search/bedrock-26.70`. The subagents implement in their own
+worktrees and commit only to their own branches. They never take the exclusive lock, never merge, and never touch
+another worktree.
+
+Before starting them, create their worktrees from the current head of `seed-search/bedrock-26.70`:
+
+```sh
+cd /Users/lucasraicu/Downloads/minecraft-seed-search-26.70
+git worktree add -b mansion/c-native /Users/lucasraicu/Downloads/minecraft-seed-search-26.70-c-native HEAD
+git worktree add -b mansion/c-python /Users/lucasraicu/Downloads/minecraft-seed-search-26.70-c-python HEAD
+```
+
+Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARCH_OPENMP_PREFIX` pointing at
+`/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/runs/bedrock-26.70/openmp/install` (read only).
+
+| | Subagent N (native) | Subagent P (proofs and Python) |
+|---|---|---|
+| Worktree, branch | `minecraft-seed-search-26.70-c-native`, `mansion/c-native` | `minecraft-seed-search-26.70-c-python`, `mansion/c-python` |
+| M0 | | leaf scan, nearest-leaf argument, 1M-seed empirical check; results to `runs/bedrock-26.70/mansion-track-c/m0/` and a write-up you paste into `NOTES-CLAUDE.md` |
+| M1 | `nb_mansion_counts` in all 9 native places; the first filter's pre-filter at the chunk-centre quart (after M0 passes); the audit's Y=63 lookup; `blueprint_batch.inc`; native tests | `structures.mansion_rule` in `config.py`; `blueprint.py`; `native_records.py`; the rule-selection, hillside, Pale Garden and mixed-area tests; the score ceiling re-derivation |
+| M3 | M3c (first filter order) and its bounds property test | M3d (the pre-test before the full grid in the Mansion check) and its soundness test |
+| Owns in `blueprint_dynamic.inc` | the Mansion predicate sites, the first filter (`:966-1033`), the audit | only the Mansion check's grid call site, for M3d |
+
+- **Both:** start at once. N does the predicate first; it waits for P's M0 result before the pre-filter.
+- **Each brief gives:** PLAN.md, this prompt's rules, the owned files, the exact acceptance tests and the
+  lock script.
+- **Each subagent reports:** its branch head, the tests run with results, and open questions.
+- **You:**
+  - review every diff;
+  - squash both M1 branches into one M1 commit (`git merge --squash`) and run the native/Python parity tests;
+  - do the same for M3c and M3d, one commit each;
+  - do M2, the docs, the M3 timing set, the track X merge and M4 yourself.
+- **Never rerun a subagent's mismatch away.** Check it yourself.
+
 ## Where you work
 
 - Worktree `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`, branch `seed-search/bedrock-26.70`, on
@@ -47,9 +83,9 @@ worktree.
    - Run 26.52's targeted tests to show it is unchanged.
    - Commit, then ask Codex to review the commit.
 3. **M2, the new baseline.**
-   - Run, in one hold of the heavy lock: the 20M rehearsal, the 1M window `[1M, 2M)` and the 26.70 120-seed
-     digest under the new rule.
-   - Also run 4 control runs of `[0, 5M)` on the M2 build. These are the reference for M3's paired runs.
+   - Run the 20M rehearsal in an exclusive hold. Its time is the rule-alone speed figure.
+   - In shared slots, run the 1M window `[1M, 2M)` and the 26.70 120-seed digest under the new rule.
+   - The M3 paired set runs fresh M2 controls alongside its candidates.
    - Report against `a7b632f`: candidates gained and lost, every old candidate's score and centre, and the
      Mansions per candidate that are Pale Garden or hillside Dark Forest.
    - **Stop point:** any old candidate that drops out or loses score is explained to the user before M3.
@@ -74,23 +110,26 @@ worktree.
    - **OpenMP:** the 1-thread and 8-thread check.
    - **Shard:** the two-seed shard qualification.
    - **Polish:** runs over all candidates.
-   - **Full suites:** both, run at the same time in separate copies. Rerun any failure alone before it counts.
+   - **Full suites:** both, run at the same time in separate copies, in shared slots. Rerun any failure alone
+     before it counts.
 7. **Write up and report.** Write `RESULTS.md` §12, update `CODEX_HANDOFF.md` (uncommitted, per AGENTS.md) and
    the memory file, then report to the user.
 
 **Any exactness mismatch stops the step.** Don't rerun to get a match. Report the differing fields.
 
-## Budget allowance
+## Budget allowance (the whole track: you and both subagents)
 
 | Resource | Allowance |
 |---|---|
-| Wall time | Target about 5 h. Allowed up to 7 h. Before you exceed it, stop, commit what is verified, and report. |
-| Heavy lock | Each hold at most 45 min, except M4, which may hold it up to 90 min. Release between holds so Codex can run. Wait for the lock with a background job, never a foreground sleep. |
+| Wall time | Target about 4 h with the subagents. Allowed up to 6 h. Before you exceed it, stop, commit what is verified, and report. |
+| Exclusive lock (timing runs) | M2's 20M rehearsal, the M3 paired set, and M4's 3 paired 20M runs. Each hold at most 45 min. Only you take it, never a subagent. |
+| Shared slots | Up to 2 shared heavy jobs at once for the whole track (you and both subagents together). Everything that isn't timed: builds, windows, digests, the M0 check, M2's 5M control runs, tests, M4's suites and checks. |
+| Subagents | Exactly 2 (N and P), each started once. One follow-up message each for review fixes per step; a third round goes to the user. |
 | Approved runs | **M0:** one 1M-seed empirical check. **M2:** one 20M rehearsal, one window, one 26.70 digest, 4 control runs of 5M. **M3:** one window per step; one combined set of 4 paired 5M runs; if it disappoints, up to 2 more paired 5M sets, one per step. **M4:** the full list in PLAN.md, including 3 paired 20M runs and both full suites once. Targeted test files at every step. |
 | Retries | One rerun of a run that failed for an infrastructure reason (crash, disk, lock). Never rerun to clear a result mismatch. A suite failure is rerun alone once, to rule out load. |
-| Threads | Inside the lock, the default thread count. Outside it, at most 8 threads and under 2 minutes. |
+| Threads | Scans use their default thread count (34), in a shared slot or the exclusive lock. Jobs outside both: at most 8 threads and under 2 minutes. |
 | Disk | New output under `runs/bedrock-26.70/mansion-track-c/`, at most 15 GB. About 211 GB is free now. Don't delete anything that isn't yours. |
-| Helpers | No subagents and no Gemini workers. |
+| Gemini | None. |
 | BDS worlds | None, unless the user separately approves the 4-world real-world Mansion check in PLAN.md. If approved, use exactly 4 worlds with frozen queries, and stop at 4. |
 
 ## Rules
@@ -100,13 +139,14 @@ worktree.
 - **Git:**
   - local commits only;
   - never push, rebase, reset, stash or clean;
-  - the only merge is track X's, at step 5;
+  - merges: the subagent branches (squashed, per step) and track X (`--no-ff`, step 5). Nothing else;
   - don't commit `CODEX_HANDOFF.md`.
-- **Heavy jobs:**
-  - Heavy means builds, multi-file test runs, scans over 100k seeds, more than 8 threads, or over 2 minutes.
-  - Run them only while holding `/Users/lucasraicu/Downloads/.seed-search-2670-heavy.lock`:
-    `mkdir`, write `C <date> <job>` to `owner`, run, then `rm -rf`.
-  - Release the lock even on failure. Never remove Codex's lock.
+- **Heavy jobs** (builds, multi-file test runs, scans over 100k seeds, more than 8 threads, or over 2 minutes)
+  go through `reviews/bedrock-26.70-mansion-2026-12-10/lock.sh`, run as a background job:
+  - `lock.sh exclusive C "<job>" -- <command>` for timing runs only;
+  - `lock.sh shared C "<job>" -- <command>` for everything else.
+  - Never read a time from a shared run.
+  - The script releases on exit, failure included. Never remove Codex's lock or markers.
 - **Environment:**
   - `PYTHONPATH=src`, `SEED_SEARCH_BEDROCK_PROFILE=26.70` (26.52 where a check says so) and
     `/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python`.
