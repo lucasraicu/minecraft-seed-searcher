@@ -63,24 +63,31 @@ python3 -B server-framework/tools/verify_archive.py server-framework/1.26.52.3
 
 ## Seed-search development
 
-Read the root README and `docs/REPOSITORY_MAP.md`. The seed predictor remains
-pinned to its recorded older version; the server upgrade does not upgrade it.
-The mathematical upgrade and GPU plans are still plans, with their existing
-review and approval requirements.
-
-Use Python 3.13 and a local C compiler. The existing dependency lock targets
-Intel macOS, so dependency/platform compatibility must be checked on another OS
-or architecture before assuming that these commands will succeed:
+For the Bedrock 26.70 search, set the build profile explicitly. The default
+build profile is 26.52. Use Python 3.13 and a local C compiler. On Intel macOS,
+install the locked dependencies and build from the repository root:
 
 ```sh
 python3.13 -m venv .venv
 .venv/bin/python -m pip install --require-hashes -r requirements.lock
+export SEED_SEARCH_BEDROCK_PROFILE=26.70
 .venv/bin/python -m pip install --no-build-isolation --no-deps -e .
-.venv/bin/python -m seed_search doctor
+.venv/bin/python -c 'from seed_search.profile import active_profile; assert active_profile() == "bedrock-26.70"; print(active_profile())'
 ```
 
-Native extensions must be rebuilt on the destination; copied native binaries
-are not portable. Frontend setup is documented in `web-ui/README.md`.
+The dependency lock contains Intel macOS wheel hashes. On another platform,
+install the project’s pinned dependencies using compatible wheels or a source
+build. For multi-threaded search, use the [release instructions for macOS and
+Linux](../reviews/bedrock-26.70-upgrade-2026-12-10/RESULTS.md) to build the
+packaged modules and private native worker with the same host-local OpenMP
+prefix. Use the Python interpreter and checkout paths on the destination.
+Keep existing campaigns running in their original worktrees. A fresh clone can
+start its own campaign after the native build passes verification.
+
+For pack development, start with the [Build 58 reproduction guide](central-town-device-findings/BUILD58-REPRODUCTION.md)
+and the [26.70 pack upgrade plan](central-town-device-findings/BUILD58-BEDROCK-26.70-PACK-AUDIT.md).
+The guide identifies the three private archives needed to restore the tested
+server and benchmark environment.
 
 ## State that a clone does not transfer
 
