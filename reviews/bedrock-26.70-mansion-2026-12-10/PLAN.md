@@ -186,12 +186,19 @@ The steps stay as separate commits for review, but they are built and accepted t
 - **Publishing:** the final `top50.json`, `reserves.json` and selection are identical with a 10 s and a 60 s
   interval.
 
-## Real-world check (needs a world budget from the user)
+## Real-world check (4 worlds, approved by the user on 2026-12-10)
 
 No Pale Garden Mansion and no hillside Dark Forest Mansion has been checked in a real 1.26.70.3 world.
-Proposed: 4 worlds (2 Pale Garden, 2 hillside Dark Forest Mansions), with frozen queries: `/locate` the
-Mansion and read the biome around it. That's about 4 attempts and roughly 15 minutes of server time. Without
-it, the final Christmas seed's Mansion is checked in game anyway.
+- **Worlds:** 4: 2 Pale Garden and 2 hillside Dark Forest Mansions, with frozen queries. In each, `/locate`
+  the Mansion and read the biome around it.
+- **Budget:** one attempt per world, about 900 s of server time, a hard stop at 1,200 s in total. No retries
+  beyond the 4 without asking the user.
+- **When and who:** Claude only, after M2. Seeds come from the M2 baseline or Gemini's 5,000-seed sample.
+  Queries are frozen before the first world starts.
+- **Where:** the runtime and the ledger in `/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/`,
+  outside Git. Record each attempt there.
+- **What a failure means:** a Mansion the model counts but the game doesn't build, or builds in another
+  biome, stops M3. It goes to the user.
 
 ## Who does what
 

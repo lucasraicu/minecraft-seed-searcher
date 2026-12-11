@@ -136,7 +136,7 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
 | Threads | Scans use their default thread count (34), in a shared slot or the exclusive lock. Jobs outside both: at most 8 threads and under 2 minutes. |
 | Disk | New output under `runs/bedrock-26.70/mansion-track-c/`, at most 15 GB. About 211 GB is free now. Don't delete anything that isn't yours. |
 | Gemini | None. |
-| BDS worlds | None, unless the user separately approves the 4-world real-world Mansion check in PLAN.md. If approved, use exactly 4 worlds with frozen queries, and stop at 4. |
+| BDS worlds | 4, approved by the user on 2026-12-10, for the real-world Mansion check in PLAN.md: one attempt each, a hard stop at 1,200 s of server time, after M2, by you only (never a subagent). Record each attempt in the ledger in `/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/`. |
 
 ## Rules
 
