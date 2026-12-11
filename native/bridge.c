@@ -165,13 +165,10 @@ typedef struct { int64_t np[6]; double off; } SSClimateColumn;
 static void ss_climate_column(const BiomeNoise *bn,int x,int z,SSClimateColumn *col) {
     float t = 0, h = 0, c = 0, e = 0, w = 0;
     double px = x, pz = z;
-    double xs[4] = { (double)x, (double)z, 0, 0 };
-    double ys[4] = { 0,         (double)x, 0, 0 };
-    double zs[4] = { (double)z, 0,         0, 0 };
-    double shift[4];
-    sampleDoublePerlin_4x(&bn->climate[NP_SHIFT], xs, ys, zs, shift);
-    px += shift[0] * 4.0;
-    pz += shift[1] * 4.0;
+    double shift_x = sampleDoublePerlin(&bn->climate[NP_SHIFT], x, 0, z);
+    double shift_z = sampleDoublePerlin(&bn->climate[NP_SHIFT], z, x, 0);
+    px += shift_x * 4.0;
+    pz += shift_z * 4.0;
     c = sampleDoublePerlin(&bn->climate[NP_CONTINENTALNESS], px, 0, pz);
     e = sampleDoublePerlin(&bn->climate[NP_EROSION], px, 0, pz);
     w = sampleDoublePerlin(&bn->climate[NP_WEIRDNESS], px, 0, pz);
