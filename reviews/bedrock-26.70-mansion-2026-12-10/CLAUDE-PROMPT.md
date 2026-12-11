@@ -151,7 +151,7 @@ Follow "Coordination without the user" in PLAN.md.
 | Wall time | Target about 4 h with the subagents. Allowed up to 6 h. Before you exceed it, stop, commit what is verified, and report. |
 | Exclusive lock (timing runs) | M2's 20M rehearsal, the M3 paired set, and M4's 3 paired 20M runs. Each hold at most 45 min. Only you take it, never a subagent. |
 | Shared slots | Up to 2 shared heavy jobs at once for the whole track (you and both subagents together). Everything that isn't timed: builds, windows, digests, the M0 check, M2's 5M control runs, tests, M4's suites and checks. |
-| Subagents | Exactly 2 (N and P), each started once. One follow-up message each for review fixes per step; a third round goes to the user. |
+| Subagents | Exactly 2 (N and P), each started once, as general-purpose agents with `model: opus` and `effort: medium` (the user's choice, 2026-12-10). One follow-up message each for review fixes per step; a third round goes to the user. |
 | Approved runs | **M0:** one 1M-seed empirical check. **M2:** one 20M rehearsal, one window, one 26.70 digest, 4 control runs of 5M. **M3:** one window per step; one combined set of 4 paired 5M runs; if it disappoints, up to 2 more paired 5M sets, one per step. **M4:** the full list in PLAN.md, including 3 paired 20M runs and both full suites once. Targeted test files at every step. |
 | Retries | One rerun of a run that failed for an infrastructure reason (crash, disk, lock). Never rerun to clear a result mismatch. A suite failure is rerun alone once, to rule out load. |
 | Threads | Scans use their default thread count (34), in a shared slot or the exclusive lock. Jobs outside both: at most 8 threads and under 2 minutes. |
