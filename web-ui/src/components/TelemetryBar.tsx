@@ -81,7 +81,7 @@ export const TelemetryBar: React.FC<TelemetryBarProps> = ({
       statusText = 'Disconnected (was Paused)';
     } else if (telemetry.status === 'completed') {
       statusText = 'Disconnected (last: Complete)';
-    } else if (telemetry.status === 'bds_verifying') {
+    } else if (telemetry.bdsProvider?.available && telemetry.status === 'bds_verifying') {
       statusText = 'Disconnected (was BDS Verifying)';
     } else if (telemetry.status === 'error') {
       statusText = 'Disconnected (Error)';
@@ -101,11 +101,11 @@ export const TelemetryBar: React.FC<TelemetryBarProps> = ({
     } else if (telemetry.status === 'paused') {
       statusDotClass = 'bg-amber-400 shadow-[0_0_8px_#f59e0b]';
       statusText = isStale ? 'Sweep Paused (Stale)' : 'Sweep Paused';
-    } else if (telemetry.status === 'bds_verifying') {
+    } else if (telemetry.bdsProvider?.available && telemetry.status === 'bds_verifying') {
       statusDotClass = isStale
         ? 'bg-amber-400'
         : 'bg-blue-400 animate-ping shadow-[0_0_8px_#38bdf8]';
-      statusText = isStale ? 'BDS Verifying (Stale)' : 'BDS 1.26.52.3 Verifying...';
+      statusText = isStale ? 'BDS Verifying (Stale)' : `BDS ${telemetry.bdsProvider?.version} Verifying...`;
     } else if (telemetry.status === 'error') {
       statusDotClass = 'bg-red-500';
       statusText = isStale ? 'Sweep Error (Stale)' : 'Sweep Error';
@@ -337,12 +337,12 @@ export const TelemetryBar: React.FC<TelemetryBarProps> = ({
         {onBeginBDSParity && (
           <button
             onClick={onBeginBDSParity}
-            disabled={telemetry.status === 'bds_verifying'}
+            disabled={!telemetry.bdsProvider?.available || telemetry.status === 'bds_verifying'}
             className="px-3.5 py-2 rounded-lg font-bold text-xs uppercase tracking-wider text-blue-200 bg-blue-600/30 hover:bg-blue-600/50 border border-blue-500/40 shadow-lg shadow-blue-500/10 transition-all flex items-center gap-1.5 disabled:opacity-50"
-            title="Begin Bedrock Dedicated Server (BDS) 1.26.52.3 Parity Audit on active candidate"
+            title={telemetry.bdsProvider?.available ? `Sample surface with BDS ${telemetry.bdsProvider.version}` : 'BDS verification unavailable'}
           >
             <span className={telemetry.status === 'bds_verifying' ? 'animate-spin' : ''}>🛡️</span>
-            <span>{telemetry.status === 'bds_verifying' ? 'Verifying BDS...' : 'Sample Surface'}</span>
+            <span>{!telemetry.bdsProvider?.available ? 'BDS unavailable' : telemetry.status === 'bds_verifying' ? 'Verifying BDS...' : 'Sample Surface'}</span>
           </button>
         )}
 

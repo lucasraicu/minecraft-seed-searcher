@@ -249,8 +249,21 @@ def _next_retry_after(queue,now=None):
         return min(candidates) if candidates else None
 
 
+def needs_native_enrichment(registry):
+    return registry is not None and any(
+        f.get('available') and f['id'].startswith('biome.exact.') and f.get('eligible_y') != [63]
+        for f in registry['features'])
+
+
+def preflight_enrichment(root, config, extractor):
+    from ..profile import require_legacy_profile
+    if extractor is None or needs_native_enrichment(policy_registry(root, config)):
+        require_legacy_profile('Catalog enrichment')
+
+
 def _finish_world(root,config,store,queue,ledger,job,observation,*,begin,reserved,remaining,clock,publisher,progress):
     """Shared serial enrichment and fenced durable publication, in offer order."""
+    from ..profile import require_legacy_profile
     from .summaries import summarize_v2
     from .product_evaluation import evaluate_products
     validate_observation_v2(observation)
@@ -265,8 +278,9 @@ def _finish_world(root,config,store,queue,ledger,job,observation,*,begin,reserve
         from .biome_extension import extract_extension
         from ..backend import Backend,biome_name,configure_native_threads
         from ..realm.biomes import canonical
-        configure_native_threads(1)
-        if any(f.get('available') and f['id'].startswith('biome.exact.') and f.get('eligible_y')!=[63] for f in reg['features']):
+        if needs_native_enrichment(reg):
+            require_legacy_profile('Catalog enrichment')
+            configure_native_threads(1)
             with Backend(observation['identity']['seed'], **({'threads':config['options']['execution']['threads']} if 'execution' in config['options'] else {})) as backend:
                 extension=extract_extension(observation,backend,name_for_id=lambda n:canonical(biome_name(n)),deadline=begin+reserved)
         summaries=summarize_v3(observation,extension=extension,registry=reg)
@@ -296,6 +310,7 @@ def run(root,*,extract=None,publisher=None,clock=time.monotonic,wallclock=None,s
     if type(max_worlds) is not int or not 1<=max_worlds<=100:raise ValueError('Expected 1..100 worlds')
     config=configuration(root)
     if config is None:raise ValueError('Configure public automation before dispatch')
+    preflight_enrichment(root, config, extract)
     if 'execution' in config['options']:
         from .native_execution import require_environment
         require_environment(config['options']['execution'])

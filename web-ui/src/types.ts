@@ -168,6 +168,7 @@ export interface TelemetryState {
   sweepProgress: number; // 0 to 100
   history: number[]; // Last 20 data points for sparkline
   runId?: string;
+  bdsProvider?: { available: boolean; version: string | null };
   progressReadError?: string | null;
   progressUpdatedAt?: number | null;
   statusSchemaVersion?: number;
@@ -179,6 +180,7 @@ export interface TelemetryState {
 }
 
 export interface BackendStatusResponse {
+  bdsProvider?: { available: boolean; version: string | null };
   progressReadError?: string | null;
   progressUpdatedAt?: number | null;
   statusSchemaVersion?: number;

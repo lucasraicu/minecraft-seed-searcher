@@ -141,6 +141,11 @@ export function validStatusPayload(value: unknown): boolean {
   if (data.history !== undefined && (!Array.isArray(data.history) || !data.history.every(x => typeof x === 'number' && Number.isFinite(x)))) return false;
   if (data.logs !== undefined && (!Array.isArray(data.logs) || !data.logs.every(x => typeof x === 'string'))) return false;
   if (data.progressReadError !== undefined && data.progressReadError !== null && typeof data.progressReadError !== 'string') return false;
+  if (data.bdsProvider !== undefined) {
+    const provider = data.bdsProvider as { available?: unknown; version?: unknown } | null;
+    if (!provider || typeof provider.available !== 'boolean' ||
+        (provider.available ? typeof provider.version !== 'string' : provider.version !== null)) return false;
+  }
   return data.runId === undefined || data.runId === null || typeof data.runId === 'string';
 }
 

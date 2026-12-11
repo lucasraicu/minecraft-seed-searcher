@@ -53,7 +53,9 @@ def verify_caves(seed, stronghold, cfg, adapter=None, predictor=None):
         from ..backend import biome_name
         if hasattr(predictor,'seed') and str(predictor.seed)!=seed:
             raise ValueError('Cave predictor seed differs')
-        result['source'] = 'MC_26_50 predictor for target Bedrock 26.52'
+        from ..profile import profile_settings
+        game = profile_settings()['game']
+        result['source'] = f"{game.get('overworld_biome_table', game['backend_model'])} predictor for target Bedrock {game['target_version']}"
         try:
             values = predictor.biome_points(points)
             if len(values)!=len(points):
