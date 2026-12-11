@@ -76,7 +76,7 @@ def main():
         if req['kind'] == 'probe':
             for r in part:
                 s['probes'] += 1
-                if 'error' in r:
+                if 'error' in r or not isinstance(r.get('block'), str) or not r['block']:
                     s['probe_errors'] += 1
                     continue
                 s['blocks'][r['block']] += 1
@@ -91,11 +91,23 @@ def main():
                 s['ice_reads'].append(dict(point=[r['x'], r['y'], r['z']], predicted=want, game=game, match=None if game is None else game == want))
     if offset != len(rows):
         raise ValueError('Report has rows beyond its recorded requests')
-    failed_controls = {s['structure'] for s in sites.values() if s['role'] == 'present' and not s['hits']}
+    expected_probes = Counter()
+    for request in entry['requests']:
+        if request['kind'] == 'probe':
+            expected_probes[request['site']] += len(request['points'])
+    controls = [s for s in sites.values() if s['role'] == 'present']
+    sensitive_structures = {s['structure'] for s in controls} - {s['structure'] for s in controls if not s['hits']}
     out_sites = []
     for s in sites.values():
         observed = s['probes'] - s['probe_errors']
-        s['physically'] = None if not observed else 'present' if s['hits'] else 'inconclusive' if s['structure'] in failed_controls else 'absent'
+        if s['hits']:
+            s['physically'] = 'present'
+        elif not observed:
+            s['physically'] = None
+        elif observed != expected_probes[s['id']] or s['structure'] not in sensitive_structures:
+            s['physically'] = 'inconclusive'
+        else:
+            s['physically'] = 'absent'
         s['as_expected'] = None if s['expected'] is None or s['physically'] in (None, 'inconclusive') else s['physically'] == s['expected']
         s['mineshaft_possible'] = bool(s['hits'] and s['mineshaft_flags'] and s['structure'] == 'shipwreck')
         if s['locate']:

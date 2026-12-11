@@ -231,5 +231,6 @@ export interface LaunchReceipt {
   shellCommand: string;
   cwd: string;
   policyYaml: string;
+  mansionRule?: 'game_viability' | 'dark_forest_y63';
   controls: { catalog_enabled?:boolean; catalog_root?:string|null; count: number; start_index: string; threads: number; batch_size: number | null; max_misses: number; profile?: string };
 }

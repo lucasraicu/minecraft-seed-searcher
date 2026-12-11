@@ -112,6 +112,8 @@ int ss_openmp_enabled(void);
 const char *ss_openmp_library(void);
 const char *ss_source_fingerprint(void);
 const char *ss_bedrock_profile(void);
+void ss_ice_veto_parameters(int *shipwreck_radius, int *shipwreck_min_y,
+                            int *monument_radius, int *monument_min_y);
 int nb_dynamic_raw_bounds(const int *fort, int nf, const int *bast, int nb, int fort_goal, int bast_goal, int *feasible);
 
 void nb_diag_reset(void);

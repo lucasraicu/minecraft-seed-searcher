@@ -6,6 +6,8 @@ int ss_openmp_enabled(void);
 const char *ss_openmp_library(void);
 const char *ss_source_fingerprint(void);
 const char *ss_bedrock_profile(void);
+void ss_ice_veto_parameters(int *shipwreck_radius, int *shipwreck_min_y,
+                            int *monument_radius, int *monument_min_y);
 int ss_ice_caves_top(SeedContext *ctx, int x, int z, int radius, int y_min, int y_max);
 int ss_ice_caves_selfcheck(SeedContext *ctx, int qx0, int qz0, int nx, int nz, int qy0, int qy1);
 int ss_ice_caves_top_reference(SeedContext *ctx, int x, int z, int radius, int y_min, int y_max);

@@ -271,9 +271,9 @@ class Top50Tracker:
     def cutoff_score(self) -> Optional[int]:
         """Return the minimum score required to displace the current Nth-best candidate.
 
-        Returns None if fewer than capacity candidates have been observed.
+        A scalar score is safe only when every occupied slot has the best ranking tier.
         """
-        if len(self._heap) < self.capacity:
+        if len(self._heap) < self.capacity or self._heap[0][0][0] != 0:
             return None
         return self._heap[0][0][1]
 

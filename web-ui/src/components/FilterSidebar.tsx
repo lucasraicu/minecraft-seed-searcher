@@ -125,7 +125,9 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 <button type="button" onClick={() => onChangeConfig({ ...config, selectedBiomes: [] })}>Clear selection</button>
               </div>}
               {config.selectedBiomes.length === 0 && <p className="text-[11px] text-amber-300">No Overworld palette requirement. Structure viability and Nether biome requirements still apply.</p>}
-              <p className="text-[10px] text-slate-400">Surface families use Y=63/160; cave families use Y=−48/0. Mansions still require a Dark Forest start even when its palette toggle is off.</p>
+              <p className="text-[10px] text-slate-400">Surface families use Y=63/160; cave families use Y=−48/0. The Mansion rule is independent of the palette toggle.
+                {preview?.mansionRule === 'game_viability' && ' A viable Dark Forest or Pale Garden Mansion counts, including hillside starts.'}
+                {preview?.mansionRule === 'dark_forest_y63' && ' Mansions require Dark Forest at the start at Y=63.'}</p>
             </section>
             <div className="flex justify-between items-center"><h3 className="text-xs font-bold">Live structure targets</h3>
               <button onClick={() => onChangeConfig({ ...config, structureFloorCounts: { ...policy.counts }, requiredStructures: Object.keys(policy.counts), maxMisses: policy.defaultMisses })}

@@ -194,6 +194,15 @@ def test_tracker_change_signal_cases(tmp_path):
     assert tracker.cutoff_score() == 40
 
 
+def test_scalar_cutoff_requires_best_tier():
+    tracker = Top50Tracker(capacity=1)
+    pending = {**_record('1', 500), 'ranking_tier': 1}
+    assert tracker.observe(pending)
+    assert tracker.cutoff_score() is None
+    assert tracker.observe(_record('2', 100))
+    assert tracker.cutoff_score() == 100
+
+
 def test_failed_publish_stays_dirty(tmp_path, monkeypatch):
     tracker, path, db = _tracker(tmp_path)
     tracker.observe(_record('1', 50))
@@ -372,3 +381,77 @@ def test_top_k_zero_has_no_leaderboard_to_rebuild(tmp_path, native_build):
     with RealmStore(run, resume=True) as store:
         rescore(store, _alt_policy(_cfg()))
     assert not any((run/name).exists() for name in FILES)
+
+
+@pytest.mark.skipif(dynamic_v3_blueprint_config()['game']['target_version'] != '26.70',
+                    reason='Frozen M2 26.70 score and radial keys')
+@pytest.mark.parametrize('retention', ['survivors', 'full'])
+def test_resumed_live_cutoff_matches_frozen_m2_ranking(tmp_path, native_build, monkeypatch, retention):
+    # After the first invocation both slots are occupied. The last seed must replace
+    # the reserve on radial distance even though it ties the admission score.
+    leader = '-7600317637986329002'
+    first_reserve = '-8282482395026432135'
+    below = '2193657833129296644'
+    better_reserve = '-5372765600968863012'
+    seeds = [leader, first_reserve, below, better_reserve]
+    cfg = _cfg()
+    cfg['search'].update(manifest_seeds=seeds, top_k=1)
+    run = tmp_path / retention
+    options = dict(native_build=native_build, native_threads=1, native_batch_size=1,
+                   retention=retention, max_misses=0)
+    run_native_scan(cfg, run, len(seeds), stop_after=2, **options)
+    spy = _Spy(monkeypatch)
+    run_native_scan(cfg, run, len(seeds), resume=True, **options)
+    assert spy.cutoffs == ([393, 393] if retention == 'survivors' else [None, None])
+    assert _coverage(run) == (0, 4)
+    board = _published(run)
+    assert [r['seed'] for r in board['top50.json']] == [leader]
+    reserve, = board['reserves.json']
+    assert reserve['seed'] == better_reserve
+    assert reserve['anchors'][0]['radial_key'] == 799118801
+    with sqlite3.connect(run / 'realm.sqlite') as db:
+        kept = dict(db.execute("SELECT seed,json_extract(result,'$.baseline_score_observed') FROM candidates"))
+    expected = {leader:458, first_reserve:393, better_reserve:393}
+    if retention == 'full':
+        expected[below] = 349
+    assert kept == expected
+
+
+def test_failed_rescore_publication_resumes_same_revision(tmp_path, native_build, monkeypatch):
+    run = tmp_path / 'run'
+    _scan(run, native_build)
+    policy = _alt_policy(_cfg())
+    with RealmStore(run, resume=True) as store:
+        with monkeypatch.context() as patch:
+            def fail(tracker, db):
+                raise OSError('injected leaderboard publication failure')
+            patch.setattr(Top50Tracker, 'flush', fail)
+            with pytest.raises(OSError, match='publication failure'):
+                rescore(store, policy)
+        pending = store.get_state('rescore_revision')
+        assert (pending['status'], pending['phase']) == ('running', 'publish')
+        assert store.db.execute('SELECT count(*) FROM candidate_leaderboard_view').fetchone() == (0,)
+        result = rescore(store, pending['policy'])
+        assert result['score_revision'] == pending['id']
+        assert store.get_state('rescore_revision')['status'] == 'complete'
+    assert _published(run)['reserves.json']
+
+
+def test_dashboard_finds_real_partial_v3_checkpoint(tmp_path, native_build, monkeypatch):
+    from seed_search.realm.cli import make_identity
+    from seed_search.web import server
+    cfg = _cfg()
+    run = tmp_path / 'web-sweep-20261211-010203-abcdef12'
+    run_native_scan(cfg, run, 3, native_build=native_build, native_threads=1,
+                    native_batch_size=1, retention='survivors', stop_after=1,
+                    identity=make_identity(cfg, 3, 0))
+    monkeypatch.setattr(server, 'RUNS_DIR', tmp_path)
+    monkeypatch.setattr(server, 'DEFAULT_NATIVE_BUILD', native_build)
+    manager = server.SweepManager()
+    row, = manager.list_runs()['runs']
+    assert (row['runId'], row['completedSeeds'], row['resumable']) == (run.name, 1, True)
+    with sqlite3.connect(run / 'realm.sqlite') as db:
+        db.execute('''UPDATE meta SET value=json_set(value,'$.center_refinement','obsolete')
+                      WHERE key='identity' ''')
+    with pytest.raises(ValueError, match='computation identity changed'):
+        manager._saved_run(run.name)

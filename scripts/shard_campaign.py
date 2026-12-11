@@ -373,7 +373,7 @@ def build_merge_command(
 ) -> str:
     inputs = [shlex.quote(f"{s.output_dir}/realm.sqlite") for s in shards if s.count]
     return ('"$PYTHON" scripts/merge_runs.py --manifest ' + shlex.quote(str(manifest)) +
-            ' --inputs ' + ' '.join(inputs) + ' --output ' + shlex.quote(master_output))
+            ' --verify-scan-digests --inputs ' + ' '.join(inputs) + ' --output ' + shlex.quote(master_output))
 
 
 def main():
@@ -437,7 +437,7 @@ def main():
     parser.add_argument(
         "--merge-command",
         action="store_true",
-        help="Print the exact python scripts/merge_runs.py command to aggregate all node outputs into a single master leaderboard.",
+        help="Print the verified merge command for fresh shard outputs. For enriched shards, run scripts/merge_runs.py directly without --verify-scan-digests.",
     )
     parser.add_argument(
         "--validate",

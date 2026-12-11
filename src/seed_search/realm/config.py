@@ -109,6 +109,15 @@ def memory_budget_gib(search, *, docker_reserve_default=8):
     return target,ceiling,reserve
 
 
+def _validate_game_pins(cfg):
+    for key,value in DEFAULT['game'].items():
+        if cfg['game'].get(key)!=value:
+            if key=='target_version':
+                raise ValueError(f"Unsupported or unpinned game setting {key}: the configuration targets Bedrock "
+                                 f"{cfg['game'].get(key)!r} but this checkout's native build runs Bedrock {value!r}")
+            raise ValueError(f'Unsupported or unpinned game setting {key}')
+
+
 def validate_config(cfg):
     if cfg.get('contract')==BLUEPRINT_CONTRACT:
         return validate_blueprint_config(cfg)
@@ -117,12 +126,7 @@ def validate_config(cfg):
         raise ValueError('Realm profile requires schema_version 5')
     for name in DEFAULT:
         if name not in cfg:raise ValueError(f'Missing Realm configuration section {name}')
-    for key,value in DEFAULT['game'].items():
-        if cfg['game'].get(key)!=value:
-            if key=='target_version':
-                raise ValueError(f"Unsupported or unpinned game setting {key}: the configuration targets Bedrock "
-                                 f"{cfg['game'].get(key)!r} but this checkout's native build runs Bedrock {value!r}")
-            raise ValueError(f'Unsupported or unpinned game setting {key}')
+    _validate_game_pins(cfg)
     if cfg['deployment'] != DEFAULT['deployment']:
         raise ValueError('This Realm contract uses 1536 Overworld and 896 Nether blocks')
     if cfg['discovery'] != DEFAULT['discovery']:
@@ -451,7 +455,11 @@ def require_supported_policy(cfg,what='Generation'):
     before any write. Under 26.52 every historical policy remains supported.
     """
     from ..profile import LEGACY_PROFILE
-    if BEDROCK_PROFILE==LEGACY_PROFILE:return
+    if BEDROCK_PROFILE == LEGACY_PROFILE:
+        # Direct Python callers and saved-run commands can bypass the CLI loader.
+        _validate_game_pins(cfg)
+        _validate_mansion_rule(cfg)
+        return
     revision=cfg.get('screening_revision') if isinstance(cfg,dict) else None
     deployment=cfg.get('deployment') if isinstance(cfg,dict) else None
     if revision!=SUPPORTED_2670_REVISION or deployment!=SUPPORTED_2670_DEPLOYMENT:

@@ -93,14 +93,19 @@ class Prototype:
         if two_group_policy(cfg) and not dynamic_policy(cfg) and self.identity.get('stronghold_after',2)!=stronghold_after(cfg):
             raise ValueError('Native Stronghold placement differs from the resolved policy')
         self.ffi,self.lib=self.module.ffi,self.module.lib;self.cfg=json.loads(json.dumps(cfg))
-        from .native_identity import validate_compiled_sources, build_profile
+        from .native_identity import validate_compiled_sources, build_profile, compiled_ice_veto
         validate_compiled_sources(self.ffi,self.lib)
         # Source fingerprints cannot see the compile-time Bedrock profile; compare it directly.
         from ..profile import LEGACY_PROFILE, active_profile, extension_profile
         compiled=extension_profile(self.ffi,self.lib)
         if compiled!=active_profile() or (self.directory is not None and build_profile(self.identity)!=compiled):
             raise ValueError(f'Native blueprint build is {compiled} but this checkout runs {active_profile()}; rebuild with the matching profile')
-        if compiled!=LEGACY_PROFILE:self.identity=dict(self.identity,bedrock_profile=compiled)
+        if compiled!=LEGACY_PROFILE:
+            from .. import _native
+            model=compiled_ice_veto(self.ffi,self.lib)
+            if model!=compiled_ice_veto(_native.ffi,_native.lib):
+                raise ValueError('Native blueprint and packaged predictor Ice Caves veto parameters differ')
+            self.identity=dict(self.identity,bedrock_profile=compiled,ice_caves_veto=model)
         self.policy=self.ffi.new('NBPolicy *')
         self.policy.max_buffer_bytes=256<<20
         if not hasattr(self.policy,'outpost_goal'):raise ValueError('Native blueprint ABI changed; rebuild the extension before using this adapter')
@@ -552,6 +557,15 @@ def _legacy_adapter_translation_possible():
     return hashlib.sha256(ast.dump(node).encode()).hexdigest()==_LEGACY_PROTOTYPE_AST_SHA256
 
 
+def checkpoint_identity(base, cfg, retention, selection, *, bind_selection):
+    identity = {**base, 'retention': retention}
+    if bind_selection:
+        identity['top_selection'] = selection
+    if dynamic_v3_policy(cfg):
+        identity['center_refinement'] = 'native-grid-16-local-8-v1'
+    return identity
+
+
 def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
                      resume=False,encoded=True,max_prepared_bytes=256<<20,
                      stop_after=None,progress=None,start_index=0,identity=None,
@@ -617,13 +631,11 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
     cfg=json.loads(json.dumps(prototype.cfg));cfg['search']['run_key']=str(run_key)
     identity=identity or {'config':cfg,'prototype':prototype.identity,'count':count,'start_index':start_index,
                          'evidence_schema':'realm-full-records-v1','adapter':'owned-native-pipeline-v1'}
-    identity={**identity,'retention':{'mode':retention,'max_misses':max_misses}}
-    if bind_selection:identity['top_selection']=selection
+    identity=checkpoint_identity(identity, cfg, {'mode':retention,'max_misses':max_misses},
+                                 selection, bind_selection=bind_selection)
     if resume and _legacy_adapter_translation_possible():
         from seed_search.realm.reserve import compatible_resume_identity
         identity=compatible_resume_identity(run,identity)
-    if dynamic_v3_policy(cfg):
-        identity['center_refinement']='native-grid-16-local-8-v1'
 
     def preflight():
         view=checkpoint_preflight(identity)
@@ -663,7 +675,7 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
         low32_int = int(low32_val)
     except (ValueError, TypeError):
         low32_int = 0
-    def compute(first,end):
+    def compute(first,end,cutoff):
         before=time.perf_counter()
         if seq_name == 'permutation':
             seeds = seeds_np(first, end, run_key_int)
@@ -672,7 +684,6 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
         else:
             seeds = [_seed(i, cfg['search']) for i in range(first, end)]
         seed_seconds=time.perf_counter()-before
-        cutoff=tracker.cutoff_score() if tracker is not None else None
         sweep_kw={'retention':retention,'max_misses':max_misses} if retention=='survivors' else {}
         if cutoff is not None:sweep_kw['cutoff_score']=cutoff
         if dynamic_v3_policy(cfg):sweep_kw['refine_centers']=True
@@ -702,7 +713,9 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
         if assigned is None:return False
         first,end=assigned
         attempt=store.db.execute('SELECT attempts FROM ranges WHERE start=?',(f'{first:020d}',)).fetchone()[0]
-        native_future=pool.submit(compute,first,end);native_futures.add(native_future)
+        # Snapshot the committed heap on its owning writer thread.
+        cutoff = tracker.cutoff_score() if retention == 'survivors' and tracker is not None else None
+        native_future=pool.submit(compute,first,end,cutoff);native_futures.add(native_future)
         future=None if prepare_on_writer else preparer.submit(prepare,native_future,first,end,store)
         pending.append((first,end,attempt,future,time.perf_counter(),native_future))
         dispatched+=end-first;max_pending=max(max_pending,len(pending));return True

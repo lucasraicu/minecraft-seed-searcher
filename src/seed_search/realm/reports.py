@@ -570,6 +570,8 @@ def rescore(store, policy, *, batch_size=256, progress=None):
             rows=store.db.execute('SELECT candidate_id,variant,center,result FROM variants WHERE (candidate_id,variant,center)>(?,?,?) ORDER BY candidate_id,variant,center LIMIT ?',
                                   (*revision['variant_cursor'],batch_size)).fetchall()
             if not rows:
+                revision = {**revision, 'phase': 'publish'}
+                store.set_state('rescore_revision', revision)
                 break
             updated=[]
             for cid,variant,center,payload in rows:
@@ -584,6 +586,10 @@ def rescore(store, policy, *, batch_size=256, progress=None):
             revision=next_revision
             if progress:
                 progress(copy.deepcopy(revision))
+        has_top_table = store.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='top_candidates'").fetchone() is not None
+        top50_file = store.run / 'top50.json' if hasattr(store, 'run') and store.run else None
+        if has_top_table or (top50_file and top50_file.exists()):
+            _rebuild_leaderboard(store, top50_file)
         from .terrain import terrain_scoring_identity
         finished={**revision,'status':'complete','phase':'complete'}
         with store.db:
@@ -591,9 +597,5 @@ def rescore(store, policy, *, batch_size=256, progress=None):
             store._set('rescore_revision',finished)
             if store.get_state('terrain_scoring_identity') is not None:
                 store._set('terrain_scoring_identity',terrain_scoring_identity(policy))
-        has_top_table = store.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='top_candidates'").fetchone() is not None
-        top50_file = store.run / 'top50.json' if hasattr(store, 'run') and store.run else None
-        if has_top_table or (top50_file and top50_file.exists()):
-            _rebuild_leaderboard(store, top50_file)
         return {'rescored_candidates':finished['rescored_candidates'],'rescored_variants':finished['rescored_variants'],
                 'generation_queries':0,'score_revision':finished['id']}

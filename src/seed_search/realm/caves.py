@@ -13,6 +13,9 @@ def verify_caves(seed, stronghold, cfg, adapter=None, predictor=None):
     sx,sz = stronghold
     if any(isinstance(v,bool) or not isinstance(v,int) for v in stronghold):
         raise ValueError('Stronghold coordinates must be integers')
+    families = FAMILIES
+    if cfg.get('game', {}).get('target_version') == '26.70':
+        families += ('ice_caves',)
     options = cfg.get('manual_caves', cfg.get('caves', {}))
     spacing = options.get('spacing', options.get('spacing_blocks', 128))
     budget = options.get('sample_budget', options.get('maximum_samples', 4096))
@@ -73,7 +76,7 @@ def verify_caves(seed, stronghold, cfg, adapter=None, predictor=None):
     remaining = budget-len(points)
     fine = max(1, spacing//2)
     positive = [row for row in observations if (row['x'],row['y'],row['z']) in requested
-                and not row.get('error') and str(row.get('biome','')).removeprefix('minecraft:') in FAMILIES]
+                and not row.get('error') and str(row.get('biome','')).removeprefix('minecraft:') in families]
     observed_points = {(row['x'],row['y'],row['z']) for row in observations
                        if not row.get('error') and isinstance(row.get('biome'),str) and row['biome']}
     uncertain = [{'x':x,'y':y,'z':z} for x,y,z in points if (x,y,z) not in observed_points]
@@ -128,7 +131,7 @@ def verify_caves(seed, stronghold, cfg, adapter=None, predictor=None):
     result['sampled_points'] = len(valid)
     result['coverage'] = {'complete_volume':False, 'grid_complete':all(p in valid_points for p in points),
                           'sample_fraction':len(valid)/len(requested) if requested else 0}
-    for family in FAMILIES:
+    for family in families:
         hits = []
         for row in valid:
             if str(row.get('biome','')).removeprefix('minecraft:')!=family:

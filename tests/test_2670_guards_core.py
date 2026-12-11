@@ -345,11 +345,10 @@ def test_resume_with_a_matching_explicit_profile_is_accepted(stored_run, tmp_pat
     assert status['completed_seeds'] == 8
 
 
-@only_2670
 def test_python_scan_api_refuses_a_v3_config_pinned_to_another_version(tmp_path):
     from seed_search.realm.runner import run_scan
     cfg = dynamic_v3_blueprint_config()
-    cfg['game']['target_version'] = '26.52'
+    cfg['game']['target_version'] = '26.70' if PROFILE == LEGACY_PROFILE else '26.52'
     out = tmp_path / 'pinned'
     for execution in ('python', 'native'):
         with pytest.raises(ValueError, match='targets Bedrock'):

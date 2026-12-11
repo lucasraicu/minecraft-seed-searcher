@@ -110,3 +110,21 @@ def test_missing_refinement_overlap_does_not_erase_initial_positive():
     assert r['families']['lush_caves']['status']=='VERIFIED'
     assert len(r['families']['lush_caves']['observations'])==1
     assert not r['coverage']['grid_complete']
+
+
+def test_manual_ice_caves_hits_follow_saved_game_version():
+    class Ice:
+        def biome_points(self, points):
+            return ['minecraft:ice_caves'] * len(points)
+
+    options = {'spacing': 1024, 'sample_budget': 128, 'max_refinement_regions': 1}
+    for version in ('26.52', '26.70'):
+        cfg = {'game': {'target_version': version}, 'manual_caves': options}
+        result = verify_caves('1', (0, 0), cfg, predictor=Ice())
+        assert result['sampled_points'] > 0
+        if version == '26.70':
+            assert result['families']['ice_caves']['status'] == 'PREDICTED'
+            assert result['refinement']['regions'][0]['trigger'] == 'positive'
+        else:
+            assert 'ice_caves' not in result['families']
+            assert not result['refinement']['performed']

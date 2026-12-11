@@ -346,6 +346,13 @@ static int ss_ice_caves_top_g(Generator *g,int x,int z,int radius,int y_min,int 
 #define SS_ICE_SHIPWRECK_MIN_Y 4
 #endif
 #define SS_ICE_SCAN_TOP 63
+void ss_ice_veto_parameters(int *shipwreck_radius, int *shipwreck_min_y,
+                            int *monument_radius, int *monument_min_y) {
+    *shipwreck_radius = SS_ICE_SHIPWRECK_RADIUS;
+    *shipwreck_min_y = SS_ICE_SHIPWRECK_MIN_Y;
+    *monument_radius = SS_ICE_MONUMENT_RADIUS;
+    *monument_min_y = SS_ICE_MONUMENT_MIN_Y;
+}
 static int ss_ice_caves_veto(int type,Generator *g,int x,int z) {
 #if SS_BEDROCK_2670
     if(g->dim!=DIM_OVERWORLD)return 0;

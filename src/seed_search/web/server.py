@@ -271,6 +271,7 @@ class SweepManager:
         return {'kind': kind, 'command': command, 'shellCommand': shell_command,
                 'environment': {'PYTHONPATH': pythonpath},
                 'cwd': str(PROJECT_ROOT), 'controls': controls,
+                'mansionRule': cfg['structures'].get('mansion_rule', 'dark_forest_y63'),
                 'policyYaml': yaml.safe_dump(cfg, sort_keys=False)}
 
     @staticmethod
@@ -417,7 +418,7 @@ class SweepManager:
         if not db.is_file() or db.is_symlink():raise ValueError("Saved checkpoint is unavailable")
         with contextlib.closing(sqlite3.connect(f"file:{db}?mode=ro",uri=True)) as conn:
             values={key:json.loads(value) for key,value in conn.execute(
-                "SELECT key,value FROM meta WHERE key IN ('identity','completed_seeds','native_pipeline')")}
+                "SELECT key,value FROM meta WHERE key IN ('identity','completed_seeds','native_pipeline','top_selection')")}
         identity=values.get('identity')
         if not isinstance(identity,dict) or identity.get('execution')!='native':
             raise ValueError("Saved run is not a native sweep")
@@ -426,7 +427,8 @@ class SweepManager:
         if (type(count) is not int or not 1<=count<=2**53-1 or type(first) is not int
                 or not 0<=first<2**64 or first+count>2**64 or type(completed) is not int
                 or not 0<=completed<=count):raise ValueError("Invalid saved range")
-        from seed_search.realm.native_batch import Prototype
+        from seed_search.realm.native_batch import Prototype, checkpoint_identity
+        from seed_search.realm.reserve import selection_policy
         from seed_search.realm.cli import make_identity
         from seed_search.realm.store import semantic_identity
         build=identity.get('native_build')
@@ -439,9 +441,17 @@ class SweepManager:
         prototype=Prototype(build_path,cfg)
         current=make_identity(cfg,count,first)
         current.update(execution='native',native=prototype.identity,native_build=str(build_path),
-                       evaluator='seed_search.realm.native_batch:run_native_scan',retention=identity.get('retention'))
-        if semantic_identity(current)!=semantic_identity(identity) and completed<count:
-            raise ValueError("Saved sweep configuration or computation identity changed")
+                       evaluator='seed_search.realm.native_batch:run_native_scan')
+        if completed < count:
+            saved_selection = identity.get('top_selection', values.get('top_selection'))
+            top_k = cfg['search'].get('top_k', 0)
+            selection = selection_policy(top_k, saved=saved_selection, historical=saved_selection is None)
+            if values.get('top_selection', selection) != selection:
+                raise ValueError("Saved sweep reserve policy changed")
+            current = checkpoint_identity(current, cfg, identity.get('retention'), selection,
+                                          bind_selection='top_selection' in identity)
+            if semantic_identity(current) != semantic_identity(identity):
+                raise ValueError("Saved sweep configuration or computation identity changed")
         return directory,identity,completed,values.get('native_pipeline') or {}
 
     def list_runs(self):

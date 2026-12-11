@@ -32,12 +32,14 @@ FAMILIES = (('village', OW_ENVELOPE), ('ancient_city', OW_ENVELOPE),
             ('fortress', native_bounds(DEFAULT['discovery']['nether_bounds'])))
 
 
-def center_rectangle(point,nether=False):
+def center_rectangle(point,nether=False, *, centers=CENTER_BOUNDS, side=None):
     """Inclusive integer center domain producing exact half-open membership."""
-    scale,half=(8,4*NETHER_SIDE) if nether else (1,OW_SIDE//2)
+    if side is None:
+        side = NETHER_SIDE if nether else OW_SIDE
+    scale, half = (8, 4*side) if nether else (1, side//2)
     x,z=point
-    bounds=(max(CENTER_BOUNDS[0],scale*x-half+1),max(CENTER_BOUNDS[1],scale*z-half+1),
-            min(CENTER_BOUNDS[2],scale*x+half),min(CENTER_BOUNDS[3],scale*z+half))
+    bounds=(max(centers[0],scale*x-half+1),max(centers[1],scale*z-half+1),
+            min(centers[2],scale*x+half),min(centers[3],scale*z+half))
     return bounds if bounds[0]<=bounds[2] and bounds[1]<=bounds[3] else None
 
 
@@ -95,15 +97,40 @@ def exploration_keys(lows,key):
     return values^(values>>np.uint64(31))
 
 
-def run_raw(output,start,count,*,threads=1,chunk_size=256,top=64,exploration=16,key='0',resume=False,stop_after=None,mode='capped'):
+def _raw_geometry(cfg):
+    from .config import dynamic_v3_blueprint_config, dynamic_v3_policy, require_supported_policy
+    if cfg is None:
+        cfg = dynamic_v3_blueprint_config() if DEFAULT['game']['target_version'] == '26.70' else DEFAULT
+    require_supported_policy(cfg, 'Raw placement selection')
+    if dynamic_v3_policy(cfg):
+        geometry = {key: cfg[key] for key in ('deployment', 'discovery')}
+        ow = native_bounds(cfg['discovery']['overworld_bounds'])
+        nw = native_bounds(cfg['discovery']['nether_bounds'])
+        half = cfg['deployment']['overworld_side_blocks'] // 2
+        centers = (ow[0]+half, ow[1]+half, ow[2]-half+1, ow[3]-half+1)
+        families = (('village', ow), ('ancient_city', ow), ('fortress', nw), ('bastion', nw))
+        return geometry, families, centers
+    # Historical raw selections used these five fixed queries, including a
+    # separate initial-fortress window, irrespective of the sibling preset.
+    return {key: DEFAULT[key] for key in ('deployment', 'discovery')}, FAMILIES, CENTER_BOUNDS
+
+
+def run_raw(output,start,count,*,threads=1,chunk_size=256,top=64,exploration=16,key='0',resume=False,stop_after=None,mode='capped',cfg=None):
+    geometry, families, _ = _raw_geometry(cfg)
     if mode not in ('reference','complete','presence','capped'):raise ValueError('Invalid raw mode')
+    # Native optimized modes require the historical five-family layout.
+    # The v3 layout uses exact counts, capped here to preserve the requested mode.
+    v3_geometry = families != FAMILIES
+    native_mode = 'reference' if v3_geometry else mode
+    count_cap = {'presence': 1, 'capped': 32}.get(mode) if v3_geometry else None
     if (isinstance(start,bool) or not isinstance(start,int) or isinstance(count,bool) or not isinstance(count,int)
         or not 0<=start<=start+count<=2**32):raise ValueError('Raw range must fit [0,2**32)')
     for value,lo,hi in ((chunk_size,1,65536),(top,1,10000),(exploration,1,10000),(threads,1,36)):
         if isinstance(value,bool) or not isinstance(value,int) or not lo<=value<=hi:raise ValueError('Invalid raw batching/retention/thread budget')
     if stop_after is not None and (isinstance(stop_after,bool) or not isinstance(stop_after,int) or stop_after<0):raise ValueError('Invalid raw stop budget')
     root=Path(output);root.mkdir(parents=True,exist_ok=True)
-    ident={'version':'raw-count-rank-v4-batched','mode':mode,'exploration_policy':'splitmix64-permutation-v1','geometry':{'deployment':DEFAULT['deployment'],'discovery':DEFAULT['discovery']},'start':start,'count':count,'families':FAMILIES,
+    version = 'raw-count-rank-v5-dynamic2048' if geometry['deployment']['overworld_side_blocks'] == 2048 else 'raw-count-rank-v4-batched'
+    ident={'version':version,'mode':mode,'exploration_policy':'splitmix64-permutation-v1','geometry':geometry,'start':start,'count':count,'families':families,
            'top':top,'exploration':exploration,'key':str(key),'backend':backend_identity()}
     ident=json.loads(canonical(ident))
     with (root/'raw.lock').open('a+') as lock:
@@ -132,7 +159,11 @@ def run_raw(output,start,count,*,threads=1,chunk_size=256,top=64,exploration=16,
             while at<start+count and (stop_after is None or new<stop_after):
                 n=min(chunk_size,start+count-at,stop_after-new if stop_after is not None else chunk_size)
                 disk_status(root,disk_policy({}),additional_bytes=(top+exploration)*2048)
-                begin=time.perf_counter();values=sweep_raw(at,n,FAMILIES,threads,mode=mode);elapsed=time.perf_counter()-begin
+                begin = time.perf_counter()
+                values = sweep_raw(at, n, families, threads, mode=native_mode)
+                if count_cap is not None:
+                    np.minimum(values, count_cap, out=values)
+                elapsed = time.perf_counter() - begin
                 zeros=int((values==0).any(axis=1).sum());necessary_missing+=zeros
                 scores=np.minimum(values,32).sum(axis=1)
                 hashes=exploration_keys(np.arange(at,at+n,dtype=np.uint64),key)
@@ -165,6 +196,9 @@ def run_raw(output,start,count,*,threads=1,chunk_size=256,top=64,exploration=16,
             summary['count_mode']=mode
             summary['count_semantics']='presence booleans' if mode=='presence' else 'min(full_count,32); saturated values are lower bounds' if mode=='capped' else 'complete bounded predictor count'
             summary['ranking_semantics']='presence-only diagnostic; not legacy density ranking' if mode=='presence' else 'legacy capped-density hint; not viability or verified yield'
+            if v3_geometry:
+                summary['raw_families'] = [name for name, _ in families]
+                summary['ranking_semantics'] = 'Four-family v3 placement hint within the configured discovery bounds'
             temp=root/'raw-selection.json.tmp';temp.write_text(json.dumps(summary,indent=2)+'\n');temp.replace(root/'raw-selection.json')
             return summary
 
@@ -189,10 +223,20 @@ def dispersed_high32(count=4,key='0'):
     return tuple((offset+i*0x9e3779b1)&0xffffffff for i in range(count))
 
 
-def nether_center_coverage(layouts):
+def nether_center_coverage(layouts, *, centers=CENTER_BOUNDS, side=NETHER_SIDE, step=1):
     """Exact integer feasible-center area, shared by both required Nether types."""
     if len(layouts)!=2:raise ValueError('Need Fortress and Bastion layouts')
-    groups=[[r for p in points if (r:=center_rectangle(p,True)) is not None] for points in layouts]
+    # Use grid indices so each legal centre contributes exactly one unit of area.
+    def rectangle(point):
+        bounds = center_rectangle(point, True, centers=centers, side=side)
+        if bounds is None:
+            return None
+        low_x, low_z = (-(-v // step) for v in bounds[:2])
+        high_x, high_z = (v // step for v in bounds[2:])
+        if low_x <= high_x and low_z <= high_z:
+            return low_x, low_z, high_x, high_z
+
+    groups=[[r for p in points if (r:=rectangle(p)) is not None] for points in layouts]
     if any(not g for g in groups):return {'area':0,'fraction':0.,'witness':None,'regions':[]}
     events=sorted({r[0] for g in groups for r in g}|{r[2]+1 for g in groups for r in g})
     regions=[];area=0
@@ -209,22 +253,28 @@ def nether_center_coverage(layouts):
             if merged and lo<=merged[-1][1]+1:merged[-1]=(merged[-1][0],max(hi,merged[-1][1]))
             else:merged.append((lo,hi))
         for lo,hi in merged:
-            regions.append([x,lo,next_x-1,hi]);area+=(next_x-x)*(hi-lo+1)
-    total=(CENTER_BOUNDS[2]-CENTER_BOUNDS[0]+1)*(CENTER_BOUNDS[3]-CENTER_BOUNDS[1]+1)
+            regions.append([x*step,lo*step,(next_x-1)*step,hi*step]);area+=(next_x-x)*(hi-lo+1)
+    nx = len(range(-(-centers[0]//step), centers[2]//step + 1))
+    nz = len(range(-(-centers[1]//step), centers[3]//step + 1))
+    total = nx*nz
     return {'area':area,'fraction':area/total,'witness':regions[0][:2] if regions else None,'regions':regions}
 
 
-def rank_geometry(selection, *, top=64, exploration=16, key='0'):
+def rank_geometry(selection, *, top=64, exploration=16, key='0', cfg=None):
     """Re-rank a bounded raw pool; feature overhead is explicit and charged."""
     if len(selection.get('selected',[]))>10000 or top<1 or exploration<1:
         raise ValueError('Geometry ranking needs a bounded pool and positive retention')
-    if selection.get('geometry')!={'deployment':DEFAULT['deployment'],'discovery':DEFAULT['discovery']}:
+    geometry, families, centers = _raw_geometry(cfg)
+    if selection.get('geometry') != geometry:
         raise ValueError('Geometry selection contract changed')
     if selection.get('backend')!=backend_identity():raise ValueError('Geometry ranking backend changed')
+    grid_step = 8 if geometry['deployment']['overworld_side_blocks'] == 2048 else 1
     begin=time.perf_counter();cpu=time.process_time();rows=[]
     for row in selection['selected']:
         low=row['low32']
-        coverage=nether_center_coverage([raw_layout(low,name,NETHER_ENVELOPE) for name in ('fortress','bastion')])
+        layouts = [raw_layout(low, name, bounds) for name, bounds in families[2:4]]
+        coverage = nether_center_coverage(layouts, centers=centers, side=geometry['deployment']['nether_side_blocks'],
+                                         step=grid_step)
         rows.append({**row,'geometry_hint':coverage,'ranking_hint':coverage['fraction'],'selection':[]})
     ranked=sorted(rows,key=lambda r:(-r['ranking_hint'],r['low32']))[:top]
     random=sorted(rows,key=lambda r:_hash(r['low32'],key))[:exploration]
@@ -233,7 +283,8 @@ def rank_geometry(selection, *, top=64, exploration=16, key='0'):
         for row in group:
             retained.setdefault(row['low32'],row)['selection'].append(label)
     return {**selection,'selected':sorted(retained.values(),key=lambda r:(-r['ranking_hint'],r['low32'])),
-            'ranking_policy':'nether-feasible-center-area-v1','feature_pool_inputs':len(rows),
+            'ranking_policy':'nether-feasible-center-grid8-v2' if grid_step == 8 else 'nether-feasible-center-area-v1',
+            'feature_pool_inputs':len(rows),
             'feature_seconds':time.perf_counter()-begin,'feature_cpu_seconds':time.process_time()-cpu,
             'ranking_semantics':'bounded geometric ranking experiment; full64 viability and actual Stronghold centers unresolved'}
 

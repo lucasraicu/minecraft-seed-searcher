@@ -96,10 +96,19 @@ def test_natural_mansion_fixtures_agree(rule, fixture, prototypes):
     _compare(*fixture, rule, prototypes)
 
 
-def test_old_rule_native_records_are_unchanged_by_the_new_code(prototypes):
-    """The old rule through the new code equals the game rule wherever no non-Dark-Forest Mansion exists."""
-    index, seed = LEADERS[0]
-    old, _ = _native(prototypes['dark_forest_y63'], index, seed)
-    new, _ = _native(prototypes['game_viability'], index, seed)
-    strip = lambda a: {k: v for k, v in a.items() if k not in ('required_structures',)}
-    assert [strip(a) for a in old['anchors']] == [strip(a) for a in new['anchors']]
+@pytest.mark.parametrize('fixture,center,score,radial,start', [
+    (LEADERS[0], [-424, -256], 591, 734090827, [360, 712]),
+    (LEADERS[1], [832, -744], 532, 687189925, [1464, -728]),
+])
+def test_old_rule_refined_records_match_frozen_c6(prototypes, fixture, center, score, radial, start):
+    # C6 rehearsal-20m candidate rows from the accepted release a7b632f.
+    index, seed = fixture
+    with prototypes['dark_forest_y63'].sweep([seed], 1, retention='survivors',
+                                             max_misses=0, refine_centers=True) as batch:
+        record, = batch.retained_records(index)
+    anchor, = record['anchors']
+    assert (anchor['evaluation_center'], anchor['baseline_score_observed'], anchor['radial_key']) == (center, score, radial)
+    mansion = anchor['required_structures']['mansion']
+    assert mansion['predicted_count'] == 1
+    assert mansion['predicted_viable'] == mansion['unfiltered_predicted_viable'] == [start]
+    assert mansion['anchor_biome_witnesses'] == [{'biome':'dark_forest', 'coordinate':[start[0], 63, start[1]]}]

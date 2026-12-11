@@ -89,6 +89,49 @@ def build_profile(identity):
     return identity.get('bedrock_profile', LEGACY_PROFILE)
 
 
+def _validate_ice_veto(model):
+    if not isinstance(model, dict) or model.keys() != {'shipwreck', 'monument'}:
+        raise ValueError('Native Ice Caves veto identity is required')
+    for rule in model.values():
+        if (not isinstance(rule, dict) or rule.keys() != {'radius', 'min_y'} or
+                type(rule['radius']) is not int or not 0 <= rule['radius'] <= 256 or
+                type(rule['min_y']) is not int or not -64 <= rule['min_y'] <= 63):
+            raise ValueError('Invalid native Ice Caves veto identity')
+    return model
+
+
+def compiled_ice_veto(ffi, lib):
+    """Read the structure veto parameters from the loaded 26.70 binary."""
+    from ..profile import LEGACY_PROFILE, extension_profile
+    if extension_profile(ffi, lib) == LEGACY_PROFILE:
+        return None
+    getter = getattr(lib, 'ss_ice_veto_parameters', None)
+    if getter is None:
+        raise ValueError('Compiled Ice Caves veto identity is unavailable; rebuild the active engine')
+    shipwreck_radius, shipwreck_min_y, monument_radius, monument_min_y = (
+        ffi.new('int *') for _ in range(4)
+    )
+    getter(shipwreck_radius, shipwreck_min_y, monument_radius, monument_min_y)
+    return _validate_ice_veto({
+        'shipwreck': {'radius': shipwreck_radius[0], 'min_y': shipwreck_min_y[0]},
+        'monument': {'radius': monument_radius[0], 'min_y': monument_min_y[0]},
+    })
+
+
+def portable_native_identity(native, profile):
+    """Project a recorded native runtime onto the fields shared across hosts."""
+    hashes = native.get('record_computation_identity', {}).get('sha256', {})
+    sources = {k: v for k, v in hashes.items() if Path(k).suffix in ('.py', '.c', '.h', '.inc', '.json')}
+    identity = {'sources': sources, 'adapter': native.get('record_adapter_sha256'),
+                'record_sources': native.get('record_sources_sha256'),
+                'policy': native.get('policy_sha256'), 'stronghold_after': native.get('stronghold_after')}
+    if not sources or not identity['policy']:
+        raise ValueError('Native source/policy identity is required')
+    if profile == 'bedrock-26.70':
+        identity['ice_caves_veto'] = _validate_ice_veto(native.get('ice_caves_veto'))
+    return identity
+
+
 def compatible_native_build(directory):
     import json
     from ..profile import loaded_profile

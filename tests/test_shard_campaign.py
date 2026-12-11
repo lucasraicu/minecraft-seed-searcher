@@ -101,6 +101,7 @@ def test_merge_command():
     shards = partition_campaign(total_seeds=400_000_000, nodes=2, chunk_size=100_000_000)
     cmd = build_merge_command(shards, master_output="runs/master_test")
     assert '"$PYTHON" scripts/merge_runs.py' in cmd
+    assert "--verify-scan-digests" in cmd
     assert "runs/campaign_shard_0/realm.sqlite" in cmd
     assert "runs/campaign_shard_1/realm.sqlite" in cmd
     assert "--output runs/master_test" in cmd

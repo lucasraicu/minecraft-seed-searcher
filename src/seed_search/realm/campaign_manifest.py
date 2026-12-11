@@ -15,7 +15,7 @@ from .. import _blueprint_batch, _native
 from ..profile import active_profile, extension_profile
 from .cli import load
 from .native_batch import Prototype
-from .native_identity import validate_compiled_sources
+from .native_identity import build_profile, compiled_ice_veto, portable_native_identity, validate_compiled_sources
 from .store import canonical
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -38,10 +38,7 @@ def release():
 
 
 def portable(native):
-    hashes = native['record_computation_identity']['sha256']
-    return {'sources': {k: v for k, v in hashes.items() if Path(k).suffix in ('.py', '.c', '.h', '.inc', '.json')},
-            'adapter': native['record_adapter_sha256'], 'record_sources': native['record_sources_sha256'],
-            'policy': native['policy_sha256'], 'stronghold_after': native.get('stronghold_after')}
+    return portable_native_identity(native, build_profile(native))
 
 
 def loaded_openmp_paths():
@@ -59,12 +56,16 @@ def loaded_openmp_paths():
 
 
 def checked_runtime(cfg, directory, threads):
+    profile = active_profile()
+    model = compiled_ice_veto(_native.ffi, _native.lib)
     for module in (_native, _blueprint_batch):
         if not Path(module.__file__).resolve().is_relative_to(ROOT / 'src/seed_search'):
             raise ValueError('Extension loaded outside worker checkout')
         validate_compiled_sources(module.ffi, module.lib)
-        if extension_profile(module.ffi, module.lib) != active_profile():
+        if extension_profile(module.ffi, module.lib) != profile:
             raise ValueError('Packaged profile mismatch')
+        if compiled_ice_veto(module.ffi, module.lib) != model:
+            raise ValueError('Packaged Ice Caves veto parameters differ')
     prototype = Prototype(directory or None, cfg)
     if directory and not Path(prototype.module.__file__).resolve().is_relative_to(Path(directory).resolve()):
         raise ValueError('Private extension outside selected build')

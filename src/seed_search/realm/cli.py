@@ -421,9 +421,9 @@ def main(argv=None):
                 result=run_inventory(store,cfg,limit=args.limit,candidate_id=args.candidate,include_pending=args.include_pending,progress=progress_printer())
         elif args.command=='raw-scan':
             from .raw import run_raw,rank_geometry
-            result=run_raw(args.output,args.start,args.count,threads=args.threads,top=max(args.top,args.feature_pool) if args.ranking=='geometry' else args.top,exploration=args.exploration,resume=args.resume,mode=args.mode)
+            result=run_raw(args.output,args.start,args.count,threads=args.threads,top=max(args.top,args.feature_pool) if args.ranking=='geometry' else args.top,exploration=args.exploration,resume=args.resume,mode=args.mode,cfg=cfg)
             if args.ranking=='geometry':
-                result=rank_geometry(result,top=args.top,exploration=args.exploration)
+                result=rank_geometry(result,top=args.top,exploration=args.exploration,cfg=cfg)
                 path=Path(args.output)/'geometry-selection.json';temp=path.with_suffix('.tmp')
                 temp.write_text(json.dumps(result,indent=2)+'\n');temp.replace(path)
         elif args.command=='raw-siblings':

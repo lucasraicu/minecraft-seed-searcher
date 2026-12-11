@@ -51,3 +51,52 @@ def test_joint_center_rejects_independent_but_incompatible_families():
     center=joint_center_witness(groups)
     assert center is not None
     assert all(any(contains(p,nether_square(center) if j>=2 else square(center,1536)) for p in points) for j,points in enumerate(groups))
+
+
+def test_dynamic2048_raw_geometry_reaches_ranking_and_sibling_handoff(tmp_path):
+    from seed_search.realm.config import dynamic_v3_blueprint_config
+    from seed_search.realm.raw import _raw_geometry, rank_geometry
+    cfg = dynamic_v3_blueprint_config()
+    geometry, families, centers = _raw_geometry(cfg)
+    assert geometry == {key:cfg[key] for key in ('deployment','discovery')}
+    assert centers == (-976, -976, 976, 976)
+    assert families[0][1] == (-2000, -2000, 1999, 1999)
+    assert families[2][1] == (-634, -634, 633, 633)
+    summary = run_raw(tmp_path / 'raw', 0, 2, cfg=cfg, top=1, exploration=1)
+    ranked = rank_geometry(summary, cfg=cfg, top=1, exploration=1)
+    assert ranked['geometry'] == geometry
+    assert prepare_siblings(ranked, (0,), limit=1)
+
+
+def test_dynamic2048_raw_modes_preserve_count_semantics(tmp_path):
+    from seed_search.realm.config import dynamic_v3_blueprint_config
+
+    cfg = dynamic_v3_blueprint_config()
+    start, count = 8, 2
+    reference = run_raw(tmp_path / 'reference', start, count, cfg=cfg, top=count,
+                        exploration=count, mode='reference')
+    full_counts = {row['low32']: row['raw_counts'] for row in reference['selected']}
+    assert any(0 in counts for counts in full_counts.values())
+    assert any(max(counts) > 32 for counts in full_counts.values())
+
+    for mode, cap in (('complete', None), ('presence', 1), ('capped', 32)):
+        result = run_raw(tmp_path / mode, start, count, cfg=cfg, top=count,
+                         exploration=count, mode=mode)
+        expected = {seed: [min(value, cap) for value in counts] if cap else counts
+                    for seed, counts in full_counts.items()}
+        assert {row['low32']: row['raw_counts'] for row in result['selected']} == expected
+        assert result['count_mode'] == mode
+        assert result['necessary_missing'] == reference['necessary_missing']
+
+
+def test_raw_geometry_counts_only_legal_grid_centres():
+    from seed_search.realm.raw import nether_center_coverage
+    bounds = (-16, -16, 16, 16)
+    layouts = [[(-1, -2)], [(1, 0)]]
+    eligible = [(x, z) for x in range(-16, 17, 8) for z in range(-16, 17, 8)
+                if all(any(contains(point, nether_square((x,z), 4)) for point in family)
+                       for family in layouts)]
+    result = nether_center_coverage(layouts, centers=bounds, side=4, step=8)
+    assert result['area'] == len(eligible)
+    assert result['fraction'] == len(eligible)/25
+    assert tuple(result['witness']) in eligible
