@@ -82,10 +82,10 @@ static int nb_dynamic_unique(int *events,int n) {
     return k;
 }
 static int nb_dynamic_count(const NBPoints *points,int x,int z,int half,int nether,
-                            const int *mansion_ids,int dark_id) {
+                            const int *mansion_ids,const NBPolicy *policy) {
     int n=0;
     for(int i=0;i<points->n;i++) {
-        if(mansion_ids&&mansion_ids[i]!=dark_id)continue;
+        if(mansion_ids&&!nb_mansion_counts(policy,mansion_ids[i]))continue;
         int px=points->xz[2*i],pz=points->xz[2*i+1];
         if(nether ? (8*(px-half)<x&&x<=8*(px+half)&&8*(pz-half)<z&&z<=8*(pz+half)) :
                     (x-half<=px&&px<x+half&&z-half<=pz&&pz<z+half))n++;
@@ -281,26 +281,26 @@ static int nb_dynamic_captured(int px,int pz,int x,int z,int ow_half) {
     return x-ow_half<=px&&px<x+ow_half&&z-ow_half<=pz&&pz<z+ow_half;
 }
 static void nb_dynamic_centroid(const NBObservation *macro,const NBPoints *strong,int x,int z,
-                                int64_t *sx,int64_t *sz,int *weight,int dark_id,const int *weights,int ow_half) {
+                                int64_t *sx,int64_t *sz,int *weight,const NBPolicy *policy,const int *weights,int ow_half) {
     *sx=*sz=0;*weight=0;
     for(int k=-1;k<13;k++) {
         int w=k<0?(ow_half==1024?3:1):weights[k];if(!w)continue;
         const NBPoints *p=k<0?strong:&macro[k].viable;
         for(int i=0;i<p->n;i++) {
             int px=p->xz[2*i],pz=p->xz[2*i+1];
-            if(k==0&&macro[0].mansion_ids[i]!=dark_id)continue;
+            if(k==0&&!nb_mansion_counts(policy,macro[0].mansion_ids[i]))continue;
             if(nb_dynamic_captured(px,pz,x,z,ow_half)) {*sx+=(int64_t)w*px;*sz+=(int64_t)w*pz;*weight+=w;}
         }
     }
 }
-static double nb_dynamic_radial(const NBObservation *macro,const NBPoints *strong,int x,int z,int weight,int dark_id,const int *weights,int ow_half) {
+static double nb_dynamic_radial(const NBObservation *macro,const NBPoints *strong,int x,int z,int weight,const NBPolicy *policy,const int *weights,int ow_half) {
     double distance=0;
     for(int k=-1;k<13;k++) {
         int w=k<0?(ow_half==1024?3:1):weights[k];if(!w)continue;
         const NBPoints *p=k<0?strong:&macro[k].viable;
         for(int i=0;i<p->n;i++) {
             int px=p->xz[2*i],pz=p->xz[2*i+1];
-            if(k==0&&macro[0].mansion_ids[i]!=dark_id)continue;
+            if(k==0&&!nb_mansion_counts(policy,macro[0].mansion_ids[i]))continue;
             if(nb_dynamic_captured(px,pz,x,z,ow_half))distance+=w*hypot((double)px-x,(double)pz-z);
         }
     }
@@ -776,7 +776,7 @@ static void nb_refine_counts(const NBRefinementInput *in,int *raster,int threads
         const NBPoints *p=k<13?&in->macro[k].viable:k==13?in->strong:&in->optional[k-14].viable;
         int *a=raster+k*NB_REF_PLANE,nether=k==10||k==11;
         for(int i=0;i<p->n;i++) {
-            if(k==0&&in->macro[0].mansion_ids[i]!=in->policy->dark_id)continue;
+            if(k==0&&!nb_mansion_counts(in->policy,in->macro[0].mansion_ids[i]))continue;
             int px=p->xz[2*i],pz=p->xz[2*i+1];
             int half=nether?4096:1024,scale=nether?8:1;
             int lx=-floordiv(-(scale*px-half+1+976),8),hx=floordiv(scale*px+half+976,8);
@@ -814,8 +814,8 @@ static NBRefinementResult nb_refine_point(const NBRefinementInput *in,NBWorker *
         25*nb_dynamic_check_village_spread(reader,&in->macro[5].viable,x,z,NULL,1024)+
         20*nb_dynamic_check_treasure_bastion(reader,&in->macro[11].viable,x,z);
     int64_t sx,sz;int weight;
-    nb_dynamic_centroid(in->macro,in->strong,x,z,&sx,&sz,&weight,in->policy->dark_id,nb_centroid_weights_v3,1024);
-    r.radial=nb_dynamic_radial(in->macro,in->strong,x,z,weight,in->policy->dark_id,nb_centroid_weights_v3,1024);
+    nb_dynamic_centroid(in->macro,in->strong,x,z,&sx,&sz,&weight,in->policy,nb_centroid_weights_v3,1024);
+    r.radial=nb_dynamic_radial(in->macro,in->strong,x,z,weight,in->policy,nb_centroid_weights_v3,1024);
     r.radial_key=(int)floor(r.radial*1e6+0.5);r.found=1;return r;
 }
 static int nb_refine_better(const NBRefinementResult *a,const NBRefinementResult *b) {
@@ -921,8 +921,8 @@ static int nb_dynamic_raw_bounds_core(const int *fort,int nf,const int *bast,int
     for(int ix=0;ix<nx-1;ix++)for(int iz=0;iz<nz-1;iz++) {
         int x=-floordiv(-xs[ix],8)*8,z=-floordiv(-zs[iz],8)*8;
         if(x>=xs[ix+1]||z>=zs[iz+1])continue;
-        if(nb_dynamic_count(&fp,x,z,nether_half,1,NULL,0)<fort_goal ||
-           nb_dynamic_count(&bp,x,z,nether_half,1,NULL,0)<bast_goal)continue;
+        if(nb_dynamic_count(&fp,x,z,nether_half,1,NULL,NULL)<fort_goal ||
+           nb_dynamic_count(&bp,x,z,nether_half,1,NULL,NULL)<bast_goal)continue;
         int hx=floordiv(xs[ix+1]-1,8)*8,hz=floordiv(zs[iz+1]-1,8)*8;
         if(mansion_goal>0 && mansions && nm>0) {
             for(int m=0;m<nm;m++) {
@@ -963,6 +963,27 @@ static int nb_raw_atleast(NBWorker *w,int type,const int *b,int goal){
 }
 void applySeedPhase1_ShiftHumidity(Generator *g, int dim, uint64_t seed);
 void applySeedPhase1_Temperature(Generator *g, int dim, uint64_t seed);
+/* Game-rule Mansion pre-filter (M0 proof): the chunk-centre quart
+ * ((x>>4)*16+8)>>2 is one of the 17x17 points isViableStructurePos(Mansion)
+ * samples (finders.c:1860-1884, areBiomesViable). T and H are height
+ * independent, and outside T in [-1500,2000], H >= 3000 no Dark Forest/Pale
+ * Garden leaf can be nearest, so failing here is a necessary rejection.
+ * Phase-1 seeding (shift/humidity, temperature) suffices. */
+static inline int nb_mansion_quart(int v){return ((v>>4)*16+8)>>2;}
+/* Humidity half of isDarkForestPossible at a quart (same shift and rounding). */
+static int nb_mansion_humidity_quart(const BiomeNoise *bn,int qx,int qz) {
+    double xs[4]={(double)qx,(double)qz,0,0};
+    double ys[4]={0,(double)qx,0,0};
+    double zs[4]={(double)qz,0,0,0};
+    double shift[4];
+    sampleDoublePerlin_4x(&bn->climate[NP_SHIFT],xs,ys,zs,shift);
+    double px=qx+shift[0]*4.0,pz=qz+shift[1]*4.0;
+    float h=(float)sampleDoublePerlin(&bn->climate[NP_HUMIDITY],px,0,pz);
+    return (int64_t)(10000.0F*h)>=3000;
+}
+static int nb_mansion_prefilter(const BiomeNoise *bn,int x,int z) {
+    return isDarkForestPossible(bn,nb_mansion_quart(x),nb_mansion_quart(z));
+}
 static int nb_dynamic_raw_preflight(NBWorker *w,int *feasible,Pos *dark_mansions_out,int *nm_dark_out) {
     if(dark_mansions_out&&nm_dark_out)*nm_dark_out=0;
     if(w->fixture||!NB_DYNAMIC_PREFLIGHT)return 1;
@@ -981,21 +1002,37 @@ static int nb_dynamic_raw_preflight(NBWorker *w,int *feasible,Pos *dark_mansions
             }
           }
         if(nm<mansion_goal)return 0;
-        applySeedPhase1_ShiftHumidity(&w->ctx->overworld,DIM_OVERWORLD,w->ctx->seed);
-        Pos hum_mansions[64];int hum_count=0;
-        for(int m=0;m<nm;m++) {
-            if(isMansionDarkForestHumidityPossible(&w->ctx->overworld.bn,w->ctx->overworld.sha,mansions[m].x,mansions[m].z)) {
-                hum_mansions[hum_count++]=mansions[m];
+        if(w->p->mansion_rule==NB_MANSION_RULE_GAME) {
+            /* Game rule: the Y=63 Voronoi witness is not a necessary condition;
+             * the chunk-centre quart pre-filter is. Same staging as below. */
+            applySeedPhase1_ShiftHumidity(&w->ctx->overworld,DIM_OVERWORLD,w->ctx->seed);
+            Pos hum_mansions[64];int hum_count=0;
+            for(int m=0;m<nm;m++)
+                if(nb_mansion_humidity_quart(&w->ctx->overworld.bn,nb_mansion_quart(mansions[m].x),nb_mansion_quart(mansions[m].z)))
+                    hum_mansions[hum_count++]=mansions[m];
+            if(hum_count<mansion_goal)return 0;
+            applySeedPhase1_Temperature(&w->ctx->overworld,DIM_OVERWORLD,w->ctx->seed);
+            for(int m=0;m<hum_count;m++)
+                if(nb_mansion_prefilter(&w->ctx->overworld.bn,hum_mansions[m].x,hum_mansions[m].z))
+                    dark_mansions[nm_dark++]=hum_mansions[m];
+            if(nm_dark<mansion_goal)return 0;
+        } else {
+            applySeedPhase1_ShiftHumidity(&w->ctx->overworld,DIM_OVERWORLD,w->ctx->seed);
+            Pos hum_mansions[64];int hum_count=0;
+            for(int m=0;m<nm;m++) {
+                if(isMansionDarkForestHumidityPossible(&w->ctx->overworld.bn,w->ctx->overworld.sha,mansions[m].x,mansions[m].z)) {
+                    hum_mansions[hum_count++]=mansions[m];
+                }
             }
-        }
-        if(hum_count<mansion_goal)return 0;
-        applySeedPhase1_Temperature(&w->ctx->overworld,DIM_OVERWORLD,w->ctx->seed);
-        for(int m=0;m<hum_count;m++) {
-            if(isMansionDarkForestPossible(&w->ctx->overworld.bn,w->ctx->overworld.sha,hum_mansions[m].x,hum_mansions[m].z)) {
-                dark_mansions[nm_dark++]=hum_mansions[m];
+            if(hum_count<mansion_goal)return 0;
+            applySeedPhase1_Temperature(&w->ctx->overworld,DIM_OVERWORLD,w->ctx->seed);
+            for(int m=0;m<hum_count;m++) {
+                if(isMansionDarkForestPossible(&w->ctx->overworld.bn,w->ctx->overworld.sha,hum_mansions[m].x,hum_mansions[m].z)) {
+                    dark_mansions[nm_dark++]=hum_mansions[m];
+                }
             }
+            if(nm_dark<mansion_goal)return 0;
         }
-        if(nm_dark<mansion_goal)return 0;
     }
     int fort[512],bast[512],pairs[768],nf=0,nb=0;
     int max_c = 2000 - w->p->overworld_half;
@@ -1043,11 +1080,15 @@ static int nb_dynamic_discovery(NBWorker *w,NBResult *r,const int *ow) {
     code=nb_copy(w,&r->discovery,w->scratch,n);
     r->stage_seconds[0]+=nb_time()-start;return code;
 }
-/* Necessary Y=63 witness only; positive seeds retain full inventories. */
+/* Necessary Mansion witness only; positive seeds retain full inventories.
+ * Old rule: the Y=63 Dark Forest witness. Game rule: no Y=63 lookup; the count
+ * of starts passing the chunk-centre pre-filter (isViableStructurePos is
+ * decided later by nb_pair). */
 static int nb_audit_dark_possible(NBWorker *w,const int *b,const Pos *dark_mansions,int nm_dark) {
     if(w->fixture)return 1;
     int goal=(w->p->flexible_mask&(1u<<0))?w->p->floors[0]:w->p->goals[0];
     if(goal<=0)return 1;
+    int game=w->p->mansion_rule==NB_MANSION_RULE_GAME;
 #if !NB_DYNAMIC_PREFLIGHT
     StructureConfig cfg;if(!getStructureConfig(Mansion,MC_26_50,&cfg))return -1;
     int size=cfg.regionSize*16,n=0;
@@ -1056,8 +1097,9 @@ static int nb_audit_dark_possible(NBWorker *w,const int *b,const Pos *dark_mansi
         Pos p;
         if(getStructurePos(Mansion,MC_26_50,w->ctx->seed,rx,rz,&p)&&
            inside(p,b[0],b[1],b[2],b[3])&&
-           isMansionDarkForestPossible(&w->ctx->overworld.bn,w->ctx->overworld.sha,p.x,p.z)&&
-           nb_point(w,p.x,63,p.z)==w->p->dark_id&&++n>=goal)return 1;
+           (game?nb_mansion_prefilter(&w->ctx->overworld.bn,p.x,p.z):
+                 (isMansionDarkForestPossible(&w->ctx->overworld.bn,w->ctx->overworld.sha,p.x,p.z)&&
+                  nb_mansion_counts(w->p,nb_point(w,p.x,63,p.z))))&&++n>=goal)return 1;
       }
     return 0;
 #else
@@ -1065,12 +1107,18 @@ static int nb_audit_dark_possible(NBWorker *w,const int *b,const Pos *dark_mansi
     for(int m=0;m<nm_dark;m++)
         if(inside(dark_mansions[m],b[0],b[1],b[2],b[3]))count++;
     if(count<goal)return 0;
+    if(game) {
+        /* A passing game-rule preflight with goal > 0 has applied both phase-1
+         * parts; phase 2 completes the generator before nb_pair. No Y=63 lookup. */
+        applySeedPhase2(&w->ctx->overworld,DIM_OVERWORLD,w->ctx->seed);
+        return 1;
+    }
     applySeedPhase2(&w->ctx->overworld,DIM_OVERWORLD,w->ctx->seed);
     int n=0;
     for(int m=0;m<nm_dark;m++) {
         Pos p=dark_mansions[m];
         if(inside(p,b[0],b[1],b[2],b[3])&&
-           nb_point(w,p.x,63,p.z)==w->p->dark_id&&++n>=goal)return 1;
+           nb_mansion_counts(w->p,nb_point(w,p.x,63,p.z))&&++n>=goal)return 1;
     }
     return 0;
 #endif
@@ -1158,7 +1206,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
     g_diag_pass_mansion_dark++;
     code=nb_pair(w,0,feasible,&macro[0]);if(code)goto done;
     r->stage_seconds[1]+=nb_time()-stage;
-    if(nb_dynamic_count(&macro[0].viable,0,0,2000,0,macro[0].mansion_ids,w->p->dark_id)<w->p->goals[0])goto done;
+    if(nb_dynamic_count(&macro[0].viable,0,0,2000,0,macro[0].mansion_ids,w->p)<w->p->goals[0])goto done;
 #ifdef _OPENMP
     #pragma omp atomic
 #endif
@@ -1260,7 +1308,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
         const NBPoints *points=k<0?&r->discovery:&macro[k].viable;
         int nether=k==10||k==11;
         for(int i=0;i<points->n;i++) {
-            if(k==0 && macro[0].mansion_ids && macro[0].mansion_ids[i]!=w->p->dark_id) continue;
+            if(k==0 && macro[0].mansion_ids && !nb_mansion_counts(w->p,macro[0].mansion_ids[i])) continue;
             int x=points->xz[2*i],z=points->xz[2*i+1];
             nb_dynamic_event(ex,&nx,nether?8*(x-nether_half)+1:x-(ow_half-1),min_c,max_c);
             nb_dynamic_event(ex,&nx,nether?8*(x+nether_half)+1:x+(ow_half+1),min_c,max_c);
@@ -1290,14 +1338,14 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
     for(int ix=0;ix<nx-1;ix++)for(int iz=0;iz<nz-1;iz++) {
         int x=nb_dynamic_nearest(ex[ix],ex[ix+1]-1);
         int z=nb_dynamic_nearest(ez[iz],ez[iz+1]-1);
-        int counts[13],strong=nb_dynamic_count(&r->discovery,x,z,ow_half,0,NULL,0);
+        int counts[13],strong=nb_dynamic_count(&r->discovery,x,z,ow_half,0,NULL,NULL);
         if(!strong)continue;
         int fatal=0,deficit=0;
         static const int cell_rarity_order[13] = {4, 2, 1, 0, 11, 12, 10, 3, 5, 8, 6, 7, 9};
         for(int oi=0;oi<13;oi++) {
             int k=cell_rarity_order[oi];
             counts[k]=nb_dynamic_count(&macro[k].viable,x,z,k==10||k==11?nether_half:ow_half,
-                k==10||k==11,k==0?macro[0].mansion_ids:NULL,w->p->dark_id);
+                k==10||k==11,k==0?macro[0].mansion_ids:NULL,w->p);
             if(counts[k]<w->p->floors[k]){fatal=1;break;}
             if(counts[k]<(k==10?w->p->nether_goal:k==11?w->p->bastion_goal:
                             k==12?w->p->outpost_goal:w->p->goals[k])) {
@@ -1313,7 +1361,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
         }
         seed_had_floor=1;
         int64_t sx,sz;int weight;
-        nb_dynamic_centroid(macro,&r->discovery,x,z,&sx,&sz,&weight,w->p->dark_id,weights,ow_half);
+        nb_dynamic_centroid(macro,&r->discovery,x,z,&sx,&sz,&weight,w->p,weights,ow_half);
         int xx,zz;
         if(!(nb_dynamic_snap(ex[ix],ex[ix+1]-1,sx,weight,16,&xx)||
              nb_dynamic_snap(ex[ix],ex[ix+1]-1,sx,weight,8,&xx)))continue;
@@ -1338,7 +1386,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
                 for(int k=0;k<5;k++){code=nb_dynamic_optional(w,feasible,k,optional+k);if(code)goto done;}
             }
             int opt_counts[5];
-            for(int k=0;k<5;k++)opt_counts[k]=nb_dynamic_count(&optional[k].viable,x,z,ow_half,0,NULL,0);
+            for(int k=0;k<5;k++)opt_counts[k]=nb_dynamic_count(&optional[k].viable,x,z,ow_half,0,NULL,NULL);
             int opt=is_v3 ? nb_dynamic_v3_optional(opt_counts) : 0;
             if(!w->p->refine_centers && w->p->cutoff_score > 0 && is_v3) {
                 if(cell_core + lux + opt + 135 < w->p->cutoff_score) continue;
@@ -1378,15 +1426,15 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
             }
             if(!w->p->refine_centers && w->p->cutoff_score > 0 && total_score < w->p->cutoff_score) continue;
             cells[ncells++]=(NBDynamicCell){x,z,def_count,total_score,
-                nb_dynamic_radial(macro,&r->discovery,x,z,weight,w->p->dark_id,weights,ow_half)};
+                nb_dynamic_radial(macro,&r->discovery,x,z,weight,w->p,weights,ow_half)};
         } else {
             int hub=nb_dynamic_hub(macro,x,z,ow_half);
             int score=nb_dynamic_score_values(counts,strong,mask>>13,hub);
             const int optional_points[5]={20,15,15,10,10};
-            for(int k=0;k<5;k++)score+=optional_points[k]*nb_dynamic_count(&optional[k].viable,x,z,ow_half,0,NULL,0);
+            for(int k=0;k<5;k++)score+=optional_points[k]*nb_dynamic_count(&optional[k].viable,x,z,ow_half,0,NULL,NULL);
             if(!w->p->refine_centers && w->p->cutoff_score > 0 && score < w->p->cutoff_score) continue;
             cells[ncells++]=(NBDynamicCell){x,z,deficit,score,
-                nb_dynamic_radial(macro,&r->discovery,x,z,weight,w->p->dark_id,weights,ow_half)};
+                nb_dynamic_radial(macro,&r->discovery,x,z,weight,w->p,weights,ow_half)};
         }
     }
     if(seed_had_floor) {
@@ -1440,7 +1488,7 @@ static int nb_eval_dynamic(NBWorker *w,uint64_t seed,NBResult *r) {
 #endif
     g_diag_reached_anchor++;
     a->stronghold_evaluated=1;
-    a->stronghold_count=nb_dynamic_count(&r->discovery,a->x,a->z,ow_half,0,NULL,0);
+    a->stronghold_count=nb_dynamic_count(&r->discovery,a->x,a->z,ow_half,0,NULL,NULL);
     for(int k=0;k<13;k++) {
         code=nb_dynamic_subset(w,&macro[k],&a->observations[k],a->x,a->z,
                                k==10||k==11?nether_half:ow_half,k==10||k==11);

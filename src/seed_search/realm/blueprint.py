@@ -14,7 +14,9 @@ from ..backend import Backend, biome_name
 from ..seeds import parse_seed
 from .biomes import canonical, FAMILIES, WOOD
 from .bounds import square, native_bounds, nether_square, json_bounds, contains
-from .config import BLUEPRINT_CONTRACT, ICE_CAVES_ACTIVE, prediction_source, stronghold_after
+from .config import (BLUEPRINT_CONTRACT, ICE_CAVES_ACTIVE, prediction_source, stronghold_after,
+                     GAME_MANSION_RULE, GAME_MANSION_POLICY, LEGACY_MANSION_RULE, LEGACY_MANSION_POLICY, MANSION_RULES,
+                     mansion_rule as mansion_rule_of)
 from .sampling import BiomeSampler, grid_points, dispersed_indices
 
 PALETTE={
@@ -76,11 +78,14 @@ def biome_palette(sampler,bounds,policy,*,complete=False):
                                    'actual_generation_score_interval':[0,0],'exhaustive_verified':False}}
 
 
-def count_observation(backend,name,bounds,minimum,*,capped=True,combined=True):
+def count_observation(backend,name,bounds,minimum,*,capped=True,combined=True,mansion_rule=LEGACY_MANSION_RULE):
     from .baseline import structure_observation
-    # The pinned Mansion predictor also permits Pale Garden. The blueprint
-    # specifically asks for a Dark Forest anchor; inspect every start before
-    # selecting the qualifying subset, so an early Pale Garden cannot hide one.
+    if mansion_rule not in MANSION_RULES:raise ValueError(f'Unknown Mansion rule {mansion_rule!r}')
+    # The pinned Mansion predictor is the game's viability rule (Dark Forest or Pale Garden).
+    # Under 'dark_forest_y63' the blueprint also asks for Dark Forest at the start, Y=63;
+    # inspect every start before selecting the qualifying subset, so an early Pale Garden
+    # cannot hide one. Under 'game_viability' every viable start counts and the Y=63 biome
+    # is recorded as information only.
     if name=='mansion':capped=False
     if capped and hasattr(backend,'structure_count'):
         points=backend.structure_count(name,native_bounds(bounds),minimum)
@@ -102,9 +107,14 @@ def count_observation(backend,name,bounds,minimum,*,capped=True,combined=True):
         names=[canonical(biome_name(int(value))) for value in ids]
         observation['unfiltered_predicted_viable']=starts
         observation['anchor_biome_witnesses']=[{'coordinate':p.tolist(),'biome':n} for p,n in zip(xyz,names)]
-        observation['predicted_viable']=[p for p,n in zip(starts,names) if n=='dark_forest']
-        observation['coordinates']=observation['predicted_viable']
-        observation['anchor_biome_policy']='Dark Forest at start Y=63; fixed-Y predictor witness, actual surface unresolved'
+        if mansion_rule==GAME_MANSION_RULE:
+            observation['predicted_viable']=list(starts)
+            observation['coordinates']=observation['predicted_viable']
+            observation['anchor_biome_policy']=GAME_MANSION_POLICY
+        else:
+            observation['predicted_viable']=[p for p,n in zip(starts,names) if n=='dark_forest']
+            observation['coordinates']=observation['predicted_viable']
+            observation['anchor_biome_policy']=LEGACY_MANSION_POLICY
     count=len(observation['predicted_viable'])
     observation.update(minimum_count=minimum,predicted_count=count,
                        count_is_complete=observation['inventory_status']=='COMPLETE',
@@ -219,7 +229,7 @@ def evaluate_seed(index,seed,cfg,*,backend_factory=Backend,combined=True,short_c
                         'complete':False,'inventory_status':'DEFERRED','floor_status':'PENDING'}
                     continue
                 goal=cfg['structures']['minimum_counts'][name]
-                observation=timed('structure_'+name,lambda n=name,g=goal:count_observation(backend,n,bounds,g,capped=capped,combined=combined))
+                observation=timed('structure_'+name,lambda n=name,g=goal:count_observation(backend,n,bounds,g,capped=capped,combined=combined,mansion_rule=mansion_rule_of(cfg)))
                 required[name]=observation
                 counts['checked_'+name]=counts.get('checked_'+name,0)+1
                 if observation['floor_status']!='PREDICTED':
@@ -246,7 +256,7 @@ def evaluate_seed(index,seed,cfg,*,backend_factory=Backend,combined=True,short_c
             if inventory_complete:
                 for name in cfg['search']['structure_order']:
                     if not required[name].get('count_is_complete',False):
-                        required[name]=timed('ranking_inventory',lambda n=name:count_observation(backend,n,bounds,cfg['structures']['minimum_counts'][n],capped=False,combined=combined))
+                        required[name]=timed('ranking_inventory',lambda n=name:count_observation(backend,n,bounds,cfg['structures']['minimum_counts'][n],capped=False,combined=combined,mansion_rule=mansion_rule_of(cfg)))
                 optional['outpost']=timed('ranking_inventory',lambda:structure_observation(backend,'outpost',bounds,combined))
             ranking=smart_score(required,nether,optional)
             score=ranking['score'];status='PENDING' if pending else 'PREDICTED'
@@ -343,7 +353,7 @@ def evaluate_locked_seed(index,seed,cfg,*,backend_factory=Backend,combined=True,
                         'complete':False,'inventory_status':'DEFERRED','floor_status':'PENDING'}
                     continue
                 goal=cfg['structures']['minimum_counts'][name]
-                observation=timed('structure_'+name,lambda n=name,g=goal:count_observation(backend,n,bounds,g,capped=capped,combined=combined))
+                observation=timed('structure_'+name,lambda n=name,g=goal:count_observation(backend,n,bounds,g,capped=capped,combined=combined,mansion_rule=mansion_rule_of(cfg)))
                 required[name]=observation
                 counts['checked_'+name]=counts.get('checked_'+name,0)+1
                 observed=observation['predicted_count']
@@ -365,7 +375,7 @@ def evaluate_locked_seed(index,seed,cfg,*,backend_factory=Backend,combined=True,
             if marine_baseline and (not short_circuit or (biomes and not biomes['missing_families'] and structure_pass)):
                 for name in ('monument','shipwreck'):
                     goal=cfg['structures']['minimum_counts'][name]
-                    observation=timed('structure_'+name,lambda n=name,g=goal:count_observation(backend,n,bounds,g,capped=capped,combined=combined))
+                    observation=timed('structure_'+name,lambda n=name,g=goal:count_observation(backend,n,bounds,g,capped=capped,combined=combined,mansion_rule=mansion_rule_of(cfg)))
                     required[name]=observation
                     counts['checked_'+name]=counts.get('checked_'+name,0)+1
                     if observation['predicted_count']<goal:
@@ -388,11 +398,11 @@ def evaluate_locked_seed(index,seed,cfg,*,backend_factory=Backend,combined=True,
             if inventory_complete:
                 for name in cfg['search']['structure_order']:
                     if not required[name].get('count_is_complete',False) or required[name].get('raw_inventory_status')=='NOT_RECORDED':
-                        required[name]=timed('ranking_inventory',lambda n=name:count_observation(backend,n,bounds,cfg['structures']['minimum_counts'][n],capped=False,combined=combined))
+                        required[name]=timed('ranking_inventory',lambda n=name:count_observation(backend,n,bounds,cfg['structures']['minimum_counts'][n],capped=False,combined=combined,mansion_rule=mansion_rule_of(cfg)))
                 if marine_baseline:
                     for name in ('monument','shipwreck'):
                         if not required[name].get('count_is_complete',False) or required[name].get('raw_inventory_status')=='NOT_RECORDED':
-                            required[name]=timed('ranking_inventory',lambda n=name:count_observation(backend,n,bounds,cfg['structures']['minimum_counts'][n],capped=False,combined=combined))
+                            required[name]=timed('ranking_inventory',lambda n=name:count_observation(backend,n,bounds,cfg['structures']['minimum_counts'][n],capped=False,combined=combined,mansion_rule=mansion_rule_of(cfg)))
             ranking=smart_score(required,nether,optional,locked=True,river=river_policy(cfg),origin=origin,two_group=two_group,river_bonus=not marine_baseline,
                                 biome_names=(s['biome'] for s in biomes['sampling']['samples'] if s['coordinate'][1]==63) if biomes else ())
             score=ranking['score'];status='PREDICTED' if inventory_complete else 'PENDING'
@@ -743,7 +753,7 @@ def evaluate_dynamic_seed(index,seed,cfg,*,backend_factory=Backend,combined=True
         inventories={'stronghold':strongholds}
         if getattr(backend,'dynamic_no_anchor',False):eligible=[]
         elif replay_center is None:
-            mansion=timed('structure_mansion',lambda:count_observation(backend,'mansion',ow_macro,1,capped=False,combined=combined))
+            mansion=timed('structure_mansion',lambda:count_observation(backend,'mansion',ow_macro,1,capped=False,combined=combined,mansion_rule=mansion_rule_of(cfg)))
             inventories['mansion']=mansion
             if mansion['predicted_viable']:
                 inventories['outpost']=timed('structure_outpost',lambda:structure_observation(backend,'outpost',ow_macro,combined))
@@ -838,7 +848,7 @@ def evaluate_dynamic_seed(index,seed,cfg,*,backend_factory=Backend,combined=True
             ow=overworld_bounds(selected,ow_half);nw=nether_bounds(selected,nw_half)
             def trim(name,bounds):
                 if replay_center is not None and name!='stronghold':
-                    return count_observation(backend,name,bounds,0,capped=False,combined=combined) if name=='mansion' else structure_observation(backend,name,bounds,combined)
+                    return count_observation(backend,name,bounds,0,capped=False,combined=combined,mansion_rule=mansion_rule_of(cfg)) if name=='mansion' else structure_observation(backend,name,bounds,combined)
                 source=inventories[name]
                 raw=[p for p in source['raw'] if contains(p,bounds)]
                 viable=[p for p in source['predicted_viable'] if contains(p,bounds)]

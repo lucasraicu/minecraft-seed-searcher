@@ -11,7 +11,9 @@ import time
 from ..backend import biome_catalog, biome_name
 from .biomes import canonical
 from .blueprint import smart_score, score_uncertainty
-from .config import BLUEPRINT_CONTRACT, prediction_source, stronghold_after, locked_policy, origin_policy, two_group_policy, marine_baseline_policy
+from .config import (BLUEPRINT_CONTRACT, prediction_source, stronghold_after, locked_policy, origin_policy, two_group_policy,
+                     marine_baseline_policy, GAME_MANSION_RULE, GAME_MANSION_POLICY, LEGACY_MANSION_RULE, LEGACY_MANSION_POLICY,
+                     MANSION_RULES, mansion_rule as mansion_rule_of)
 
 NAMES = ('mansion','jungle_temple','desert_pyramid','monument','ancient_city','village',
          'trial_chamber','ruined_portal','shipwreck','mineshaft','fortress','bastion','outpost')
@@ -30,7 +32,9 @@ def full_observation(name, bounds, raw, viable):
             'negative_meaning':'not found by unvalidated predictor; not confirmed absent'}
 
 
-def observation(c, name, bounds, goal=None):
+def observation(c, name, bounds, goal=None, mansion_rule=LEGACY_MANSION_RULE):
+    if mansion_rule not in MANSION_RULES:
+        raise ValueError(f'Unknown Mansion rule {mansion_rule!r}')
     if not c.evaluated:
         return {'type':name,'bounds':bounds,'raw':[],'coordinates':[],'predicted_viable':[],
                 'minimum_count':goal,'data_status':'PARTIAL','verification':'DEFERRED',
@@ -42,9 +46,15 @@ def observation(c, name, bounds, goal=None):
             names = [BIOME_NAMES.get(int(c.mansion_ids[i]), canonical(biome_name(int(c.mansion_ids[i])))) for i in range(c.viable.n)]
             result['unfiltered_predicted_viable'] = viable
             result['anchor_biome_witnesses'] = [{'coordinate':[p[0],63,p[1]],'biome':n} for p,n in zip(viable,names)]
-            viable = [p for p,n in zip(viable,names) if n == 'dark_forest']
-            result['predicted_viable'] = result['coordinates'] = viable
-            result['anchor_biome_policy'] = 'Dark Forest at start Y=63; fixed-Y predictor witness, actual surface unresolved'
+            if mansion_rule == GAME_MANSION_RULE:
+                # Every start the game's viability rule accepts counts; Y=63 is information only.
+                viable = list(viable)
+                result['predicted_viable'] = result['coordinates'] = viable
+                result['anchor_biome_policy'] = GAME_MANSION_POLICY
+            else:
+                viable = [p for p,n in zip(viable,names) if n == 'dark_forest']
+                result['predicted_viable'] = result['coordinates'] = viable
+                result['anchor_biome_policy'] = LEGACY_MANSION_POLICY
     else:
         viable = points(c.floor)
         result = {'type':name,'bounds':bounds,'raw':[],'coordinates':viable,'predicted_viable':viable,
@@ -151,7 +161,7 @@ def build_record(native,index,seed,cfg):
         increment('structure_stage_entered')
         for name in cfg['search']['structure_order']:
             k=NAMES.index(name)
-            o=c.observations[k];required[name]=observation(o,name,bounds,cfg['structures']['minimum_counts'][name])
+            o=c.observations[k];required[name]=observation(o,name,bounds,cfg['structures']['minimum_counts'][name],mansion_rule_of(cfg))
             if o.evaluated:
                 increment('checked_'+name)
                 if c.count_missing & (1<<k):pending.append('count_'+name);increment('pending_'+name)

@@ -26,7 +26,7 @@ def main():
     for field,n in [('discovery',4),('types',13),('goals',10),('y',4),('fixture_surface',10),('fixture_caves',3),('structure_order',9)]:
         setup += [f'p.{field}[{i}]={getattr(p,field)[i]};' for i in range(n)]
     for i in range(256):setup.append(f'p.biome_members[{i}]={p.biome_members[i]}u;')
-    for field in ('dark_id','pale_id','spacing','batch_size','locked','overworld_half','nether_half','nether_goal','river','bastion_goal','outpost_goal'):setup.append(f'p.{field}={getattr(p,field)};')
+    for field in ('dark_id','pale_id','spacing','batch_size','locked','overworld_half','nether_half','nether_goal','river','bastion_goal','outpost_goal','mansion_rule'):setup.append(f'p.{field}={getattr(p,field)};')
     source='''#include "bridge.c"
 #include "'''+('blueprint_profile.inc' if args.profile else 'blueprint_batch.inc')+'''"
 #include <assert.h>

@@ -167,6 +167,8 @@ def validate_config(cfg):
     order=s.get('structure_order',[])
     if len(order)!=4 or set(order)!=set(DEFAULT['search']['structure_order']):
         raise ValueError('All four mandatory non-anchor structures must be checked')
+    if 'mansion_rule' in cfg['structures']:
+        raise ValueError('structures.mansion_rule applies only to the v3 dynamic2048 blueprint policy')
     if cfg['structures'].get('required')!=DEFAULT['structures']['required']:
         raise ValueError('Required structure eligibility cannot be relaxed')
     if cfg['structures'].get('nether_required',DEFAULT['structures']['nether_required'])!=['fortress','bastion']:
@@ -406,6 +408,40 @@ SUPPORTED_2670_REVISION=DYNAMIC_V3_REVISION
 SUPPORTED_2670_DEPLOYMENT={'overworld_side_blocks':2048,'nether_side_blocks':1024}
 # Ice Caves exist only in the MC_26_60 Overworld biome table (26.70 profile) and score only in v3.
 ICE_CAVES_ACTIVE='overworld_biome_table' in _GAME
+# Woodland Mansion rule (structures.mansion_rule). 'game_viability': a Mansion counts when the game's
+# own viability check accepts it (Dark Forest, Dark Forest Hills or Pale Garden over its 32-block
+# area). 'dark_forest_y63': additionally Dark Forest at the start, Y=63 (historical). An absent key
+# means 'dark_forest_y63', so every configuration and record made before the rule keeps its meaning
+# and identity. Only the 26.70 v3 preset sets 'game_viability'.
+GAME_MANSION_RULE='game_viability'
+LEGACY_MANSION_RULE='dark_forest_y63'
+MANSION_RULES=(GAME_MANSION_RULE,LEGACY_MANSION_RULE)
+GAME_MANSION_POLICY='Game Mansion viability: Dark Forest or Pale Garden'
+LEGACY_MANSION_POLICY='Dark Forest at start Y=63; fixed-Y predictor witness, actual surface unresolved'
+
+
+def mansion_rule(cfg):
+    """The Mansion rule a (stored or new) configuration was made with; absent = 'dark_forest_y63'.
+
+    Always resolve it from the run's own configuration, never from the loaded profile.
+    """
+    structures=cfg.get('structures') if isinstance(cfg,dict) else None
+    rule=structures.get('mansion_rule',LEGACY_MANSION_RULE) if isinstance(structures,dict) else LEGACY_MANSION_RULE
+    if not isinstance(rule,str) or rule not in MANSION_RULES:
+        raise ValueError(f'structures.mansion_rule must be one of {", ".join(MANSION_RULES)}; got {rule!r}')
+    return rule
+
+
+def _validate_mansion_rule(cfg):
+    if 'mansion_rule' not in cfg['structures']:return
+    rule=mansion_rule(cfg)
+    if not dynamic_v3_policy(cfg):
+        raise ValueError('structures.mansion_rule applies only to the v3 dynamic2048 policy; '
+                         'historical presets have no such key (Dark Forest at start Y=63)')
+    from ..profile import LEGACY_PROFILE
+    if rule==GAME_MANSION_RULE and BEDROCK_PROFILE==LEGACY_PROFILE:
+        raise ValueError('structures.mansion_rule game_viability is a Bedrock 26.70 policy; '
+                         'Bedrock 26.52 keeps the Dark Forest at start Y=63 rule (key absent)')
 
 
 def require_supported_policy(cfg,what='Generation'):
@@ -425,6 +461,12 @@ def require_supported_policy(cfg,what='Generation'):
     # The full validation also refuses a v3 configuration pinned to another Bedrock version,
     # which matters for programmatic launches that never pass through load().
     validate_config(cfg)
+    rule=mansion_rule(cfg)
+    if rule!=GAME_MANSION_RULE:
+        raise ValueError(f"{what} under {BEDROCK_PROFILE} requires structures.mansion_rule "
+                         f"'{GAME_MANSION_RULE}' (the game's Mansion viability rule); this configuration uses "
+                         f"'{rule}'{' (key absent)' if 'mansion_rule' not in cfg['structures'] else ''}. "
+                         'Runs made before the Mansion rule change need a fresh scan.')
 
 
 def prediction_source():
@@ -462,6 +504,11 @@ def dynamic_v3_blueprint_config():
     }
     cfg['search']['max_misses']=0
     cfg['search']['top_k']=50
+    # Mansion rule: only the 26.70 preset carries the key. 26.52 keeps it absent, which means
+    # the historical Dark Forest at Y=63 rule, so its configuration identity does not change.
+    from ..profile import LEGACY_PROFILE
+    if BEDROCK_PROFILE!=LEGACY_PROFILE:
+        cfg['structures']['mansion_rule']=GAME_MANSION_RULE
     return cfg
 
 
@@ -512,8 +559,12 @@ def validate_blueprint_config(cfg):
         if cfg['search'].get('centroid_weights')!=expected['search']['centroid_weights']:raise ValueError('Centroid weights differ from the blueprint')
         if cfg['biomes'].get('include_frozen_peaks') is not True:raise ValueError('Dynamic peak witnesses include Frozen Peaks')
         if cfg['biomes'].get('nether_required')!=expected['biomes']['nether_required']:raise ValueError('All five Nether biome families are required')
+    _validate_mansion_rule(cfg)
     if two_group_policy(cfg):
-        actual=cfg['structures'];baseline=expected['structures']
+        # The Mansion rule is validated above; a stored v3 configuration without it (made before the
+        # rule existed) stays valid for inspection and means dark_forest_y63.
+        actual={k:v for k,v in cfg['structures'].items() if k!='mansion_rule'}
+        baseline={k:v for k,v in expected['structures'].items() if k!='mansion_rule'}
         if set(actual)!=set(baseline) or any(actual[k]!=baseline[k] for k in baseline if k not in ('minimum_counts','nether_minimum_counts')):
             raise ValueError('Blueprint structure floors and allowed bonuses cannot be relaxed')
         if set(actual['minimum_counts'])!=set(baseline['minimum_counts']) or set(actual['nether_minimum_counts'])!=set(baseline['nether_minimum_counts']):
@@ -528,7 +579,8 @@ def validate_blueprint_config(cfg):
         for name,goal in actual['nether_minimum_counts'].items():
             _integer(goal,0,64,f'nether_minimum_counts.{name}')
             if goal<baseline['hard_floors'][name]:raise ValueError(f'Blueprint goal below fixed floor: {name}')
-    elif cfg['structures']!=expected['structures']:
+    elif ({k:v for k,v in cfg['structures'].items() if k!='mansion_rule'}!=
+          {k:v for k,v in expected['structures'].items() if k!='mansion_rule'}):
         raise ValueError('Blueprint structure floors and allowed bonuses cannot be relaxed')
     order=cfg['search']['structure_order']
     if len(order)!=len(expected['search']['structure_order']) or set(order)!=set(expected['search']['structure_order']):

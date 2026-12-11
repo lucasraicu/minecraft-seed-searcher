@@ -183,6 +183,9 @@ class Prototype:
             for sname in ('plains','sunflower_plains','meadow','cherry_grove'):
                 self.policy.is_scenic[ids[sname]]=1
         self.policy.dark_id=ids['dark_forest'];self.policy.pale_id=ids['pale_garden']
+        mansion_rule=cfg.get('structures',{}).get('mansion_rule','dark_forest_y63')
+        if mansion_rule not in ('dark_forest_y63','game_viability'):raise ValueError(f'Unsupported Mansion rule: {mansion_rule!r}')
+        self.policy.mansion_rule=int(mansion_rule=='game_viability')
         self.policy.fixture_surface=[ids[n] for n in ('plains','desert','forest','taiga','jungle',
                                                      'swamp','snowy_plains','dark_forest','jagged_peaks','stony_shore')]
         self.policy.fixture_caves=[ids[n] for n in ('lush_caves','dripstone_caves','deep_dark')]

@@ -6,6 +6,12 @@
 #include "blueprint_batch.h"
 #endif
 #include <time.h>
+/* The one Mansion rule test. GAME: every isViableStructurePos-accepted start
+ * counts (Dark Forest, Dark Forest Hills, Pale Garden); the Y=63 id is
+ * information only. DARK_Y63 (zero-init): the historical start-at-Y=63 test. */
+static inline int nb_mansion_counts(const NBPolicy *p,int id) {
+    return p->mansion_rule==NB_MANSION_RULE_GAME?1:id==p->dark_id;
+}
 
 /* Keep the scheduling control independently measurable without changing ABI. */
 #ifndef NB_WORK_CHUNK
@@ -190,7 +196,7 @@ static int nb_pair(NBWorker *w,int slot,const int *b,NBObservation *o) {
 static int nb_observed_count(const NBWorker *w,const NBObservation *o,int slot) {
     if(!o->full)return o->floor.n;
     if(slot)return o->viable.n;
-    int n=0;for(int i=0;i<o->viable.n;i++)n+=o->mansion_ids[i]==w->p->dark_id;
+    int n=0;for(int i=0;i<o->viable.n;i++)n+=nb_mansion_counts(w->p,o->mansion_ids[i]);
     return n;
 }
 static int nb_floor(NBWorker *w,int slot,const int *b,NBObservation *o) {

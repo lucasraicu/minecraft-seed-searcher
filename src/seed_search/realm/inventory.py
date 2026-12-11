@@ -16,6 +16,9 @@ END_TYPES = {'end_city'}
 def detect_structures(candidate, cfg, backend, *, exhaustive=False):
     if cfg.get('contract')=='master_seed_blueprint_v1':
         from .blueprint import count_observation
+        from .config import mansion_rule
+        # The run's own (stored) configuration decides the Mansion rule; absent = dark_forest_y63.
+        rule=mansion_rule(cfg)
         required=dict(candidate['required_structures']);nether={};optional={};observations={};timings={}
         for name,minimum in cfg['structures']['minimum_counts'].items():
             if cfg.get('screening_revision') and name in ('monument','shipwreck'):
@@ -26,10 +29,10 @@ def detect_structures(candidate, cfg, backend, *, exhaustive=False):
                 observations[name]=required[name]
                 continue
             started=time.perf_counter()
-            required[name]=count_observation(backend,name,candidate['bounds']['overworld'],minimum,capped=False)
+            required[name]=count_observation(backend,name,candidate['bounds']['overworld'],minimum,capped=False,mansion_rule=rule)
             observations[name]=required[name];timings[name]=time.perf_counter()-started
         for name in ('fortress','bastion'):
-            nether[name]=count_observation(backend,name,candidate['bounds']['final_nether'],cfg['structures']['nether_minimum_counts'][name],capped=False)
+            nether[name]=count_observation(backend,name,candidate['bounds']['final_nether'],cfg['structures']['nether_minimum_counts'][name],capped=False,mansion_rule=rule)
             observations[name]=nether[name]
         if not cfg.get('screening_revision'):
             optional['outpost']=structure_observation(backend,'outpost',candidate['bounds']['overworld'])

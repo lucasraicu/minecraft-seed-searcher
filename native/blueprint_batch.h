@@ -63,7 +63,10 @@ typedef struct NBPolicy {
     unsigned int required_biome_mask; /* Stable 13-family bit positions; v2 only. */
     int cutoff_score;
     int refine_centers; /* v3 only: exhaustive 16 grid plus local 8 grid. */
+    int mansion_rule; /* NB_MANSION_RULE_*; zero-init keeps the historical Y=63 Dark Forest rule. */
 } NBPolicy;
+#define NB_MANSION_RULE_DARK_Y63 0
+#define NB_MANSION_RULE_GAME 1
 /* Complete macro inventories and immutable caches; never selected-window replay.
  * Prefix/cache layouts are those produced by the dynamic evaluator. */
 typedef struct NBRefinementInput {
