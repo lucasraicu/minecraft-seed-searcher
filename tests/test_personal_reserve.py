@@ -93,7 +93,7 @@ def test_pipeline_synthetic_resume_rebuilds_caches(tmp_path):
         persist_pipeline(proto,tmp_path,16,threads=1,batch_size=2,encoded=False,resume=True,top_k=3)
 
 
-def test_pruned_pipeline_retains_two_k_against_unpruned_fullsort(tmp_path):
+def test_full_retention_keeps_all_evidence_and_ranks_two_k(tmp_path):
     from test_blueprint_batch_prototype import FixtureBackend
     from seed_search.realm.blueprint import evaluate_seed
     from seed_search.realm.config import blueprint_config
@@ -108,31 +108,35 @@ def test_pruned_pipeline_retains_two_k_against_unpruned_fullsort(tmp_path):
         all_rows.append(r)
     class Batch:
         native_seconds=0
-        def __init__(self,seeds,cutoff):self.seeds=seeds;self.cutoff=cutoff
+        def __init__(self,seeds):self.seeds=seeds
         def __enter__(self):return self
         def __exit__(self,*_):pass
         def close(self):pass
         def records(self,first):
             import copy
-            rows=copy.deepcopy([all_rows[s] for s in self.seeds])
-            for r in rows:
-                if self.cutoff is not None:r['anchors']=[a for a in r['anchors'] if a['baseline_score_observed']>=self.cutoff]
-            return rows
+            return copy.deepcopy([all_rows[s] for s in self.seeds])
     class Proto:
-        identity={'synthetic-pruning-fixture':True};policy=SimpleNamespace(max_buffer_bytes=1024)
+        identity={'synthetic-full-retention-fixture':True};policy=SimpleNamespace(max_buffer_bytes=1024)
         def sweep(self,seeds,threads,**kw):
-            cutoff=kw.get('cutoff_score');cutoffs.append((min(seeds),cutoff));return Batch(seeds,cutoff)
+            cutoffs.append(kw.get('cutoff_score'));return Batch(seeds)
     proto=Proto();proto.cfg=cfg
-    result=persist_pipeline(proto,tmp_path,32,threads=1,batch_size=1,encoded=False,top_k=2)
+    result=persist_pipeline(proto,tmp_path,32,threads=1,batch_size=1,encoded=False,retention='full',top_k=2)
     def key(r):
         a=r['anchors'][0]
         return (a.get('ranking_tier',0),-a['baseline_score_observed'],a.get('unmet_requirements',0),a.get('radial_key',0),a.get('origin_distance_squared',0),*a.get('evaluation_center',a['stronghold']),a['id'])
-    expected=sorted(all_rows,key=key)[:4]
-    assert [r['seed'] for r in result['top_tracker'].top_records()]==[r['seed'] for r in expected]
-    assert len(json.loads((tmp_path/'top50.json').read_text()))==2
-    assert len(json.loads((tmp_path/'reserves.json').read_text()))==2
-    assert all(c is None for i,c in cutoffs if i<4)
-    assert any(c is not None for _,c in cutoffs)
+    expected=[r['seed'] for r in sorted(all_rows,key=key)[:4]]
+    assert [r['seed'] for r in result['top_tracker'].top_records()]==expected
+    assert [r['seed'] for r in json.loads((tmp_path/'top50.json').read_text())]==expected[:2]
+    assert [r['seed'] for r in json.loads((tmp_path/'reserves.json').read_text())]==expected[2:]
+    assert cutoffs==[None]*len(all_rows)
+    with sqlite3.connect(tmp_path/'realm.sqlite') as db:
+        actual_seeds = [(int(idx), seed, json.loads(raw)['anchor_ids'])
+                        for idx, seed, raw in db.execute('SELECT idx,seed,result FROM seeds ORDER BY idx')]
+        actual_candidates = {(int(idx), seed, cid, json.loads(raw)['baseline_score_observed'])
+                             for idx, seed, cid, raw in db.execute('SELECT idx,seed,id,result FROM candidates')}
+    assert actual_seeds==[(r['index'],r['seed'],[a['id'] for a in r['anchors']]) for r in all_rows]
+    assert actual_candidates=={(r['index'],r['seed'],a['id'],a['baseline_score_observed'])
+                              for r in all_rows for a in r['anchors']}
 
 
 @pytest.mark.parametrize('on_anchor', [False, True])

@@ -350,9 +350,22 @@ def test_python_scan_api_refuses_a_v3_config_pinned_to_another_version(tmp_path)
     cfg = dynamic_v3_blueprint_config()
     cfg['game']['target_version'] = '26.70' if PROFILE == LEGACY_PROFILE else '26.52'
     out = tmp_path / 'pinned'
-    for execution in ('python', 'native'):
+    for options in ({'execution': 'python'},
+                    {'execution': 'python', 'evaluator': 'test_realm_workers:fake_evaluator'},
+                    {'execution': 'native', 'native_threads': 2}):
         with pytest.raises(ValueError, match='targets Bedrock'):
-            run_scan(cfg, out, 4, execution=execution, **({'native_threads': 2} if execution == 'native' else {}))
+            run_scan(cfg, out, 4, **options)
+    assert not out.exists()
+
+
+@only_2652
+def test_legacy_custom_worker_refuses_a_foreign_partial_game_pin(tmp_path):
+    from seed_search.realm.runner import run_scan
+
+    cfg = {'search': {}, 'game': {'target_version': '26.70'}}
+    out = tmp_path / 'pinned'
+    with pytest.raises(ValueError, match='targets Bedrock'):
+        run_scan(cfg, out, 1, evaluator='test_realm_workers:fake_evaluator')
     assert not out.exists()
 
 

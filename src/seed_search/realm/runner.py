@@ -23,6 +23,7 @@ from .store import LIMIT, RealmStore, canonical, index_key, inspect_checkpoint, 
 from .resources import disk_policy, disk_status, WorkspaceCapacityError
 
 THREAD_ENV = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS")
+DEFAULT_EVALUATOR = "seed_search.realm.baseline:evaluate_seed"
 
 
 @contextmanager
@@ -216,7 +217,7 @@ def _scale_gate(cfg, output, count, allow_prediction_scale, report=None):
 
 
 def run_scan(cfg, output, count, start_index=0, workers=None, resume=False, identity=None,
-             evaluator="seed_search.realm.baseline:evaluate_seed", stop_after=None, progress=None,
+             evaluator=DEFAULT_EVALUATOR, stop_after=None, progress=None,
              allow_prediction_scale=False, progress_interval_seconds=10, *, execution="python",
              native_build=None, native_threads=16, native_batch_size=4096, retention="full", max_misses=None,
              catalog_root=None, catalog_sample_cap=100, compatibility=None):
@@ -232,10 +233,11 @@ def run_scan(cfg, output, count, start_index=0, workers=None, resume=False, iden
     """
     if execution not in ('python','native'):raise ValueError('Unknown baseline executor')
     from .config import require_supported_policy
-    require_supported_policy(cfg, 'A Realm scan')
+    custom_python = execution == 'python' and evaluator != DEFAULT_EVALUATOR
+    require_supported_policy(cfg, 'A Realm scan', allow_unpinned_legacy=custom_python)
     if execution=='native':
         if workers is not None:raise ValueError('Use native_threads for the native executor, not workers')
-        if evaluator!='seed_search.realm.baseline:evaluate_seed':raise ValueError('Native execution requires the blueprint evaluator')
+        if evaluator!=DEFAULT_EVALUATOR:raise ValueError('Native execution requires the blueprint evaluator')
         from .native_batch import run_native_scan
         return run_native_scan(cfg,output,count,start_index,resume,identity,native_build=native_build,
             native_threads=native_threads,native_batch_size=native_batch_size,stop_after=stop_after,

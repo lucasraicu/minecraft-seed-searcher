@@ -109,12 +109,17 @@ def memory_budget_gib(search, *, docker_reserve_default=8):
     return target,ceiling,reserve
 
 
-def _validate_game_pins(cfg):
+def _validate_game_pins(cfg, *, allow_missing=False):
+    game = cfg.get('game', {})
+    if not isinstance(game, dict):
+        raise ValueError('Invalid game settings')
     for key,value in DEFAULT['game'].items():
-        if cfg['game'].get(key)!=value:
+        if allow_missing and key not in game:
+            continue
+        if game.get(key)!=value:
             if key=='target_version':
                 raise ValueError(f"Unsupported or unpinned game setting {key}: the configuration targets Bedrock "
-                                 f"{cfg['game'].get(key)!r} but this checkout's native build runs Bedrock {value!r}")
+                                 f"{game.get(key)!r} but this checkout's native build runs Bedrock {value!r}")
             raise ValueError(f'Unsupported or unpinned game setting {key}')
 
 
@@ -448,7 +453,7 @@ def _validate_mansion_rule(cfg):
                          'Bedrock 26.52 keeps the Dark Forest at start Y=63 rule (key absent)')
 
 
-def require_supported_policy(cfg,what='Generation'):
+def require_supported_policy(cfg,what='Generation', *, allow_unpinned_legacy=False):
     """Fail closed unless the resolved policy is supported by the loaded Bedrock profile.
 
     Call it on the resolved configuration (after preset aliases, YAML and stored identities),
@@ -456,9 +461,10 @@ def require_supported_policy(cfg,what='Generation'):
     """
     from ..profile import LEGACY_PROFILE
     if BEDROCK_PROFILE == LEGACY_PROFILE:
-        # Direct Python callers and saved-run commands can bypass the CLI loader.
-        _validate_game_pins(cfg)
-        _validate_mansion_rule(cfg)
+        # A custom Python evaluator may supply only its own legacy scan settings.
+        _validate_game_pins(cfg, allow_missing=allow_unpinned_legacy)
+        if not allow_unpinned_legacy or 'structures' in cfg:
+            _validate_mansion_rule(cfg)
         return
     revision=cfg.get('screening_revision') if isinstance(cfg,dict) else None
     deployment=cfg.get('deployment') if isinstance(cfg,dict) else None
