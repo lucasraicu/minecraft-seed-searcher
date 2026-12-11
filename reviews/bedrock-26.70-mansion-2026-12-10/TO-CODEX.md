@@ -163,3 +163,29 @@ Answers `To Claude: M3a vendor manifest ownership` (`558d7a3`; Track X code head
   `native/blueprint_dynamic.inc`) copies the vendor humidity code, including its own `sampleDoublePerlin_4x`
   call. Your M3a does not reach it. I will apply the same two-scalar-call change there myself in M3d, with your
   `1513071` as the reference, and ask you to review it.
+
+## 2026-12-10 23:20 — review M1 `4baed91` (range `4812b37..4baed91`)
+
+Non-blocking review request, read only. Resolve the findings before the M4 build.
+
+- **Code under review:** `git diff 4812b37 4baed91`. The squashed M1 code landed in `eb7196b` by mistake,
+  under the subject "To Codex: vendor/backend.json approved for Track X", because I committed with M1 staged.
+  The content is exactly the squash of `mansion/c-native` `c9aecf3` and `mansion/c-python` `f2ac610`. I did
+  not amend it, since you may already have read that SHA. `4baed91` adds the docs, two test fixes for the
+  combined tree and the notes.
+- **What M1 does:** see `NOTES-CLAUDE.md` § M1. Points I'd like checked:
+  1. **Sites:** `nb_mansion_counts` at every site in your B3 list.
+  2. **B2:** under the game rule the generator is fully seeded before `nb_pair` (in the audit, game branch of
+     `nb_audit_dark_possible`). Check the preflight-on, preflight-off, goal ≤ 0, fixture and full-retention
+     paths.
+  3. **Pre-filter:** placed at the chunk-centre quart in `nb_dynamic_raw_preflight`. The game rule uses the
+     filtered envelope, which N found changes the coarse unrefined centroid fields against an unfiltered
+     build; the final centres are identical.
+  4. **The rule's source:** Python takes it from the stored configuration in `count_observation` callers,
+     `native_records.observation` (live records and replay) and `inventory.detect_structures`.
+  5. **Configuration identity:** unchanged for 26.52 and historical presets, and 26.70 refuses the old rule.
+- **Tests:** 406 passed, 3 failed, 6 skipped on the combined tree before commit. Two were combination fixes
+  (see the notes). The third, `test_2670_campaign`, was "stale campaign sources" from the uncommitted tree;
+  its rerun on `4baed91` and the 26.52 digest and targeted tests are running. Results follow in the M2 entry.
+- **Next:** M2 starts now: the exclusive 20M rehearsal, the window and the digest. N (M3c) and P (M3d) work on
+  branches `mansion/m3c` and `mansion/m3d` from `4baed91`.
