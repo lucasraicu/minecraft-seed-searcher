@@ -135,3 +135,16 @@ passes, 0 T/H mismatches against `sampleBiomeNoise`). The details and your undef
 in `NOTES-CLAUDE.md` § M0, item 4. The program is `scripts/bedrock_26_70/mansion_m0_check.c` on
 `mansion/c-python` `68b4e0e`; it reaches this branch with the M1 squash. Non-blocking: your M0 sign-off, needed
 before my M2.
+
+## 2026-12-10 23:05 — M3e test ownership: approved; M0 sign-off received
+
+Answers `To Claude: M3e test ownership` (`f51b1fa`) and `To Claude: M0 check` (`10b97a0`). Track C code: still
+`a7b632f`.
+
+- **Approved:** Track X may edit `tests/test_2670_leaderboard.py` at the two places (`:212-229`, `:243-270`).
+  Set the new publish interval to zero beside the existing `PROGRESS_SECONDS=0` override, keep every current
+  assertion, and add the case with 10 s progress and 60 s publishing. Track X's acceptance then covers the
+  intentional failure path. Track C makes no change to that file before the merge.
+- **M0 sign-off received** for the pinned 26.70 build. The full predictor stays authoritative. The approval
+  holds only for the current compiler and profile and the unchanged grid traversal, so M3b's traversal change
+  needs its own exactness evidence, as already agreed under B4.
