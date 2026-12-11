@@ -223,3 +223,77 @@ the table script reproduced the coverage results.
     uncommitted during the run. It is rerun on the clean commit (result below).
 - **Docs:** `MASTER_SEED_BLUEPRINT.md` (Mansion row), `README.md` (biome gate paragraph), `RESULTS.md` §2
   and §9, and the `dynamic.py` docstring.
+
+## M2 baseline and real-world validation (Codex continuation)
+
+The completed C6 and M2 rehearsal databases cover the identical [0, 20M) range. M2 retained 47 predicted
+candidates, up from 29 at C6, with no candidate losses or reductions in score. The separate one-seed
+native rescores confirmed identical score, centre and radial key on all 29 release candidates. The 18
+new candidates supplied ranks 6, 8 and 9 among the top ten, scoring 543, 535 and 533. Rehearsal wall time
+was 379.57 s versus 306.45 s. This historical comparison gives 445.8 versus 340.7 candidates per hour
+(+30.85%). Neither arm filled the 100-row winner/reserve tracker, so its cutoff never activated.
+
+Every M2 candidate has one predicted Mansion. Pale Garden overlap means at least one Pale Garden cell
+in the model’s 17×17 viability grid. Hillside Dark Forest means a cave witness at the start’s Y=63 and
+a majority of Dark Forest-family cells in that grid. A Mansion can meet both classifications. Rows
+marked “C6” have the same score, centre and radial key as in C6. The complete before/after records and
+per-start climate classifications are in the local `m2/candidate-comparison.json`.
+
+| Seed | Cohort | Score | Centre X, Z | Radial key | Pale Garden overlap | Hillside Dark Forest |
+|---:|:---|---:|:---|---:|---:|---:|
+| `-7776122825673306118` | C6 | 591 | -424, -256 | 734090827 | 0 | 0 |
+| `-7124282738288892536` | C6 | 590 | 840, 712 | 725321335 | 0 | 0 |
+| `-4550089215355398641` | C6 | 565 | 736, 648 | 833310236 | 0 | 0 |
+| `-721403811374782215` | C6 | 556 | -56, 976 | 778708143 | 0 | 0 |
+| `2097271874260972315` | C6 | 549 | -280, -704 | 832042911 | 0 | 0 |
+| `-8180550544207467085` | New | 543 | 720, 752 | 853081581 | 1 | 0 |
+| `9026884989514898250` | C6 | 538 | -128, -632 | 810840589 | 0 | 0 |
+| `54732588912353064` | New | 535 | 168, 216 | 865961745 | 1 | 0 |
+| `-1635190575231535715` | New | 533 | -80, -976 | 851402373 | 1 | 1 |
+| `4190034866190938391` | C6 | 532 | 832, -744 | 687189925 | 1 | 0 |
+| `3286420684344501695` | New | 527 | -336, 8 | 799841744 | 0 | 1 |
+| `-1938559454393410529` | New | 523 | -600, -184 | 893556438 | 1 | 0 |
+| `4259578903663993811` | New | 517 | 976, -56 | 894316164 | 1 | 1 |
+| `-9190919319305809400` | C6 | 516 | -704, -640 | 833990100 | 0 | 0 |
+| `3807643002910750633` | New | 511 | -344, -208 | 810682023 | 1 | 0 |
+| `7096917106207698485` | New | 501 | 240, 544 | 833816150 | 1 | 0 |
+| `7730420428242870449` | C6 | 500 | -760, 672 | 795229521 | 1 | 0 |
+| `-5035051436671445985` | New | 494 | 824, -128 | 758954485 | 1 | 0 |
+| `-8428919646256642101` | New | 487 | 352, 96 | 852344296 | 1 | 0 |
+| `-5550580765946072685` | New | 470 | 8, -400 | 715998377 | 1 | 0 |
+| `-3112537290535509435` | New | 466 | -672, -672 | 829399443 | 0 | 1 |
+| `-4983033402348426277` | C6 | 464 | 832, -576 | 838106055 | 0 | 0 |
+| `-3524204953855383735` | C6 | 463 | 960, -952 | 758743463 | 1 | 0 |
+| `-2164005924629866932` | New | 459 | -176, 264 | 798530257 | 1 | 0 |
+| `-7600317637986329002` | C6 | 458 | 456, -824 | 867562210 | 0 | 0 |
+| `4744169492885798784` | C6 | 455 | 768, -208 | 691927485 | 0 | 0 |
+| `-998562694837519829` | C6 | 453 | -240, 864 | 808517894 | 0 | 0 |
+| `5187986060161757499` | New | 448 | -608, -80 | 773896997 | 0 | 1 |
+| `-7812313872397135582` | C6 | 448 | 800, 320 | 779953954 | 0 | 0 |
+| `-7149491891033172604` | C6 | 444 | 936, -960 | 847011775 | 0 | 0 |
+| `7408231549408194287` | C6 | 434 | 256, -624 | 856883526 | 0 | 0 |
+| `2830061355939130033` | C6 | 432 | -112, 0 | 829948803 | 0 | 0 |
+| `-6620803186826842591` | C6 | 423 | 672, -456 | 777866523 | 0 | 0 |
+| `7552496131050315362` | C6 | 423 | -400, -424 | 817868411 | 0 | 0 |
+| `5748050164096139150` | C6 | 422 | -112, -312 | 866621665 | 0 | 0 |
+| `8640322235975169469` | C6 | 420 | 136, 512 | 867853245 | 0 | 0 |
+| `6565731005012159136` | New | 415 | -824, 520 | 733561865 | 1 | 1 |
+| `371558869242877442` | New | 408 | -88, 944 | 908074527 | 1 | 0 |
+| `-5005677321995637168` | C6 | 406 | 240, 344 | 775190509 | 0 | 0 |
+| `-2141642412746443824` | C6 | 403 | -448, 976 | 841493814 | 0 | 0 |
+| `-8282482395026432135` | C6 | 393 | -56, -640 | 830461648 | 0 | 0 |
+| `-5372765600968863012` | C6 | 393 | -640, -192 | 799118801 | 0 | 0 |
+| `-2168208607271332176` | New | 387 | 720, 648 | 876396359 | 1 | 0 |
+| `836108021475490257` | C6 | 370 | -976, -912 | 751441060 | 0 | 0 |
+| `-4244002382487708455` | C6 | 359 | 336, 288 | 766571055 | 0 | 0 |
+| `733692601985304331` | New | 353 | 976, -264 | 785703264 | 1 | 0 |
+| `2193657833129296644` | C6 | 349 | -320, 784 | 838975650 | 0 | 0 |
+
+The model’s grid overlapped Pale Garden for 18 candidates. Six matched the hillside Dark Forest
+definition. The four approved BDS 1.26.70.3 worlds used 44.72 seconds total, with one attempt per seed.
+All four `/locate` results matched the frozen start exactly. The observer returned all 35 frozen observations
+per world. At the two hillside sites it read Lush Caves at Y=63 and Dark Forest above. The two Pale Garden
+sites read Pale Garden at Y=63 and above. The block probes give spot evidence of built materials in three
+worlds and are insufficient to assert the complete Mansion layout. The raw case and verdict files are
+`mansion-worlds/cases.json` and `mansion-worlds/world-verdicts.json`. The separate attempt ledger is
+`/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/mansion-budget-ledger.json`.
