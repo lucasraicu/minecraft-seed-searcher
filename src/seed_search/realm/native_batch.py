@@ -29,8 +29,8 @@ NAMES=('mansion','jungle_temple','desert_pyramid','monument','ancient_city','vil
        'trial_chamber','ruined_portal','shipwreck','mineshaft','fortress','bastion','outpost')
 METRICS={'biome_cache_hits','stage_seconds','native_work','worker_cpu_seconds','total_seconds','worker_pid',
          'worker_peak_rss_bytes','prototype'}
-# Seconds between progress lines; the leaderboard is republished there only if it changed.
 PROGRESS_SECONDS=10
+LEADERBOARD_PUBLISH_SECONDS=60
 
 
 def semantic_record(value):
@@ -644,6 +644,8 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
     try:run_key_int=int(run_key_val)
     except (ValueError,TypeError):run_key_int=int.from_bytes(hashlib.sha256(str(run_key_val).encode()).digest()[:8], 'big')
     tracker=None;top50_path=None
+    publish_interval = LEADERBOARD_PUBLISH_SECONDS if cfg['game']['target_version']=='26.70' else None
+    next_publish = None
     if top_k>0:
         from seed_search.realm.top_tracker import Top50Tracker
         tracker=Top50Tracker(capacity=selection['candidate_capacity'], winner_limit=top_k, reserve_policy=selection)
@@ -719,6 +721,8 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
         if tracker is not None:
             # The tracker starts dirty: this first publish repairs stale JSON and SQL.
             tracker.publish(str(top50_path),store.db,force=True)
+            if publish_interval is not None:
+                next_publish = time.perf_counter() + publish_interval
         completed=store.get_state('completed_seeds')
         initial_disk=disk_status(store.run,limits,remaining_seeds=count-completed,
             completed_seeds=completed,previous_sample=store.get_state('workspace_disk'))
@@ -763,10 +767,15 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
                     peak=max(peak,resources['rss_bytes']);last_monitor=now
                     if resources['rss_bytes']+reserve*(1<<30)>ceiling*(1<<30):
                         raise RuntimeError('Process-tree RSS plus reserve exceeded memory ceiling')
-                if progress is not None and now-last_progress>=PROGRESS_SECONDS:
-                    # Republish only after a committed change to the leaderboard.
-                    if tracker is not None:tracker.publish(str(top50_path),store.db)
-                    progress(store.status());last_progress=now
+                if progress is not None:
+                    report_progress = now-last_progress>=PROGRESS_SECONDS
+                    # Legacy runs publish at progress ticks. The 26.70 writer has its own deadline.
+                    publish_due = report_progress if next_publish is None else now>=next_publish
+                    if tracker is not None and publish_due:
+                        if tracker.publish(str(top50_path),store.db) and next_publish is not None:
+                            next_publish = time.perf_counter() + publish_interval
+                    if report_progress:
+                        progress(store.status());last_progress=now
                 while len(pending)<inflight and submit(store):pass
         except KeyboardInterrupt:
             interrupted=True
