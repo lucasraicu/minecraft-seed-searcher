@@ -63,7 +63,7 @@ def test_validation_detects_gap_and_overlap():
         shards[0],
         ShardSpec(
             node_id=1, nodes=2, start_index=600_000, end_index=1_000_000,
-            count=400_000, chunks=4, output_dir="runs/test_1", threads=34, config="config/realm_1664.yaml"
+            count=400_000, chunks=4, output_dir="runs/test_1", threads=34, preset="dynamic2048"
         ),
     ]
     valid_gap, gap_errors = validate_partition(gap_shards, 1_000_000)
@@ -75,7 +75,7 @@ def test_validation_detects_gap_and_overlap():
         shards[0],
         ShardSpec(
             node_id=1, nodes=2, start_index=400_000, end_index=1_000_000,
-            count=600_000, chunks=6, output_dir="runs/test_1", threads=34, config="config/realm_1664.yaml"
+            count=600_000, chunks=6, output_dir="runs/test_1", threads=34, preset="dynamic2048"
         ),
     ]
     valid_overlap, overlap_errors = validate_partition(overlap_shards, 1_000_000)
@@ -94,13 +94,13 @@ def test_generate_scripts(tmp_path):
         content = p.read_text()
         assert f"--start-index {i * 100_000_000}" in content
         assert "--count 100000000" in content
-        assert f"--output \"runs/campaign_shard_{i}\"" in content
+        assert f"runs/campaign_shard_{i}" in content and '--output "$OUTPUT"' in content
 
 
 def test_merge_command():
     shards = partition_campaign(total_seeds=400_000_000, nodes=2, chunk_size=100_000_000)
     cmd = build_merge_command(shards, master_output="runs/master_test")
-    assert "python scripts/merge_runs.py" in cmd
+    assert '"$PYTHON" scripts/merge_runs.py' in cmd
     assert "runs/campaign_shard_0/realm.sqlite" in cmd
     assert "runs/campaign_shard_1/realm.sqlite" in cmd
     assert "--output runs/master_test" in cmd
