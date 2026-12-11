@@ -30,11 +30,13 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
 |---|---|---|
 | Worktree, branch | `minecraft-seed-search-26.70-c-native`, `mansion/c-native` | `minecraft-seed-search-26.70-c-python`, `mansion/c-python` |
 | M0 | | leaf scan, nearest-leaf argument, 1M-seed empirical check; results to `runs/bedrock-26.70/mansion-track-c/m0/` and a write-up you paste into `NOTES-CLAUDE.md` |
-| M1 | `nb_mansion_counts` in all 9 native places; the first filter's pre-filter at the chunk-centre quart (after M0 passes); the audit's Y=63 lookup; `blueprint_batch.inc`; native tests | `structures.mansion_rule` in `config.py`; `blueprint.py`; `native_records.py`; the rule-selection, hillside, Pale Garden and mixed-area tests; the score ceiling re-derivation |
+| M1 | `nb_mansion_counts` in all 9 native places; the first filter's pre-filter at the chunk-centre quart (once P's leaf scan and nearest-leaf argument pass); the audit's Y=63 lookup; `blueprint_batch.inc`; native tests | `structures.mansion_rule` in `config.py`; `blueprint.py`; `native_records.py`; the rule-selection, hillside, Pale Garden and mixed-area tests; the score ceiling re-derivation |
 | M3 | M3c (first filter order) and its bounds property test | M3d (the pre-test before the full grid in the Mansion check) and its soundness test |
 | Owns in `blueprint_dynamic.inc` | the Mansion predicate sites, the first filter (`:966-1033`), the audit | only the Mansion check's grid call site, for M3d |
 
-- **Both:** start at once. N does the predicate first; it waits for P's M0 result before the pre-filter.
+- **Both:** start at once. N does the predicate first; it starts the pre-filter once P's leaf scan and
+  nearest-leaf argument pass. P's 1M-seed check runs in a shared slot in the background and must pass before
+  the M1 commit.
 - **Each brief gives:** PLAN.md, this prompt's rules, the owned files, the exact acceptance tests and the
   lock script.
 - **Each subagent reports:** its branch head, the tests run with results, and open questions.
@@ -74,6 +76,8 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
 1. **M0, the proofs.**
    - Run the leaf scan, the nearest-leaf argument and the 1M-seed empirical check. Write all three to
      `NOTES-CLAUDE.md` so Codex can check the leaf scan.
+   - Tell N as soon as the leaf scan and the nearest-leaf argument pass. The 1M-seed check must pass before the
+     M1 commit.
    - **Stop point:** if any of the three fails, widen or drop the temperature/humidity pre-filter, exactly as
      the evidence shows. Tell the user before going on.
 2. **M1, the rule.**
@@ -83,6 +87,8 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
    - Run 26.52's targeted tests to show it is unchanged.
    - Commit, then ask Codex to review the commit.
 3. **M2, the new baseline.**
+   - First, a quick early report: rescore the 29 seeds of the C6 leaderboard under the new rule (score and
+     centre before and after). It covers only old candidates.
    - Run the 20M rehearsal in an exclusive hold. Its time is the rule-alone speed figure.
    - In shared slots, run the 1M window `[1M, 2M)` and the 26.70 120-seed digest under the new rule.
    - The M3 paired set runs fresh M2 controls alongside its candidates.

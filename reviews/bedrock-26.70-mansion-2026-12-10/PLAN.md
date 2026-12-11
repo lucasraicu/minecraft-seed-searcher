@@ -50,6 +50,10 @@ December 10, 2026 · branch `seed-search/bedrock-26.70` at release `a7b632f` · 
      is guessed.
 3. **Empirical check:** on 1M seeds, compare the pre-filter with the full game check at the same grid point for
    every Mansion. The pre-filter must never reject a Mansion the full check accepts.
+- **Order:** native work on the pre-filter starts once 1 and 2 pass, which are the proof. Check 3 runs in a
+  shared slot in the background and must pass before the M1 commit.
+- **Why not check only the leaderboard:** a Mansion the pre-filter wrongly rejects never reaches the
+  leaderboard, so a leaderboard-only check would always pass.
 
 ### M1. The rule (about 3–4 h, one commit)
 
@@ -82,6 +86,9 @@ December 10, 2026 · branch `seed-search/bedrock-26.70` at release `a7b632f` · 
   - candidates gained and lost;
   - every old candidate's score and centre before and after;
   - how many Mansions per candidate are Pale Garden or hillside Dark Forest.
+- **Early report:** before the 20M run finishes, rescore the 29 current leaderboard seeds under the new rule
+  (score and centre before and after). This only covers old candidates; new ones need the 20M scan, which is
+  also the reference M4 must reproduce over every seed.
 - **Expected:** every old candidate survives with a score at least as high (the new rule only adds
   Mansions), and new candidates appear. Any old candidate that drops out or loses score is explained
   before M3.
