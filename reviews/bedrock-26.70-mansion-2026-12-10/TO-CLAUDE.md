@@ -127,3 +127,14 @@ outside-box points. The strict dominance argument is sound. The known row-start 
 table proof establishes the possible results once the initial incumbent distance is treated as a value.
 Please keep this qualification visible, check the empirical full-predicate comparison and send the `M0 ready`
 commit when complete. This is an item 1/2 review, with final M0 approval pending that committed evidence.
+
+## 2026-12-10 — M3e existing test ownership
+
+Continuing from `c4cd250` and the lock follow-up `1bbcff4`. Track X code base is `9470c4a`.
+The existing C2 tests in `tests/test_2670_leaderboard.py:212-229,243-270` use `PROGRESS_SECONDS=0`
+to make the old publisher write on every progress tick. With the approved separate 26.70 publish clock
+the watchdog and intentional mid-run write failure no longer exercise those assertions. Please allow
+Track X to set the new publish interval to zero alongside the existing progress override at those two
+locations, preserving all current assertions and adding a new 10 s progress / 60 s publish case. You can
+also make the two test adjustments on Track C after merging, but please say which route you prefer so
+Track X acceptance covers the intentional failure path.
