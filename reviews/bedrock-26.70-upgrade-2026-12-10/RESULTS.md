@@ -568,3 +568,109 @@ A separate release-control run traced the existing writer and producer. Total el
 | Shard qualification | Seed `-8282482395026432135`, center `[-56,-640]`, score 393, radial key 830461648. Two shards and one combined scan had equal coverage and candidate semantics. |
 
 The v3 receipt records selected evaluation anchors, so `discovered_anchors` and `input_decisions_sha256` stayed identical. Raw database range digests differed only where stored records include runtime metrics. Local artifacts are under `runs/bedrock-26.70/speedup-profile/` and `runs/bedrock-26.70/speedup-acceptance/` in the Codex worktree. The experimental artifacts are `experimental-checkout/`, `candidate.patch`, and `native-candidate/identity.json` under the acceptance directory. The review branch keeps the release implementation.
+
+## 13. Mansion viability and exact speed-ups (Dec 10–11, 2026)
+
+The 26.70 v3 `dynamic2048` rule counts each Woodland Mansion start accepted by the game-viability
+predictor. Dark Forest and Pale Garden qualify under that predicate. The start’s Y=63 biome is
+recorded as evidence. The 26.52 and historical presets keep the Dark Forest-at-Y=63 rule.
+Records, replay, inventory and finalist polish follow the stored policy. Pre-change 26.70
+checkpoints remain readable. Moving a pre-change 26.70 search to the new rule requires a fresh
+scan. Native resume and distributed execution require compatible build identities.
+
+### Mansion rule alone (M2)
+
+On [0, 20M), the M2 rehearsal kept 47 candidates versus 29 on release `a7b632f`. All 29
+release candidates kept their score, centre and radial key, also verified by separate rescores.
+The 18 added candidates supplied ranks 6, 8 and 9 with scores 543, 535 and 533. The historical
+wall times were 379.57 s and 306.45 s, respectively. Candidate yield rose from 340.7 to 445.8
+per hour (+30.85%). The leaderboard cutoff remained inactive in both arms.
+
+Four Bedrock 1.26.70.3 worlds reproduced the model’s Mansion X/Z and all 35 frozen biome
+probes per world, two Pale Garden and two hillside Dark Forest cases. Both hillside sites had
+lush caves at Y=63 and Dark Forest above. The four disposable worlds used 44.72 seconds of
+server time. The block samples gave spot evidence of built materials in three worlds. Verification
+covered locations and sampled biomes. The per-candidate breakdown and coordinates are in the
+[M2 notes](../bedrock-26.70-mansion-2026-12-10/NOTES-CLAUDE.md#m2-baseline-and-real-world-validation-codex-continuation).
+
+### Speed-up adoption (M3)
+
+Track X kept the two-result shift sampling, 60-second periodic publishing and survivor-only
+Stronghold deferral. The alternate viability probe order was dropped because visiting points in
+a new order can change cached-leaf tie resolution. On the old rule, the four paired 5M runs
+were exact and improved median wall time by 15.08%, native time by 14.66% and throughput by
+17.76%. The live top-five qualification preserved the ordered winners and reserves and held
+the rejected rows below the cutoff in force. The evidence and per-pair results are in the
+[Track X notes](../bedrock-26.70-mansion-2026-12-10/CODEX-TRACK-X-NOTES.md).
+
+Track C kept the early rejection using raw structure bounds and the Mansion centre climate pre-filter.
+All four alternating [0, 5M) pairs matched M2’s 13 candidates and 306 receipts and improved
+both wall and native times. Wall reductions were 0.93%, 1.04%, 2.01% and 0.86%
+(median 0.99%, range 0.86–2.01%). Native time fell by a median 0.83% (range 0.38–2.11%).
+Median throughput rose 1.00% (range 0.86–2.05%). Each step also matched the canonical 1M
+window’s five candidates and 62 receipts.
+
+Track X was merged locally at `801e129` from its pinned head `171dba0`. Final source
+`dfe94af` adds the standalone polish policy guard and regression checks for the combined
+Stronghold paths. The 47 focused tests covered old and new Mansion rules, full and survivor
+retention, centre refinement, and admitted cases that pass or fail the Ancient City floor.
+
+### Final 20M benchmark (M4)
+
+Three control-then-candidate pairs scanned [0, 20M) with 34 threads, 16,384 seeds per batch,
+fresh run directories, the same portable compiler settings and the same OpenMP runtime.
+The baseline was release `a7b632f`. Every control kept 29 candidates and every final run kept 47.
+All six runs stayed below the cutoff. Timing uses external wall time and the pipeline’s
+native and publishing service times, which can overlap.
+
+| Pair | Wall s, old → final | Seeds/s, old → final | Native s, old → final | Publish s, old → final | Candidates/h, old → final |
+|---|---:|---:|---:|---:|---:|
+| 1 | 300.36 → 307.93 | 66,587 → 64,950 | 279.78 → 293.01 | 27.72 → 15.31 | 347.6 → 549.5 |
+| 2 | 306.39 → 302.21 | 65,276 → 66,179 | 284.25 → 286.99 | 29.68 → 15.69 | 340.7 → 559.9 |
+| 3 | 300.52 → 322.70 | 66,551 → 61,977 | 280.89 → 304.37 | 26.45 → 19.53 | 347.4 → 524.3 |
+
+| Metric change | Pair 1 | Pair 2 | Pair 3 | Median | Min to max |
+|---|---:|---:|---:|---:|---:|
+| Wall time reduction | -2.52% | +1.36% | -7.38% | -2.52% | -7.38% to +1.36% |
+| Seed throughput gain | -2.46% | +1.38% | -6.87% | -2.46% | -6.87% to +1.38% |
+| Native time reduction | -4.73% | -0.96% | -8.36% | -4.73% | -8.36% to -0.96% |
+| Publishing time reduction | +44.78% | +47.13% | +26.19% | +44.78% | +26.19% to +47.13% |
+| Candidate yield gain | +58.08% | +64.31% | +50.93% | +58.08% | +50.93% to +64.31% |
+
+Wall time rose by a median 2.52%. Candidate yield improved by a median 58.08% across the paired runs, with arm medians of 347.4 and 549.5 candidates per hour.
+
+Each final run matched M2’s candidate and seed rows, complete range coverage, all 1,221
+receipt texts, ordered leaderboard, reserves and selection. Runtime metrics and range digests
+that incorporate those metrics are expected to differ.
+
+### Final qualification
+
+| Check | Result |
+|---|---|
+| 26.52 120-seed digest | Matched pinned main, `c7a613e693cf10e8a0cd5ff98108e03f9785e6ac2cfed1b485dc3c763990fb9c`. |
+| 26.70 120-seed digest | Matched M2, `132911622e63907aae61aa2bbaadb204cc8f04cb7d10aa9db1d702f3db03bb1c`. |
+| OpenMP | The packaged bridge, packaged batch and private batch modules loaded the same pinned runtime. The 259-input check matched at 1 and 8 threads, including receipts. |
+| Two-seed shard qualification | The merged shards and single scan matched coverage and candidate fields. Seed `-8282482395026432135` retained centre `[-56,-640]`, score 393 and radial key 830461648. |
+| Polish tests | The focused suite checked standalone and aggregate polish, input preservation, and checkpoint refusal paths. The user waived the full 47-seed rerank. |
+| 26.52 full suite | 2,563 passed, 128 skipped and the same 31 baseline failure IDs and messages. |
+| 26.70 full suite | 2,465 passed, 226 skipped and the same 31 baseline failure IDs and messages. |
+
+The suites excluded the same two count-pilot files as the baseline and normalized absolute
+checkout paths in failure messages. Build identities, run databases, leaderboard files, timing
+reports and qualification logs are under `runs/bedrock-26.70/mansion-track-c/`. The BDS attempt
+ledger is in the separate seedcheck runtime.
+
+### Release audit and applicability to M4
+
+Astra’s read-only audit of `dfe94af` found no new defect in the Mansion predicate and flagged
+broader release issues. These remain open for release sign-off. The M4 evidence is scoped to the
+pinned builds and workflows below.
+
+| Audit area | Applicability to M4 |
+|---|---|
+| Cutoff dropping anchors in full retention | All six timed scans use survivor retention and the 100-slot tracker stays below capacity. |
+| Cross-profile Python API | The timed scans use the native CLI with the 26.70 configuration and binary. The 26.52 digest uses the 26.52 build. |
+| Overridable marine-rule macros missing from portable identity | Both timed builds used the same recorded compiler, flags and OpenMP runtime with default override values. Local shard qualification used one identical build for both shards. A heterogeneous build campaign still needs a dedicated mismatch check. |
+| Stale shortlist after interruption | The first final run’s exported shortlist independently matched all 47 committed candidates. The full rerank was waived. The stale-publication issue is open. |
+| Merge, dashboard, rescore and raw selection failure paths | Timed scans are fresh standalone runs. The local shard qualification covers clean, complete sources. |
+| Incomplete probe classification and obsolete cave and Mansion labels | The timed predictor scans and BDS checks have separate evidence. All four 1.26.70.3 Mansion checks completed their frozen probes. |
