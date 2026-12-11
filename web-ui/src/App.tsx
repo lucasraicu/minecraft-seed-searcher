@@ -107,7 +107,9 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
   const progressError = useRef<string | null>(null);
   const [candidatePageError, setCandidatePageError] = useState<string | null>(null);
   const [selectedCandidate, setSelectedCandidate] = useState<SeedCandidate | null>(null);
+  const [scoreGameVersion, setScoreGameVersion] = useState<string>();
   const [inspectedCandidate, setInspectedCandidate] = useState<SeedCandidate | null>(null);
+  const closeInspection = useCallback(() => setInspectedCandidate(null), []);
   const [isFunnelOpen, setIsFunnelOpen] = useState<boolean>(false);
 
   // Freshness and connection state
@@ -263,6 +265,7 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
         if (data.runtimeIdentity) {
           setRuntimeIdentity(data.runtimeIdentity);
         }
+        setScoreGameVersion(data.effectiveConfig?.game?.target_version);
         applyLaunch(data);
 
         if (prevStatusRef.current === 'running' && data.status === 'completed') {
@@ -788,7 +791,8 @@ function SweepWorkspace({active = true}: {active?: boolean}) {
       {inspectedCandidate && (
         <SeedDetailModal
           candidate={inspectedCandidate}
-          onClose={() => setInspectedCandidate(null)}
+          gameVersion={inspectedCandidate.provenance === 'live' ? scoreGameVersion : undefined}
+          onClose={closeInspection}
           onCopyNotice={showToast}
           onVerifyBDS={telemetry.bdsProvider?.available ? handleBeginBDSParity : undefined}
           isVerifyingBDS={isVerifyingBDS}

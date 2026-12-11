@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { SeedCandidate } from '../types';
+import { ScoreBreakdown } from './ScoreBreakdown';
 import { spawnWithinRadius, spawnEvidenceLabel } from '../utils/spawn';
 
 interface SeedDetailModalProps {
   candidate: SeedCandidate | null;
+  gameVersion?: string;
   onClose: () => void;
   onCopyNotice: (msg: string) => void;
   onVerifyBDS?: (candidate: SeedCandidate) => void;
@@ -12,6 +14,7 @@ interface SeedDetailModalProps {
 
 export const SeedDetailModal: React.FC<SeedDetailModalProps> = ({
   candidate,
+  gameVersion,
   onClose,
   onCopyNotice,
   onVerifyBDS,
@@ -23,6 +26,7 @@ export const SeedDetailModal: React.FC<SeedDetailModalProps> = ({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (modalRef.current?.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
@@ -320,138 +324,9 @@ export const SeedDetailModal: React.FC<SeedDetailModalProps> = ({
                 </div>
               )}
 
-              {/* V3 Player Scoring Breakdown (when available) */}
-              {(candidate.scoreComponents || candidate.bonusTotal != null) && (() => {
-                const center = candidate.evaluationCenter ?? [0, 0];
-                const pnx = Math.floor(center[0] / 8);
-                const pnz = Math.floor(center[1] / 8);
-                const fortresses = candidate.structures.filter((s) => s.type === 'fortress');
-                const bastions = candidate.structures.filter((s) => s.type === 'bastion');
-                const hasCloseFortress = fortresses.some((s) => (s.x - pnx) ** 2 + (s.z - pnz) ** 2 <= 256 ** 2);
-                const hasCloseBastion = bastions.some((s) => (s.x - pnx) ** 2 + (s.z - pnz) ** 2 <= 256 ** 2);
-                const computedNetherCore = (hasCloseFortress ? 10 : 0) + (hasCloseBastion ? 10 : 0);
-                const netherCoreBonus = candidate.netherCoreBonus ?? candidate.scoreComponents?.nether_core_bonus ?? computedNetherCore;
-                const isFortressClose = hasCloseFortress || netherCoreBonus === 20 || (netherCoreBonus === 10 && !hasCloseBastion);
-                const isBastionClose = hasCloseBastion || netherCoreBonus === 20 || (netherCoreBonus === 10 && !hasCloseFortress);
-
-                const isV3 = candidate.screeningRevision ? candidate.screeningRevision === 'dynamic-envelope-2048-v3' : true;
-                const coreSurplus = candidate.scoreComponents?.core_surplus ?? 0;
-                const optionalBonus = candidate.scoreComponents?.optional_bonus ?? 0;
-                const luxuryBiomes = candidate.scoreComponents?.luxury_biomes ?? 0;
-                const hubBonus = candidate.scoreComponents?.hub_bonus ?? 0;
-                const scenicBonus = candidate.scenicBonus ?? candidate.scoreComponents?.scenic_bonus ?? 0;
-                const villageSpreadBonus = candidate.villageSpreadBonus ?? candidate.scoreComponents?.village_spread_bonus ?? 0;
-                const treasureBastionBonus = candidate.scoreComponents?.treasure_bastion_bonus ?? (candidate.treasureBastion ? (isV3 ? 20 : 40) : 0);
-                const spatialNetherBonus = hubBonus + netherCoreBonus + scenicBonus + villageSpreadBonus + (isV3 ? treasureBastionBonus : 0);
-
-                const deficitPenalty = candidate.deficitPenalty ?? candidate.scoreComponents?.deficit_penalty ?? 0;
-                const unmet = candidate.unmetRequirements ?? 0;
-                const hasDeficits = deficitPenalty > 0 || unmet > 0;
-
-                return (
-                  <div className="p-4 bg-slate-950/80 border border-indigo-900/40 rounded-xl space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
-                        <span>💎</span>
-                        <span>Player Quality Score Breakdown ({isV3 ? 'dynamic-v3: 1,250 Pts Max' : 'dynamic-v2: 1,140 Pts Max'})</span>
-                      </h4>
-                      <span className="text-xs font-mono font-bold text-emerald-400">
-                        Score: {candidate.score} / Bonus: {candidate.bonusTotal ?? candidate.scoreComponents?.bonus_total ?? 0}
-                        {deficitPenalty > 0 && (
-                          <span className="text-rose-400 ml-1.5">
-                            (-{deficitPenalty} deficit penalty)
-                          </span>
-                        )}
-                      </span>
-                    </div>
-
-                    {/* 4 Primary Categories Breakdown */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-mono">
-                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800">
-                        <span className="text-indigo-400 text-[10px] block font-semibold uppercase">Core Surplus</span>
-                        <span className="text-white font-bold text-base">+{coreSurplus}</span>
-                        <span className="text-[10px] text-slate-400 block font-sans">{isV3 ? '+650 max' : '+540 max'}</span>
-                      </div>
-                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800">
-                        <span className="text-indigo-400 text-[10px] block font-semibold uppercase">Optional Structures</span>
-                        <span className="text-white font-bold text-base">+{optionalBonus}</span>
-                        <span className="text-[10px] text-slate-400 block font-sans">{isV3 ? '+200 max' : '+240 max'}</span>
-                      </div>
-                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800">
-                        <span className="text-indigo-400 text-[10px] block font-semibold uppercase">Luxury Biomes</span>
-                        <span className="text-white font-bold text-base">+{luxuryBiomes}</span>
-                        <span className="text-[10px] text-slate-400 block font-sans">+265 max</span>
-                      </div>
-                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800">
-                        <span className="text-indigo-400 text-[10px] block font-semibold uppercase">Spatial &amp; Nether</span>
-                        <span className="text-emerald-400 font-bold text-base">+{spatialNetherBonus}</span>
-                        <span className="text-[10px] text-slate-400 block font-sans">{isV3 ? '+135 max' : '+95 max'}</span>
-                      </div>
-                    </div>
-
-                    {/* Spatial & Nether Details & Badges */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-center text-xs font-mono">
-                      <div className="p-2 bg-slate-900/70 rounded-lg border border-slate-800">
-                        <span className="text-slate-400 text-[10px] block font-semibold uppercase">Starter Hub</span>
-                        <span className="text-white font-bold text-sm">+{hubBonus}</span>
-                        <span className="text-[9px] text-slate-400 block font-sans">+45 max</span>
-                        {candidate.starterHubVillage ? (
-                          <span className="text-[9px] text-cyan-400 block font-sans truncate">Village ({candidate.starterHubVillage[0]}, {candidate.starterHubVillage[1]})</span>
-                        ) : null}
-                      </div>
-                      <div className="p-2 bg-slate-900/70 rounded-lg border border-slate-800">
-                        <span className="text-slate-400 text-[10px] block font-semibold uppercase">Nether Portal Core</span>
-                        <span className="text-white font-bold text-sm">+{netherCoreBonus}</span>
-                        <span className="text-[9px] text-slate-400 block font-sans">+20 max</span>
-                        <div className="flex flex-col gap-0.5 text-[8.5px] mt-0.5 font-sans">
-                          <span className={isFortressClose ? 'text-emerald-400 font-semibold' : 'text-slate-400'}>
-                            Fortress ≤256m (+10)
-                          </span>
-                          <span className={isBastionClose ? 'text-emerald-400 font-semibold' : 'text-slate-400'}>
-                            Bastion ≤256m (+10)
-                          </span>
-                        </div>
-                      </div>
-                      <div className="p-2 bg-slate-900/70 rounded-lg border border-slate-800">
-                        <span className="text-slate-400 text-[10px] block font-semibold uppercase">Scenic River</span>
-                        <span className="text-white font-bold text-sm">+{scenicBonus}</span>
-                        <span className="text-[9px] text-slate-400 block font-sans">{isV3 ? '+25 max' : '+20 max'}</span>
-                        {candidate.scenicWitness ? (
-                          <span className="text-[9px] text-cyan-400 block font-sans truncate">Pair ({candidate.scenicWitness[0]}, {candidate.scenicWitness[1]})</span>
-                        ) : null}
-                      </div>
-                      <div className="p-2 bg-slate-900/70 rounded-lg border border-slate-800">
-                        <span className="text-slate-400 text-[10px] block font-semibold uppercase">Village Spread</span>
-                        <span className="text-white font-bold text-sm">+{villageSpreadBonus}</span>
-                        <span className="text-[9px] text-slate-400 block font-sans">{isV3 ? '+25 max' : '+15 max'}</span>
-                        {candidate.villageTriple ? (
-                          <span className="text-[9px] text-emerald-400 block font-sans">Tri-Quadrant (3)</span>
-                        ) : null}
-                      </div>
-                      <div className="p-2 bg-slate-900/70 rounded-lg border border-slate-800">
-                        <span className="text-slate-400 text-[10px] block font-semibold uppercase">Treasure Bastion</span>
-                        <span className="text-white font-bold text-sm">+{treasureBastionBonus}</span>
-                        <span className="text-[9px] text-slate-400 block font-sans">{isV3 ? '+20 max (v3)' : '+40 max (v2 in optional)'}</span>
-                        {candidate.treasureBastion ? (
-                          <span className="text-[9px] text-amber-400 block font-sans">Treasure Bastion (+{isV3 ? 20 : 40})</span>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    {/* Deficits card: conditionally rendered only when deficits exist */}
-                    {hasDeficits && (
-                      <div className="p-2.5 bg-rose-950/40 rounded-lg border border-rose-900/60 flex items-center justify-between text-xs font-mono px-3">
-                        <span className="text-rose-400 font-semibold uppercase text-[11px] flex items-center gap-1.5">
-                          <span>⚠️</span> Deficits Penalty
-                        </span>
-                        <span className="text-rose-400 font-bold">
-                          -{deficitPenalty} pts ({unmet} missing requirement{unmet === 1 ? '' : 's'})
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
+              {(candidate.scoreComponents || candidate.bonusTotal != null) && (
+                <ScoreBreakdown key={candidate.id} candidate={candidate} gameVersion={gameVersion} />
+              )}
 
               {/* Quick Summary Counts Cards */}
               <div className="p-4 bg-slate-950/70 border border-slate-800 rounded-xl space-y-3">
