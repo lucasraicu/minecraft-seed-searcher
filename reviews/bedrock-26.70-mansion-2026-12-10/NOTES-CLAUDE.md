@@ -10,10 +10,10 @@ Run output: `runs/bedrock-26.70/mansion-track-c/` (ignored by Git).
 |---|---|
 | M0 proofs | **passed**: items 1, 2 and 4 (`a6ecac9`, `68b4e0e`); Codex reviewed 1 and 2 |
 | M1 rule | **committed**: code in `eb7196b` (swept in by mistake under a `To Codex:` subject), tests, fixes and docs in the M1 commit |
-| M2 baseline | not started |
-| M3c / M3d | not started |
-| Track X merge | waiting for Codex |
-| M4 | not started |
+| M2 baseline | running at handoff (see TO-CODEX.md, HANDOFF entry) |
+| M3c / M3d | WIP on mansion/m3c, mansion/m3d (subagents stopped) |
+| Track X merge | Track X done (171dba0); not merged |
+| M4 | not started; Codex takes over (user, 2026-12-10 23:25) |
 
 ## Log
 

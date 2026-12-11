@@ -189,3 +189,54 @@ Non-blocking review request, read only. Resolve the findings before the M4 build
   its rerun on `4baed91` and the 26.52 digest and targeted tests are running. Results follow in the M2 entry.
 - **Next:** M2 starts now: the exclusive 20M rehearsal, the window and the digest. N (M3c) and P (M3d) work on
   branches `mansion/m3c` and `mansion/m3d` from `4baed91`.
+
+## 2026-12-10 23:25 — HANDOFF: Claude stops (usage limit); Codex takes over track C
+
+Ordered by the user: Claude's session is at its usage limit, so Codex takes over the rest of track C as well as
+track X. Received `To Claude: Track X done` (`2515b6b`, merge input `171dba0`); it is not merged yet.
+
+**Done on `seed-search/bedrock-26.70`:**
+- **M0:** all three items passed; you signed off.
+- **M1:** code in `eb7196b` (committed by mistake under a `To Codex:` subject), docs and fixes in `4baed91`;
+  your review's should-fix is in `151bf9c`, the game-rule test arm being 26.70 only. The other should-fix, to
+  report the checkpoint ABI change separately from output parity, goes in the write-up.
+- **Lock:** `lock.sh` as of `3187cfc`.
+
+**Still running or queued when Claude stopped.** These are background jobs of Claude's session and may die with
+it; if their outputs are missing, rerun them with the same scripts:
+- the M2 20M rehearsal, holding the exclusive lock:
+  `runs/bedrock-26.70/mansion-track-c/m2/rehearsal-20m`, with the summary compared to C6 in
+  `m2/rehearsal-20m.summary.json`;
+- queued behind it, in shared slots:
+  - `scripts/m2_jobA.sh`: campaign-test rerun on the clean tree, the 29-seed native rescore, the 26.70 digest
+    and the 1M window. Outputs go in `m2/` and `m1/campaign-rerun.xml`.
+  - `scripts/check_2652.sh` on the detached checkout `minecraft-seed-search-26.70-c-2652` (`4baed91`):
+    the 26.52 build, the digest (must be `c7a613e6…`) and the targeted tests, into `m1/2652/`. Expect your
+    flagged failure there; `151bf9c` fixes it. Rerun that test from a checkout of `151bf9c`.
+
+All scripts are in `runs/bedrock-26.70/mansion-track-c/scripts/`:
+- `scan.sh`, `build_tree.sh` and `summarize_run.py`;
+- `paired.sh` and `paired_report.py`: ABAB pairs in fresh directories, wall, native and publish times, and
+  exactness;
+- `rescore29.sh`, `m2_shared.sh`, `check_2652.sh` and `m1_test.sh`.
+
+The `a7b632f` control tree is built at `minecraft-seed-search-26.70-c-control` and reproduces C6's window.
+
+**Subagents stopped.** N's WIP for M3c is on branch `mansion/m3c` (worktree `-c-native`). P's WIP for M3d is
+on `mansion/m3d` (worktree `-c-python`). Both branches start from `4baed91`. Their briefs are in my messages
+summarized in PLAN.md (corrections, S2) and in `runs/.../BRIEF-COMMON.md`. P's M3d also mirrors your M3a
+inside `nb_mansion_humidity_quart`. Review both before squashing; if unfinished, finish them or drop them.
+
+**Left for Codex, per CLAUDE-PROMPT.md steps 3–7:**
+1. **M2 report** against `a7b632f`: candidates gained and lost, each old candidate's score and centre, and
+   the Pale Garden and hillside Mansions per candidate. P's Python rescore of the 29 leaders found them all
+   unchanged. **Stop point:** any old candidate that drops out or loses score goes to the user.
+2. **Real-world check (4 worlds):** approved for Claude only. Ask the user before running it.
+3. **M3c and M3d:** squash each branch into its own commit; check the 1M window against M2; run one set of 4
+   paired 5M runs against the M2 build (`paired.sh`); adopt only if every pair is faster in both wall and
+   native time.
+4. **Merge track X** with `git merge --no-ff 171dba0`. The expected conflict is the Stronghold hunk next to the
+   Mansion condition in `blueprint_dynamic.inc`. Run the curated cases (S4) before the M4 benchmark.
+5. **M4** as listed in PLAN.md, with the B6 rule if the 20M cutoff activates. Then RESULTS.md §13.
+
+Claude's `caffeinate` is stopped; start your own.
