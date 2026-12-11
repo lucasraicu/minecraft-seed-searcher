@@ -370,6 +370,22 @@ def test_refused_command_on_an_old_policy_checkpoint_changes_nothing(command, ca
     assert snapshot(run) == before
 
 
+@pytest.mark.parametrize('command,match', [
+    (['terrain'], 'Terrain workflow is not applicable'),
+    (['terrain', '--variant', 'v1'], 'Terrain workflow is not applicable'),
+    (['verify-terrain', '--variant', 'v1'], 'Terrain verification is not applicable'),
+])
+def test_terrain_refusal_on_an_older_v3_checkpoint_changes_nothing(command, match, stored_run, capsys, tmp_path):
+    run = copy_run(stored_run, tmp_path)
+    db = sqlite3.connect(run / 'realm.sqlite')  # an older checkpoint: RealmStore would migrate it
+    db.execute('DROP TABLE inventory_work')
+    db.commit()
+    db.close()
+    before = snapshot(run)
+    refused([command[0], '--run', str(run), *command[1:]], capsys, match)
+    assert snapshot(run) == before
+
+
 def _set_meta(run, key, value, keep_open=False):
     db = sqlite3.connect(run / 'realm.sqlite')
     db.execute('PRAGMA wal_autocheckpoint=0')

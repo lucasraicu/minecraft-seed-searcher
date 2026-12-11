@@ -337,6 +337,13 @@ def main(argv=None):
         if args.command not in INSPECTION_COMMANDS:
             from .config import require_supported_policy
             require_supported_policy(cfg,f'realm {args.command}')
+        if args.command in ('terrain','verify-terrain'):
+            # Decided from the configuration alone, so it refuses before RealmStore migrates anything.
+            from .config import dynamic_v2_policy
+            if dynamic_v2_policy(cfg):
+                raise ValueError("Terrain workflow is not applicable to dynamic-envelope-1664-v2 (no active terrain variants)"
+                                 if args.command=='terrain' else
+                                 "Terrain verification is not applicable to dynamic-envelope-1664-v2 (no active terrain variants)")
         if hasattr(args,'run') and store is None:
             store=view if args.command=='resume' else RealmStore(args.run,resume=True)
         if store and args.command in ('resume','terrain','verify-terrain','verify-biomes','verify-realm'):
@@ -436,9 +443,6 @@ def main(argv=None):
             from .calibration import summarize_store
             result=summarize_store(store)
         elif args.command=='terrain':
-            from .config import dynamic_v2_policy
-            if dynamic_v2_policy(cfg):
-                raise ValueError("Terrain workflow is not applicable to dynamic-envelope-1664-v2 (no active terrain variants)")
             from .terrain import run_terrain
             policy=store.get_state('score_policy')
             if policy:
@@ -489,9 +493,6 @@ def main(argv=None):
             with store.db:store.db.execute('UPDATE candidates SET result=? WHERE id=?',(canonical(candidate),candidate['id']))
             store.upsert_observation(candidate['id'],{'kind':'final_nether','candidate_id':candidate['id'],**result})
         else:
-            from .config import dynamic_v2_policy
-            if dynamic_v2_policy(cfg):
-                raise ValueError("Terrain verification is not applicable to dynamic-envelope-1664-v2 (no active terrain variants)")
             from .verification import VerificationAdapter,calibrate_prediction
             from .terrain import evaluate_v1,evaluate_v2,apply_score_policy,attach_actual_evaluation
             from .raster import Raster
