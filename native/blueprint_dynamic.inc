@@ -970,14 +970,13 @@ void applySeedPhase1_Temperature(Generator *g, int dim, uint64_t seed);
  * Garden leaf can be nearest, so failing here is a necessary rejection.
  * Phase-1 seeding (shift/humidity, temperature) suffices. */
 static inline int nb_mansion_quart(int v){return ((v>>4)*16+8)>>2;}
-/* Humidity half of isDarkForestPossible at a quart (same shift and rounding). */
+/* Humidity half of isDarkForestPossible at a quart (same shift and rounding).
+ * M3a mirror: the two shift samples the 4x call computed and used, as scalar
+ * calls with the same arguments (its other two lanes sampled (0,0,0), unused). */
 static int nb_mansion_humidity_quart(const BiomeNoise *bn,int qx,int qz) {
-    double xs[4]={(double)qx,(double)qz,0,0};
-    double ys[4]={0,(double)qx,0,0};
-    double zs[4]={(double)qz,0,0,0};
-    double shift[4];
-    sampleDoublePerlin_4x(&bn->climate[NP_SHIFT],xs,ys,zs,shift);
-    double px=qx+shift[0]*4.0,pz=qz+shift[1]*4.0;
+    double shift_x=sampleDoublePerlin(&bn->climate[NP_SHIFT],qx,0,qz);
+    double shift_z=sampleDoublePerlin(&bn->climate[NP_SHIFT],qz,qx,0);
+    double px=qx+shift_x*4.0,pz=qz+shift_z*4.0;
     float h=(float)sampleDoublePerlin(&bn->climate[NP_HUMIDITY],px,0,pz);
     return (int64_t)(10000.0F*h)>=3000;
 }

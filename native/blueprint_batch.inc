@@ -150,6 +150,23 @@ static int nb_point(NBWorker *w,int x,int y,int z) {
     if(nb_missing(w,family+13))return none;
     return cave?w->p->fixture_caves[k]:w->p->fixture_surface[k];
 }
+#if SS_BEDROCK_2670
+static int nb_mansion_prefilter(const BiomeNoise *bn,int x,int z); /* blueprint_dynamic.inc */
+#endif
+/* The Mansion viability flag nb_pair records (and caches) for a raw start.
+ * M3d, 26.70 game rule only: the chunk-centre T/H pre-filter is a necessary
+ * condition of isViableStructurePos(Mansion) for the MC_26_60 table (M0 proof),
+ * so a failing start is not viable without sampling the 17x17 grid. The flag is
+ * identical; the old rule and 26.52 call isViableStructurePos alone. The
+ * generator is fully seeded here on every path (nb_eval: applySeed; dynamic:
+ * full retention applySeed, survivors preflight phase 1 plus audit phase 2, or
+ * explicit phase 1 and 2). */
+static int nb_mansion_viable(NBWorker *w,int x,int z) {
+#if SS_BEDROCK_2670
+    if(w->p->mansion_rule==NB_MANSION_RULE_GAME&&!nb_mansion_prefilter(&w->ctx->overworld.bn,x,z))return 0;
+#endif
+    return !!isViableStructurePos(Mansion,&w->ctx->overworld,x,z,0);
+}
 static int nb_pair(NBWorker *w,int slot,const int *b,NBObservation *o) {
     int code=nb_capacity(w,b);if(code)return code;
     int n;
@@ -172,7 +189,7 @@ static int nb_pair(NBWorker *w,int slot,const int *b,NBObservation *o) {
                 NB_PROFILE_CACHE(w,found>=0);
                 if(found>=0)w->flags[i]=w->mansion_cache[found][2];
                 else {
-                    w->flags[i]=!!isViableStructurePos(Mansion,&w->ctx->overworld,x,z,0);
+                    w->flags[i]=nb_mansion_viable(w,x,z);
                     if(w->mansion_cache_n<64) {
                         int *entry=w->mansion_cache[w->mansion_cache_n++];entry[0]=x;entry[1]=z;entry[2]=w->flags[i];
                     }
