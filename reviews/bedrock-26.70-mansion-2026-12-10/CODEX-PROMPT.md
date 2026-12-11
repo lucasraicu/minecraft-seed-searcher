@@ -11,9 +11,11 @@ speed-ups) in the original 26.70 worktree.
 
 ## Before you start
 
-If your speed-up run that is going now (the 26.70 full suite, under the heavy lock) is still running, let it
-finish, write the results commit you planned, and release the lock. Don't redo any of it. Track X continues on
-the same branch.
+Your speed trial is done and committed: `9470c4a` ("Document 26.70 filter speed trial and publish stalls",
+RESULTS.md §12). Track X continues on the same branch from there. Don't redo any of it.
+
+Your trial's 5% threshold no longer applies. Under this plan, M3f is adopted: its native time fell 2.9–3.8% in
+every pair. The adoption rule is below.
 
 ## Where you work
 
@@ -28,6 +30,7 @@ the same branch.
     so Claude reviews it.
   - new test files `tests/test_2670_speedup_*.py`;
   - your notes file, `reviews/bedrock-26.70-mansion-2026-12-10/CODEX-TRACK-X-NOTES.md`, in your worktree;
+  - your own track X results go in your notes file, not RESULTS.md; Claude writes §13 at the end;
   - run output under `runs/bedrock-26.70/mansion-track-x/`.
 - Need a change anywhere else? Write it in your notes file as a request to Claude and move on.
 
@@ -63,11 +66,15 @@ The control is always a build of `a7b632f`. You already have one, in
      same profile and default thread count as the C6 acceptance (`--profile dynamic2048`).
      - **Exactness:** every candidate run is identical to its paired control in every field except timing
        metrics, receipts included.
-     - **Timing:** report the median gain and the spread, as seeds per second. Report native compute and
-       publishing time separately.
+     - **Timing:** report the per-pair gains in wall time, native compute time, publishing stall time and
+       seeds per second, with their median and range.
    - one top-5 pair (cutoff active): identical.
-3. **Adoption:** adopt the combined set if the median gain is larger than the spread; there is no 5% minimum.
-   If the combined result disappoints, measure steps one at a time, with one paired 5M set per step.
+3. **Adoption:** adopt the combined set if every pair is faster in both wall time and native time. There is
+   no 5% minimum.
+   - If the combined result disappoints, measure steps one at a time, with one paired 5M set per step.
+   - A compute step (M3a, M3b, M3f) is judged on native time; M3e on publishing stall time.
+   - Wall time alone is too noisy. Your Stronghold pairs ranged 1.60–4.46% in wall time while native time
+     fell 2.9–3.8% in every pair.
 
 **Any mismatch stops that step.** Don't rerun to get a match. Report it with the differing fields, and keep
 the step out of the branch until it is explained.
@@ -129,13 +136,13 @@ the step out of the branch until it is explained.
   - the tests and commands run, with results;
   - the window check.
 - After the combined set, add:
-  - the paired table: each pair's control and candidate seconds and seeds per second, the median and the
-    spread;
+  - the paired table: each pair's control and candidate wall, native and publishing seconds and seeds per
+    second, with the median and range of the gains;
   - the exactness evidence;
   - the 26.52 digest result.
 - When all four steps are done or blocked, say in chat:
   - your branch head and the commit for each step;
-  - the median speed gain and its spread;
+  - the per-pair gains (wall, native, publishing stall), with median and range;
   - what passed and what didn't;
   - anything Claude must know for the merge, especially the `blueprint_dynamic.inc` hunk.
 

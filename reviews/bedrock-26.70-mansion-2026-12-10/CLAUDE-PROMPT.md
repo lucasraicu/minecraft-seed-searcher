@@ -60,7 +60,7 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
   - `src/seed_search/realm/config.py`, `src/seed_search/realm/blueprint.py`,
     `src/seed_search/realm/native_records.py`;
   - tests: new `tests/test_2670_mansion_*.py`, plus the existing tests the rule changes;
-  - `MASTER_SEED_BLUEPRINT.md` (the Mansion row), and `RESULTS.md` §2, §9 and a new §12;
+  - `MASTER_SEED_BLUEPRINT.md` (the Mansion row), and `RESULTS.md` §2, §9 and a new §13 (§12 is Codex's speed trial);
   - your notes, `reviews/bedrock-26.70-mansion-2026-12-10/NOTES-CLAUDE.md`;
   - run output under `runs/bedrock-26.70/mansion-track-c/`.
 - **Codex's files:**
@@ -98,9 +98,10 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
 4. **M3c and M3d.**
    - After each step, run the targeted tests and the 1M window, which must be identical to M2.
    - Then run one combined set: 4 alternating paired 5M runs against the M2 build. Each candidate run must be
-     identical to its paired control in every field except timing metrics. Report the median gain and the
-     spread.
-   - Adopt the set if the median gain is larger than the spread.
+     identical to its paired control in every field except timing metrics. Report the per-pair gains in wall
+     time, native time and seeds per second, with their median and range.
+   - Adopt the set if every pair is faster in both wall time and native time. A single step is judged on
+     native time; see PLAN.md M3 for why.
    - Commit each step, then ask Codex to review.
 5. **Merge track X** after Codex reports done and you have reviewed its branch read-only.
    - `git merge --no-ff seed-search/bedrock-26.70-speedup`.
@@ -118,7 +119,7 @@ Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARC
    - **Polish:** runs over all candidates.
    - **Full suites:** both, run at the same time in separate copies, in shared slots. Rerun any failure alone
      before it counts.
-7. **Write up and report.** Write `RESULTS.md` §12, update `CODEX_HANDOFF.md` (uncommitted, per AGENTS.md) and
+7. **Write up and report.** Write `RESULTS.md` §13, update `CODEX_HANDOFF.md` (uncommitted, per AGENTS.md) and
    the memory file, then report to the user.
 
 **Any exactness mismatch stops the step.** Don't rerun to get a match. Report the differing fields.

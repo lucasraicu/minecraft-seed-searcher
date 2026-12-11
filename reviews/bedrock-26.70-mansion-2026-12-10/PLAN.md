@@ -102,10 +102,16 @@ Each step:
   top-5 run (cutoff active) is also identical for M3e and M3f. The 20M check happens once, in M4, on the
   final build.
 - **Timing:** 4 alternating paired 5M runs per track (about 75 s each, about 10 min a set): one set for track
-  X's combined steps against `a7b632f`, and one for track C's against M2. Report the median and the spread.
-  Adopt if the median gain is larger than the spread; the changes are exact, so there is no 5% minimum. 5M is
-  noisier than 20M; these sets only need to show the direction and rough size. The number reported to the
-  user comes from the final 20M test in M4. Measure steps one at a time only if a combined result disappoints.
+  X's combined steps against `a7b632f`, and one for track C's against M2. Report the per-pair gains in wall
+  time, native compute time and seeds per second, with their median and range.
+  - **Adoption:** adopt if every pair is faster in both wall time and native time. A single compute step is
+    judged on native time, and M3e on publishing stall time. The changes are exact, so there is no 5% minimum.
+    `a7b632f`'s Stronghold trial is the reason: its 3 wall-time gains were 1.60%, 2.68% and 4.46% (median 2.68%,
+    spread 2.86 points, so "median above spread" would have refused it), while native time fell 2.9–3.8% in every
+    pair. The wall-time noise comes from publishing.
+  - 5M is noisier than 20M; these sets only need to show the direction and rough size. The number reported
+    to the user comes from the final 20M test in M4. Measure steps one at a time only if a combined result
+    disappoints.
 - **Lock use:** a two-level lock, `lock.sh` in this folder.
   - **Exclusive:** timing runs only (M2's rehearsal, the paired sets, M4's speed test). Nothing else heavy runs
     while one is held.
@@ -153,7 +159,7 @@ The steps stay as separate commits for review, but they are built and accepted t
    - A grep confirms no `dark_id` Mansion test remains outside the old-rule branch.
 3. **Total speed, final build against today's release `a7b632f`:** 3 alternating paired 20M runs (about
    30 min). Report:
-   - seeds per second (median and spread), plus native compute and publishing time separately;
+   - per-pair gains in seeds per second, wall, native compute and publishing time (median and range);
    - candidates found per hour, because the new rule lets more seeds through and so does more work per seed;
      this is the number that matters for the search;
    - the breakdown: track X alone (from its benchmark), the rule alone (M2 against `a7b632f`), and the total.
