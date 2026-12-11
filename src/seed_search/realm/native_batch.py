@@ -29,6 +29,8 @@ NAMES=('mansion','jungle_temple','desert_pyramid','monument','ancient_city','vil
        'trial_chamber','ruined_portal','shipwreck','mineshaft','fortress','bastion','outpost')
 METRICS={'biome_cache_hits','stage_seconds','native_work','worker_cpu_seconds','total_seconds','worker_pid',
          'worker_peak_rss_bytes','prototype'}
+# Seconds between progress lines; the leaderboard is republished there only if it changed.
+PROGRESS_SECONDS=10
 
 
 def semantic_record(value):
@@ -601,11 +603,9 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
         tracker=Top50Tracker(capacity=selection['candidate_capacity'], winner_limit=top_k, reserve_policy=selection)
         top50_path=Path(run)/'top50.json'
     def observe_committed(rows):
+        from seed_search.realm.top_tracker import committed_record
         for seed_payload,candidate_payload in rows:
-            record=json.loads(seed_payload)
-            record.pop('anchor_ids',None)
-            record['anchors']=[json.loads(candidate_payload)]
-            tracker.observe(record)
+            tracker.observe(committed_record(seed_payload,candidate_payload))
     seq_name = cfg['search'].get('sequence', 'permutation')
     low32_val = cfg['search'].get('low32', 0)
     try:
@@ -668,12 +668,11 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
         if tracker is not None and resume:
             # The candidate table and range receipts commit together. JSON is only
             # a presentation cache and may be stale, absent, or corrupt at restart.
-            cursor=store.db.execute(
-                'SELECT s.result,c.result FROM candidates c JOIN seeds s ON s.idx=c.idx ORDER BY c.id')
-            while rows:=cursor.fetchmany(256):
-                observe_committed(rows)
+            from seed_search.realm.top_tracker import replay_committed
+            replay_committed(tracker,store.db)
         if tracker is not None:
-            tracker.save_to_json(str(top50_path))
+            # The tracker starts dirty: this first publish repairs stale JSON and SQL.
+            tracker.publish(str(top50_path),store.db,force=True)
         completed=store.get_state('completed_seeds')
         initial_disk=disk_status(store.run,limits,remaining_seeds=count-completed,
             completed_seeds=completed,previous_sample=store.get_state('workspace_disk'))
@@ -718,10 +717,9 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
                     peak=max(peak,resources['rss_bytes']);last_monitor=now
                     if resources['rss_bytes']+reserve*(1<<30)>ceiling*(1<<30):
                         raise RuntimeError('Process-tree RSS plus reserve exceeded memory ceiling')
-                if progress is not None and now-last_progress>=10:
-                    if tracker is not None:
-                        tracker.save_to_json(str(top50_path))
-                        tracker.flush(store.db)
+                if progress is not None and now-last_progress>=PROGRESS_SECONDS:
+                    # Republish only after a committed change to the leaderboard.
+                    if tracker is not None:tracker.publish(str(top50_path),store.db)
                     progress(store.status());last_progress=now
                 while len(pending)<inflight and submit(store):pass
         except KeyboardInterrupt:
@@ -742,10 +740,11 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
                     try:native_future.result()[0].close()
                     except BaseException:pass
             if tracker is not None and failure is None:
-                try:
-                    tracker.save_to_json(str(top50_path))
-                    tracker.flush(store.db)
-                except Exception:pass
+                # Forced final publish on completion or stop; a failure is reported, not swallowed.
+                try:tracker.publish(str(top50_path),store.db,force=True)
+                except Exception as exc:failure=exc
+            if tracker is not None:
+                service['leaderboard_publish_seconds']=tracker.publish_seconds
             service['shutdown_seconds']=time.perf_counter()-before
             store.recover_assignments()
             store.set_state('native_pipeline',{'threads':threads,'cpu_slots':threads+2,'batch_size':batch_size,
@@ -753,6 +752,7 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
                 'max_native_buffer_bytes_per_batch':int(prototype.policy.max_buffer_bytes),
                 'max_prepared_bytes':max_prepared_bytes,'service_seconds':dict(service),'batches':batches,
                 'prepare_on_writer':prepare_on_writer,'top_k':top_k,
+                'leaderboard_publishes':tracker.publishes if tracker is not None else 0,
                 'candidate_capacity':selection['candidate_capacity'],'reserve_factor':selection['reserve_factor'],
                 'retention':retention,'max_misses':max_misses,'invocation_completed_seeds':committed,'interrupted':interrupted,
                 'error':str(failure) if failure else None})
@@ -767,6 +767,7 @@ def persist_pipeline(prototype,run,count,*,run_key=0,threads=30,batch_size=1024,
             'max_prepared_owned_estimate_bytes':max_payload,'peak_process_tree_rss_bytes':peak,
             'status':status,'interrupted':interrupted,'encoded':encoded,'retention':retention,'max_misses':max_misses,
             'top_k':top_k,'candidate_policy':selection,'top_tracker':tracker,
+            'leaderboard_publishes':tracker.publishes if tracker is not None else 0,
             'cutoff_score':tracker.cutoff_score() if tracker is not None else None,
             'scope':('complete baseline evidence and FULL SQLite' if retention=='full' else 'C-filtered survivor/near-miss evidence and FULL SQLite range checkpoints')+', startup/drain/close included; no terrain/BDS'}
 
@@ -818,6 +819,7 @@ def run_native_scan(cfg,output,count,start_index=0,resume=False,identity=None,*,
     if top_k>0:
         status['top_k']=top_k
         status['cutoff_score']=result['cutoff_score']
+        status['leaderboard_publishes']=result['leaderboard_publishes']
         status['top_candidates_count']=min(top_k,len(result['top_tracker'])) if result['top_tracker'] is not None else 0
         status['candidate_policy']=result['candidate_policy']
         status['reserve_candidates_count']=max(0,len(result['top_tracker'])-top_k) if result['top_tracker'] is not None else 0

@@ -499,6 +499,32 @@ def _validate_rescore_policy(store,policy):
         raise ValueError('Rescore may change bonus weights and score weights; generation or eligibility settings require a separate run')
 
 
+def _rebuild_leaderboard(store, top50_file):
+    """Rebuild the scan's leaderboard after a rescore with its saved selection policy.
+
+    Same winner limit, reserve capacity and record shape as the scan (seed row plus
+    anchor, bounded reads); writes top50.json, reserves.json, the selection file
+    and the SQLite rows. A run saved with top-K 0 has no leaderboard to rebuild.
+    """
+    from .reserve import selection_policy
+    from .top_tracker import Top50Tracker, replay_committed
+    pipeline = store.get_state('native_pipeline') or {}
+    selection = store.get_state('top_selection') or (store.identity or {}).get('top_selection')
+    if selection is not None:
+        selection = selection_policy(selection['top_k'], saved=selection)
+    else:
+        # Runs saved before reserves: one slot per winner, as their resume uses.
+        top_k = pipeline.get('top_k')
+        selection = selection_policy(50 if top_k is None else top_k, historical=True)
+    if selection['top_k'] == 0:
+        return
+    tracker = Top50Tracker(capacity=selection['candidate_capacity'], winner_limit=selection['top_k'],
+                           reserve_policy=selection)
+    replay_committed(tracker, store.db)
+    path = top50_file if top50_file is not None else store.run / 'top50.json'
+    tracker.publish(str(path), store.db, force=True)
+
+
 def rescore(store, policy, *, batch_size=256, progress=None):
     """Bounded generation-free rescore; restart the same policy to finish its revision."""
     if isinstance(batch_size,bool) or not isinstance(batch_size,int) or not 1<=batch_size<=4096:
@@ -568,18 +594,6 @@ def rescore(store, policy, *, batch_size=256, progress=None):
         has_top_table = store.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='top_candidates'").fetchone() is not None
         top50_file = store.run / 'top50.json' if hasattr(store, 'run') and store.run else None
         if has_top_table or (top50_file and top50_file.exists()):
-            from .top_tracker import Top50Tracker
-            pipeline=store.get_state('native_pipeline') or {}
-            tracker = Top50Tracker(capacity=pipeline.get('top_k') or 50)
-            rows = store.db.execute('SELECT result FROM candidates').fetchall()
-            for (payload,) in rows:
-                candidate = json.loads(payload)
-                seed_str = str(candidate.get('seed', ''))
-                record = {'seed': seed_str, 'anchors': [candidate]}
-                tracker.observe(record)
-            if has_top_table:
-                tracker.flush(store.db)
-            if top50_file:
-                tracker.save_to_json(str(top50_file))
+            _rebuild_leaderboard(store, top50_file)
         return {'rescored_candidates':finished['rescored_candidates'],'rescored_variants':finished['rescored_variants'],
                 'generation_queries':0,'score_revision':finished['id']}

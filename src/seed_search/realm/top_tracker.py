@@ -3,12 +3,54 @@
 Maintains the top 50 discovered realm candidate seeds in memory with zero
 per-batch disk bottleneck, matching the exact candidate_leaderboard_v2 ordering.
 Provides O(1) cutoff score inspection and periodic serialization to JSON/SQLite.
+
+Publishing is change-driven: the tracker starts dirty, any accepted observe()
+marks it dirty again, and publish() clears the flag only after all three JSON
+files and the SQLite rows are written.
+
+Scan cutoff and reporting rank. Both come from the same key (_extract_key): the
+record wrapper's ranking fields first, then the first anchor's. Native pipeline
+wrappers are seed rows, which carry no ranking fields, so the key is the anchor's
+baseline_score_observed, deficit_categories, radial_key, origin_distance_squared,
+evaluation_center and id. cutoff_score() is that score at the capacity-th place
+(winners plus reserves) and is the only value passed to the native sweep. A
+rescore rewrites candidate payloads, but for master_seed_blueprint_v1 candidates
+(the only contract the native pipeline writes) every rescore path computes these
+fields from fixed formulas and the record itself: the bonus/score weights a
+rescore may change are never read. The rescored key therefore equals the scan
+key, and a resume after a rescore replays the same cutoff
+(tests/test_2670_leaderboard.py checks this).
 """
 import copy
 import heapq
 import json
 import sqlite3
+import time
 from typing import Any, Dict, List, Optional, Tuple
+
+
+def committed_record(seed_payload, candidate_payload):
+    """Leaderboard record for one committed candidate row: its seed row with the anchor attached.
+
+    The scan, resume replay and rescore rebuild all use this one shape.
+    """
+    candidate = json.loads(candidate_payload)
+    if seed_payload is None:
+        record = {'seed': str(candidate.get('seed', ''))}
+    else:
+        record = json.loads(seed_payload)
+        record.pop('anchor_ids', None)
+    record['anchors'] = [candidate]
+    return record
+
+
+def replay_committed(tracker, db, *, batch_rows=256):
+    """Observe every committed candidate in id order, reading in bounded batches."""
+    cursor = db.execute(
+        'SELECT s.result,c.result FROM candidates c LEFT JOIN seeds s ON s.idx=c.idx ORDER BY c.id')
+    while rows := cursor.fetchmany(batch_rows):
+        for seed_payload, candidate_payload in rows:
+            tracker.observe(committed_record(seed_payload, candidate_payload))
 
 
 class RevStr:
@@ -84,6 +126,10 @@ class Top50Tracker:
         self._heap: List[Tuple[Tuple[Any, ...], int, Dict[str, Any]]] = []
         self._seed_map: Dict[str, Tuple[Tuple[Any, ...], int, Dict[str, Any]]] = {}
         self._counter: int = 0
+        # Start dirty so the first publish repairs stale or missing JSON and SQL.
+        self.dirty: bool = True
+        self.publishes: int = 0
+        self.publish_seconds: float = 0.0
 
     def _extract_seed(self, record: Dict[str, Any]) -> str:
         s = record.get('seed')
@@ -163,6 +209,17 @@ class Top50Tracker:
         return (-tier, score, -misses, -radial_key, -orig_dist_sq, -cx, -cz, RevStr(raw_id))
 
     def observe(self, record: Dict[str, Any]) -> bool:
+        """Observe a candidate record; an accepted record (True) marks the tracker dirty.
+
+        That includes a reserve-only change and a better record for a seed already held.
+        An equal-key record for a held seed is ignored and changes nothing.
+        """
+        accepted = self._observe(record)
+        if accepted:
+            self.dirty = True
+        return accepted
+
+    def _observe(self, record: Dict[str, Any]) -> bool:
         """Observe a candidate record. Returns True if accepted into top N, False otherwise.
 
         Deduplicates by seed: if the exact same seed already exists in the heap,
@@ -234,6 +291,24 @@ class Top50Tracker:
         # In our heap, larger key is better. So descending order gives Rank 1 first.
         sorted_entries = sorted(self._heap, key=lambda item: item[0], reverse=True)
         return [copy.deepcopy(item[2]) for item in sorted_entries]
+
+    def publish(self, path: str, db_or_conn: Any, *, force: bool = False) -> bool:
+        """Write the JSON files and the SQLite rows if anything changed (or if forced).
+
+        Returns True if it wrote. The dirty flag is cleared only after every write
+        succeeded; a failure leaves it set and propagates to the caller.
+        """
+        if not (self.dirty or force):
+            return False
+        before = time.perf_counter()
+        try:
+            self.save_to_json(path)
+            self.flush(db_or_conn)
+        finally:
+            self.publish_seconds += time.perf_counter() - before
+        self.dirty = False
+        self.publishes += 1
+        return True
 
     def save_to_json(self, path: str) -> None:
         """Atomically dump current top records to a JSON file."""
