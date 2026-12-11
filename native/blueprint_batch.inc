@@ -251,7 +251,10 @@ static int nb_palette(NBWorker *w,const int *b,NBAnchor *a) {
             } else id=nb_point(w,x,y,z);
             int k=a->biome_n++;
             a->biome_xyz[3*k]=x;a->biome_xyz[3*k+1]=y;a->biome_xyz[3*k+2]=z;a->biome_ids[k]=id;
-            if((w->p->origin||w->p->dynamic)&&y==63&&id>=0&&id<256)a->bonus_biomes|=(unsigned int)w->p->bonus_biome_members[id];
+            if((w->p->origin||w->p->dynamic)&&y==63&&id>=0&&id<256)a->bonus_biomes|=(unsigned int)w->p->bonus_biome_members[id]&~SS_ICE_CAVES_LUX_BIT;
+#if SS_BEDROCK_2670
+            if(w->p->dynamic&&(y==-48||y==0)&&id>=0&&id<256)a->bonus_biomes|=(unsigned int)w->p->bonus_biome_members[id]&SS_ICE_CAVES_LUX_BIT;
+#endif
             unsigned int mask=(id>=0&&id<256)?w->p->biome_members[id]:0;
             mask&=(y==-48||y==0)?7168:1023;
             for(int f=0;f<13;f++)if((mask&(1u<<f))&&!(a->biome_mask&(1u<<f)))a->first_witness[f]=k;

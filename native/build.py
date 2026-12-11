@@ -13,6 +13,13 @@ ffibuilder.cdef("\n".join(line for line in header.splitlines() if not line.start
 units = ["noise", "biomes", "layers", "biomenoise", "cave", "generator", "finders", "util", "quadbase", "mt"]
 compile_args = ["-O3", "-std=c11", "-fwrapv", "-fno-inline-functions"]
 compile_args += ['-DSS_SOURCE_FINGERPRINT="'+native_source_fingerprint()+'"']
+# Bedrock profile is fixed per build; one checkout/process holds one profile.
+# 26.52 (default) keeps the original behavior; 26.70 adds Ice Caves (see native/bridge.c).
+BEDROCK_PROFILE = os.environ.get("SEED_SEARCH_BEDROCK_PROFILE", "26.52")
+if BEDROCK_PROFILE not in ("26.52", "26.70"):
+    raise ValueError("SEED_SEARCH_BEDROCK_PROFILE must be 26.52 or 26.70")
+if BEDROCK_PROFILE == "26.70":
+    compile_args += ["-DSS_BEDROCK_2670=1"]
 include_dirs = [str(ROOT / "native"), str(ROOT / "vendor/cubiomes-bedrock")]
 libraries = ["m"]
 library_dirs, link_args = [], []

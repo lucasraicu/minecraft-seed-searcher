@@ -369,8 +369,17 @@ def model_metadata():
             "structure_rng": {name: int(lib.ss_structure_rng(structure_type(name))) for name in STRUCTURES}}
 
 def capabilities():
-    return {'edition':'bedrock','target_version':'26.52','model':'MC_26_50',
-            'mapping_status':'bounded_matching_version_Chunkbase_comparison',
+    from .profile import LEGACY_PROFILE, extension_profile, profile_settings
+    profile = extension_profile(ffi, lib)
+    game = profile_settings(profile)['game']
+    extra = {} if profile == LEGACY_PROFILE else {
+        'bedrock_profile':profile,'overworld_biome_table':game['overworld_biome_table'],
+        'ice_caves_rule':('monument vetoed by Ice Caves at Y>=-4 within 28 blocks; shipwreck by Ice Caves '
+                          'at Y>=4 within 20 blocks (paired BDS 1.26.70.3 world checks)')}
+    return {'edition':'bedrock','target_version':game['target_version'],'model':game['backend_model'],
+            **extra,
+            'mapping_status':('bounded_matching_version_Chunkbase_comparison' if profile == LEGACY_PROFILE
+                              else 'paired_BDS_1.26.70.3_world_checks'),
             'dimensions':['overworld','nether','end'],'structures':list(STRUCTURES),
             'biome_inventory':biome_catalog(),
             'terrain':'raw density estimate, no caves/aquifers/decoration/chunk interpolation',

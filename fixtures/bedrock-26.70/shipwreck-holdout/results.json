@@ -1,0 +1,2082 @@
+{
+ "cases_sha256": "10d7367889cb3f0575da8793a26ab437a7b602f65744cfd5ef9c71e35c2598b9",
+ "worlds": [
+  "-7718637811523434103",
+  "3049659703828074742"
+ ],
+ "sites": [
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: floor rule vetoes",
+   "origin": [
+    -3368,
+    -3432
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -3368,
+    -3432
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: floor rule vetoes",
+   "origin": [
+    -5736,
+    3640
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5736,
+    3640
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: floor rule vetoes",
+   "origin": [
+    -5256,
+    -2104
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5256,
+    -2104
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: floor rule vetoes",
+   "origin": [
+    2104,
+    -3320
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    2104,
+    -3320
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -5576,
+    4840
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5576,
+    4840
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -3352,
+    -3624
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -3352,
+    -3624
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -3576,
+    -3608
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -3576,
+    -3608
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    4488,
+    -1112
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    4488,
+    -1112
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -3752,
+    5096
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -3752,
+    5096
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    4520,
+    -1400
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    4520,
+    -1400
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -4696,
+    2728
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -4696,
+    2728
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5704,
+    3240
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5704,
+    3240
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -3656,
+    -1832
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -3656,
+    -1832
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    3864,
+    -4072
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    3864,
+    -4072
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -4024,
+    -1416
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -4024,
+    -1416
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    3992,
+    -3768
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    3992,
+    -3768
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    3144,
+    4360
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    3144,
+    4360
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5096,
+    5208
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5096,
+    5208
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    5944,
+    3896
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    5944,
+    3896
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    1768,
+    4280
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    1768,
+    4280
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    5496,
+    4072
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    5496,
+    4072
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -2536,
+    -3544
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -2536,
+    -3544
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    2008,
+    4264
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    2008,
+    4264
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -4120,
+    5112
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -4120,
+    5112
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5480,
+    2552
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5480,
+    2552
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    5256,
+    -3944
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    5256,
+    -3944
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5912,
+    -1720
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5912,
+    -1720
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5880,
+    3352
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5880,
+    3352
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5880,
+    -1064
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5880,
+    -1064
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5336,
+    -1896
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5336,
+    -1896
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    2472,
+    -3304
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    2472,
+    -3304
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    1368,
+    -3352
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    1368,
+    -3352
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    2568,
+    4328
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    2568,
+    4328
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5160,
+    3976
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5160,
+    3976
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -2568,
+    -5704
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -2568,
+    -5704
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    4456,
+    -4024
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    4456,
+    -4024
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -4088,
+    4808
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -4088,
+    4808
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    -2520,
+    -4760
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -2520,
+    -4760
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    3704,
+    -4472
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    3704,
+    -4472
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    4904,
+    -3352
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    4904,
+    -3352
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    -5928,
+    -2760
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -5928,
+    -2760
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    2696,
+    3912
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    2568,
+    4328
+   ],
+   "distance": 416,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    4776,
+    -2200
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    4632,
+    -2504
+   ],
+   "distance": 304,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -984,
+    5864
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -1320,
+    6072
+   ],
+   "distance": 336,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -5336,
+    -888
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -5656,
+    -1368
+   ],
+   "distance": 480,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    1576,
+    -2648
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    1368,
+    -3352
+   ],
+   "distance": 704,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -5160,
+    -2616
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -5256,
+    -2104
+   ],
+   "distance": 512,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -4872,
+    -2232
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -5256,
+    -2104
+   ],
+   "distance": 384,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    4296,
+    -3352
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    4296,
+    -3352
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    2984,
+    3656
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    2008,
+    4264
+   ],
+   "distance": 976,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -4824,
+    4488
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -5160,
+    3976
+   ],
+   "distance": 512,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -4760,
+    -1896
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -5256,
+    -2104
+   ],
+   "distance": 496,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -1016,
+    616
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -1016,
+    616
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    168,
+    -1112
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    168,
+    -1112
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    2072,
+    -3144
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    2072,
+    -3144
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -2120,
+    4472
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -2120,
+    4472
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    3768,
+    -2184
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    3768,
+    -2184
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -2392,
+    5208
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -2392,
+    5208
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    648,
+    -4552
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    648,
+    -4552
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -5512,
+    -1096
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5512,
+    -1096
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    8,
+    -4456
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    8,
+    -4456
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    -4856,
+    -1464
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -4856,
+    -1464
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 20 at Y 0 or -4",
+   "origin": [
+    616,
+    -3560
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    616,
+    -3560
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -1864,
+    4776
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -1864,
+    4776
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    696,
+    472
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    696,
+    472
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -2504,
+    5896
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -2504,
+    5896
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -2952,
+    -4760
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -2952,
+    -4760
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5656,
+    -1480
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5656,
+    -1480
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -2456,
+    -1016
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -2456,
+    -1016
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -328,
+    5624
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -328,
+    5624
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -632,
+    -4120
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -632,
+    -4120
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5848,
+    -1656
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5848,
+    -1656
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -4872,
+    -856
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -4872,
+    -856
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    504,
+    -4936
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    504,
+    -4936
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -1416,
+    4664
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -1416,
+    4664
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    1080,
+    -3720
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    1080,
+    -3720
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -552,
+    -4600
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -552,
+    -4600
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -488,
+    5480
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -488,
+    5480
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -1688,
+    5784
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -1688,
+    5784
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -1048,
+    5896
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -1048,
+    5896
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -5352,
+    312
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -5352,
+    312
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    888,
+    1032
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    888,
+    1032
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -1848,
+    4536
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -1848,
+    4536
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    -3288,
+    -728
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    -3288,
+    -728
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    312,
+    -4776
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    312,
+    -4776
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "risk: Ice Caves within 32",
+   "origin": [
+    568,
+    -5464
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "viable",
+   "answer": [
+    568,
+    -5464
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    5992,
+    -4584
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    5992,
+    -4584
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    -4520,
+    312
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -4904,
+    136
+   ],
+   "distance": 384,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    232,
+    232
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -296,
+    552
+   ],
+   "distance": 528,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    1368,
+    -2664
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    1368,
+    -2664
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    2408,
+    -2776
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    2072,
+    -3144
+   ],
+   "distance": 368,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -1624,
+    5496
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -2104,
+    5464
+   ],
+   "distance": 480,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -2120,
+    5256
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -2520,
+    4840
+   ],
+   "distance": 416,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    936,
+    -1352
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    1288,
+    -920
+   ],
+   "distance": 432,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    1640,
+    -4824
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    1336,
+    -4344
+   ],
+   "distance": 480,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -1112,
+    5144
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -1416,
+    4664
+   ],
+   "distance": 480,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -840,
+    4632
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -1416,
+    4664
+   ],
+   "distance": 576,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -2408,
+    -344
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -3288,
+    -728
+   ],
+   "distance": 880,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    -5064,
+    -328
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -5608,
+    -376
+   ],
+   "distance": 544,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    1432,
+    -2968
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    1368,
+    -2664
+   ],
+   "distance": 304,
+   "found": false,
+   "right_2652": false,
+   "right_2670": true
+  }
+ ],
+ "points": [],
+ "summary": {
+  "shipwreck | risk: Ice Caves within 20 at Y 0 or -4": {
+   "sites": 18,
+   "found": 18,
+   "right_2652": 18,
+   "right_2670": 18
+  },
+  "shipwreck | risk: Ice Caves within 32": {
+   "sites": 49,
+   "found": 49,
+   "right_2652": 49,
+   "right_2670": 49
+  },
+  "shipwreck | risk: floor rule vetoes": {
+   "sites": 4,
+   "found": 4,
+   "right_2652": 4,
+   "right_2670": 4
+  },
+  "shipwreck | vetoed: floor rule keeps": {
+   "sites": 8,
+   "found": 6,
+   "right_2652": 6,
+   "right_2670": 2
+  },
+  "shipwreck | vetoed: floor rule vetoes too": {
+   "sites": 21,
+   "found": 1,
+   "right_2652": 1,
+   "right_2670": 20
+  }
+ },
+ "points_summary": {},
+ "paired_controls": [],
+ "excluded": [],
+ "wrong_2670": [
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    -2520,
+    -4760
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -2520,
+    -4760
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    3704,
+    -4472
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    3704,
+    -4472
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    4904,
+    -3352
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    4904,
+    -3352
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    -5928,
+    -2760
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    -5928,
+    -2760
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "3049659703828074742",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule vetoes too",
+   "origin": [
+    4296,
+    -3352
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    4296,
+    -3352
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    5992,
+    -4584
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    5992,
+    -4584
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  },
+  {
+   "seed": "-7718637811523434103",
+   "type": "shipwreck",
+   "role": "vetoed: floor rule keeps",
+   "origin": [
+    1368,
+    -2664
+   ],
+   "predicted_2652": "viable",
+   "predicted_2670": "raw",
+   "answer": [
+    1368,
+    -2664
+   ],
+   "distance": 0,
+   "found": true,
+   "right_2652": true,
+   "right_2670": false
+  }
+ ],
+ "wrong_points_2670": [],
+ "paired_summary": {}
+}

@@ -6,10 +6,23 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <math.h>
 #ifndef SS_SOURCE_FINGERPRINT
 #define SS_SOURCE_FINGERPRINT "unversioned"
 #endif
 const char *ss_source_fingerprint(void) { return SS_SOURCE_FINGERPRINT; }
+/* Bedrock profile, fixed at compile time (native/build.py, SEED_SEARCH_BEDROCK_PROFILE).
+ * 0 = BDS 1.26.52.3: unchanged MC_26_50 behavior (default).
+ * 1 = BDS 1.26.70.3: the same MC_26_50 generator and structure logic, with only the
+ *     Overworld biome table switched to the 26.60 tree (adds Ice Caves), Ice Caves in
+ *     the biome catalog, and the measured Ice Caves veto for monuments and shipwrecks.
+ *     Evidence: reviews/bedrock-26.70-upgrade-2026-12-10/RESULTS.md. */
+#ifndef SS_BEDROCK_2670
+#define SS_BEDROCK_2670 0
+#endif
+/* Luxury bit for Ice Caves in bonus_biome_members; only ever set by the 26.70 policy. */
+#define SS_ICE_CAVES_LUX_BIT (1u<<10)
+const char *ss_bedrock_profile(void) { return SS_BEDROCK_2670 ? "bedrock-26.70" : "bedrock-26.52"; }
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -57,6 +70,11 @@ SeedContext *ss_create(uint64_t seed) {
     ctx->threads = 1;
     setupGenerator(&ctx->overworld, MC_26_50, 0);
     setupGenerator(&ctx->nether, MC_26_50, 0);
+#if SS_BEDROCK_2670
+    /* Only the climate-to-biome table changes; g->mc stays MC_26_50 so every
+     * verified Bedrock-specific generator/structure branch remains active. */
+    ctx->overworld.bn.mc = MC_26_60;
+#endif
     applySeed(&ctx->overworld, DIM_OVERWORLD, seed);
     applySeed(&ctx->nether, DIM_NETHER, seed);
     return ctx;
@@ -94,12 +112,16 @@ const char *ss_biome_name(int id) {
         case snowy_slopes: return "snowy_slopes";
         case jagged_peaks: return "jagged_peaks";
         case frozen_peaks: return "frozen_peaks";
+        case ice_caves: return "ice_caves";
         default: return biome2str(MC_26_50,id);
     }
 }
 int ss_biome_catalog(int id,int *dimension,int *generates) {
     if(!dimension || !generates || id<0 || id>255)return -1;
     *dimension=getDimension(id);
+#if SS_BEDROCK_2670
+    if(id==ice_caves){*dimension=DIM_OVERWORLD;*generates=1;return 1;}
+#endif
     *generates=(*dimension==DIM_OVERWORLD)?isOverworld(MC_26_50,id):biomeExists(MC_26_50,id);
     return biomeExists(MC_26_50,id);
 }
@@ -131,6 +153,252 @@ int ss_structure_type(const char *name) {
 int ss_structure_rng(int type) {
     StructureConfig config;
     return getStructureConfig(type, MC_26_50, &config) ? config.rngType : -1;
+}
+/* Ice Caves scans read biome cells exactly as sampleBiomeNoise(bn,NULL,qx,qy,qz,NULL,0)
+ * does, but only once per quart column for the expensive part: in the vendored
+ * sampleBiomeNoiseCore (vendor/cubiomes-bedrock/biomenoise.c) every climate term except
+ * depth is independent of y. ss_climate_column and ss_climate_cell repeat that function
+ * statement for statement, with the same types and evaluation order; keep them in step
+ * with it. ss_ice_caves_selfcheck compares both paths cell by cell (tests call it). */
+float getSpline(const Spline *sp, const float *vals); /* biomenoise.c; not in its header */
+typedef struct { int64_t np[6]; double off; } SSClimateColumn;
+static void ss_climate_column(const BiomeNoise *bn,int x,int z,SSClimateColumn *col) {
+    float t = 0, h = 0, c = 0, e = 0, w = 0;
+    double px = x, pz = z;
+    double xs[4] = { (double)x, (double)z, 0, 0 };
+    double ys[4] = { 0,         (double)x, 0, 0 };
+    double zs[4] = { (double)z, 0,         0, 0 };
+    double shift[4];
+    sampleDoublePerlin_4x(&bn->climate[NP_SHIFT], xs, ys, zs, shift);
+    px += shift[0] * 4.0;
+    pz += shift[1] * 4.0;
+    c = sampleDoublePerlin(&bn->climate[NP_CONTINENTALNESS], px, 0, pz);
+    e = sampleDoublePerlin(&bn->climate[NP_EROSION], px, 0, pz);
+    w = sampleDoublePerlin(&bn->climate[NP_WEIRDNESS], px, 0, pz);
+    float np_param[] = {
+        c, e, -3.0F * ( fabsf( fabsf(w) - 0.6666667F ) - 0.33333334F ), w,
+    };
+    col->off = getSpline(bn->sp, np_param) + 0.015F;
+    t = sampleDoublePerlin(&bn->climate[NP_TEMPERATURE], px, 0, pz);
+    h = sampleDoublePerlin(&bn->climate[NP_HUMIDITY], px, 0, pz);
+    col->np[0] = (int64_t)(10000.0F*t);
+    col->np[1] = (int64_t)(10000.0F*h);
+    col->np[2] = (int64_t)(10000.0F*c);
+    col->np[3] = (int64_t)(10000.0F*e);
+    col->np[4] = 0;
+    col->np[5] = (int64_t)(10000.0F*w);
+}
+static int ss_climate_cell(const BiomeNoise *bn,SSClimateColumn *col,int qy) {
+    double blockY = (double)(qy * 4);
+    float d = 1.0 - blockY / 128.0 - 83.0/160.0 + col->off;
+    col->np[4] = (int64_t)(10000.0F*d);
+    return climateToBiome(bn->mc, (const uint64_t*)col->np, NULL);
+}
+/* The biome tables climateToBiome uses for MC_26_40..MC_26_50 (26.52) and MC_26_60 (26.70),
+ * and exact copies of its NULL-hint nearest-leaf search (biomenoise.c get_np_dist and
+ * get_resulting_node), so that a lookup also yields its leaf. Leaves are the nodes whose
+ * top byte is 0xFF; a leaf's biome is byte 6. The 26.52 table has no Ice Caves leaf and
+ * the 26.70 table has exactly one. */
+#include "tables/btree264.h"
+#include "tables/btree266.h"
+static const BiomeTree ss_btree264 = {
+    btree264_steps, &btree264_param[0][0], btree264_nodes, btree264_order,
+    sizeof(btree264_nodes) / sizeof(uint64_t)
+};
+static const BiomeTree ss_btree266 = {
+    btree266_steps, &btree266_param[0][0], btree266_nodes, btree266_order,
+    sizeof(btree266_nodes) / sizeof(uint64_t)
+};
+static uint64_t ss_np_dist(const uint64_t np[6], const BiomeTree *bt, int idx) {
+    uint64_t ds = 0, node = bt->nodes[idx];
+    uint64_t a, b, d;
+    uint32_t i;
+    for (i = 0; i < 6; i++) {
+        idx = (node >> 8*i) & 0xFF;
+        a = np[i] - bt->param[2*idx + 1];
+        b = bt->param[2*idx + 0] - np[i];
+        d = (int64_t)a > 0 ? a : (int64_t)b > 0 ? b : 0;
+        d = d * d;
+        ds += d;
+    }
+    return ds;
+}
+static int ss_tree_leaf(const uint64_t np[6], const BiomeTree *bt, int idx, int alt, uint64_t ds, int depth) {
+    if (bt->steps[depth] == 0)
+        return idx;
+    uint32_t step;
+    do {
+        step = bt->steps[depth];
+        depth++;
+    } while (idx+step >= bt->len);
+    uint64_t node = bt->nodes[idx];
+    uint16_t inner = node >> 48;
+    int leaf = alt;
+    uint32_t i, n;
+    for (i = 0, n = bt->order; i < n; i++) {
+        uint64_t ds_inner = ss_np_dist(np, bt, inner);
+        if (ds_inner < ds) {
+            int leaf2 = ss_tree_leaf(np, bt, inner, leaf, ds, depth);
+            uint64_t ds_leaf2;
+            if (inner == leaf2)
+                ds_leaf2 = ds_inner;
+            else
+                ds_leaf2 = ss_np_dist(np, bt, leaf2);
+            if (ds_leaf2 < ds) {
+                ds = ds_leaf2;
+                leaf = leaf2;
+            }
+        }
+        inner += step;
+        if (inner >= bt->len)
+            break;
+    }
+    return leaf;
+}
+static int ss_leaf_biome(const BiomeTree *bt, int leaf) { return (int)((bt->nodes[leaf] >> 48) & 0xFF); }
+/* The mirrored table for this Overworld model and its Ice Caves leaf (-1: none), or NULL
+ * when climateToBiome would use a table not mirrored here. */
+static const BiomeTree *ss_ice_tree(int mc, int *ice_leaf) {
+    static _Atomic int leaf264 = -2, leaf266 = -2;
+    const BiomeTree *bt = mc >= MC_26_60 ? &ss_btree266 : mc >= MC_26_40 ? &ss_btree264 : NULL;
+    if (!bt) return NULL;
+    _Atomic int *cache = bt == &ss_btree266 ? &leaf266 : &leaf264;
+    int leaf = *cache;
+    if (leaf == -2) {
+        leaf = -1;
+        for (uint32_t i = 0; i < bt->len; i++)
+            if ((bt->nodes[i] >> 56) == 0xFF && ss_leaf_biome(bt, (int)i) == ice_caves) { leaf = (int)i; break; }
+        *cache = leaf;
+    }
+    *ice_leaf = leaf;
+    return bt;
+}
+/* Highest block Y (4*qy) of an Ice Caves biome cell among the 4x4x4 biome cells whose
+ * quart columns intersect x±radius, z±radius, over cells y_min..y_max (block Y, floored
+ * to quarts). Returns INT_MIN when none. Cells are sampled directly, as the game stores
+ * biomes. With stop_at_first, returns the first Ice Caves cell found instead (a veto
+ * needs only to know that one exists in the range).
+ * A cell is Ice Caves only when the tree's nearest leaf is the Ice Caves leaf. A cell is
+ * skipped without a lookup when the last non-Ice leaf found (the witness) is strictly
+ * nearer than the Ice Caves leaf: the nearest leaf is then no farther than the witness,
+ * so it is not Ice Caves, ties included. Every other cell gets the full search. */
+static int ss_ice_caves_scan(Generator *g,int x,int z,int radius,int y_min,int y_max,int stop_at_first) {
+    int qx0=floordiv(x-radius,4),qx1=floordiv(x+radius,4);
+    int qz0=floordiv(z-radius,4),qz1=floordiv(z+radius,4);
+    int qy0=floordiv(y_min,4),qy1=floordiv(y_max,4),top=INT_MIN;
+    int ice_leaf=-1,witness=-1;
+    const BiomeTree *bt=ss_ice_tree(g->bn.mc,&ice_leaf);
+    if(bt && ice_leaf<0)return INT_MIN;
+    for(int qx=qx0;qx<=qx1;qx++)
+        for(int qz=qz0;qz<=qz1;qz++) {
+            SSClimateColumn col;
+            ss_climate_column(&g->bn,qx,qz,&col);
+            for(int qy=qy1;qy>=qy0&&4*qy>top;qy--) {
+                int is_ice;
+                if(!bt)is_ice=ss_climate_cell(&g->bn,&col,qy)==ice_caves;
+                else {
+                    double blockY = (double)(qy * 4);
+                    float d = 1.0 - blockY / 128.0 - 83.0/160.0 + col.off;
+                    col.np[4] = (int64_t)(10000.0F*d);
+                    const uint64_t *np=(const uint64_t*)col.np;
+                    if(witness>=0 && ss_np_dist(np,bt,witness)<ss_np_dist(np,bt,ice_leaf))continue;
+                    int leaf=ss_tree_leaf(np,bt,0,0,(uint64_t)-1,0);
+                    is_ice=leaf==ice_leaf;
+                    if(!is_ice)witness=leaf;
+                }
+                if(is_ice) {
+                    if(stop_at_first)return 4*qy;
+                    top=4*qy;break;
+                }
+            }
+        }
+    return top;
+}
+/* The original cell-by-cell scan, kept as the reference for ss_ice_caves_top_reference. */
+static int ss_ice_caves_scan_reference(Generator *g,int x,int z,int radius,int y_min,int y_max) {
+    int qx0=floordiv(x-radius,4),qx1=floordiv(x+radius,4);
+    int qz0=floordiv(z-radius,4),qz1=floordiv(z+radius,4);
+    for(int qy=floordiv(y_max,4);qy>=floordiv(y_min,4);qy--)
+        for(int qx=qx0;qx<=qx1;qx++)
+            for(int qz=qz0;qz<=qz1;qz++)
+                if(sampleBiomeNoise(&g->bn,NULL,qx,qy,qz,NULL,0)==ice_caves)return 4*qy;
+    return INT_MIN;
+}
+static int ss_ice_caves_top_g(Generator *g,int x,int z,int radius,int y_min,int y_max) {
+    return ss_ice_caves_scan(g,x,z,radius,y_min,y_max,0);
+}
+/* Measured 26.70 rule: a monument or shipwreck whose biome check volume reaches Ice Caves
+ * is not generated. Evidence: fixtures/bedrock-26.70/{calibration,verification,
+ * shipwreck-holdout} and reviews/bedrock-26.70-upgrade-2026-12-10/RESULTS.md.
+ * Monument: radius 28, Ice Caves at y >= -4 classified 44/44 calibration sites (perfect
+ *   band 24-32); held-out verification 10/10 disagreements and 4/4 kept near-ice sites.
+ * Shipwreck: radius 20 (the radius of the game's shipwreck biome check off beaches), Ice
+ *   Caves at y >= 4: no false keeps on the 141 labelled sites (38 absent in 1.26.70.3,
+ *   103 present), 16 present sites conservatively dropped. The first fit (radius 12,
+ *   y >= 4) kept two shipwrecks that exist in 1.26.52.3 but not in 1.26.70.3. */
+#ifndef SS_ICE_MONUMENT_RADIUS
+#define SS_ICE_MONUMENT_RADIUS 28
+#endif
+#ifndef SS_ICE_MONUMENT_MIN_Y
+#define SS_ICE_MONUMENT_MIN_Y (-4)
+#endif
+#ifndef SS_ICE_SHIPWRECK_RADIUS
+#define SS_ICE_SHIPWRECK_RADIUS 20
+#endif
+#ifndef SS_ICE_SHIPWRECK_MIN_Y
+#define SS_ICE_SHIPWRECK_MIN_Y 4
+#endif
+#define SS_ICE_SCAN_TOP 63
+static int ss_ice_caves_veto(int type,Generator *g,int x,int z) {
+#if SS_BEDROCK_2670
+    if(g->dim!=DIM_OVERWORLD)return 0;
+    if(type==Monument)
+        return ss_ice_caves_scan(g,x,z,SS_ICE_MONUMENT_RADIUS,SS_ICE_MONUMENT_MIN_Y,SS_ICE_SCAN_TOP,1)!=INT_MIN;
+    if(type==Shipwreck)
+        return ss_ice_caves_scan(g,x,z,SS_ICE_SHIPWRECK_RADIUS,SS_ICE_SHIPWRECK_MIN_Y,SS_ICE_SCAN_TOP,1)!=INT_MIN;
+#else
+    (void)type;(void)g;(void)x;(void)z;
+#endif
+    return 0;
+}
+/* Every predictor viability decision goes through here. In the default profile this is
+ * exactly isViableStructurePos. */
+static int ss_viable(int type,Generator *g,int x,int z) {
+    int v=isViableStructurePos(type,g,x,z,0);
+    if(v && ss_ice_caves_veto(type,g,x,z))return 0;
+    return v;
+}
+int ss_ice_caves_top(SeedContext *ctx,int x,int z,int radius,int y_min,int y_max) {
+    if(!ctx||radius<0||radius>256||y_min>y_max)return INT_MIN;
+    return ss_ice_caves_top_g(&ctx->overworld,x,z,radius,y_min,y_max);
+}
+/* Evidence hooks for tests. ss_ice_caves_selfcheck compares, on every Overworld cell of a
+ * quart box, the per-column climate (all six values) and both biome lookups (climateToBiome
+ * and the mirrored tree search) with sampleBiomeNoise; it returns the number of
+ * mismatching cells, or -1 for a bad box. ss_ice_caves_top_reference is ss_ice_caves_top
+ * computed by the original cell-by-cell scan. */
+int ss_ice_caves_selfcheck(SeedContext *ctx,int qx0,int qz0,int nx,int nz,int qy0,int qy1) {
+    if(!ctx||nx<1||nz<1||nx>256||nz>256||qy0>qy1||qy0<-16||qy1>80)return -1;
+    const BiomeNoise *bn=&ctx->overworld.bn;
+    int ice_leaf,bad=0;
+    const BiomeTree *bt=ss_ice_tree(bn->mc,&ice_leaf);
+    for(int i=0;i<nx;i++)
+        for(int j=0;j<nz;j++) {
+            SSClimateColumn col;
+            ss_climate_column(bn,qx0+i,qz0+j,&col);
+            for(int qy=qy0;qy<=qy1;qy++) {
+                int64_t ref[6];
+                int id=sampleBiomeNoise(bn,ref,qx0+i,qy,qz0+j,NULL,0);
+                int fast=ss_climate_cell(bn,&col,qy);
+                int mirrored=bt?ss_leaf_biome(bt,ss_tree_leaf((const uint64_t*)col.np,bt,0,0,(uint64_t)-1,0)):id;
+                bad+=id!=fast||id!=mirrored||memcmp(ref,col.np,sizeof ref)!=0;
+            }
+        }
+    return bad;
+}
+int ss_ice_caves_top_reference(SeedContext *ctx,int x,int z,int radius,int y_min,int y_max) {
+    if(!ctx||radius<0||radius>256||y_min>y_max)return INT_MIN;
+    return ss_ice_caves_scan_reference(&ctx->overworld,x,z,radius,y_min,y_max);
 }
 static Generator *ss_generator(SeedContext *ctx, int dimension) {
     if (!ctx) return NULL;
@@ -348,7 +616,7 @@ return ss_mineshaft_inventory(ctx,x0,z0,x1,z1,xz,capacity);
              * Bastion to a Fortress produced the absent seed-12345 start at
              * (-152,120); phone inspection supplied the negative fixture. */
             if (!found || !inside(p,x0,z0,x1,z1)) continue;
-            if (viable_only && type!=Stronghold && !isViableStructurePos(type,g,p.x,p.z,0)) continue;
+            if (viable_only && type!=Stronghold && !ss_viable(type,g,p.x,p.z)) continue;
             n=emit(p,xz,n,capacity);
             if (n<0) return n;
         }
@@ -381,7 +649,7 @@ int ss_filter_starts(SeedContext *ctx,int type,const int *xz,int n,int *viable) 
     if (!g) return -1;
     for (int i=0;i<n;i++)
         viable[i]=(type==Stronghold || type==Mineshaft) ? 1 :
-            !!isViableStructurePos(type,g,xz[2*i],xz[2*i+1],0);
+            !!ss_viable(type,g,xz[2*i],xz[2*i+1]);
     return 0;
 }
 /* Expose the actual viability sampling convention for evidence, not a new rule.

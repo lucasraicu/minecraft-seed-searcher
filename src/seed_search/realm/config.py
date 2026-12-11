@@ -2,12 +2,21 @@
 import copy
 import math
 from .. import BACKEND_COMMIT
+from ..profile import loaded_profile, profile_settings
 from .resources import disk_policy
+
+# The loaded native build fixes the Bedrock profile (seed_search.profile); configs and
+# runs made under the other profile fail the game/BDS pin checks below.
+BEDROCK_PROFILE = loaded_profile()
+_PROFILE = profile_settings(BEDROCK_PROFILE)
+_GAME = {'edition':'bedrock','target_version':_PROFILE['game']['target_version'],
+         'backend_model':_PROFILE['game']['backend_model'],'backend_commit':BACKEND_COMMIT,
+         'bds_version':_PROFILE['game']['bds_version']}
+_GAME.update((k,v) for k,v in _PROFILE['game'].items() if k not in _GAME)
 
 DEFAULT = {
     'schema_version':5,
-    'game':{'edition':'bedrock','target_version':'26.52','backend_model':'MC_26_50',
-            'backend_commit':BACKEND_COMMIT,'bds_version':'1.26.52.3'},
+    'game':_GAME,
     'deployment':{'overworld_side_blocks':1536,'nether_side_blocks':896},
     'discovery':{'overworld_bounds':[-2000,-2000,2000,2000],
                  'nether_bounds':[-2000,-2000,2000,2000]},
@@ -30,10 +39,10 @@ DEFAULT = {
     'terrain':{'variants':['v1','v2'],'native_threads':1,'scheduler':'rotation','resolutions':[128,64,32,16,8,4],
                'center_spacing':64,'refine_center_spacing':16,'rays':32,
                'maximum_refinements_per_anchor':8},
-    'bds':{'enabled':True,'version':'1.26.52.3',
+    'bds':{'enabled':_PROFILE['bds']['enabled'],'version':_PROFILE['bds']['version'],
            'docker_cli':'/Applications/Docker.app/Contents/Resources/bin/docker',
-           'image':'bedrock-verification-poc:1.26.52.3',
-           'image_id':'sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8',
+           'image':_PROFILE['bds']['image'],
+           'image_id':_PROFILE['bds']['image_id'],
            'cpus':4,'memory_gib':6,'verification_budget':20,'persist_snapshot':False,
            'compare_reference':True,'maximum_region_side':256},
     'caves':{'automatic':False,'y_levels':[0,-16,-32,-48],'spacing':64,'maximum_samples':10000},
@@ -109,7 +118,11 @@ def validate_config(cfg):
     for name in DEFAULT:
         if name not in cfg:raise ValueError(f'Missing Realm configuration section {name}')
     for key,value in DEFAULT['game'].items():
-        if cfg['game'].get(key)!=value:raise ValueError(f'Unsupported or unpinned game setting {key}')
+        if cfg['game'].get(key)!=value:
+            if key=='target_version':
+                raise ValueError(f"Unsupported or unpinned game setting {key}: the configuration targets Bedrock "
+                                 f"{cfg['game'].get(key)!r} but this checkout's native build runs Bedrock {value!r}")
+            raise ValueError(f'Unsupported or unpinned game setting {key}')
     if cfg['deployment'] != DEFAULT['deployment']:
         raise ValueError('This Realm contract uses 1536 Overworld and 896 Nether blocks')
     if cfg['discovery'] != DEFAULT['discovery']:

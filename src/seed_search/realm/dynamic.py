@@ -419,7 +419,7 @@ class PaletteIndex:
         self.nw_half = policy.get('nether_half', NETHER_HALF if nether_half is None else nether_half)
         self.required_indices=[i for i,f in enumerate(PALETTE) if f in policy['required_families']]
         luxuries_table=DYNAMIC_V2_LUXURIES if v2 else DYNAMIC_LUXURIES
-        masks=np.zeros((23,63,63),dtype=np.int32)
+        masks=np.zeros((24,63,63),dtype=np.int32)  # plane 23: cave-plane Ice Caves (26.70)
         for y in policy['sample_y_levels']:
             points=grid_points((-2000,-2000,2000,2000),64,y,'world')
             values=sampler.sample(points)
@@ -430,7 +430,9 @@ class PaletteIndex:
                     masks[i]|=np.isin(names,list(members))
             if y==63:
                 self.surface=names
-                for i,(_,members) in enumerate(luxuries_table):masks[13+i]=np.isin(names,members)
+                for i,(_,members) in enumerate(luxuries_table):masks[13+i]=np.isin(names,[m for m in members if m!='ice_caves'])
+            if y in (-48,0):
+                masks[23]|=(names=='ice_caves')
         self.prefix=np.pad(masks,((0,0),(1,0),(1,0))).cumsum(1).cumsum(2)
         nw_bound = 640 if self.nw_half == 512 else 512
         points=grid_points((-nw_bound,-nw_bound,nw_bound+1,nw_bound+1),64,64,'world')
@@ -460,8 +462,11 @@ class PaletteIndex:
 
     def luxuries(self,center):
         from .blueprint import DYNAMIC_LUXURIES,DYNAMIC_V2_LUXURIES
-        table=DYNAMIC_V2_LUXURIES if self.v2 else DYNAMIC_LUXURIES
-        return [members[0] for count,(_,members) in zip(self.window(center)[13:],table) if count]
+        table=(DYNAMIC_V2_LUXURIES if self.v2 else DYNAMIC_LUXURIES)
+        window=self.window(center)
+        names=[members[0] for count,(_,members) in zip(window[13:23],table) if count]
+        if window[23]:names.append('ice_caves')
+        return names
 
     def scenic_pair(self,center):
         return scenic_pair_bonus_v2(self.surface,center,overworld_half=self.ow_half)

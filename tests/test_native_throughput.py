@@ -208,9 +208,10 @@ def test_native_large_finite_range_requires_scale_and_resumes_without_large_run(
     with pytest.raises(ValueError,match='persisted compatibility'):
         native_batch.run_native_scan(cfg,tmp_path,100001,allow_prediction_scale=True,**kwargs)
     tmp_path.mkdir(exist_ok=True)
+    game=cfg['game']  # the loaded Bedrock profile's pins
     (tmp_path/'compatibility.json').write_text(json.dumps({
-        'target_version':'26.52','bds_version':'1.26.52.3',
-        'prediction_model':'MC_26_50','features':{}}))
+        'target_version':game['target_version'],'bds_version':game['bds_version'],
+        'prediction_model':game['backend_model'],'features':{}}))
     first=native_batch.run_native_scan(cfg,tmp_path,100001,allow_prediction_scale=True,**kwargs)
     assert first['completed_seeds']==3
     second=native_batch.run_native_scan(cfg,tmp_path,100001,resume=True,allow_prediction_scale=True,**kwargs)

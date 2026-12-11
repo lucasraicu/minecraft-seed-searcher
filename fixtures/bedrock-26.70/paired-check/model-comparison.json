@@ -1,0 +1,955 @@
+{
+  "biomes": {
+    "1.26.52.3": {
+      "points": 276,
+      "matches": 276,
+      "mismatches": []
+    },
+    "1.26.70.3": {
+      "points": 276,
+      "matches": 274,
+      "mismatches": [
+        {
+          "seed": "12345",
+          "dimension": "nether",
+          "xyz": [
+            8,
+            100,
+            8
+          ],
+          "game": "soul_sand_valley",
+          "model": "basalt_deltas"
+        },
+        {
+          "seed": "5568508881333213433",
+          "dimension": "nether",
+          "xyz": [
+            200,
+            64,
+            -200
+          ],
+          "game": "nether_wastes",
+          "model": "soul_sand_valley"
+        }
+      ]
+    }
+  },
+  "structures": [
+    {
+      "seed": "-3509659830737203357",
+      "structure": "monument",
+      "position": [
+        -3368,
+        -888
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -3368,
+            -888,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -3368,
+            -888,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-3509659830737203357",
+      "structure": "monument",
+      "position": [
+        2408,
+        2856
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            2408,
+            2856,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            2408,
+            2856,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-3509659830737203357",
+      "structure": "shipwreck",
+      "position": [
+        -1304,
+        472
+      ],
+      "reported_by": [
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -1304,
+            472,
+            10
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -1304,
+            472,
+            10
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-3509659830737203357",
+      "structure": "shipwreck",
+      "position": [
+        -1144,
+        1304
+      ],
+      "reported_by": [
+        "1.26.52.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -1144,
+            1304,
+            10
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -1144,
+            1304,
+            10
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-3509659830737203357",
+      "structure": "shipwreck",
+      "position": [
+        1288,
+        1224
+      ],
+      "reported_by": [
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            1288,
+            1224,
+            10
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            1288,
+            1224,
+            10
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-8559863113775180749",
+      "structure": "monument",
+      "position": [
+        -2296,
+        216
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -2296,
+            216,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -2296,
+            216,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-8559863113775180749",
+      "structure": "monument",
+      "position": [
+        -328,
+        728
+      ],
+      "reported_by": [
+        "1.26.52.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -328,
+            728,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -328,
+            728,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-8559863113775180749",
+      "structure": "monument",
+      "position": [
+        792,
+        -184
+      ],
+      "reported_by": [
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            792,
+            -184,
+            0
+          ]
+        ],
+        "viable": false
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            792,
+            -184,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-8559863113775180749",
+      "structure": "shipwreck",
+      "position": [
+        -728,
+        792
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -728,
+            792,
+            10
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -728,
+            792,
+            10
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-8559863113775180749",
+      "structure": "shipwreck",
+      "position": [
+        -168,
+        -312
+      ],
+      "reported_by": [
+        "1.26.52.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -168,
+            -312,
+            10
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -168,
+            -312,
+            10
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-8559863113775180749",
+      "structure": "shipwreck",
+      "position": [
+        248,
+        600
+      ],
+      "reported_by": [
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            248,
+            600,
+            10
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            248,
+            600,
+            10
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-9103892851552028103",
+      "structure": "monument",
+      "position": [
+        -1864,
+        1864
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -1864,
+            1864,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -1864,
+            1864,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-9103892851552028103",
+      "structure": "monument",
+      "position": [
+        -376,
+        1256
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -376,
+            1256,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -376,
+            1256,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-9103892851552028103",
+      "structure": "shipwreck",
+      "position": [
+        -1656,
+        1656
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -1656,
+            1656,
+            24
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -1656,
+            1656,
+            24
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "-9103892851552028103",
+      "structure": "shipwreck",
+      "position": [
+        -248,
+        888
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -248,
+            888,
+            48
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -248,
+            888,
+            48
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "12345",
+      "structure": "monument",
+      "position": [
+        -1352,
+        3112
+      ],
+      "reported_by": [
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -1352,
+            3112,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -1352,
+            3112,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "12345",
+      "structure": "monument",
+      "position": [
+        312,
+        1784
+      ],
+      "reported_by": [
+        "1.26.52.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            312,
+            1784,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            312,
+            1784,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "12345",
+      "structure": "monument",
+      "position": [
+        1848,
+        -1400
+      ],
+      "reported_by": [
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            1848,
+            -1400,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            1848,
+            -1400,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "12345",
+      "structure": "shipwreck",
+      "position": [
+        -1912,
+        1592
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -1912,
+            1592,
+            45
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -1912,
+            1592,
+            45
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "12345",
+      "structure": "shipwreck",
+      "position": [
+        -216,
+        -88
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -216,
+            -88,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -216,
+            -88,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "3871710990570120116",
+      "structure": "monument",
+      "position": [
+        -824,
+        776
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -824,
+            776,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -824,
+            776,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "3871710990570120116",
+      "structure": "monument",
+      "position": [
+        -184,
+        376
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -184,
+            376,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -184,
+            376,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "3871710990570120116",
+      "structure": "shipwreck",
+      "position": [
+        -1752,
+        536
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -1752,
+            536,
+            48
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -1752,
+            536,
+            48
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "3871710990570120116",
+      "structure": "shipwreck",
+      "position": [
+        -360,
+        -88
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -360,
+            -88,
+            48
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -360,
+            -88,
+            48
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "5568508881333213433",
+      "structure": "monument",
+      "position": [
+        -312,
+        2312
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -312,
+            2312,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -312,
+            2312,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "5568508881333213433",
+      "structure": "monument",
+      "position": [
+        200,
+        680
+      ],
+      "reported_by": [
+        "1.26.52.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            200,
+            680,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            200,
+            680,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "5568508881333213433",
+      "structure": "monument",
+      "position": [
+        696,
+        -120
+      ],
+      "reported_by": [
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            696,
+            -120,
+            1
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            696,
+            -120,
+            1
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "5568508881333213433",
+      "structure": "shipwreck",
+      "position": [
+        -1672,
+        1784
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            -1672,
+            1784,
+            10
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            -1672,
+            1784,
+            10
+          ]
+        ],
+        "viable": true
+      }
+    },
+    {
+      "seed": "5568508881333213433",
+      "structure": "shipwreck",
+      "position": [
+        72,
+        56
+      ],
+      "reported_by": [
+        "1.26.52.3",
+        "1.26.70.3"
+      ],
+      "model_for_1.26.52.3": {
+        "starts": [
+          [
+            72,
+            56,
+            49
+          ]
+        ],
+        "viable": true
+      },
+      "model_for_1.26.70.3": {
+        "starts": [
+          [
+            72,
+            56,
+            49
+          ]
+        ],
+        "viable": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+{
+ "note": "Post-hoc: not pre-registered. Every block of each chunk the physical-check world saved, read offline from its LevelDB write-ahead log after the run.",
+ "world": "/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/worlds/1.26.70.3/8461863610616213128-816065f425/worlds/check",
+ "cases_sha256": "e7bad055ae126ce93b551a838b2bd2e1294a7f17aaa6b07e36a33e08582c4929",
+ "chunks": [
+  {
+   "chunk": [
+    -122,
+    12
+   ],
+   "roles": [
+    "M2 monument present probe chunk"
+   ],
+   "subchunks": [
+    -4,
+    4
+   ],
+   "structure_blocks": {
+    "minecraft:prismarine": 1152,
+    "minecraft:prismarine_bricks": 1124,
+    "minecraft:dark_prismarine": 103,
+    "minecraft:sea_lantern": 44,
+    "minecraft:wet_sponge": 19
+   },
+   "extents": {
+    "monument": {
+     "x": [
+      -1952,
+      -1937
+     ],
+     "y": [
+      39,
+      60
+     ],
+     "z": [
+      192,
+      207
+     ],
+     "blocks": 2442
+    }
+   }
+  },
+  {
+   "chunk": [
+    -116,
+    11
+   ],
+   "roles": [
+    "S4 shipwreck present probe chunk"
+   ],
+   "subchunks": [
+    -4,
+    4
+   ],
+   "structure_blocks": {
+    "minecraft:dark_oak_stairs": 77,
+    "minecraft:dark_oak_planks": 75,
+    "minecraft:jungle_planks": 44,
+    "minecraft:jungle_slab": 23,
+    "minecraft:stripped_dark_oak_log": 17,
+    "minecraft:dark_oak_trapdoor": 16,
+    "minecraft:jungle_stairs": 12,
+    "minecraft:jungle_fence": 10,
+    "minecraft:jungle_double_slab": 2,
+    "minecraft:chest": 1
+   },
+   "extents": {
+    "wood": {
+     "x": [
+      -1856,
+      -1848
+     ],
+     "y": [
+      47,
+      59
+     ],
+     "z": [
+      176,
+      191
+     ],
+     "blocks": 276
+    },
+    "other_built": {
+     "x": [
+      -1852,
+      -1852
+     ],
+     "y": [
+      49,
+      49
+     ],
+     "z": [
+      185,
+      185
+     ],
+     "blocks": 1
+    }
+   }
+  },
+  {
+   "chunk": [
+    -109,
+    80
+   ],
+   "roles": [
+    "M1 monument missing probe chunk",
+    "M1 Ice Caves read chunk"
+   ],
+   "subchunks": [
+    -4,
+    4
+   ],
+   "structure_blocks": {},
+   "extents": {}
+  },
+  {
+   "chunk": [
+    -85,
+    81
+   ],
+   "roles": [
+    "S3 shipwreck missing probe chunk"
+   ],
+   "subchunks": [
+    -4,
+    4
+   ],
+   "structure_blocks": {},
+   "extents": {}
+  },
+  {
+   "chunk": [
+    -78,
+    41
+   ],
+   "roles": [
+    "S1 shipwreck missing probe chunk"
+   ],
+   "subchunks": [
+    -4,
+    3
+   ],
+   "structure_blocks": {},
+   "extents": {}
+  },
+  {
+   "chunk": [
+    -77,
+    41
+   ],
+   "roles": [
+    "S1 shipwreck missing probe chunk"
+   ],
+   "subchunks": [
+    -4,
+    3
+   ],
+   "structure_blocks": {},
+   "extents": {}
+  },
+  {
+   "chunk": [
+    -34,
+    74
+   ],
+   "roles": [
+    "S6 shipwreck missing probe chunk"
+   ],
+   "subchunks": [
+    -4,
+    5
+   ],
+   "structure_blocks": {
+    "minecraft:oak_planks": 64,
+    "minecraft:oak_fence": 30,
+    "minecraft:rail": 24,
+    "minecraft:web": 4
+   },
+   "extents": {
+    "mineshaft_flag": {
+     "x": [
+      -543,
+      -529
+     ],
+     "y": [
+      -31,
+      -25
+     ],
+     "z": [
+      1188,
+      1198
+     ],
+     "blocks": 28
+    },
+    "wood": {
+     "x": [
+      -542,
+      -529
+     ],
+     "y": [
+      -32,
+      -25
+     ],
+     "z": [
+      1185,
+      1198
+     ],
+     "blocks": 94
+    }
+   }
+  },
+  {
+   "chunk": [
+    -12,
+    85
+   ],
+   "roles": [
+    "S2 shipwreck present probe chunk"
+   ],
+   "subchunks": [
+    -4,
+    6
+   ],
+   "structure_blocks": {
+    "minecraft:mossy_stone_bricks": 3,
+    "minecraft:cracked_stone_bricks": 3,
+    "minecraft:stone_bricks": 2
+   },
+   "extents": {
+    "other_built": {
+     "x": [
+      -189,
+      -187
+     ],
+     "y": [
+      54,
+      56
+     ],
+     "z": [
+      1375,
+      1375
+     ],
+     "blocks": 8
+    }
+   }
+  },
+  {
+   "chunk": [
+    -11,
+    84
+   ],
+   "roles": [
+    "S2 shipwreck present probe chunk"
+   ],
+   "subchunks": [
+    -4,
+    5
+   ],
+   "structure_blocks": {
+    "minecraft:oak_planks": 123,
+    "minecraft:oak_stairs": 75,
+    "minecraft:spruce_planks": 63,
+    "minecraft:spruce_slab": 19,
+    "minecraft:spruce_fence": 14,
+    "minecraft:spruce_stairs": 11,
+    "minecraft:oak_fence": 4,
+    "minecraft:stripped_oak_log": 4,
+    "minecraft:oak_slab": 2,
+    "minecraft:chest": 2
+   },
+   "extents": {
+    "wood": {
+     "x": [
+      -169,
+      -161
+     ],
+     "y": [
+      80,
+      88
+     ],
+     "z": [
+      1348,
+      1359
+     ],
+     "blocks": 315
+    },
+    "other_built": {
+     "x": [
+      -164,
+      -163
+     ],
+     "y": [
+      82,
+      85
+     ],
+     "z": [
+      1351,
+      1358
+     ],
+     "blocks": 2
+    }
+   }
+  },
+  {
+   "chunk": [
+    40,
+    72
+   ],
+   "roles": [
+    "M8 monument neither probe chunk"
+   ],
+   "subchunks": [
+    -4,
+    3
+   ],
+   "structure_blocks": {
+    "minecraft:tuff_bricks": 1575,
+    "minecraft:polished_tuff": 222,
+    "minecraft:waxed_oxidized_copper": 124,
+    "minecraft:waxed_copper": 119,
+    "minecraft:chiseled_tuff_bricks": 76,
+    "minecraft:waxed_oxidized_cut_copper": 56,
+    "minecraft:waxed_copper_grate": 35,
+    "minecraft:waxed_oxidized_cut_copper_stairs": 19,
+    "minecraft:copper_block": 14,
+    "minecraft:waxed_copper_bulb": 13,
+    "minecraft:waxed_oxidized_copper_grate": 10,
+    "minecraft:chiseled_tuff": 9,
+    "minecraft:waxed_weathered_copper_bulb": 3,
+    "minecraft:polished_tuff_slab": 2,
+    "minecraft:waxed_oxidized_copper_bulb": 2,
+    "minecraft:waxed_exposed_copper_bulb": 1,
+    "minecraft:vault": 1
+   },
+   "extents": {
+    "other_built": {
+     "x": [
+      640,
+      655
+     ],
+     "y": [
+      -34,
+      -8
+     ],
+     "z": [
+      1152,
+      1167
+     ],
+     "blocks": 2281
+    }
+   }
+  }
+ ]
+}

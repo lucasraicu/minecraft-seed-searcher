@@ -1,0 +1,361 @@
+{
+  "old": "1.26.52.3",
+  "new": "1.26.70.3",
+  "cases_sha256": "e8f2077a0a9e6eaf1b9397a1aef33ee6c5a9a9bd49c96feff3fca440529dd137",
+  "totals": {
+    "locate_identical": 161,
+    "locate_different": 7,
+    "point_identical": 264,
+    "point_different": 12,
+    "unknown_seeds": 0
+  },
+  "seeds": [
+    {
+      "seed": "-3509659830737203357",
+      "role": "prior BDS 1.26.52.3 audit seed",
+      "status": "different",
+      "locates": 28,
+      "points": 46,
+      "locate_differences": [
+        {
+          "dimension": "overworld",
+          "structure": "shipwreck",
+          "origin": [
+            0,
+            0
+          ],
+          "old": "The nearest minecraft:shipwreck is at block -1144, (y?), 1304 (1734 blocks away)",
+          "new": "The nearest minecraft:shipwreck is at block 1288, (y?), 1224 (1776 blocks away)"
+        },
+        {
+          "dimension": "overworld",
+          "structure": "shipwreck",
+          "origin": [
+            -1500,
+            1500
+          ],
+          "old": "The nearest minecraft:shipwreck is at block -1144, (y?), 1304 (406 blocks away)",
+          "new": "The nearest minecraft:shipwreck is at block -1304, (y?), 472 (1046 blocks away)"
+        }
+      ],
+      "point_differences": [
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": -600,
+            "y": 0,
+            "z": -600,
+            "biome": "minecraft:ice_plains",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": -600,
+            "y": 0,
+            "z": -600,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:packed_ice"
+          }
+        }
+      ]
+    },
+    {
+      "seed": "-9103892851552028103",
+      "role": "prior BDS 1.26.52.3 audit seed",
+      "status": "identical",
+      "locates": 28,
+      "points": 46,
+      "locate_differences": [],
+      "point_differences": []
+    },
+    {
+      "seed": "12345",
+      "role": "largest saved 26.52 reference set",
+      "status": "different",
+      "locates": 28,
+      "points": 46,
+      "locate_differences": [
+        {
+          "dimension": "overworld",
+          "structure": "monument",
+          "origin": [
+            0,
+            0
+          ],
+          "old": "The nearest minecraft:monument is at block 312, (y?), 1784 (1811 blocks away)",
+          "new": "The nearest minecraft:monument is at block 1848, (y?), -1400 (2318 blocks away)"
+        },
+        {
+          "dimension": "overworld",
+          "structure": "monument",
+          "origin": [
+            -1500,
+            1500
+          ],
+          "old": "The nearest minecraft:monument is at block 312, (y?), 1784 (1834 blocks away)",
+          "new": "The nearest minecraft:monument is at block -1352, (y?), 3112 (1618 blocks away)"
+        }
+      ],
+      "point_differences": []
+    },
+    {
+      "seed": "3871710990570120116",
+      "role": "held-out sha256 label bedrock-26.70-paired-holdout-1",
+      "status": "identical",
+      "locates": 28,
+      "points": 46,
+      "locate_differences": [],
+      "point_differences": []
+    },
+    {
+      "seed": "5568508881333213433",
+      "role": "held-out sha256 label bedrock-26.70-paired-holdout-2",
+      "status": "different",
+      "locates": 28,
+      "points": 46,
+      "locate_differences": [
+        {
+          "dimension": "overworld",
+          "structure": "monument",
+          "origin": [
+            0,
+            0
+          ],
+          "old": "The nearest minecraft:monument is at block 200, (y?), 680 (708 blocks away)",
+          "new": "The nearest minecraft:monument is at block 696, (y?), -120 (706 blocks away)"
+        }
+      ],
+      "point_differences": [
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": -16,
+            "z": 8,
+            "biome": "minecraft:cold_ocean",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": -16,
+            "z": 8,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:calcite"
+          }
+        }
+      ]
+    },
+    {
+      "seed": "-8559863113775180749",
+      "role": "held-out sha256 label bedrock-26.70-paired-holdout-3",
+      "status": "different",
+      "locates": 28,
+      "points": 46,
+      "locate_differences": [
+        {
+          "dimension": "overworld",
+          "structure": "monument",
+          "origin": [
+            0,
+            0
+          ],
+          "old": "The nearest minecraft:monument is at block -328, (y?), 728 (798 blocks away)",
+          "new": "The nearest minecraft:monument is at block 792, (y?), -184 (813 blocks away)"
+        },
+        {
+          "dimension": "overworld",
+          "structure": "shipwreck",
+          "origin": [
+            0,
+            0
+          ],
+          "old": "The nearest minecraft:shipwreck is at block -168, (y?), -312 (354 blocks away)",
+          "new": "The nearest minecraft:shipwreck is at block 248, (y?), 600 (649 blocks away)"
+        }
+      ],
+      "point_differences": [
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 8,
+            "y": 0,
+            "z": 8,
+            "biome": "minecraft:lush_caves",
+            "block": "minecraft:moss_block"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 8,
+            "y": 0,
+            "z": 8,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:diorite"
+          }
+        },
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 8,
+            "y": -16,
+            "z": 8,
+            "biome": "minecraft:cold_taiga",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 8,
+            "y": -16,
+            "z": 8,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:packed_ice"
+          }
+        },
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 600,
+            "y": 0,
+            "z": -600,
+            "biome": "minecraft:frozen_ocean",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 600,
+            "y": 0,
+            "z": -600,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:packed_ice"
+          }
+        },
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 600,
+            "y": -16,
+            "z": -600,
+            "biome": "minecraft:lush_caves",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 600,
+            "y": -16,
+            "z": -600,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:packed_ice"
+          }
+        },
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 600,
+            "y": -32,
+            "z": -600,
+            "biome": "minecraft:frozen_ocean",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 600,
+            "y": -32,
+            "z": -600,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:packed_ice"
+          }
+        },
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 600,
+            "y": -48,
+            "z": -600,
+            "biome": "minecraft:frozen_ocean",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 600,
+            "y": -48,
+            "z": -600,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:packed_ice"
+          }
+        },
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": 0,
+            "z": 8,
+            "biome": "minecraft:frozen_ocean",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": 0,
+            "z": 8,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:packed_ice"
+          }
+        },
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": -16,
+            "z": 8,
+            "biome": "minecraft:frozen_ocean",
+            "block": "minecraft:air"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": -16,
+            "z": 8,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:air"
+          }
+        },
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": -32,
+            "z": 8,
+            "biome": "minecraft:frozen_ocean",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": -32,
+            "z": 8,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:packed_ice"
+          }
+        },
+        {
+          "old": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": -48,
+            "z": 8,
+            "biome": "minecraft:frozen_ocean",
+            "block": "minecraft:deepslate"
+          },
+          "new": {
+            "dimension": "overworld",
+            "x": 1000,
+            "y": -48,
+            "z": 8,
+            "biome": "minecraft:ice_caves",
+            "block": "minecraft:packed_ice"
+          }
+        }
+      ]
+    }
+  ]
+}

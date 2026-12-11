@@ -920,3 +920,64 @@ Production stack 230/231 and saved town 232/233 passed. The corrected arena entr
 Reviewed controller entry against the official Minecraft controls and Bedrock native form callbacks. Controller Use opens in-world fixtures. Physical controller focus and console join were not exercised. Transfer Coins is now third at the teller, Post bounty is above the target list, and a one-copy listing goes directly to confirmation. Strict TypeScript and all 648 gameplay tests passed, including the new single-copy confirmation regression. Exact-source Bedrock qualification is running in /tmp/ux-qualification.log through the refreshed town archive. The earlier archive remains available separately.
 
 Controller follow-up complete. The final archive is /Users/lucasraicu/Downloads/Framework Multiplayer 1.3.2/Framework Multiplayer 1.3.2 - Controller Menus.zip, SHA-256 a410d331b18d0bcd91f79b5f2f74deeccf1fbe752a494f46210515ea71924cf6. Exact production startup/restore 253/254 and copied town 255/256 passed, including arena entrance readiness. Free-for-all run 245 timed out, and 246/247 passed. Verified all 1,732 archive members, the full npm test suite and strict TypeScript. The original server remains stopped. A physical controller and console join remain untested.
+
+### Personal search Bedrock 26.70.3 check — 2026-12-10 (Claude Code, direct; no Gemini workers)
+
+- **Scope/approval:** User approved step 1: write plan, download official BDS 1.26.70.3, run up to 14 Docker test worlds, convert personal search if check passes. Personal search only; catalog/add-ons unchanged. Plan/results: `reviews/bedrock-26.70-upgrade-2026-12-10/PLAN.md`, `RESULTS.md`.
+- **Layout:** branch `seed-search/bedrock-26.70`, worktree `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70` (from `main` c219719). New files only: `scripts/bedrock_26_70/`, `fixtures/bedrock-26.70/`, review folder. Runtime/worlds/ledger outside Git: `/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/`. Nothing committed.
+- **Result:** 26.70.3 normal worlds generate Ice Caves under cold biomes; monuments/shipwrecks over Ice Caves are dropped. All other structure locates, Nether and surface biomes identical (161/168 locates, 264/276 points). MC_26_50 matches 26.52.3 276/276; preview MC_26_60 matches 26.70.3 274/276 (Nether wrong). MC_26_60 structure validity has unconfirmed flips; not adoptable as-is.
+- **Budget:** 13/14 world attempts, 400/2,520 s, 1.5 MB. One attempt left.
+- **Next (needs user approval):** separate 26.70 profile = MC_26_60 Overworld biomes + MC_26_50 Nether/structures + Ice-Caves rule for monument/shipwreck; Ice Caves scoring decision; targeted confirmation batch (~12 worlds); verify final top seeds in real 26.70.3 worlds. Predictor/config/native code not yet changed. *(Superseded: approved and implemented; see the next entry.)*
+
+### Personal search Bedrock 26.70 profile implemented — 2026-12-10 (Claude Code, direct; no Gemini workers)
+
+- **Approval (user, verbatim):** "yes make all of the fixes necessary, include the ice caves in scoring, and then verify predictions from alg thru the actual world itself (like we did before). i approve for mor ebudget". Recorded world budget: 38 attempts total, 180 s each, 6,840 s cumulative, one BDS at a time, 8 GiB. The user later said not to use `server-framework/1.26.60.6/UPGRADE_PLAN.md`. Direct work; no Gemini workers (Antigravity shared-quota pause).
+- **Scope:** personal search only. Catalog, add-ons, `main` and the Central Town branch are unchanged. Nothing committed or pushed.
+- **Implemented (uncommitted, worktree above):**
+  - Compile-time profile `SS_BEDROCK_2670`, selected with `SEED_SEARCH_BEDROCK_PROFILE=26.70` and recorded in build identity (`src/seed_search/profile.py`).
+  - Biomes and structures: MC_26_60 Overworld biome table; MC_26_50 Nether, structure placement and validity.
+  - Ice Caves vetoes in `native/bridge.c`: monument at Y≥−4 within 28 blocks; shipwreck at Y≥4 within 20 blocks. The scan is fast and exact (per-column climate plus a proven-nearer leaf skip); a per-cell reference is kept for tests.
+  - Scoring: Ice Caves is a 25-point v3 luxury on the Y 0/−48 planes, in Python and native (bit 10).
+  - Isolation: cross-profile configs, builds and runs are refused. The catalog and the in-search BDS adapter are 26.52-only.
+  - Private build: `runs/bedrock-26.70/native-openmp`.
+- **Evidence:** 4 frozen batches and 36 real worlds (14 × 1.26.52.3, 22 × 1.26.70.3); details in `reviews/bedrock-26.70-upgrade-2026-12-10/RESULTS.md` and `fixtures/bedrock-26.70/`.
+  - The game followed 26.70 on every disagreement: trial chamber 26/26, monument 10/10, village 6/6, stronghold 3/3, outpost 1/1, buried treasure 1/1.
+  - Final shipwreck rule: no false keeps (38/38 labelled lost sites vetoed; 71/71 kept held-out sites found); 7 of 78 real held-out wrecks are dropped conservatively.
+- **Verification (Claude-run, not worker claims):**
+  - The fast and reference scans match on 11,790 scans and 7.88M cells, and a 20k-seed run gives identical records.
+  - The 26.52 build is byte-identical to `main` on a 120-seed digest.
+  - Throughput is 75.3k vs 79.6k seeds/s (26.52) at 1M seeds and 34 threads.
+  - 20M-seed rehearsal, both profiles: the same 29 candidates; 11 score higher under 26.70; Python/native rescore parity on all 29.
+  - `tests/test_bedrock_profiles.py`: 12 passed, 1 skipped (26.70).
+  - Full suites (same command and exclusions as the `main` baseline of 31 known failures):
+    - 26.52 build of the branch: 31 failed (the same 31) / 2,415 passed / 6 skipped.
+    - 26.70: 31 failed (the same 31) / 2,247 passed / 174 skipped. 170 skips are 26.52-only tools, listed in `tests/conftest.py` `LEGACY_ONLY`.
+  - Fixed while testing:
+    - Private builds (`build_blueprint_batch.py`, `build_count_pilot.py`) now default to the checkout's profile (`profile.default_build_profile`).
+    - Cross-profile config errors now name both versions.
+    - 3 test fixtures had hard-coded 26.52 pins; one golden score is now per profile (402 under 26.70 = 377 + 25 Ice Caves).
+  - The private build `runs/bedrock-26.70/native-openmp` was rebuilt after the build-script change and checked compatible.
+  - Note: the shared venv imports `main`'s `seed_search`, so the worktree must always be run with `PYTHONPATH=src`.
+- **Physical block check (2026-12-10, user: "yes go ahead"):** the last attempt read blocks at 14 calibration sites of seed 8461863610616213128 in one 1.26.70.3 world. Frozen first in `fixtures/bedrock-26.70/physical-check/cases.json` (`e7bad055…`), made by `make_physical_check.py`. Harness: explicit one-chunk `requests`, a command cap of 1,181 characters, and a clean stop 15 s before the limit; dry-run against a fake server first. Observed, 165.6 s, 60/64 requests; the 4 skipped were second-pass shipwreck probes.
+  - Monuments (pre-registered): 4/4 dropped sites have no monument blocks; 3/3 kept are there. Ice Caves reads 48/48; locates 14/14 as labelled.
+  - Shipwrecks (pre-registered): inconclusive; the probe missed both kept wrecks.
+  - Post-hoc (`read_saved_world.py` → `physical-check/saved-chunks.json`): both kept wrecks rest on icebergs (Y 47–59 over a sea bed at Y 34–36; Y 80–88 above sea level). The 4 saved chunks of 3 dropped sites have no wreck blocks at any height. A trial chamber fills the chunk of the monument both predictors keep but neither version has (648, 1160).
+  - Each one-chunk request costs about 2.5 s, even for chunks already generated.
+- **Budget:** 38 of 38 attempts used (1 failed start), 1,021.7 of 6,840 s. **None remain.**
+- **Next:**
+  - The user decides whether to commit.
+  - Search from the 26.70 worktree on Dec 19 (RESULTS.md §10).
+  - Verifying the final top seeds in real 1.26.70.3 worlds needs a new budget approval (1 attempt per seed).
+  - Optional lead: the trial-chamber/monument overlap behind the older monument misses (pre-existing, not 26.70).
+  - SSH access to 8Socket and gpubox is still pending from the user.
+- **Recovery:** all evidence is in the worktree and the runtime folder. Scratch copies in `/private/tmp/claude-502/s/218874244484/scratchpad` (rehearsals, the 26.52 test copy `t_new52`) are reproducible and not needed.
+
+### Personal search 26.70 reviews and split fix plan — 2026-12-10 (Claude Code, direct; no Gemini workers)
+
+- **Reviews:** Codex (`CODEX-REVIEW.md`: not ready as documented; 3 blocking for multi-machine launch, build steps and the Lush/Dripstone cave change) and Gemini (`GEMINI-REVIEW.md`: ready with fixes). Claude checked both against code: most claims confirmed; Gemini's "0 false wreck keeps" is wrong (2 in-sample). Codex also measured a 2.46 s leaderboard rewrite every 10 s (`native_batch.py:721`).
+- **Plan:** `FIX-PLAN.md` (v3) after Codex's plan review (`CODEX-PLAN-REVIEW.md`: approve with changes, all folded in). Split for parallel work with disjoint file ownership and a heavy-job lock (`/Users/lucasraicu/Downloads/.seed-search-2670-heavy.lock`):
+  - Workstream C (Claude, this worktree): `PLAN-CLAUDE.md`: baseline, cave gate, leaderboard publishing and rescore rebuild, 625 ceiling, own OpenMP and rebuild, core version guards, integration.
+  - Workstream X (Codex, worktree `minecraft-seed-search-26.70-codex`, branch `seed-search/bedrock-26.70-codex`): `PLAN-CODEX.md`: multi-machine manifest and launch check, finalist polish, evidence scripts, remaining guards and UI, write-up. Prompt: `CODEX-IMPLEMENTATION-PROMPT.md`.
+- **Correction:** the suspected resume leaderboard bug was wrong (resume already replays stored candidates, `native_batch.py:668-674`); the real defect is the rescore rebuild (`reports.py:568-584`).
+- **Approval:** the user asked for the split plan and authorized the local plan commit ("after the plan is written, you can commit"). **Implementation is not yet approved.** The mansion speed-up needs its own later approval.
+- **Next:** user approval; then C0 baseline (matched build set and results), C1–C5 and X1–X5 in parallel, then C6 integration and acceptance.

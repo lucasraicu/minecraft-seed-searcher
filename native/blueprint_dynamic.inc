@@ -125,12 +125,20 @@ static int nb_dynamic_subset(NBWorker *w,const NBObservation *src,NBObservation 
     }
     dst->full=dst->evaluated=1;return 0;
 }
+/* 26.70 adds one luxury plane: Ice Caves, witnessed on the cave planes (Y=0/-48). */
+#if SS_BEDROCK_2670
+#define NB_PALETTE_PLANES 24
+#define NB_V3_LUXURIES 11
+#else
+#define NB_PALETTE_PLANES 23
+#define NB_V3_LUXURIES 10
+#endif
 /* Prefix tables retain all defined lattice witnesses and Y=63 luxury bonuses.
  * Structure viability is not a substitute for a sampled biome witness. */
 static int nb_dynamic_palette_prefix(NBWorker *w,int **out) {
     const int side=64;
     if(!w->dyn_prefix) {
-        w->dyn_prefix=nb_alloc(w,23*side*side*sizeof(int),0);
+        w->dyn_prefix=nb_alloc(w,NB_PALETTE_PLANES*side*side*sizeof(int),0);
         if(!w->dyn_prefix)return -3;
     }
     if(!w->dyn_biome_grid) {
@@ -138,19 +146,25 @@ static int nb_dynamic_palette_prefix(NBWorker *w,int **out) {
         if(!w->dyn_biome_grid)return -3;
     }
     int *prefix=w->dyn_prefix;
-    memset(prefix,0,23*side*side*sizeof(int));
+    memset(prefix,0,NB_PALETTE_PLANES*side*side*sizeof(int));
     for(int ix=1;ix<64;ix++)for(int iz=1;iz<64;iz++) {
         int x=-1984+(ix-1)*64,z=-1984+(iz-1)*64;
-        unsigned int mask=0,bonus=0;
+        unsigned int mask=0,bonus=0,cave_bonus=0;(void)cave_bonus;
         for(int layer=0;layer<4;layer++) {
             int y=w->p->y[layer],id=nb_point(w,x,y,z);
             w->dyn_biome_grid[layer*side*side+ix*side+iz]=id;
             unsigned int bits=id>=0&&id<256?w->p->biome_members[id]:0;
             mask|=bits&((y==-48||y==0)?7168u:1023u);
             if(y==63&&id>=0&&id<256)bonus=w->p->bonus_biome_members[id];
+#if SS_BEDROCK_2670
+            if((y==-48||y==0)&&id>=0&&id<256)cave_bonus|=w->p->bonus_biome_members[id]&SS_ICE_CAVES_LUX_BIT;
+#endif
         }
+#if SS_BEDROCK_2670
+        bonus=(bonus&~SS_ICE_CAVES_LUX_BIT)|cave_bonus;
+#endif
         mask|=bonus<<13;
-        for(int f=0;f<23;f++) {
+        for(int f=0;f<NB_PALETTE_PLANES;f++) {
             int at=f*side*side+ix*side+iz;
             prefix[at]=prefix[at-side]+prefix[at-1]-prefix[at-side-1]+!!(mask&(1u<<f));
         }
@@ -162,7 +176,7 @@ static unsigned int nb_dynamic_palette_mask(const int *p,int x,int z,int ow_half
     int x1=-floordiv(-((x+ow_half)+1984),64),z1=-floordiv(-((z+ow_half)+1984),64);
     if(x0<0)x0=0;if(z0<0)z0=0;if(x1>63)x1=63;if(z1>63)z1=63;
     unsigned int mask=0;
-    for(int f=0;f<23;f++) {
+    for(int f=0;f<NB_PALETTE_PLANES;f++) {
         const int *a=p+f*64*64;
         if(a[x1*64+z1]-a[x0*64+z1]-a[x1*64+z0]+a[x0*64+z0])mask|=1u<<f;
     }
@@ -443,9 +457,10 @@ static int nb_dynamic_v3_optional(const int *opt_counts) {
 }
 
 static int nb_dynamic_v3_biome_bonus(unsigned int bonus) {
-    static const int points[10] = {25, 35, 40, 35, 20, 15, 10, 20, 25, 15};
+    /* Index 10: Ice Caves (26.70 profile only; never set otherwise). */
+    static const int points[11] = {25, 35, 40, 35, 20, 15, 10, 20, 25, 15, 25};
     int score = 0, n_lux = 0;
-    for(int i = 0; i < 10; i++) {
+    for(int i = 0; i < NB_V3_LUXURIES; i++) {
         if(bonus & (1u << i)) {
             score += points[i];
             n_lux++;

@@ -91,8 +91,14 @@ class Prototype:
         if two_group_policy(cfg) and not dynamic_policy(cfg) and self.identity.get('stronghold_after',2)!=stronghold_after(cfg):
             raise ValueError('Native Stronghold placement differs from the resolved policy')
         self.ffi,self.lib=self.module.ffi,self.module.lib;self.cfg=json.loads(json.dumps(cfg))
-        from .native_identity import validate_compiled_sources
+        from .native_identity import validate_compiled_sources, build_profile
         validate_compiled_sources(self.ffi,self.lib)
+        # Source fingerprints cannot see the compile-time Bedrock profile; compare it directly.
+        from ..profile import LEGACY_PROFILE, active_profile, extension_profile
+        compiled=extension_profile(self.ffi,self.lib)
+        if compiled!=active_profile() or (self.directory is not None and build_profile(self.identity)!=compiled):
+            raise ValueError(f'Native blueprint build is {compiled} but this checkout runs {active_profile()}; rebuild with the matching profile')
+        if compiled!=LEGACY_PROFILE:self.identity=dict(self.identity,bedrock_profile=compiled)
         self.policy=self.ffi.new('NBPolicy *')
         self.policy.max_buffer_bytes=256<<20
         if not hasattr(self.policy,'outpost_goal'):raise ValueError('Native blueprint ABI changed; rebuild the extension before using this adapter')
@@ -155,7 +161,8 @@ class Prototype:
                         int(name=='bamboo_jungle')<<6|
                         int(name=='warm_ocean')<<7|
                         int(name=='ice_spikes')<<8|
-                        int(name in ('savanna','savanna_plateau','windswept_savanna','shattered_savanna'))<<9)
+                        int(name in ('savanna','savanna_plateau','windswept_savanna','shattered_savanna'))<<9|
+                        int(name=='ice_caves')<<10)  # 26.70 cave-plane luxury; native reads it on Y=0/-48 only
                 else:
                     self.policy.bonus_biome_members[row['id']]=(int(name=='cherry_grove')|
                         int(name in ('badlands','wooded_badlands','eroded_badlands'))<<1|
@@ -796,6 +803,8 @@ def run_native_scan(cfg,output,count,start_index=0,resume=False,identity=None,*,
     if type(top_k) is not int or not 0<=top_k<=1000:raise ValueError('top_k must be an integer in 0–1000')
     harvest=None
     if catalog_root is not None:
+        from ..profile import require_legacy_profile
+        require_legacy_profile('The public catalog')
         from ..catalog.bridge import prepare_campaign
         harvest=prepare_campaign(search,output,start_index,count,ident,catalog_root,sample_cap=catalog_sample_cap)
         ident['catalog_harvest']={k:harvest[k] for k in ('root','sample_cap','campaign_id')}

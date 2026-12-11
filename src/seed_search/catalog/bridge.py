@@ -14,6 +14,8 @@ def prepare_campaign(search, output, start, count, personal_identity, root, *, s
     from ..realm.store import semantic_identity
     from .. import _native
 
+    from ..profile import require_legacy_profile
+    require_legacy_profile('The public catalog')
     if type(sample_cap) is not int or not 1 <= sample_cap <= 100:
         raise ValueError('Catalog sample cap must be 1..100')
     run = verify_no_symlinks(Path(output).absolute())

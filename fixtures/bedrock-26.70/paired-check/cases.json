@@ -1,0 +1,538 @@
+{
+  "purpose": "Paired game-vs-game check: identical frozen queries on BDS 1.26.52.3 and 1.26.70.3",
+  "world_settings": {
+    "level_type": "DEFAULT",
+    "experiments": "none",
+    "generator": "normal infinite"
+  },
+  "seeds": [
+    {
+      "seed": "-3509659830737203357",
+      "role": "prior BDS 1.26.52.3 audit seed"
+    },
+    {
+      "seed": "-9103892851552028103",
+      "role": "prior BDS 1.26.52.3 audit seed"
+    },
+    {
+      "seed": "12345",
+      "role": "largest saved 26.52 reference set"
+    },
+    {
+      "seed": "3871710990570120116",
+      "role": "held-out sha256 label bedrock-26.70-paired-holdout-1"
+    },
+    {
+      "seed": "5568508881333213433",
+      "role": "held-out sha256 label bedrock-26.70-paired-holdout-2"
+    },
+    {
+      "seed": "-8559863113775180749",
+      "role": "held-out sha256 label bedrock-26.70-paired-holdout-3"
+    }
+  ],
+  "locates": [
+    {
+      "dimension": "overworld",
+      "structure": "village",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "mansion",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "monument",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "stronghold",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "temple",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "ancient_city",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "trial_chambers",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "ruined_portal",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "shipwreck",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "mineshaft",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "pillager_outpost",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "buried_treasure",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "village",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "mansion",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "monument",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "stronghold",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "temple",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "ancient_city",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "trial_chambers",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "ruined_portal",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "shipwreck",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "mineshaft",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "pillager_outpost",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "overworld",
+      "structure": "buried_treasure",
+      "origin": [
+        -1500,
+        1500
+      ]
+    },
+    {
+      "dimension": "nether",
+      "structure": "fortress",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "nether",
+      "structure": "bastion_remnant",
+      "origin": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": "nether",
+      "structure": "fortress",
+      "origin": [
+        -400,
+        400
+      ]
+    },
+    {
+      "dimension": "nether",
+      "structure": "bastion_remnant",
+      "origin": [
+        -400,
+        400
+      ]
+    }
+  ],
+  "points": [
+    [
+      "overworld",
+      8,
+      63,
+      8
+    ],
+    [
+      "overworld",
+      8,
+      0,
+      8
+    ],
+    [
+      "overworld",
+      8,
+      -16,
+      8
+    ],
+    [
+      "overworld",
+      8,
+      -32,
+      8
+    ],
+    [
+      "overworld",
+      8,
+      -48,
+      8
+    ],
+    [
+      "overworld",
+      600,
+      63,
+      600
+    ],
+    [
+      "overworld",
+      600,
+      0,
+      600
+    ],
+    [
+      "overworld",
+      600,
+      -16,
+      600
+    ],
+    [
+      "overworld",
+      600,
+      -32,
+      600
+    ],
+    [
+      "overworld",
+      600,
+      -48,
+      600
+    ],
+    [
+      "overworld",
+      -600,
+      63,
+      600
+    ],
+    [
+      "overworld",
+      -600,
+      0,
+      600
+    ],
+    [
+      "overworld",
+      -600,
+      -16,
+      600
+    ],
+    [
+      "overworld",
+      -600,
+      -32,
+      600
+    ],
+    [
+      "overworld",
+      -600,
+      -48,
+      600
+    ],
+    [
+      "overworld",
+      600,
+      63,
+      -600
+    ],
+    [
+      "overworld",
+      600,
+      0,
+      -600
+    ],
+    [
+      "overworld",
+      600,
+      -16,
+      -600
+    ],
+    [
+      "overworld",
+      600,
+      -32,
+      -600
+    ],
+    [
+      "overworld",
+      600,
+      -48,
+      -600
+    ],
+    [
+      "overworld",
+      -600,
+      63,
+      -600
+    ],
+    [
+      "overworld",
+      -600,
+      0,
+      -600
+    ],
+    [
+      "overworld",
+      -600,
+      -16,
+      -600
+    ],
+    [
+      "overworld",
+      -600,
+      -32,
+      -600
+    ],
+    [
+      "overworld",
+      -600,
+      -48,
+      -600
+    ],
+    [
+      "overworld",
+      1000,
+      63,
+      8
+    ],
+    [
+      "overworld",
+      1000,
+      0,
+      8
+    ],
+    [
+      "overworld",
+      1000,
+      -16,
+      8
+    ],
+    [
+      "overworld",
+      1000,
+      -32,
+      8
+    ],
+    [
+      "overworld",
+      1000,
+      -48,
+      8
+    ],
+    [
+      "overworld",
+      8,
+      63,
+      -1000
+    ],
+    [
+      "overworld",
+      8,
+      0,
+      -1000
+    ],
+    [
+      "overworld",
+      8,
+      -16,
+      -1000
+    ],
+    [
+      "overworld",
+      8,
+      -32,
+      -1000
+    ],
+    [
+      "overworld",
+      8,
+      -48,
+      -1000
+    ],
+    [
+      "overworld",
+      -1000,
+      63,
+      8
+    ],
+    [
+      "overworld",
+      -1000,
+      0,
+      8
+    ],
+    [
+      "overworld",
+      -1000,
+      -16,
+      8
+    ],
+    [
+      "overworld",
+      -1000,
+      -32,
+      8
+    ],
+    [
+      "overworld",
+      -1000,
+      -48,
+      8
+    ],
+    [
+      "nether",
+      8,
+      32,
+      8
+    ],
+    [
+      "nether",
+      8,
+      64,
+      8
+    ],
+    [
+      "nether",
+      8,
+      100,
+      8
+    ],
+    [
+      "nether",
+      200,
+      32,
+      -200
+    ],
+    [
+      "nether",
+      200,
+      64,
+      -200
+    ],
+    [
+      "nether",
+      200,
+      100,
+      -200
+    ]
+  ]
+}

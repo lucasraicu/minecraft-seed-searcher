@@ -30,6 +30,8 @@ def validate_config(cfg):
     g=cfg['game']; s=cfg['search']
     if (g['edition'],g['target_version'],g['backend_model']) != ('bedrock','26.52','MC_26_50'):
         raise ValueError('Supported target is Bedrock 26.52 mapped explicitly to MC_26_50')
+    from .profile import require_legacy_profile
+    require_legacy_profile('Historical schema 3/4 searches')
     if g['backend_commit'] != BACKEND_COMMIT or g['backend_repository'] != 'https://github.com/FragrantResult186/cubiomes-bedrock':
         raise ValueError('Configured backend identity differs from pinned source')
     if not g['require_validated_capabilities_before_large_search']:

@@ -135,7 +135,7 @@ int ss_structure_first(SeedContext *ctx,int type,int x0,int z0,int x1,int z1,int
         for(int rz=floordiv(z0,size);rz<=floordiv(z1,size);rz++) {
             Pos p;
             if(getStructurePos(type,MC_26_50,ctx->seed,rx,rz,&p) && inside(p,x0,z0,x1,z1) &&
-               isViableStructurePos(type,g,p.x,p.z,0)) {
+               ss_viable(type,g,p.x,p.z)) {
                 xz[0]=p.x;xz[1]=p.z;return 1;
             }
         }
@@ -157,7 +157,7 @@ int ss_structure_count(SeedContext *ctx,int type,int x0,int z0,int x1,int z1,int
         for(int rz=floordiv(z0,size);rz<=floordiv(z1,size);rz++) {
             Pos p;
             if(!getStructurePos(type,MC_26_50,ctx->seed,rx,rz,&p) || !inside(p,x0,z0,x1,z1))continue;
-            if(!isViableStructurePos(type,g,p.x,p.z,0))continue;
+            if(!ss_viable(type,g,p.x,p.z))continue;
             int duplicate=0;
             for(int i=0;i<n;i++)if(xz[2*i]==p.x && xz[2*i+1]==p.z){duplicate=1;break;}
             if(duplicate)continue;

@@ -1,0 +1,8396 @@
+{
+ "purpose": "Held-out check of the Bedrock 26.70 predictor against BDS 1.26.70.3 worlds",
+ "world_settings": {
+  "level_type": "DEFAULT",
+  "experiments": "none"
+ },
+ "predictors": {
+  "legacy": {
+   "profile": "bedrock-26.52",
+   "native": "_native.abi3.so",
+   "native_sha256": "c18610aa8008a27eb130808b18d69099d023771182b55b8c731054883d765f63"
+  },
+  "current": {
+   "profile": "bedrock-26.70",
+   "native": "_native.abi3.so",
+   "native_sha256": "85aa0f9dfcd3467c98318f2946a325d302cbf7e5c65a65d7c4b017dcfaf22338"
+  }
+ },
+ "method": {
+  "locate": "from each exact predicted site; an answer within match_distance of the site means it exists",
+  "match_distance": {
+   "monument": 4,
+   "shipwreck": 4,
+   "buried_treasure": 12,
+   "mineshaft": 12,
+   "trial_chamber": 64,
+   "village": 48,
+   "outpost": 48,
+   "ruined_portal": 48,
+   "ancient_city": 48,
+   "desert_pyramid": 32,
+   "jungle_temple": 32,
+   "mansion": 64,
+   "stronghold": 48,
+   "fortress": 48,
+   "bastion": 48
+  },
+  "points": "Script API Dimension.getBiome at the block"
+ },
+ "disagreement_totals": {
+  "village": 18,
+  "mansion": 0,
+  "monument": 77,
+  "stronghold": 15,
+  "desert_pyramid": 0,
+  "jungle_temple": 0,
+  "ancient_city": 0,
+  "trial_chamber": 355,
+  "ruined_portal": 0,
+  "shipwreck": 252,
+  "mineshaft": 0,
+  "outpost": 2,
+  "buried_treasure": 18,
+  "fortress": 0,
+  "bastion": 0
+ },
+ "seeds_scanned": 404,
+ "inputs": {
+  "struct_2652.json": "8dfa338a7b449ab71c80694aeb03bbf492b018093b92330255ba599b35ba044c",
+  "struct_2670.json": "0bfbe61b4424046d5c3ab87ae4148e2e44f7b018ed8f037ef57463b536599a51",
+  "grid_2652.npz": "3479eb69e510ebd55ab8ba776942f3521fd3ec1cc33afdc84bafefcf3d08a1cc",
+  "grid_2670.npz": "af01fcab6a70ae8ae6500a42a2e1f613b3e81bde1b7fa91aafc179c3c8f0494e",
+  "points_2652.json": "a74964e7f3e0f649ed264caefe1b039a21ceff39c4230ef1dc5f21c75698d739",
+  "points_2670.json": "5f9a326d101f386fb92b2030bd47c6a61e03419e31a43d0638fba1da4be3f72f"
+ },
+ "seeds": [
+  {
+   "seed": "-427042152067281488",
+   "role": "disagreements: trial_chamber 6, monument 5, shipwreck 6",
+   "label": "bedrock-26.70-verification-390",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1400,
+      -488
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1304,
+      216
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      728,
+      1400
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1112,
+      1224
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1704,
+      1704
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -968,
+      -344
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -488,
+      856
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      56,
+      1704
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      696,
+      728
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1320,
+      1144
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1752,
+      1672
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1064,
+      -1032
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -760,
+      968
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -216,
+      -696
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      472,
+      232
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      936,
+      -504
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1576,
+      1656
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1544,
+      184
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -952,
+      -1592
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1096,
+      -1352
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1704,
+      872
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -280,
+      1288
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      696,
+      -456
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      712,
+      -872
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -920,
+      -248
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      264,
+      -296
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1880,
+      -1400
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1416,
+      1096
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      776,
+      1576
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -392,
+      632
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -296,
+      -1720
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -856,
+      -1880
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      584,
+      1576
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1976,
+      24
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1784,
+      -1640
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -888,
+      1784
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1304,
+      -488
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1352,
+      -1416
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -552,
+      -984
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -328,
+      -584
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -328,
+      952
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      152,
+      -760
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      232,
+      1032
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      792,
+      1608
+     ],
+     "type": "jungle_temple",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      392,
+      1720
+     ],
+     "type": "mansion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      160,
+      -1088
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -928,
+      640
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      720,
+      432
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -1144,
+      -1624
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -584,
+      280
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      -744,
+      -1832
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      -8,
+      -296
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -1128,
+      -1464
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      328,
+      -120
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1928,
+      72
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1240,
+      -824
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1688,
+      -1528
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      196,
+      -764
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      1892,
+      -380
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      56,
+      -664
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      600,
+      -936
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      -584,
+      280
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      40,
+      504
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      -808,
+      792
+     ],
+     "type": "bastion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1208,
+      680
+     ],
+     "type": "monument",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -840,
+      600
+     ],
+     "type": "monument",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      232,
+      1256
+     ],
+     "type": "monument",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1624,
+      -968
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1480,
+      632
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1288,
+      -936
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1048,
+      -376
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1016,
+      -632
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1000,
+      696
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -792,
+      248
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -360,
+      232
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      24,
+      728
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      200,
+      1352
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -264,
+      136
+     ],
+     "type": "village",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      72,
+      1736
+     ],
+     "type": "buried_treasure",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    }
+   ],
+   "point_kinds": [
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "edge",
+    "edge",
+    "ice63"
+   ],
+   "points": [
+    [
+     "overworld",
+     -304,
+     -48,
+     -912
+    ],
+    [
+     "overworld",
+     64,
+     63,
+     1376
+    ],
+    [
+     "overworld",
+     -1168,
+     0,
+     912
+    ],
+    [
+     "overworld",
+     -1360,
+     160,
+     -1488
+    ],
+    [
+     "overworld",
+     -1360,
+     -48,
+     -1488
+    ],
+    [
+     "overworld",
+     -1632,
+     63,
+     -1024
+    ],
+    [
+     "overworld",
+     336,
+     0,
+     896
+    ],
+    [
+     "overworld",
+     336,
+     -16,
+     896
+    ],
+    [
+     "overworld",
+     336,
+     -32,
+     896
+    ],
+    [
+     "overworld",
+     336,
+     -48,
+     896
+    ],
+    [
+     "overworld",
+     -1024,
+     0,
+     624
+    ],
+    [
+     "overworld",
+     -1024,
+     -16,
+     624
+    ],
+    [
+     "overworld",
+     -1024,
+     -32,
+     624
+    ],
+    [
+     "overworld",
+     -1024,
+     -48,
+     624
+    ],
+    [
+     "overworld",
+     1632,
+     0,
+     1440
+    ],
+    [
+     "overworld",
+     1632,
+     -16,
+     1440
+    ],
+    [
+     "overworld",
+     1632,
+     -32,
+     1440
+    ],
+    [
+     "overworld",
+     1632,
+     -48,
+     1440
+    ],
+    [
+     "overworld",
+     864,
+     0,
+     576
+    ],
+    [
+     "overworld",
+     864,
+     -16,
+     576
+    ],
+    [
+     "overworld",
+     864,
+     -32,
+     576
+    ],
+    [
+     "overworld",
+     864,
+     -48,
+     576
+    ],
+    [
+     "overworld",
+     -1792,
+     0,
+     -1184
+    ],
+    [
+     "overworld",
+     -128,
+     -48,
+     -512
+    ],
+    [
+     "overworld",
+     -480,
+     63,
+     144
+    ]
+   ],
+   "points_predicted_2652": [
+    "ice_spikes",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "snowy_plains"
+   ],
+   "points_predicted_2670": [
+    "snowy_plains",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "cold_ocean",
+    "cold_ocean",
+    "deep_frozen_ocean",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "frozen_ocean",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "deep_frozen_ocean",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "frozen_ocean",
+    "frozen_ocean",
+    "ice_caves"
+   ]
+  },
+  {
+   "seed": "-1835926627166167224",
+   "role": "disagreements: trial_chamber 6, monument 2, shipwreck 8",
+   "label": "bedrock-26.70-verification-191",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -760,
+      -744
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      360,
+      712
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1608,
+      -936
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1416,
+      -1992
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1304,
+      -1448
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -856,
+      -1080
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -488,
+      -1336
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      664,
+      712
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1464,
+      -1640
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1224,
+      -920
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1064,
+      -1848
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -888,
+      -728
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -840,
+      -968
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      184,
+      552
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      856,
+      8
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      936,
+      -72
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1416,
+      1944
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      40,
+      1864
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      600,
+      296
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1848,
+      -1512
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -840,
+      1352
+     ],
+     "type": "trial_chamber",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      328,
+      -1880
+     ],
+     "type": "trial_chamber",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1304,
+      1848
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      744,
+      -936
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1816,
+      -1976
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1400,
+      -952
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -936,
+      -1944
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1288,
+      1304
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1848,
+      -1256
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1736,
+      -1784
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -424,
+      -808
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      840,
+      -1448
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -264,
+      920
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      24,
+      1336
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1432,
+      456
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1096,
+      -328
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1016,
+      1304
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      952,
+      904
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -280,
+      1208
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      200,
+      -1848
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1400,
+      -952
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      488,
+      856
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      888,
+      456
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1272,
+      456
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -488,
+      -216
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      1176,
+      -1304
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -1240,
+      520
+     ],
+     "type": "jungle_temple",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      1720,
+      1944
+     ],
+     "type": "mansion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      -952,
+      1400
+     ],
+     "type": "mansion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -816,
+      144
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      1552,
+      384
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      1680,
+      -1792
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      1760,
+      1536
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -1208,
+      -520
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -376,
+      -1016
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      -1032,
+      -792
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      968,
+      -1464
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -680,
+      584
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -248,
+      1880
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -184,
+      1288
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -1784,
+      -760
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      648,
+      1032
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      -924,
+      1380
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      244,
+      -1436
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      1332,
+      1716
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -696,
+      40
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -360,
+      56
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      360,
+      -472
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      680,
+      488
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      296,
+      56
+     ],
+     "type": "bastion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1832,
+      -1032
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1144,
+      -1368
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      680,
+      776
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      696,
+      536
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1272,
+      -504
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -248,
+      -1864
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1400,
+      -760
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1944,
+      -408
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -376,
+      -392
+     ],
+     "type": "village",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -328,
+      -1416
+     ],
+     "type": "village",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      248,
+      -1432
+     ],
+     "type": "village",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -488,
+      920
+     ],
+     "type": "buried_treasure",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      72,
+      968
+     ],
+     "type": "buried_treasure",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    }
+   ],
+   "point_kinds": [
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "edge",
+    "edge",
+    "ice63"
+   ],
+   "points": [
+    [
+     "overworld",
+     1488,
+     160,
+     208
+    ],
+    [
+     "overworld",
+     -1808,
+     63,
+     512
+    ],
+    [
+     "overworld",
+     384,
+     0,
+     -480
+    ],
+    [
+     "overworld",
+     -1808,
+     160,
+     512
+    ],
+    [
+     "overworld",
+     -688,
+     0,
+     -1376
+    ],
+    [
+     "overworld",
+     -752,
+     -48,
+     1760
+    ],
+    [
+     "overworld",
+     1008,
+     0,
+     -448
+    ],
+    [
+     "overworld",
+     1008,
+     -16,
+     -448
+    ],
+    [
+     "overworld",
+     1008,
+     -32,
+     -448
+    ],
+    [
+     "overworld",
+     1008,
+     -48,
+     -448
+    ],
+    [
+     "overworld",
+     -672,
+     0,
+     -1920
+    ],
+    [
+     "overworld",
+     -672,
+     -16,
+     -1920
+    ],
+    [
+     "overworld",
+     -672,
+     -32,
+     -1920
+    ],
+    [
+     "overworld",
+     -672,
+     -48,
+     -1920
+    ],
+    [
+     "overworld",
+     -896,
+     0,
+     -720
+    ],
+    [
+     "overworld",
+     -896,
+     -16,
+     -720
+    ],
+    [
+     "overworld",
+     -896,
+     -32,
+     -720
+    ],
+    [
+     "overworld",
+     -896,
+     -48,
+     -720
+    ],
+    [
+     "overworld",
+     320,
+     0,
+     672
+    ],
+    [
+     "overworld",
+     320,
+     -16,
+     672
+    ],
+    [
+     "overworld",
+     320,
+     -32,
+     672
+    ],
+    [
+     "overworld",
+     320,
+     -48,
+     672
+    ],
+    [
+     "overworld",
+     -1120,
+     0,
+     -496
+    ],
+    [
+     "overworld",
+     368,
+     -48,
+     512
+    ],
+    [
+     "overworld",
+     -48,
+     63,
+     -1968
+    ]
+   ],
+   "points_predicted_2652": [
+    "snowy_plains",
+    "frozen_river",
+    "frozen_river",
+    "frozen_river",
+    "frozen_ocean",
+    "taiga",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "frozen_river",
+    "deep_frozen_ocean",
+    "grove"
+   ],
+   "points_predicted_2670": [
+    "snowy_taiga",
+    "river",
+    "dripstone_caves",
+    "river",
+    "deep_frozen_ocean",
+    "old_growth_pine_taiga",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "frozen_river",
+    "deep_frozen_ocean",
+    "ice_caves"
+   ]
+  },
+  {
+   "seed": "1457507799045005445",
+   "role": "disagreements: trial_chamber 3, shipwreck 2, village 1, stronghold 3",
+   "label": "stronghold-change seed, 20k regression scan",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      728,
+      56
+     ],
+     "type": "village",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      -252,
+      724
+     ],
+     "type": "stronghold",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "absent"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      724,
+      52
+     ],
+     "type": "stronghold",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "absent"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      -1324,
+      -1596
+     ],
+     "type": "stronghold",
+     "role": "disagreement",
+     "predicted_2652": "absent",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      344,
+      184
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      552,
+      1224
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1240,
+      -936
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      664,
+      840
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1640,
+      1368
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1944,
+      296
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1608,
+      728
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      88,
+      1272
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1752,
+      -360
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1880,
+      1720
+     ],
+     "type": "trial_chamber",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -904,
+      1464
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      168,
+      -840
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      776,
+      -360
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1528,
+      -904
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -744,
+      1800
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -312,
+      -1448
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -264,
+      -1960
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1736,
+      -1336
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1288,
+      1064
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1400,
+      -1880
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1048,
+      -968
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -488,
+      -1016
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      472,
+      1432
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -888,
+      1784
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -88,
+      552
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1352,
+      -1608
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1816,
+      1624
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1848,
+      -616
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      40,
+      1624
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      184,
+      904
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1272,
+      152
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -1224,
+      1096
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      1080,
+      -728
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -168,
+      1544
+     ],
+     "type": "jungle_temple",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      -856,
+      -1864
+     ],
+     "type": "mansion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -1696,
+      1440
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      1424,
+      96
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -672,
+      224
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      544,
+      -688
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -1144,
+      -360
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -248,
+      -1640
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      232,
+      1608
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      984,
+      456
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -952,
+      -504
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -504,
+      968
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1864,
+      1992
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -952,
+      392
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -824,
+      840
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -792,
+      -120
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -696,
+      888
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      -248,
+      376
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      376,
+      584
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      -632,
+      136
+     ],
+     "type": "bastion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      184,
+      632
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1336,
+      1560
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1352,
+      -1048
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      680,
+      152
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1416,
+      1944
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1720,
+      -904
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1816,
+      56
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -120,
+      456
+     ],
+     "type": "buried_treasure",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    }
+   ],
+   "point_kinds": [
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "edge",
+    "edge",
+    "ice63"
+   ],
+   "points": [
+    [
+     "overworld",
+     528,
+     -48,
+     1776
+    ],
+    [
+     "overworld",
+     -224,
+     63,
+     -352
+    ],
+    [
+     "overworld",
+     -1664,
+     63,
+     -496
+    ],
+    [
+     "overworld",
+     240,
+     -48,
+     -832
+    ],
+    [
+     "overworld",
+     -752,
+     0,
+     -112
+    ],
+    [
+     "overworld",
+     -528,
+     160,
+     -352
+    ],
+    [
+     "overworld",
+     -672,
+     0,
+     -16
+    ],
+    [
+     "overworld",
+     -672,
+     -16,
+     -16
+    ],
+    [
+     "overworld",
+     -672,
+     -32,
+     -16
+    ],
+    [
+     "overworld",
+     -672,
+     -48,
+     -16
+    ],
+    [
+     "overworld",
+     848,
+     0,
+     832
+    ],
+    [
+     "overworld",
+     848,
+     -16,
+     832
+    ],
+    [
+     "overworld",
+     848,
+     -32,
+     832
+    ],
+    [
+     "overworld",
+     848,
+     -48,
+     832
+    ],
+    [
+     "overworld",
+     928,
+     0,
+     752
+    ],
+    [
+     "overworld",
+     928,
+     -16,
+     752
+    ],
+    [
+     "overworld",
+     928,
+     -32,
+     752
+    ],
+    [
+     "overworld",
+     928,
+     -48,
+     752
+    ],
+    [
+     "overworld",
+     704,
+     0,
+     784
+    ],
+    [
+     "overworld",
+     704,
+     -16,
+     784
+    ],
+    [
+     "overworld",
+     704,
+     -32,
+     784
+    ],
+    [
+     "overworld",
+     704,
+     -48,
+     784
+    ],
+    [
+     "overworld",
+     1536,
+     0,
+     688
+    ],
+    [
+     "overworld",
+     992,
+     -48,
+     -896
+    ],
+    [
+     "overworld",
+     1488,
+     63,
+     -720
+    ]
+   ],
+   "points_predicted_2652": [
+    "deep_ocean",
+    "frozen_ocean",
+    "forest",
+    "snowy_taiga",
+    "frozen_ocean",
+    "river",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "lush_caves",
+    "lush_caves",
+    "lush_caves",
+    "frozen_ocean",
+    "lush_caves",
+    "lush_caves",
+    "lush_caves",
+    "frozen_ocean",
+    "lush_caves",
+    "lush_caves",
+    "lush_caves",
+    "lush_caves",
+    "lush_caves",
+    "frozen_ocean",
+    "snowy_plains"
+   ],
+   "points_predicted_2670": [
+    "deep_cold_ocean",
+    "cold_ocean",
+    "plains",
+    "windswept_forest",
+    "cold_ocean",
+    "cold_ocean",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "frozen_ocean",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "lush_caves",
+    "frozen_ocean",
+    "ice_caves"
+   ]
+  },
+  {
+   "seed": "783251221508928753",
+   "role": "disagreements: trial_chamber 4, monument 2, shipwreck 5",
+   "label": "bedrock-26.70-verification-32",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      664,
+      -1672
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      872,
+      -1400
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      8,
+      -1384
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      328,
+      -824
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      808,
+      -1560
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1816,
+      -328
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      616,
+      -328
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      632,
+      -1880
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      824,
+      -1672
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1432,
+      -248
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1800,
+      -904
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1416,
+      232
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      312,
+      1160
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1320,
+      -1896
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1432,
+      -840
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1352,
+      1192
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      136,
+      1912
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1896,
+      72
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      312,
+      -1416
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      616,
+      -1928
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1288,
+      -1288
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1688,
+      -1816
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1848,
+      1352
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1480,
+      1112
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -440,
+      1192
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -200,
+      -1112
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1256,
+      1928
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1768,
+      -1448
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1480,
+      -1784
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -968,
+      -1768
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1032,
+      -120
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1432,
+      120
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      168,
+      872
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1576,
+      952
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1592,
+      -1400
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -1752,
+      600
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -296,
+      -936
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      1544,
+      40
+     ],
+     "type": "jungle_temple",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      1528,
+      -824
+     ],
+     "type": "mansion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      1856,
+      464
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -656,
+      -864
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      544,
+      384
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -984,
+      -632
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      1416,
+      1944
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      -1192,
+      -1992
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      1880,
+      1944
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -1016,
+      -1272
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -824,
+      1480
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -56,
+      1416
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1496,
+      -1512
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1688,
+      -696
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      -1356,
+      1188
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      1124,
+      1908
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      392,
+      152
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      -776,
+      968
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      808,
+      -456
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      136,
+      808
+     ],
+     "type": "bastion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1192,
+      -1960
+     ],
+     "type": "monument",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      680,
+      -760
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1016,
+      -568
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1368,
+      -1656
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      88,
+      1768
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      552,
+      -232
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      664,
+      552
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    }
+   ],
+   "point_kinds": [
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "edge",
+    "edge"
+   ],
+   "points": [
+    [
+     "overworld",
+     1216,
+     160,
+     576
+    ],
+    [
+     "overworld",
+     1936,
+     0,
+     -1056
+    ],
+    [
+     "overworld",
+     1936,
+     160,
+     -1056
+    ],
+    [
+     "overworld",
+     1936,
+     63,
+     -1056
+    ],
+    [
+     "overworld",
+     224,
+     -48,
+     -1744
+    ],
+    [
+     "overworld",
+     1712,
+     160,
+     -1968
+    ],
+    [
+     "overworld",
+     688,
+     0,
+     -288
+    ],
+    [
+     "overworld",
+     688,
+     -16,
+     -288
+    ],
+    [
+     "overworld",
+     688,
+     -32,
+     -288
+    ],
+    [
+     "overworld",
+     688,
+     -48,
+     -288
+    ],
+    [
+     "overworld",
+     1184,
+     0,
+     -928
+    ],
+    [
+     "overworld",
+     1184,
+     -16,
+     -928
+    ],
+    [
+     "overworld",
+     1184,
+     -32,
+     -928
+    ],
+    [
+     "overworld",
+     1184,
+     -48,
+     -928
+    ],
+    [
+     "overworld",
+     1552,
+     0,
+     -1872
+    ],
+    [
+     "overworld",
+     1552,
+     -16,
+     -1872
+    ],
+    [
+     "overworld",
+     1552,
+     -32,
+     -1872
+    ],
+    [
+     "overworld",
+     1552,
+     -48,
+     -1872
+    ],
+    [
+     "overworld",
+     624,
+     0,
+     -1888
+    ],
+    [
+     "overworld",
+     624,
+     -16,
+     -1888
+    ],
+    [
+     "overworld",
+     624,
+     -32,
+     -1888
+    ],
+    [
+     "overworld",
+     624,
+     -48,
+     -1888
+    ],
+    [
+     "overworld",
+     432,
+     0,
+     -608
+    ],
+    [
+     "overworld",
+     1040,
+     -48,
+     -752
+    ]
+   ],
+   "points_predicted_2652": [
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_taiga",
+    "snowy_taiga",
+    "snowy_taiga",
+    "snowy_taiga",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "frozen_ocean",
+    "snowy_taiga"
+   ],
+   "points_predicted_2670": [
+    "cold_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "cold_ocean",
+    "deep_frozen_ocean",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "snowy_plains",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "frozen_ocean",
+    "snowy_taiga"
+   ]
+  },
+  {
+   "seed": "-5756592558440410313",
+   "role": "disagreements: trial_chamber 3, shipwreck 4, village 2",
+   "label": "bedrock-26.70-verification-318",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1432,
+      -1272
+     ],
+     "type": "village",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -968,
+      -1880
+     ],
+     "type": "village",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1016,
+      -488
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -824,
+      -1384
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -504,
+      -1000
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1656,
+      -1896
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1096,
+      -664
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -840,
+      -952
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -616,
+      -1064
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      664,
+      -1464
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      680,
+      616
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      744,
+      296
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1320,
+      1096
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1720,
+      1176
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1752,
+      -1384
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1848,
+      1832
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1416,
+      1800
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      280,
+      296
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      360,
+      1928
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -904,
+      1832
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -328,
+      -888
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      600,
+      -872
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1624,
+      -696
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1032,
+      1736
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -456,
+      -648
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -152,
+      -664
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1832,
+      776
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -664,
+      -312
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      952,
+      1240
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      504,
+      -616
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      536,
+      -1016
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      808,
+      1208
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      904,
+      1592
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1672,
+      1944
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1416,
+      1320
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -344,
+      1208
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      808,
+      -1752
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1672,
+      1592
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      56,
+      376
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      312,
+      -824
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -232,
+      648
+     ],
+     "type": "jungle_temple",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      -776,
+      1704
+     ],
+     "type": "mansion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -1952,
+      -912
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      224,
+      -976
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -1920,
+      1888
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -880,
+      656
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -1736,
+      -520
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -504,
+      1592
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      -1368,
+      1672
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      1720,
+      -1368
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -1784,
+      1736
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -808,
+      -888
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1096,
+      712
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1416,
+      1480
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1992,
+      -1208
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      -1596,
+      1188
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      -828,
+      -1948
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      836,
+      1076
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -456,
+      888
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      632,
+      120
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      -568,
+      616
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      744,
+      -584
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      152,
+      840
+     ],
+     "type": "bastion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1608,
+      -1320
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1544,
+      1736
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -536,
+      1224
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      56,
+      -744
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1528,
+      -936
+     ],
+     "type": "village",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    }
+   ],
+   "point_kinds": [
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "edge",
+    "edge"
+   ],
+   "points": [
+    [
+     "overworld",
+     -1584,
+     160,
+     -80
+    ],
+    [
+     "overworld",
+     144,
+     -48,
+     992
+    ],
+    [
+     "overworld",
+     -1504,
+     160,
+     1776
+    ],
+    [
+     "overworld",
+     -1584,
+     -48,
+     160
+    ],
+    [
+     "overworld",
+     -336,
+     -48,
+     -1088
+    ],
+    [
+     "overworld",
+     1424,
+     63,
+     112
+    ],
+    [
+     "overworld",
+     -1552,
+     0,
+     -1968
+    ],
+    [
+     "overworld",
+     -1552,
+     -16,
+     -1968
+    ],
+    [
+     "overworld",
+     -1552,
+     -32,
+     -1968
+    ],
+    [
+     "overworld",
+     -1552,
+     -48,
+     -1968
+    ],
+    [
+     "overworld",
+     -1440,
+     0,
+     368
+    ],
+    [
+     "overworld",
+     -1440,
+     -16,
+     368
+    ],
+    [
+     "overworld",
+     -1440,
+     -32,
+     368
+    ],
+    [
+     "overworld",
+     -1440,
+     -48,
+     368
+    ],
+    [
+     "overworld",
+     -496,
+     0,
+     -1008
+    ],
+    [
+     "overworld",
+     -496,
+     -16,
+     -1008
+    ],
+    [
+     "overworld",
+     -496,
+     -32,
+     -1008
+    ],
+    [
+     "overworld",
+     -496,
+     -48,
+     -1008
+    ],
+    [
+     "overworld",
+     -1680,
+     0,
+     -1904
+    ],
+    [
+     "overworld",
+     -1680,
+     -16,
+     -1904
+    ],
+    [
+     "overworld",
+     -1680,
+     -32,
+     -1904
+    ],
+    [
+     "overworld",
+     -1680,
+     -48,
+     -1904
+    ],
+    [
+     "overworld",
+     -496,
+     0,
+     -1424
+    ],
+    [
+     "overworld",
+     -1248,
+     -48,
+     -416
+    ]
+   ],
+   "points_predicted_2652": [
+    "snowy_taiga",
+    "taiga",
+    "frozen_ocean",
+    "ice_spikes",
+    "deep_frozen_ocean",
+    "lukewarm_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "ice_spikes",
+    "ice_spikes",
+    "ice_spikes",
+    "ice_spikes",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "taiga"
+   ],
+   "points_predicted_2670": [
+    "snowy_plains",
+    "forest",
+    "cold_ocean",
+    "snowy_plains",
+    "deep_cold_ocean",
+    "ocean",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_spikes",
+    "ice_spikes",
+    "ice_spikes",
+    "deep_frozen_ocean",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "frozen_ocean",
+    "taiga"
+   ]
+  },
+  {
+   "seed": "-6625720659497516053",
+   "role": "disagreements: trial_chamber 3, shipwreck 1, village 1, outpost 1",
+   "label": "bedrock-26.70-verification-81",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      168,
+      1224
+     ],
+     "type": "village",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -472,
+      1192
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      328,
+      -488
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1336,
+      -280
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      24,
+      1352
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -896,
+      -704
+     ],
+     "type": "outpost",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1352,
+      -744
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -504,
+      -1432
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -280,
+      216
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      136,
+      -792
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1992,
+      648
+     ],
+     "type": "trial_chamber",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1000,
+      -312
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1160,
+      216
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1832,
+      1896
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1352,
+      -920
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -968,
+      -1576
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      760,
+      -1800
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1400,
+      -1528
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1384,
+      1816
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1368,
+      -1912
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -904,
+      696
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -696,
+      1752
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1352,
+      -376
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1688,
+      1672
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1096,
+      -1528
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      8,
+      1848
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      920,
+      -856
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1448,
+      -1816
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1144,
+      -616
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      440,
+      -648
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      936,
+      -600
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -1880,
+      1576
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -1800,
+      1368
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      152,
+      1672
+     ],
+     "type": "jungle_temple",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      1848,
+      360
+     ],
+     "type": "mansion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -1104,
+      464
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      416,
+      1840
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      1664,
+      -1856
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      1904,
+      512
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -632,
+      712
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      664,
+      296
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      680,
+      840
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      1688,
+      -1704
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -312,
+      1800
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -120,
+      904
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      920,
+      -440
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -1512,
+      1432
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -312,
+      -1592
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      -1324,
+      -380
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -552,
+      -152
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -120,
+      296
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      -392,
+      -184
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      776,
+      248
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      344,
+      280
+     ],
+     "type": "bastion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      632,
+      -1112
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1928,
+      856
+     ],
+     "type": "shipwreck",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1432,
+      216
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -520,
+      728
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1832,
+      344
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      88,
+      -312
+     ],
+     "type": "village",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      632,
+      1272
+     ],
+     "type": "village",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      904,
+      -312
+     ],
+     "type": "buried_treasure",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    }
+   ],
+   "point_kinds": [
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "edge",
+    "edge",
+    "ice63"
+   ],
+   "points": [
+    [
+     "overworld",
+     1360,
+     160,
+     64
+    ],
+    [
+     "overworld",
+     -1392,
+     63,
+     1072
+    ],
+    [
+     "overworld",
+     464,
+     -48,
+     992
+    ],
+    [
+     "overworld",
+     -1392,
+     160,
+     1072
+    ],
+    [
+     "overworld",
+     384,
+     160,
+     752
+    ],
+    [
+     "overworld",
+     -992,
+     63,
+     -1376
+    ],
+    [
+     "overworld",
+     432,
+     0,
+     -1184
+    ],
+    [
+     "overworld",
+     432,
+     -16,
+     -1184
+    ],
+    [
+     "overworld",
+     432,
+     -32,
+     -1184
+    ],
+    [
+     "overworld",
+     432,
+     -48,
+     -1184
+    ],
+    [
+     "overworld",
+     144,
+     0,
+     1152
+    ],
+    [
+     "overworld",
+     144,
+     -16,
+     1152
+    ],
+    [
+     "overworld",
+     144,
+     -32,
+     1152
+    ],
+    [
+     "overworld",
+     144,
+     -48,
+     1152
+    ],
+    [
+     "overworld",
+     1248,
+     0,
+     -240
+    ],
+    [
+     "overworld",
+     1248,
+     -16,
+     -240
+    ],
+    [
+     "overworld",
+     1248,
+     -32,
+     -240
+    ],
+    [
+     "overworld",
+     1248,
+     -48,
+     -240
+    ],
+    [
+     "overworld",
+     16,
+     0,
+     1184
+    ],
+    [
+     "overworld",
+     16,
+     -16,
+     1184
+    ],
+    [
+     "overworld",
+     16,
+     -32,
+     1184
+    ],
+    [
+     "overworld",
+     16,
+     -48,
+     1184
+    ],
+    [
+     "overworld",
+     336,
+     0,
+     -496
+    ],
+    [
+     "overworld",
+     -160,
+     -48,
+     1216
+    ],
+    [
+     "overworld",
+     720,
+     63,
+     1360
+    ]
+   ],
+   "points_predicted_2652": [
+    "frozen_ocean",
+    "snowy_plains",
+    "snowy_taiga",
+    "snowy_plains",
+    "snowy_plains",
+    "old_growth_spruce_taiga",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "deep_frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "snowy_taiga"
+   ],
+   "points_predicted_2670": [
+    "deep_frozen_ocean",
+    "snowy_taiga",
+    "snowy_plains",
+    "snowy_taiga",
+    "snowy_taiga",
+    "taiga",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "deep_frozen_ocean",
+    "ice_caves",
+    "ice_caves",
+    "snowy_plains",
+    "snowy_plains",
+    "deep_frozen_ocean",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "frozen_ocean",
+    "frozen_ocean",
+    "ice_caves"
+   ]
+  },
+  {
+   "seed": "7034434570962960979",
+   "role": "disagreements: trial_chamber 1, monument 1, shipwreck 3, village 1",
+   "label": "bedrock-26.70-verification-369",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1800,
+      -968
+     ],
+     "type": "village",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1672,
+      -312
+     ],
+     "type": "monument",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      824,
+      -1320
+     ],
+     "type": "trial_chamber",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -280,
+      312
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -216,
+      536
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1192,
+      -648
+     ],
+     "type": "shipwreck",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1880,
+      328
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1512,
+      1640
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      184,
+      1352
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      744,
+      264
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      184,
+      -1544
+     ],
+     "type": "trial_chamber",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -264,
+      56
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      200,
+      -760
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      1880,
+      1704
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1496,
+      -856
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      120,
+      -1240
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      664,
+      -840
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1848,
+      -680
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -184,
+      1352
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      264,
+      1304
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1096,
+      568
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1000,
+      -984
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1752,
+      -568
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1864,
+      -1624
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -536,
+      -744
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1208,
+      1576
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1784,
+      1240
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1432,
+      1560
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -264,
+      -1864
+     ],
+     "type": "ancient_city",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -584,
+      -696
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1256,
+      -264
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1592,
+      1352
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1640,
+      -632
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -1848,
+      88
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      312,
+      -1816
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -1768,
+      -1480
+     ],
+     "type": "jungle_temple",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      -1112,
+      1512
+     ],
+     "type": "mansion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      408,
+      1672
+     ],
+     "type": "mansion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -1824,
+      1456
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      784,
+      1728
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -944,
+      -976
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      32,
+      400
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      1336,
+      -616
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      1368,
+      -888
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      -840,
+      1784
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      1096,
+      88
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -1064,
+      1416
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -696,
+      840
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1672,
+      456
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -1400,
+      1864
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -760,
+      1096
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      -1132,
+      -1964
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      -316,
+      1236
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -408,
+      216
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      680,
+      392
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      568,
+      616
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      760,
+      -392
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      296,
+      -120
+     ],
+     "type": "bastion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -328,
+      232
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      824,
+      792
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1160,
+      -328
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1672,
+      -200
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      696,
+      -1464
+     ],
+     "type": "village",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      584,
+      -1464
+     ],
+     "type": "buried_treasure",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    }
+   ],
+   "point_kinds": [
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "edge",
+    "edge"
+   ],
+   "points": [
+    [
+     "overworld",
+     -1872,
+     0,
+     256
+    ],
+    [
+     "overworld",
+     -1840,
+     -48,
+     -336
+    ],
+    [
+     "overworld",
+     -1872,
+     160,
+     256
+    ],
+    [
+     "overworld",
+     -608,
+     63,
+     432
+    ],
+    [
+     "overworld",
+     -336,
+     0,
+     1680
+    ],
+    [
+     "overworld",
+     1072,
+     63,
+     -256
+    ],
+    [
+     "overworld",
+     1408,
+     0,
+     -384
+    ],
+    [
+     "overworld",
+     1408,
+     -16,
+     -384
+    ],
+    [
+     "overworld",
+     1408,
+     -32,
+     -384
+    ],
+    [
+     "overworld",
+     1408,
+     -48,
+     -384
+    ],
+    [
+     "overworld",
+     480,
+     0,
+     576
+    ],
+    [
+     "overworld",
+     480,
+     -16,
+     576
+    ],
+    [
+     "overworld",
+     480,
+     -32,
+     576
+    ],
+    [
+     "overworld",
+     480,
+     -48,
+     576
+    ],
+    [
+     "overworld",
+     1856,
+     0,
+     -224
+    ],
+    [
+     "overworld",
+     1856,
+     -16,
+     -224
+    ],
+    [
+     "overworld",
+     1856,
+     -32,
+     -224
+    ],
+    [
+     "overworld",
+     1856,
+     -48,
+     -224
+    ],
+    [
+     "overworld",
+     1408,
+     0,
+     -352
+    ],
+    [
+     "overworld",
+     1408,
+     -16,
+     -352
+    ],
+    [
+     "overworld",
+     1408,
+     -32,
+     -352
+    ],
+    [
+     "overworld",
+     1408,
+     -48,
+     -352
+    ],
+    [
+     "overworld",
+     1072,
+     0,
+     -1776
+    ],
+    [
+     "overworld",
+     1232,
+     -48,
+     -384
+    ]
+   ],
+   "points_predicted_2652": [
+    "beach",
+    "beach",
+    "beach",
+    "river",
+    "taiga",
+    "snowy_plains",
+    "lush_caves",
+    "lush_caves",
+    "frozen_ocean",
+    "frozen_ocean",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "lush_caves",
+    "lush_caves",
+    "lush_caves",
+    "frozen_ocean",
+    "plains",
+    "frozen_ocean"
+   ],
+   "points_predicted_2670": [
+    "lukewarm_ocean",
+    "river",
+    "lukewarm_ocean",
+    "cold_ocean",
+    "forest",
+    "snowy_taiga",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "plains",
+    "frozen_ocean"
+   ]
+  },
+  {
+   "seed": "3956183545087113865",
+   "role": "disagreements: village 1, buried_treasure 1",
+   "label": "bedrock-26.70-verification-92",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1976,
+      -1384
+     ],
+     "type": "village",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -1912,
+      1352
+     ],
+     "type": "buried_treasure",
+     "role": "disagreement",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1624,
+      1864
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      248,
+      -424
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      824,
+      -952
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      1928,
+      -1592
+     ],
+     "type": "trial_chamber",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1448,
+      -824
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -360,
+      40
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      712,
+      376
+     ],
+     "type": "village",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -1544,
+      -360
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      -440,
+      616
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "village",
+     "origin": [
+      120,
+      744
+     ],
+     "type": "village",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      248,
+      -744
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1560,
+      -920
+     ],
+     "type": "monument",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1320,
+      -1336
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -312,
+      1352
+     ],
+     "type": "monument",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1384,
+      520
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -376,
+      1288
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -296,
+      -1784
+     ],
+     "type": "shipwreck",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -616,
+      -1304
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      600,
+      -904
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1752,
+      -104
+     ],
+     "type": "shipwreck",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      -1880,
+      1320
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      152,
+      -360
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1240,
+      -680
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ancient_city",
+     "origin": [
+      1272,
+      -1736
+     ],
+     "type": "ancient_city",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      1880,
+      1896
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      1336,
+      248
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      1352,
+      -1480
+     ],
+     "type": "desert_pyramid",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      664,
+      1192
+     ],
+     "type": "jungle_temple",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "temple",
+     "origin": [
+      -360,
+      -328
+     ],
+     "type": "jungle_temple",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mansion",
+     "origin": [
+      -1704,
+      -760
+     ],
+     "type": "mansion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -704,
+      -832
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      512,
+      672
+     ],
+     "type": "outpost",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      -496,
+      1456
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "pillager_outpost",
+     "origin": [
+      624,
+      -512
+     ],
+     "type": "outpost",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      -1880,
+      360
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "ruined_portal",
+     "origin": [
+      1640,
+      -1128
+     ],
+     "type": "ruined_portal",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      -1464,
+      -520
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "mineshaft",
+     "origin": [
+      1448,
+      -1192
+     ],
+     "type": "mineshaft",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -1592,
+      1736
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -760,
+      -1384
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1928,
+      -376
+     ],
+     "type": "buried_treasure",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      -952,
+      -1592
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "buried_treasure",
+     "origin": [
+      1864,
+      584
+     ],
+     "type": "buried_treasure",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "stronghold",
+     "origin": [
+      1556,
+      1524
+     ],
+     "type": "stronghold",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -824,
+      376
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "fortress",
+     "origin": [
+      -312,
+      -680
+     ],
+     "type": "fortress",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      392,
+      648
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      792,
+      488
+     ],
+     "type": "bastion",
+     "role": "control: both viable",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    },
+    {
+     "dimension": "nether",
+     "structure": "bastion_remnant",
+     "origin": [
+      744,
+      -936
+     ],
+     "type": "bastion",
+     "role": "control: both non-viable",
+     "predicted_2652": "raw",
+     "predicted_2670": "raw"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "trial_chambers",
+     "origin": [
+      -1912,
+      -1480
+     ],
+     "type": "trial_chamber",
+     "role": "control: 26.70 viable with Ice Caves nearby",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable"
+    }
+   ],
+   "point_kinds": [
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "flip",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "ice",
+    "edge",
+    "edge"
+   ],
+   "points": [
+    [
+     "overworld",
+     -352,
+     0,
+     -1840
+    ],
+    [
+     "overworld",
+     1328,
+     -48,
+     48
+    ],
+    [
+     "overworld",
+     1984,
+     63,
+     144
+    ],
+    [
+     "overworld",
+     1136,
+     160,
+     -160
+    ],
+    [
+     "overworld",
+     -352,
+     -48,
+     -1840
+    ],
+    [
+     "overworld",
+     1008,
+     160,
+     -96
+    ],
+    [
+     "overworld",
+     -1440,
+     0,
+     -1104
+    ],
+    [
+     "overworld",
+     -1440,
+     -16,
+     -1104
+    ],
+    [
+     "overworld",
+     -1440,
+     -32,
+     -1104
+    ],
+    [
+     "overworld",
+     -1440,
+     -48,
+     -1104
+    ],
+    [
+     "overworld",
+     -1072,
+     0,
+     -1872
+    ],
+    [
+     "overworld",
+     -1072,
+     -16,
+     -1872
+    ],
+    [
+     "overworld",
+     -1072,
+     -32,
+     -1872
+    ],
+    [
+     "overworld",
+     -1072,
+     -48,
+     -1872
+    ],
+    [
+     "overworld",
+     -816,
+     0,
+     -1760
+    ],
+    [
+     "overworld",
+     -816,
+     -16,
+     -1760
+    ],
+    [
+     "overworld",
+     -816,
+     -32,
+     -1760
+    ],
+    [
+     "overworld",
+     -816,
+     -48,
+     -1760
+    ],
+    [
+     "overworld",
+     -816,
+     0,
+     -1776
+    ],
+    [
+     "overworld",
+     -816,
+     -16,
+     -1776
+    ],
+    [
+     "overworld",
+     -816,
+     -32,
+     -1776
+    ],
+    [
+     "overworld",
+     -816,
+     -48,
+     -1776
+    ],
+    [
+     "overworld",
+     -1312,
+     0,
+     -1232
+    ],
+    [
+     "overworld",
+     -864,
+     -48,
+     -1824
+    ]
+   ],
+   "points_predicted_2652": [
+    "frozen_ocean",
+    "plains",
+    "beach",
+    "lukewarm_ocean",
+    "frozen_ocean",
+    "lukewarm_ocean",
+    "plains",
+    "plains",
+    "plains",
+    "plains",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "frozen_ocean",
+    "lush_caves",
+    "frozen_ocean",
+    "frozen_ocean",
+    "frozen_ocean",
+    "lush_caves",
+    "frozen_ocean",
+    "frozen_ocean",
+    "plains",
+    "frozen_ocean"
+   ],
+   "points_predicted_2670": [
+    "cold_ocean",
+    "savanna",
+    "forest",
+    "ocean",
+    "cold_ocean",
+    "ocean",
+    "ice_caves",
+    "plains",
+    "plains",
+    "plains",
+    "ice_caves",
+    "snowy_plains",
+    "snowy_plains",
+    "snowy_plains",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "ice_caves",
+    "plains",
+    "frozen_ocean"
+   ]
+  }
+ ]
+}

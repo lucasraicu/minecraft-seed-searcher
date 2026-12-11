@@ -95,7 +95,11 @@ def build_source(root=ROOT):
     return '#include "bridge.c"\n'+mineshaft+'\n'+qualified+'\n'+(root/'native/count_pilot.inc').read_text()
 
 
-def build(output=DEFAULT_OUTPUT):
+def build(output=DEFAULT_OUTPUT,bedrock_profile=None):
+    # One Bedrock profile per build, matching this checkout unless chosen explicitly.
+    from seed_search.profile import default_build_profile
+    bedrock_profile=default_build_profile(bedrock_profile)
+    flags=['-O3','-std=c11','-fwrapv']+(['-DSS_BEDROCK_2670=1'] if bedrock_profile=='26.70' else [])
     output=Path(output).resolve();output.mkdir(parents=True,exist_ok=True)
     ffi=FFI();header=(ROOT/'native/bridge.h').read_text()
     ffi.cdef('\n'.join(s for s in header.splitlines() if not s.startswith('#'))+'''
@@ -108,7 +112,7 @@ int pc_biome_count(SeedContext *,int,const int *,int,const int *,int,int *);
     source=build_source()
     ffi.set_source('_count_pilot',source,sources=[str(ROOT/f'vendor/cubiomes-bedrock/{u}.c') for u in UNITS],
         include_dirs=[str(ROOT/'native'),str(ROOT/'vendor/cubiomes-bedrock')],
-        extra_compile_args=['-O3','-std=c11','-fwrapv'],libraries=['m'])
+        extra_compile_args=flags,libraries=['m'])
     previous=os.environ.get('ARCHFLAGS')
     try:
         os.environ['ARCHFLAGS']='-arch '+platform.machine()
@@ -121,7 +125,7 @@ int pc_biome_count(SeedContext *,int,const int *,int,const int *,int,int *);
     identity={'extension':path,'extension_sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest(),
         'source_sha256':hashlib.sha256(source.encode()).hexdigest(),
         'inputs':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},
-        'flags':['-O3','-std=c11','-fwrapv'],'production_extension_replaced':False}
+        'flags':flags,'bedrock_profile':'bedrock-'+bedrock_profile,'production_extension_replaced':False}
     (output/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
     return identity
 
@@ -129,8 +133,10 @@ int pc_biome_count(SeedContext *,int,const int *,int,const int *,int,int *);
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,default=DEFAULT_OUTPUT)
+    parser.add_argument('--bedrock-profile',choices=('26.52','26.70'),
+                        help="Default: SEED_SEARCH_BEDROCK_PROFILE, else this checkout's seed_search._native profile")
     args=parser.parse_args(argv)
-    identity=build(args.output)
+    identity=build(args.output,args.bedrock_profile)
     print(json.dumps({'built':identity['extension'],'sha256':identity['extension_sha256']}))
 
 

@@ -83,10 +83,19 @@ def validate_native_sources(identity):
         raise ValueError('Stale native source inputs; rebuild the active engine: ' + ', '.join(stale))
 
 
+def build_profile(identity):
+    """Bedrock profile recorded by scripts/build_blueprint_batch.py (older builds: 26.52)."""
+    from ..profile import LEGACY_PROFILE
+    return identity.get('bedrock_profile', LEGACY_PROFILE)
+
+
 def compatible_native_build(directory):
     import json
+    from ..profile import loaded_profile
     try:
         identity = json.loads((Path(directory) / 'identity.json').read_text())
+        if build_profile(identity) != loaded_profile():
+            return False
         validate_native_sources(identity)
         extension = Path(identity['extension'])
         return (extension.resolve().is_relative_to(Path(directory).resolve()) and

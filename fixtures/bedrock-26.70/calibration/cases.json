@@ -1,0 +1,2960 @@
+{
+ "purpose": "Calibrate which monument/shipwreck sites BDS 1.26.70.3 drops over Ice Caves",
+ "world_settings": {
+  "level_type": "DEFAULT",
+  "experiments": "none"
+ },
+ "method": "locate from each exact site; answer equal to the site means it exists",
+ "ice_scan": {
+  "radius_blocks": 24,
+  "y_range": [
+   -64,
+   80
+  ],
+  "step": 4,
+  "biome_table": "MC_26_50 generator + 26.60 tree"
+ },
+ "seeds": [
+  {
+   "seed": "-1968500195078655351",
+   "role": "calibration: most Ice-affected monument/shipwreck sites",
+   "sites": [
+    {
+     "seed": "-1968500195078655351",
+     "structure": "monument",
+     "position": [
+      -1976,
+      -1352
+     ],
+     "ice": {
+      "min_y": -40,
+      "max_y": -20,
+      "horizontal": 0,
+      "center": [
+       -36,
+       -20
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "monument",
+     "position": [
+      840,
+      1208
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": -20,
+      "horizontal": 12,
+      "center": null
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "monument",
+     "position": [
+      1192,
+      712
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -56,
+       4
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "monument",
+     "position": [
+      1208,
+      1800
+     ],
+     "ice": {
+      "min_y": -44,
+      "max_y": -12,
+      "horizontal": 4,
+      "center": null
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "monument",
+     "position": [
+      1656,
+      1736
+     ],
+     "ice": {
+      "min_y": -48,
+      "max_y": -12,
+      "horizontal": 0,
+      "center": [
+       -44,
+       -12
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      -1352,
+      -760
+     ],
+     "ice": {
+      "min_y": -32,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -20,
+       -12
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      -1064,
+      -1112
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -24,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      -344,
+      -744
+     ],
+     "ice": {
+      "min_y": -28,
+      "max_y": 4,
+      "horizontal": 4,
+      "center": null
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      280,
+      184
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -20,
+       -12
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      552,
+      520
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -48,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      568,
+      968
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -64,
+       8
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      568,
+      1320
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -56,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      632,
+      1720
+     ],
+     "ice": {
+      "min_y": -52,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -40,
+       8
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      984,
+      200
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 28,
+      "horizontal": 0,
+      "center": [
+       -60,
+       24
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      1064,
+      1288
+     ],
+     "ice": {
+      "min_y": -52,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -36,
+       -20
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      1224,
+      1432
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -48,
+       20
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      1400,
+      1688
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": -20,
+      "horizontal": 16,
+      "center": null
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      1304,
+      1992
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -48,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      1720,
+      1976
+     ],
+     "ice": {
+      "min_y": -20,
+      "max_y": -12,
+      "horizontal": 20,
+      "center": null
+     }
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "monument",
+     "position": [
+      -1960,
+      -1768
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      -1736,
+      -1656
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      -1624,
+      -904
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      -1720,
+      -104
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      -1304,
+      -1080
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-1968500195078655351",
+     "structure": "shipwreck",
+     "position": [
+      -1096,
+      -1672
+     ],
+     "ice": null
+    }
+   ],
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1976,
+      -1352
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      840,
+      1208
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1192,
+      712
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1208,
+      1800
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1656,
+      1736
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1352,
+      -760
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1064,
+      -1112
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -344,
+      -744
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      280,
+      184
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      552,
+      520
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      568,
+      968
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      568,
+      1320
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      632,
+      1720
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      984,
+      200
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1064,
+      1288
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1224,
+      1432
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1400,
+      1688
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1304,
+      1992
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1720,
+      1976
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1960,
+      -1768
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1736,
+      -1656
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1624,
+      -904
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1720,
+      -104
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1304,
+      -1080
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1096,
+      -1672
+     ]
+    }
+   ],
+   "points": []
+  },
+  {
+   "seed": "8668486598675641166",
+   "role": "calibration: most Ice-affected monument/shipwreck sites",
+   "sites": [
+    {
+     "seed": "8668486598675641166",
+     "structure": "monument",
+     "position": [
+      376,
+      232
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -64,
+       16
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "monument",
+     "position": [
+      280,
+      712
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -64,
+       16
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "monument",
+     "position": [
+      632,
+      -264
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -64,
+       20
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      -904,
+      -888
+     ],
+     "ice": {
+      "min_y": -28,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -24,
+       -8
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      -520,
+      -648
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -48,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      -568,
+      1224
+     ],
+     "ice": {
+      "min_y": -44,
+      "max_y": -20,
+      "horizontal": 0,
+      "center": [
+       -32,
+       -32
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      -168,
+      -120
+     ],
+     "ice": {
+      "min_y": -44,
+      "max_y": -12,
+      "horizontal": 8,
+      "center": null
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      -168,
+      216
+     ],
+     "ice": {
+      "min_y": -52,
+      "max_y": -12,
+      "horizontal": 20,
+      "center": null
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      -72,
+      1240
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 12,
+      "horizontal": 12,
+      "center": null
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      24,
+      424
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 4,
+      "horizontal": 4,
+      "center": null
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      312,
+      1032
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 36,
+      "horizontal": 0,
+      "center": [
+       -64,
+       24
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      424,
+      -280
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -60,
+       -8
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      824,
+      -1992
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -16,
+       -12
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      856,
+      88
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -64,
+       12
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      888,
+      1032
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": 36,
+      "horizontal": 20,
+      "center": null
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      1464,
+      1272
+     ],
+     "ice": {
+      "min_y": -28,
+      "max_y": -4,
+      "horizontal": 12,
+      "center": null
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "shipwreck",
+     "position": [
+      1976,
+      792
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -44,
+       8
+      ]
+     }
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "monument",
+     "position": [
+      -200,
+      -840
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "monument",
+     "position": [
+      -328,
+      -264
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "monument",
+     "position": [
+      -424,
+      72
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "monument",
+     "position": [
+      -360,
+      1272
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "monument",
+     "position": [
+      120,
+      -376
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8668486598675641166",
+     "structure": "monument",
+     "position": [
+      712,
+      280
+     ],
+     "ice": null
+    }
+   ],
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      376,
+      232
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      280,
+      712
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      632,
+      -264
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -904,
+      -888
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -520,
+      -648
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -568,
+      1224
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -168,
+      -120
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -168,
+      216
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -72,
+      1240
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      24,
+      424
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      312,
+      1032
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      424,
+      -280
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      824,
+      -1992
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      856,
+      88
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      888,
+      1032
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1464,
+      1272
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1976,
+      792
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -200,
+      -840
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -328,
+      -264
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -424,
+      72
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -360,
+      1272
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      120,
+      -376
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      712,
+      280
+     ]
+    }
+   ],
+   "points": []
+  },
+  {
+   "seed": "367557501791657985",
+   "role": "calibration: most Ice-affected monument/shipwreck sites",
+   "sites": [
+    {
+     "seed": "367557501791657985",
+     "structure": "monument",
+     "position": [
+      -1272,
+      -888
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -40,
+       -12
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "monument",
+     "position": [
+      -872,
+      -1816
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -48,
+       -8
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -1640,
+      -936
+     ],
+     "ice": {
+      "min_y": -44,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -28,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -1784,
+      552
+     ],
+     "ice": {
+      "min_y": -48,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -44,
+       8
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -1848,
+      952
+     ],
+     "ice": {
+      "min_y": -24,
+      "max_y": -12,
+      "horizontal": 0,
+      "center": [
+       -16,
+       -16
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -1528,
+      -1720
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": -12,
+      "horizontal": 12,
+      "center": null
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -1080,
+      -1720
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -64,
+       16
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -984,
+      216
+     ],
+     "ice": {
+      "min_y": -60,
+      "max_y": 28,
+      "horizontal": 0,
+      "center": [
+       -52,
+       20
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -616,
+      -1368
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": 36,
+      "horizontal": 0,
+      "center": [
+       -16,
+       -16
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -88,
+      -1880
+     ],
+     "ice": {
+      "min_y": -48,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -32,
+       -24
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -88,
+      -1368
+     ],
+     "ice": {
+      "min_y": -52,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -32,
+       -32
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -264,
+      -664
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 36,
+      "horizontal": 0,
+      "center": [
+       -64,
+       36
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      120,
+      -1784
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 36,
+      "horizontal": 0,
+      "center": [
+       -64,
+       32
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      392,
+      -840
+     ],
+     "ice": {
+      "min_y": -24,
+      "max_y": -4,
+      "horizontal": 20,
+      "center": null
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      696,
+      -168
+     ],
+     "ice": {
+      "min_y": -28,
+      "max_y": -4,
+      "horizontal": 12,
+      "center": null
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      792,
+      -152
+     ],
+     "ice": {
+      "min_y": -48,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -44,
+       12
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      1160,
+      -1464
+     ],
+     "ice": {
+      "min_y": -20,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -12,
+       8
+      ]
+     }
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "monument",
+     "position": [
+      -1832,
+      -1752
+     ],
+     "ice": null
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "monument",
+     "position": [
+      -1256,
+      -1896
+     ],
+     "ice": null
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "monument",
+     "position": [
+      -808,
+      280
+     ],
+     "ice": null
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "monument",
+     "position": [
+      168,
+      -1304
+     ],
+     "ice": null
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -1864,
+      1160
+     ],
+     "ice": null
+    },
+    {
+     "seed": "367557501791657985",
+     "structure": "shipwreck",
+     "position": [
+      -1496,
+      1336
+     ],
+     "ice": null
+    }
+   ],
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1272,
+      -888
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -872,
+      -1816
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1640,
+      -936
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1784,
+      552
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1848,
+      952
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1528,
+      -1720
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1080,
+      -1720
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -984,
+      216
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -616,
+      -1368
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -88,
+      -1880
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -88,
+      -1368
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -264,
+      -664
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      120,
+      -1784
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      392,
+      -840
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      696,
+      -168
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      792,
+      -152
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1160,
+      -1464
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1832,
+      -1752
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1256,
+      -1896
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -808,
+      280
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      168,
+      -1304
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1864,
+      1160
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1496,
+      1336
+     ]
+    }
+   ],
+   "points": []
+  },
+  {
+   "seed": "8461863610616213128",
+   "role": "calibration: most Ice-affected monument/shipwreck sites",
+   "sites": [
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      -1944,
+      200
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -40,
+       -16
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      -1736,
+      1288
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -64,
+       12
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      -1416,
+      184
+     ],
+     "ice": {
+      "min_y": -52,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -40,
+       -16
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      -1336,
+      664
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -64,
+       20
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      -696,
+      1368
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 28,
+      "horizontal": 0,
+      "center": [
+       -60,
+       0
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -1848,
+      184
+     ],
+     "ice": {
+      "min_y": -48,
+      "max_y": -12,
+      "horizontal": 0,
+      "center": [
+       -40,
+       -12
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -1672,
+      664
+     ],
+     "ice": {
+      "min_y": -32,
+      "max_y": -32,
+      "horizontal": 24,
+      "center": null
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -1288,
+      296
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": -4,
+      "horizontal": 4,
+      "center": null
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -1224,
+      680
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -64,
+       16
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -1256,
+      904
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": -20,
+      "horizontal": 20,
+      "center": null
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -1336,
+      1320
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 36,
+      "horizontal": 0,
+      "center": [
+       -48,
+       16
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -1384,
+      1576
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": -20,
+      "horizontal": 20,
+      "center": null
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -1048,
+      920
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -64,
+       16
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -520,
+      1208
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -64,
+       0
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "shipwreck",
+     "position": [
+      -168,
+      1368
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -28,
+       -8
+      ]
+     }
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      -1816,
+      696
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      -1400,
+      -1384
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      -744,
+      -1496
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      -120,
+      408
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      152,
+      56
+     ],
+     "ice": null
+    },
+    {
+     "seed": "8461863610616213128",
+     "structure": "monument",
+     "position": [
+      648,
+      1160
+     ],
+     "ice": null
+    }
+   ],
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1944,
+      200
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1736,
+      1288
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1416,
+      184
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1336,
+      664
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -696,
+      1368
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1848,
+      184
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1672,
+      664
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1288,
+      296
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1224,
+      680
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1256,
+      904
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1336,
+      1320
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1384,
+      1576
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1048,
+      920
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -520,
+      1208
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -168,
+      1368
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1816,
+      696
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1400,
+      -1384
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -744,
+      -1496
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -120,
+      408
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      152,
+      56
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      648,
+      1160
+     ]
+    }
+   ],
+   "points": []
+  },
+  {
+   "seed": "-6007979029710777654",
+   "role": "calibration: most Ice-affected monument/shipwreck sites",
+   "sites": [
+    {
+     "seed": "-6007979029710777654",
+     "structure": "monument",
+     "position": [
+      -1256,
+      -1240
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -52,
+       4
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "monument",
+     "position": [
+      760,
+      -216
+     ],
+     "ice": {
+      "min_y": -40,
+      "max_y": -20,
+      "horizontal": 12,
+      "center": null
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "monument",
+     "position": [
+      1256,
+      -664
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -44,
+       -8
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "monument",
+     "position": [
+      1224,
+      -296
+     ],
+     "ice": {
+      "min_y": -48,
+      "max_y": -12,
+      "horizontal": 0,
+      "center": [
+       -36,
+       -24
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "monument",
+     "position": [
+      1160,
+      24
+     ],
+     "ice": {
+      "min_y": -40,
+      "max_y": -12,
+      "horizontal": 0,
+      "center": [
+       -32,
+       -24
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      -1864,
+      -1064
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 36,
+      "horizontal": 0,
+      "center": [
+       -64,
+       36
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      488,
+      -1144
+     ],
+     "ice": {
+      "min_y": -28,
+      "max_y": -4,
+      "horizontal": 8,
+      "center": null
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      488,
+      -72
+     ],
+     "ice": {
+      "min_y": -52,
+      "max_y": -12,
+      "horizontal": 0,
+      "center": [
+       -40,
+       -16
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      872,
+      -1368
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -48,
+       16
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      1016,
+      72
+     ],
+     "ice": {
+      "min_y": -24,
+      "max_y": -12,
+      "horizontal": 0,
+      "center": [
+       -20,
+       -12
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      1160,
+      -872
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -48,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      1400,
+      -760
+     ],
+     "ice": {
+      "min_y": -16,
+      "max_y": -12,
+      "horizontal": 20,
+      "center": null
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      1240,
+      -136
+     ],
+     "ice": {
+      "min_y": -48,
+      "max_y": -12,
+      "horizontal": 0,
+      "center": [
+       -32,
+       -24
+      ]
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      1192,
+      520
+     ],
+     "ice": {
+      "min_y": -28,
+      "max_y": -4,
+      "horizontal": 8,
+      "center": null
+     }
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "monument",
+     "position": [
+      376,
+      -376
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "monument",
+     "position": [
+      776,
+      -856
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      -1656,
+      -1288
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      -904,
+      1448
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      -680,
+      1256
+     ],
+     "ice": null
+    },
+    {
+     "seed": "-6007979029710777654",
+     "structure": "shipwreck",
+     "position": [
+      -568,
+      1592
+     ],
+     "ice": null
+    }
+   ],
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -1256,
+      -1240
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      760,
+      -216
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1256,
+      -664
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1224,
+      -296
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      1160,
+      24
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1864,
+      -1064
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      488,
+      -1144
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      488,
+      -72
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      872,
+      -1368
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1016,
+      72
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1160,
+      -872
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1400,
+      -760
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1240,
+      -136
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1192,
+      520
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      376,
+      -376
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      776,
+      -856
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1656,
+      -1288
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -904,
+      1448
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -680,
+      1256
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -568,
+      1592
+     ]
+    }
+   ],
+   "points": []
+  },
+  {
+   "seed": "7958555574221702012",
+   "role": "calibration: most Ice-affected monument/shipwreck sites",
+   "sites": [
+    {
+     "seed": "7958555574221702012",
+     "structure": "monument",
+     "position": [
+      -760,
+      1288
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -52,
+       -8
+      ]
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "monument",
+     "position": [
+      -408,
+      744
+     ],
+     "ice": {
+      "min_y": -48,
+      "max_y": -12,
+      "horizontal": 0,
+      "center": [
+       -44,
+       -16
+      ]
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "monument",
+     "position": [
+      72,
+      -1848
+     ],
+     "ice": {
+      "min_y": -44,
+      "max_y": -20,
+      "horizontal": 16,
+      "center": null
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "shipwreck",
+     "position": [
+      -1304,
+      1416
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": 20,
+      "horizontal": 0,
+      "center": [
+       -48,
+       16
+      ]
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "shipwreck",
+     "position": [
+      -840,
+      1000
+     ],
+     "ice": {
+      "min_y": -64,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -52,
+       -8
+      ]
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "shipwreck",
+     "position": [
+      -1048,
+      1160
+     ],
+     "ice": {
+      "min_y": -40,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -24,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "shipwreck",
+     "position": [
+      -728,
+      904
+     ],
+     "ice": {
+      "min_y": -56,
+      "max_y": -4,
+      "horizontal": 0,
+      "center": [
+       -48,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "shipwreck",
+     "position": [
+      -632,
+      1640
+     ],
+     "ice": {
+      "min_y": -48,
+      "max_y": 12,
+      "horizontal": 0,
+      "center": [
+       -44,
+       12
+      ]
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "shipwreck",
+     "position": [
+      -136,
+      -1768
+     ],
+     "ice": {
+      "min_y": -60,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -32,
+       -20
+      ]
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "shipwreck",
+     "position": [
+      -136,
+      -1448
+     ],
+     "ice": {
+      "min_y": -20,
+      "max_y": -12,
+      "horizontal": 12,
+      "center": null
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "shipwreck",
+     "position": [
+      72,
+      -1032
+     ],
+     "ice": {
+      "min_y": -36,
+      "max_y": 4,
+      "horizontal": 0,
+      "center": [
+       -24,
+       -4
+      ]
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "shipwreck",
+     "position": [
+      616,
+      -552
+     ],
+     "ice": {
+      "min_y": -20,
+      "max_y": -12,
+      "horizontal": 20,
+      "center": null
+     }
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "monument",
+     "position": [
+      -376,
+      1416
+     ],
+     "ice": null
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "monument",
+     "position": [
+      120,
+      856
+     ],
+     "ice": null
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "monument",
+     "position": [
+      216,
+      1256
+     ],
+     "ice": null
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "monument",
+     "position": [
+      680,
+      56
+     ],
+     "ice": null
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "monument",
+     "position": [
+      840,
+      712
+     ],
+     "ice": null
+    },
+    {
+     "seed": "7958555574221702012",
+     "structure": "monument",
+     "position": [
+      648,
+      1288
+     ],
+     "ice": null
+    }
+   ],
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -760,
+      1288
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -408,
+      744
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      72,
+      -1848
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1304,
+      1416
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -840,
+      1000
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1048,
+      1160
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -728,
+      904
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -632,
+      1640
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -136,
+      -1768
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -136,
+      -1448
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      72,
+      -1032
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      616,
+      -552
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      -376,
+      1416
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      120,
+      856
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      216,
+      1256
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      680,
+      56
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      840,
+      712
+     ]
+    },
+    {
+     "dimension": "overworld",
+     "structure": "monument",
+     "origin": [
+      648,
+      1288
+     ]
+    }
+   ],
+   "points": []
+  }
+ ]
+}

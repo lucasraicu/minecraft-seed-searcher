@@ -101,6 +101,8 @@ def _child(checkpoint):
     from .models import identity
     from .extract import extract_observation
     native_runtime()
+    from ..profile import require_legacy_profile
+    require_legacy_profile('The public catalog')
     expected = request['identity']
     actual = identity(expected['seed'], model_id=model_metadata()['model'],
                       native_sha256=hashlib.sha256(Path(_native.__file__).read_bytes()).hexdigest(),

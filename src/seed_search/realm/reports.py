@@ -339,7 +339,8 @@ def _candidate_rescore(candidate,policy,revision_id):
                 structures={name:ob['predicted_viable'] for name,ob in {**required,**candidate.get('optional_structures',{})}.items()}
                 observations={**required,**candidate['required_nether_structures'],**candidate['optional_structures']}
                 counts={name:len(ob['predicted_viable']) for name,ob in observations.items()}
-                names=[s['biome'] for s in candidate['biomes']['sampling']['samples'] if s['coordinate'][1]==63]
+                from .blueprint import luxury_biome_names
+                names=luxury_biome_names(candidate['biomes']['sampling']['samples'])
                 ow_half = 1024 if is_v3 else None
                 nether_half = 512 if is_v3 else None
                 hub=hub_bonus_v3(structures,center) if is_v3 else hub_bonus_v2(structures,center)

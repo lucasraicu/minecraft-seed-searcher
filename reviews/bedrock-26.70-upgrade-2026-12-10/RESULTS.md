@@ -1,0 +1,376 @@
+# Personal seed search on Bedrock 26.70.3: results
+
+December 10, 2026 · branch `seed-search/bedrock-26.70` (worktree
+`/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`, from `main` at `c219719`) ·
+plan: [PLAN.md](PLAN.md) · nothing committed
+
+## Answer
+
+The personal search (`dynamic-envelope-2048-v3`) now has a separate **Bedrock 26.70 profile**
+for BDS **1.26.70.3** (normal world, no experiments). It was checked in 23 real 1.26.70.3
+worlds. The 26.52 profile is unchanged; its output is byte-identical to `main`. Known limits
+are in section 9.
+
+- **What changed in the game:** 1.26.70.3 generates **Ice Caves**, an underground biome below cold
+  regions; 1.26.52.3 does not.
+  - Mojang's 26.60 changelog introduced Ice Caves, and the name is already in the 1.26.60.6
+    server program. Normal 26.60 worlds were never tested here.
+  - Some ocean monuments, shipwrecks and trial chambers that exist in 1.26.52.3 are missing in
+    1.26.70.3, on the same seeds.
+  - The missing sites have Ice Caves near or below them. Mojang's notes do not mention these
+    losses, so the drop rules below are reconstructed from the world checks.
+- **What the 26.70 profile does:** it uses the newer biome table, which adds Ice Caves. It drops
+  monuments and shipwrecks that have Ice Caves close below, using two rules fitted on labelled
+  worlds and then tested on held-out worlds. It scores Ice Caves as a 25-point luxury biome.
+- **Evidence:** 37 real worlds in 5 batches. Each batch's queries were frozen before its
+  worlds ran. Where the two predictors disagree, the game followed 26.70 every time for trial
+  chambers (26/26), monuments (10/10), villages (6/6), strongholds (3/3), outposts and buried
+  treasure. The final shipwreck rule had no false keeps: 0 of 38 labelled lost sites and
+  0 of 71 kept held-out sites.
+- **Blocks read in the last world:**
+  - Monuments: at 4 sites that 1.26.70.3 drops, nothing is built; the 3 kept monuments read
+    are there.
+  - Ice Caves: present as predicted at all 8 dropped sites (48/48 reads).
+  - Shipwrecks: only partly confirmed. The probe missed both kept wrecks, which rest on
+    icebergs far above the sea floor. The saved world shows no wreck blocks, at any height, in
+    the 4 chunks it kept from 3 dropped sites.
+- **Effect on the search:** over the same 20M seeds, both profiles find the same 29
+  candidates. Under 26.70, 11 of them score higher because of Ice Caves, and the top-10 order
+  changes.
+- **Speed:** about 5% slower than 26.52 (75.3k vs 79.6k seeds/s on 1M seeds, 34 threads).
+
+## 1. What changed between 1.26.52.3 and 1.26.70.3
+
+Paired check: the same frozen queries on fresh normal worlds in both versions, 6 seeds
+([paired-check/](../../fixtures/bedrock-26.70/paired-check/)).
+
+| Measured | Identical | Different |
+|---|---|---|
+| `/locate` answers (12 Overworld and 2 Nether types, 2 origins, 6 seeds) | 161 | 7 (4 monument, 3 shipwreck) |
+| Biome and block at 46 points × 6 seeds | 264 | 12 (all became `ice_caves`) |
+
+- All 12 changed points are at Y 0 to −48 under cold biomes.
+- The game data files (structures, features, biomes) are byte-identical across 26.52.3, 26.60.6
+  and 26.70.3. The change is in the compiled generator.
+- The cubiomes preview model `MC_26_60` matched 274 of 276 points in 1.26.70.3. It got all 12
+  Ice Caves points right and 2 Nether points wrong, because the real Nether did not change.
+  The current model `MC_26_50` matches 1.26.52.3 on 276/276.
+- Raw structure placement is the same in both models. `MC_26_60`'s structure validity code
+  changes about 27 sites per 20 seeds in ways the game did not confirm.
+- Conclusion: take only the Overworld biome table from `MC_26_60`; keep everything else as
+  `MC_26_50`.
+
+## 2. What the 26.70 profile does
+
+1. **Overworld biomes:** the `MC_26_60` biome table (adds Ice Caves). Nether biomes, structure
+   placement and structure validity stay on the verified `MC_26_50` code. Through that code,
+   trial chambers, mineshafts and strongholds treat Ice Caves as not Overworld, as the game does.
+2. **Ice Caves rules for monuments and shipwrecks** (`native/bridge.c`). The scan covers every
+   4-block biome cell inside the radius, up to Y 63.
+   - Monument: dropped when Ice Caves reach **Y ≥ −4 within 28 blocks** of its site.
+   - Shipwreck: dropped when Ice Caves reach **Y ≥ 4 within 20 blocks** of its site.
+3. **Scoring:** Ice Caves is a v3 luxury biome worth **25 points**, the same as Ice Spikes.
+   - It is witnessed on the Y 0 and Y −48 cave planes inside the window, never on Y 63.
+   - Like every luxury, it counts toward the variety bonus: +10 at 5 distinct luxuries, +25 at 7.
+   - Python (`realm/blueprint.py`) and native (`blueprint_dynamic.inc`, bit 10) score it the same.
+   - Under 26.52 no Ice Caves exist, so 26.52 scores do not change.
+4. **Separation:**
+   - The profile is fixed when the native modules are built, and is recorded in every private
+     build's `identity.json`.
+   - Configs, builds and runs from the other profile are refused.
+   - The 26.70 config pins BDS 1.26.70.3.
+   - The public catalog and the in-search BDS adapter refuse to run under 26.70.
+   - Evidence lives in `fixtures/bedrock-26.70/` and tools in `scripts/bedrock_26_70/`;
+     `fixtures/bedrock-26.52/` keeps its original meaning.
+
+## 3. Real-world checks
+
+Each site is checked with `/locate` from the exact predicted site. The site exists if the game
+answers within 4 blocks.
+
+| Batch | Worlds (1.26.52.3 + 1.26.70.3) | Purpose | Frozen cases (SHA-256) |
+|---|---|---|---|
+| Paired check | 6 + 6 | Did generation change? | `paired-check/cases.json` (`e8f2077a…`) |
+| Calibration | 6 + 6 | Label monuments and shipwrecks near Ice Caves; fit the rules | `calibration/cases.json` |
+| Verification | 2 + 8 | Held-out test of every kind of predictor disagreement, plus controls | `verification/cases.json` (`97b1a539…`) |
+| Shipwreck holdout | 0 + 2 | Held-out test of the final shipwreck rule | `shipwreck-holdout/cases.json` (`10d73678…`) |
+| Physical check | 0 + 1 | Read the blocks at dropped and kept monument and shipwreck sites | `physical-check/cases.json` (`e7bad055…`) |
+
+### Calibration (rules fitted here)
+
+- **Monuments:** 31 found in both versions and 13 found only in 26.52.3. The rule Y ≥ −4 within
+  28 blocks separates all 44. Another 4 were missing in both versions, so they say nothing
+  about the rule.
+- **Shipwrecks:** 141 labelled sites from calibration and verification, frozen in
+  [shipwreck-rule-sites.json](../../fixtures/bedrock-26.70/calibration/shipwreck-rule-sites.json).
+  There were 38 lost sites and 103 present ones.
+
+  | Shipwreck rule | Lost sites vetoed | False keeps | Real wrecks dropped |
+  |---|---|---|---|
+  | Y ≥ 4 within 12 (first rule) | 36/38 | 2 | 11/103 |
+  | **Y ≥ 4 within 20 (final)** | **38/38** | **0** | 16/103 |
+  | Y ≥ 4 within 28 | 38/38 | 0 | 25/103 |
+
+### Verification (held out; 537 sites, 196 biome points)
+
+Sites where the 26.52 and 26.70 predictors disagree:
+
+| Type | Sites | Game followed 26.70 |
+|---|---|---|
+| Trial chamber | 26 | 26 |
+| Monument | 10 | 10 |
+| Village | 6 | 6 |
+| Stronghold | 3 | 3 |
+| Outpost | 1 | 1 |
+| Buried treasure | 1 | 1 |
+| Shipwreck (first rule) | 29 | 22 lost; 7 real wrecks dropped |
+
+- Kept sites with Ice Caves nearby were all found: trial chamber 26/26, village 8/8, buried
+  treasure 6/6 and monument 4/4.
+- **Shipwrecks under the final rule:** 38 of 40 kept sites were found, and 24 of 32 vetoed sites
+  were absent.
+  - The 2 kept sites that were not found have no Ice Caves within 32 blocks. One is also absent
+    in 26.52.3; the other's seed had no 26.52.3 world.
+  - The first rule's 2 false keeps are vetoed by the final rule.
+- **Biome points:**
+  - Predicted Ice Caves: 128/128 (the 26.52 table got 21).
+  - Ice Caves reaching Y 63: 4/4.
+  - Next to Ice Caves: 16/16.
+  - Rare boundary points where the two tables disagree on a non-Ice biome: 32/48 (the 26.52
+    table got 16).
+- **Paired controls (2 seeds also run in 1.26.52.3):**
+  - The 26.52 predictor matched 1.26.52.3 on 156 of 159 sites.
+  - 12 trial chambers, 6 monuments and 15 shipwrecks there exist in 1.26.52.3 and are missing
+    in 1.26.70.3. The final 26.70 profile predicts all of them as missing. For 2 of the
+    shipwrecks, that takes the final rule.
+- 6 temple answers were excluded, because a shared temple start may hold another temple kind.
+- 6 sites predicted by both profiles were not found: 2 monuments, 2 strongholds and
+  2 shipwrecks. The 2 that also have a 1.26.52.3 world are missing there too. These look like
+  older predictor misses, not 26.70 changes.
+
+### Shipwreck holdout (final rule, 2 new seeds, 100 sites)
+
+| Group (chosen before the worlds ran) | Sites | Found in 1.26.70.3 |
+|---|---|---|
+| Kept, with Ice Caves within 20 blocks at Y 0 or −4 | 18 | 18 |
+| Kept, with Ice Caves within 32 blocks | 49 | 49 |
+| Kept, though a floor-height rule would veto them | 4 | 4 |
+| Vetoed; the floor-height rule would keep them | 8 | 6 |
+| Vetoed by both rules | 21 | 1 |
+
+- All 71 kept sites exist: no false keeps.
+- 7 of the 29 vetoed sites do exist, so the rule is conservative there.
+- The alternative floor-height rule would have kept 2 sites that do not exist.
+
+### Physical block check (1 world, calibration seed 8461863610616213128)
+
+`/locate` only says whether the game reports a structure. This check read the blocks at 14 of
+the seed's calibration sites, in one fresh 1.26.70.3 world (the last approved attempt). The
+probes, presence rules and expectations were frozen in
+[physical-check/cases.json](../../fixtures/bedrock-26.70/physical-check/cases.json) before the
+world ran. Scored results:
+[physical-check/results.json](../../fixtures/bedrock-26.70/physical-check/results.json).
+
+| Sites | `/locate` | Structure blocks among the probe blocks | Built? |
+|---|---|---|---|
+| 4 monuments dropped by 1.26.70.3 (present in 1.26.52.3) | not found | 0 of 40 at each | **No** (4/4) |
+| 3 kept monuments | found | 10, 23 and 24 of 40 | Yes (3/3) |
+| 4 shipwrecks dropped by 1.26.70.3 (present in 1.26.52.3) | not found | 0 of 160–320 at each | Inconclusive |
+| 2 kept shipwrecks | found | 0 of 320 at each | Probe missed them |
+| 1 monument both predictors keep but neither version has | not found | 0 of 40 | No |
+
+- **Monuments:** each probe read every block of the column at the site from Y 39 to 62, and
+  Y 39 to 54 five blocks off it. The dropped sites held only water, natural stone, gravel,
+  seagrass and packed ice. For monuments, "missing" means nothing is built.
+- **Ice Caves:** at all 8 dropped sites, the predicted Ice Caves blocks inside the volume that
+  makes the rule veto the site read `ice_caves` (32/32). The blocks above them read the
+  predicted ocean biome (16/16).
+- **Shipwrecks:** the pre-registered reading is inconclusive. The probe read heights near the
+  estimated sea floor and found neither kept wreck.
+- **Saved world (post-hoc, not pre-registered):** the run saved 10 chunks in full. They were
+  read offline with `scripts/bedrock_26_70/read_saved_world.py`; results are in
+  [saved-chunks.json](../../fixtures/bedrock-26.70/physical-check/saved-chunks.json).
+  - Both kept wrecks are inside the probed chunks, but they rest on icebergs. The wreck at
+    (−1848, 184) is at Y 47–59, partly on underwater packed ice, over a sea bed at Y 34–36. The
+    wreck at (−168, 1368) is at Y 80–88, on an iceberg above sea level. The probe never reached
+    those heights.
+  - The 4 saved probe chunks of 3 dropped shipwreck sites have no wreck blocks at any height.
+    One holds a mineshaft at Y −32 to −25. The other chunks of those sites were not saved, so
+    this supports the shipwreck rule but does not prove it.
+  - The saved monument chunks agree with the probes: 2,442 monument blocks at a kept site
+    (Y 39–60), and none at a dropped one.
+  - The monument that both predictors keep but neither version has, at (648, 1160): no
+    monument blocks; a trial chamber fills that chunk at Y −34 to −8. This is an older
+    predictor miss, not a 26.70 change. The trial chamber is a lead; it was not tested as a cause.
+- **Timing:** each one-chunk request took 1.9–3.4 s, including repeat requests to chunks that
+  were already generated. To stop cleanly within 180 s, the harness skipped the last
+  4 requests (second-pass shipwreck probes).
+
+## 4. Effect on predictions (404 seeds, 26.52 → 26.70 predictor)
+
+| Type | Change |
+|---|---|
+| Shipwreck | 284 of 8,465 dropped (3.35%, 126 seeds) |
+| Monument | 77 of 2,075 dropped (3.71%, 51 seeds) |
+| Trial chamber | 355 of 21,857 dropped (1.62%, 166 seeds) |
+| Village | 18 of 5,814 dropped (0.31%, 17 seeds) |
+| Stronghold | 11 lost, 4 gained (5 seeds); 37 of 20,000 seeds changed in a wider scan |
+| Buried treasure | 17 lost, 1 gained of 50,421 |
+| Outpost | 2 of 1,178 |
+| Mansion, desert pyramid, jungle temple, ancient city, ruined portal, mineshaft, fortress, bastion | no change |
+
+## 5. Exactness and regression
+
+The Ice Caves scan computes each column's climate once, which is exact because only depth
+depends on Y. It skips biome-tree searches only where a proven-nearer non-Ice leaf rules Ice
+Caves out. A per-cell reference scan is kept for tests.
+
+- The fast and reference scans agreed on all 11,790 tested scans and reproduced all 1,976 stored
+  tops.
+- The per-cell self-check had 0 mismatches over 7.88M cells, including the mirrored biome tree.
+- A 20,000-seed full-retention run with the fast scan gave the same records as the reference
+  scan.
+- The 26.52 build of the final code is byte-identical to `main` on a 120-seed digest. Its Ice
+  Caves functions are inert.
+- `tests/test_bedrock_profiles.py`: 12 passed and 1 skipped under 26.70. The skipped test is
+  26.52-only.
+  - It covers profile isolation, the per-cell self-check, fast vs reference scan and the stored
+    rule tops.
+  - It reproduces all 100 frozen holdout shipwreck predictions and the frozen monument
+    predictions.
+  - It covers Ice Caves scoring wiring and rescoring, the private-build profile default and the
+    26.52-only test list.
+- **Full test suites:** same command and exclusions as the `main` baseline, which has 31 known
+  failures.
+
+  | Run | Failed | Passed | Skipped |
+  |---|---|---|---|
+  | 26.52 build of this branch | 31 (the same 31) | 2,415 | 6 |
+  | 26.70 | 31 (the same 31) | 2,247 | 174 |
+
+  - 170 of the 26.70 skips are tests of 26.52-only tools, listed with reasons in
+    `tests/conftest.py`. They still run unchanged under 26.52.
+
+    | 26.52-only tool | Tests skipped |
+    |---|---|
+    | In-search BDS adapter | 105 |
+    | Historical schema 3/4 configs | 41 |
+    | Checked-in 26.52 config files | 19 |
+    | Public catalog | 5 |
+
+  - Other tests now run under 26.70 as well. Fixed in the process:
+    - Private builds defaulted to 26.52 and are now profile-aware.
+    - Three test fixtures had 26.52 pins hard-coded.
+    - One golden score is now per profile. Seed −3336796033057908633 scores 402 under 26.70,
+      which is 377 plus 25 for Ice Caves, and the native engine and the Python evaluator agree.
+
+## 6. Speed
+
+1M seeds, 34 threads, batch 16,384, survivors retention, iMac Pro (Xeon W-2191B, 18 cores):
+
+| Build | Wall per 1M seeds | Seeds/s |
+|---|---|---|
+| 26.52 | 12.49–12.65 s | ≈ 79.6k |
+| 26.70, first version of the Ice Caves scan | 18.42–18.88 s | ≈ 53.6k |
+| 26.70, final | 13.27–13.29 s | ≈ 75.3k |
+
+## 7. Search rehearsal (20M seeds, both profiles)
+
+Indices 0–20M, private OpenMP builds, 34 threads, same settings:
+
+- **26.70 run:** exit 0, 293.6 s wall, 29 predicted candidates.
+- **26.52 run:** the final code built for 26.52, with game checks off; also 29 candidates.
+- **Candidates:**
+  - Both profiles find **the same 29 seeds**.
+  - 11 score higher under 26.70 because of Ice Caves. Eight gain 25 points. Three gain 40,
+    because Ice Caves is their seventh distinct luxury, which raises the variety bonus from
+    +10 to +25.
+  - Other differences are small:
+    - One seed loses a shipwreck: 8 → 7 (at least 4 are required), costing 5 points.
+    - One seed loses 1 of 28 buried treasures, with no score change.
+    - One seed picks a different center.
+  - 9 of the top 10 are the same seeds, in a different order.
+- **Rescore parity:** Python rescoring (`_candidate_rescore`) reproduced the native score, every
+  ranking component and the radial key for all 29 candidates of the 26.70 run. The only
+  difference is that one field is a list in JSON and a tuple in Python.
+
+## 8. Budget and provenance
+
+| Batch | 1.26.52.3 | 1.26.70.3 | Wall |
+|---|---|---|---|
+| Paired check | 6 | 6, plus 1 failed start (harness bug, fixed) | 399.7 s |
+| Calibration | 6 | 6 | 73.8 s |
+| Verification | 2 | 8 | 363.5 s |
+| Shipwreck holdout | — | 2 | 19.1 s |
+| Physical check | — | 1 | 165.6 s |
+| **Total** | **14** | **24 attempts** | **1,021.7 of 6,840 s** |
+
+- The approved budget is 38 attempts, 180 s each, 6,840 s in total, one BDS at a time and
+  8 GiB of disk. All 38 attempts are used; **none remain**.
+- Official zips:
+  - 1.26.52.3 `f6348d84…1c6` (the copy the predictor was validated against).
+  - 1.26.70.3 `495b0440…0fb`.
+  - Both images come from one Dockerfile; only the BDS folder differs.
+- Runtime, worlds, reports, logs and the ledger (839 MB) are in
+  `/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/`, outside Git.
+- The flat live test worlds were never used as evidence.
+
+## 9. Limits
+
+- Mojang documents Ice Caves but not the monument, shipwreck or trial chamber losses, so the
+  game's exact rule is unknown. "Missing" means the game's own `/locate` no longer reports the
+  site. Reading the blocks confirmed that nothing is built at 4 dropped monument sites. For
+  shipwrecks the block check was only partial (section 3, physical block check).
+- The rules are empirical thresholds, not the game's code.
+  - The monument rule was fitted on 44 labelled sites and held out on 14.
+  - The shipwreck rule was fitted on 141 sites and held out on 100.
+  - Both had no false keeps. The shipwreck rule also drops some real wrecks (7 of 78 in the
+    holdout), which only makes the search slightly stricter.
+- At rare biome-table boundary points the game matched the 26.70 table at 32 of 48 points.
+  At such a point, a surface biome or luxury can be wrong.
+- Older predictor misses remain: in the verification worlds, 6 sites predicted by both
+  profiles did not exist.
+- `/locate` shows that a structure exists at a site. It does not check the structure's full
+  layout.
+- Shipwrecks in frozen oceans can rest on icebergs, well above the sea floor and sometimes
+  above sea level. The search does not score wreck height.
+- In-search automatic game checks (the BDS adapter) are 26.52-only and are off under 26.70.
+  Check the final top seeds in real 1.26.70.3 worlds with `scripts/bedrock_26_70/` before
+  choosing the Christmas seed. That needs new approval: 1 attempt per seed, and the approved
+  budget is used up.
+- Predictions are not certification. The final world should still be checked in game.
+
+## 10. Build and run (26.70 worktree only)
+
+```sh
+cd /Users/lucasraicu/Downloads/minecraft-seed-search-26.70
+PY=/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python
+export SEED_SEARCH_BEDROCK_PROFILE=26.70
+export SEED_SEARCH_OPENMP_PREFIX=/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install
+# packaged modules (both must be built with the profile exported)
+ARCHFLAGS='-arch x86_64' $PY native/build.py && $PY native/blueprint_build.py
+# private OpenMP search build used by the CLI and the web launcher
+PYTHONPATH=src $PY scripts/build_blueprint_batch.py --output runs/bedrock-26.70/native-openmp \
+  --openmp-prefix "$SEED_SEARCH_OPENMP_PREFIX" --bedrock-profile 26.70
+# search: the dynamic2048 (v3) preset follows the loaded build (game 26.70, BDS 1.26.70.3, adapter off)
+PYTHONPATH=src $PY -m seed_search --profile dynamic2048 scan --count N --start-index I \
+  --output /path/to/new-run --executor native --native-build runs/bedrock-26.70/native-openmp \
+  --native-threads 34 --native-batch-size 16384 --retention survivors --prediction-scale
+# several machines: generate per-node scripts, then run each with PYTHONPATH=src on its machine
+PYTHONPATH=src:. $PY scripts/shard_campaign.py --preset dynamic2048 --nodes K --generate-scripts ...
+```
+
+- **Always run from the worktree with `PYTHONPATH=src`.** The shared virtual environment imports
+  `seed_search` from `main`, which is the 26.52 code. Without `PYTHONPATH=src`, commands run the
+  old version.
+- Private builds (`build_blueprint_batch.py`, `build_count_pilot.py`) pick their profile in this
+  order: `--bedrock-profile`, then `SEED_SEARCH_BEDROCK_PROFILE`, then the profile of the
+  checkout's packaged module.
+- Mixed builds are refused. A packaged module built without the profile exported is a 26.52
+  module, and the search will not pair it with a 26.70 module or config. To work on 26.52, use
+  `main`.
+- The checked-in `config/realm*.yaml` files are 26.52 configurations. Under 26.70 they are refused,
+  and the error names both versions. Use the presets instead: `--profile dynamic2048` for scans and
+  `--preset dynamic2048` for `shard_campaign.py`.
+- Each other machine needs this branch, with both packaged modules built under
+  `SEED_SEARCH_BEDROCK_PROFILE=26.70`. Its private build is checked against that profile.

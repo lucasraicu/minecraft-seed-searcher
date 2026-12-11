@@ -31,7 +31,8 @@ from urllib.parse import urlparse, parse_qs
 
 import yaml
 
-from seed_search.realm.config import dynamic_blueprint_config, dynamic_v2_blueprint_config, dynamic_v3_blueprint_config, marine_baseline_blueprint_config, two_group_blueprint_config, validate_config
+from seed_search.realm.config import DEFAULT as REALM_DEFAULT, dynamic_blueprint_config, dynamic_v2_blueprint_config, dynamic_v3_blueprint_config, marine_baseline_blueprint_config, two_group_blueprint_config, validate_config
+PREDICTOR_TARGET = REALM_DEFAULT['game']['target_version']
 from seed_search.realm.runner import process_tree_resources
 from seed_search.realm.spawn import player_inspection_statuses
 
@@ -49,10 +50,13 @@ from seed_search.realm.native_identity import compatible_native_build
 REFINEMENT_NATIVE_BUILD = PROJECT_ROOT / 'runs' / 'dynamic-baseline-2048' / 'native-refinement-2026-10-16'
 FIXED_NATIVE_BUILD = PROJECT_ROOT / 'runs' / 'dynamic-baseline-2048' / 'native-fixed-2026-10-16'
 RESTORED_NATIVE_BUILD = PROJECT_ROOT / 'runs' / 'dynamic-baseline-2048' / 'native-corrected-openmp-2026-10-21'
+# Bedrock 26.70 personal-search build; compatible_native_build only accepts a build
+# compiled for the profile this checkout's seed_search._native was built with.
+BEDROCK_2670_NATIVE_BUILD = PROJECT_ROOT / 'runs' / 'bedrock-26.70' / 'native-openmp'
 def select_native_build():
     override=os.environ.get('SEED_SEARCH_NATIVE_BUILD')
     if override:return Path(override)  # An explicit invalid override fails at launch.
-    for directory in (RESTORED_NATIVE_BUILD, REFINEMENT_NATIVE_BUILD, FIXED_NATIVE_BUILD, OPTIMIZED_NATIVE_BUILD,
+    for directory in (BEDROCK_2670_NATIVE_BUILD, RESTORED_NATIVE_BUILD, REFINEMENT_NATIVE_BUILD, FIXED_NATIVE_BUILD, OPTIMIZED_NATIVE_BUILD,
                       PROJECT_ROOT/'runs/dynamic-baseline-2048/native',
                       PROJECT_ROOT/'runs/dynamic-baseline-1664/native'):
         if compatible_native_build(directory):return directory
@@ -116,7 +120,7 @@ class SweepManager:
         self.error_message: str | None = None
         self.logs: list[str] = [
             f"Server initialized. Native build: {DEFAULT_NATIVE_BUILD}",
-            f"Host: {platform.processor() or platform.machine()} • target Bedrock 26.52 predictor",
+            f"Host: {platform.processor() or platform.machine()} • target Bedrock {PREDICTOR_TARGET} predictor",
         ]
         self.candidates: list[dict] = []
         self.candidate_total = 0
@@ -234,6 +238,8 @@ class SweepManager:
     def _public_catalog_root(enabled,root=None):
         if type(enabled) is not bool:raise ValueError('Public catalog selection must be boolean')
         if not enabled:return None
+        from seed_search.profile import require_legacy_profile
+        require_legacy_profile('The public catalog')
         root=root or os.environ.get('SEED_SEARCH_CATALOG_ROOT')
         if not isinstance(root,str) or not root or len(root)>4096 or not Path(root).is_absolute():
             raise ValueError('Select an absolute configured public catalog folder')

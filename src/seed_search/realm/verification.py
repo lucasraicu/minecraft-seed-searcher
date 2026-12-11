@@ -38,17 +38,25 @@ def pinned_world_settings():
 
 
 def validate_bds_pins(cfg):
-    """Reject settings the tested adapter cannot honor instead of ignoring them."""
+    """Reject settings the tested adapter cannot honor instead of ignoring them.
+
+    Version pins follow the loaded Bedrock profile (realm.config.DEFAULT). The
+    in-search adapter below is 26.52 tooling; 26.70 keeps it disabled.
+    """
+    from .config import DEFAULT
+    pins, game_pins = DEFAULT['bds'], DEFAULT['game']
     options = cfg.get('bds', (cfg.get('verification') or {}).get('bds',{}))
     allowed = {'enabled','version','docker_cli','image','image_id','cpus','memory_gib','verification_budget',
                'persist_snapshot','compare_reference','maximum_region_side','max_tiles_per_request',
                'max_cave_tiles','evidence_dir','world_settings'}
     if not isinstance(options,dict) or set(options)-allowed:
         raise ValueError('Unsupported BDS setting; generation/runtime overrides cannot be silently ignored')
-    for key,expected in [('version',BUILD),('image',IMAGE),('image_id',IMAGE_ID),('cpus',4),('memory_gib',6),('maximum_region_side',256)]:
+    for key,expected in [('version',pins['version']),('image',pins['image']),('image_id',pins['image_id']),('cpus',4),('memory_gib',6),('maximum_region_side',256)]:
         value = options.get(key,expected)
         if isinstance(value,bool) or value!=expected:
             raise ValueError(f'BDS {key} must retain the tested pin {expected}')
+    if options.get('enabled') is True and not pins['enabled']:
+        raise ValueError('In-search BDS verification is 26.52 tooling; check 26.70 worlds with scripts/bedrock_26_70/paired_worlds.py')
     for key in ('enabled','persist_snapshot','compare_reference'):
         if key in options and not isinstance(options[key],bool):
             raise ValueError(f'BDS {key} must be boolean')
@@ -59,9 +67,9 @@ def validate_bds_pins(cfg):
         if key in options and (not isinstance(options[key],str) or not options[key].strip()):
             raise ValueError(f'BDS {key} requires a nonempty path string')
     game = cfg.get('game',{})
-    if not isinstance(game,dict) or set(game)-{'edition','target_version','backend_model','backend_commit','bds_version','world_settings'}:
+    if not isinstance(game,dict) or set(game)-(set(game_pins)|{'world_settings'}):
         raise ValueError('Unsupported verification game setting')
-    for key,expected in [('edition','bedrock'),('target_version','26.52'),('backend_model','MC_26_50'),('backend_commit',BACKEND_COMMIT),('bds_version',BUILD)]:
+    for key,expected in game_pins.items():
         if key in game and game[key]!=expected:
             raise ValueError(f'Unpinned verification game setting {key}')
     settings = pinned_world_settings()
@@ -164,6 +172,8 @@ def saved_blocks_consistent(saved):
 
 class VerificationAdapter:
     def __init__(self, cfg, store=None, *, runtime=None):
+        from ..profile import require_legacy_profile
+        require_legacy_profile('The in-search BDS verification adapter (1.26.52.3 tooling)')
         self.cfg = cfg
         self.options = validate_bds_pins(cfg)
         self.store = store

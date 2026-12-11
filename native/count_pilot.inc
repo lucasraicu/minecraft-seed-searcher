@@ -76,7 +76,7 @@ static int pc_prefix(SeedContext *ctx,int type,const int *b,int goal,Pos *out,in
 static int pc_accept(SeedContext *ctx,int type,Pos p,const int *allow,int y,int *stats) {
     if(type!=Mineshaft && type!=Stronghold) {
         StructureConfig cfg;getStructureConfig(type,MC_26_50,&cfg);stats[1]++;
-        if(!isViableStructurePos(type,ss_generator(ctx,cfg.dim),p.x,p.z,0))return 0;
+        if(!ss_viable(type,ss_generator(ctx,cfg.dim),p.x,p.z))return 0;
     }
     if(allow) {
         StructureConfig cfg;getStructureConfig(type,MC_26_50,&cfg);stats[2]++;

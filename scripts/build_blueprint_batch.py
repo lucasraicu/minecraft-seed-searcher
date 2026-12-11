@@ -19,12 +19,16 @@ UNITS=['noise','biomes','layers','biomenoise','cave','generator','finders','util
 def build(output,openmp_prefix=None,*,profile=False,disable_mansion_cache=False,work_chunk=16,
           cpu_native=False,lto=False,pgo_generate=False,pgo_use=None,
           experiment_order=0,stronghold_after=4,dynamic_preflight=True,
-          avx2=False,vectorize=False):
+          avx2=False,vectorize=False,bedrock_profile=None):
     if type(work_chunk) is not int or work_chunk not in (16,64,128):
         raise ValueError('Work chunk must be 16, 64 or 128')
     if experiment_order not in (0,1,2) or stronghold_after not in range(1,6):
         raise ValueError('Invalid experimental filter order or Stronghold placement')
     if pgo_generate and pgo_use:raise ValueError('PGO generate and use are separate builds')
+    # One Bedrock profile per build (see native/build.py and seed_search.profile).
+    from seed_search.profile import default_build_profile
+    bedrock_profile=default_build_profile(bedrock_profile)
+    profile_name='bedrock-'+bedrock_profile
     started=time.perf_counter()
     from seed_search.realm.native_identity import native_source_fingerprint
     output=Path(output).resolve();output.mkdir(parents=True,exist_ok=True)
@@ -36,6 +40,7 @@ def build(output,openmp_prefix=None,*,profile=False,disable_mansion_cache=False,
     flags=['-O3','-std=c11','-fwrapv',f'-DNB_WORK_CHUNK={work_chunk}',
            f'-DNB_EXPERIMENT_ORDER={experiment_order}',f'-DNB_STRONGHOLD_AFTER={stronghold_after}',f'-DNB_DYNAMIC_PREFLIGHT={int(dynamic_preflight)}'];includes=[str(ROOT/'native'),str(ROOT/'vendor/cubiomes-bedrock')]
     flags.append('-DSS_SOURCE_FINGERPRINT="'+native_source_fingerprint()+'"')
+    if bedrock_profile=='26.70':flags.append('-DSS_BEDROCK_2670=1')
     is_x86=platform.machine().lower() in ('x86_64','amd64')
     enable_avx2=avx2 or vectorize or (cpu_native and is_x86)
     if cpu_native:
@@ -71,7 +76,8 @@ def build(output,openmp_prefix=None,*,profile=False,disable_mansion_cache=False,
         if (meta.get('source_digest')!=source_digest or meta.get('work_chunk')!=work_chunk or
             meta.get('cpu_native')!=cpu_native or meta.get('lto')!=lto or
             (meta.get('avx2') is not None and meta.get('avx2')!=enable_avx2) or
-            meta.get('experiment_order',0)!=experiment_order or meta.get('stronghold_after',2)!=stronghold_after):
+            meta.get('experiment_order',0)!=experiment_order or meta.get('stronghold_after',2)!=stronghold_after or
+            meta.get('bedrock_profile','bedrock-26.52')!=profile_name):
             raise ValueError('Stale or incompatible PGO profile')
         profile_digest=hashlib.sha256(pgo_use.read_bytes()).hexdigest()
         if meta.get('profile_sha256')!=profile_digest:raise ValueError('PGO profile digest mismatch')
@@ -91,9 +97,10 @@ def build(output,openmp_prefix=None,*,profile=False,disable_mansion_cache=False,
         else:os.environ['ARCHFLAGS']=previous
     # Compile success is insufficient: compiler/runtime ABI mismatches can
     # leave unresolved OpenMP symbols until the extension is actually loaded.
-    subprocess.run([sys.executable,'-c',
-        "import importlib.util,sys; s=importlib.util.spec_from_file_location('_blueprint_batch',sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)",
+    loaded=subprocess.run([sys.executable,'-c',
+        "import importlib.util,sys; s=importlib.util.spec_from_file_location('_blueprint_batch',sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.ffi.string(m.lib.ss_bedrock_profile()).decode())",
         extension],check=True,capture_output=True,text=True)
+    if loaded.stdout.strip()!=profile_name:raise ValueError(f'Built extension reports {loaded.stdout.strip()!r}, expected {profile_name}')
     configured_cc=sysconfig.get_config_var('CC') or 'clang'
     compiler_command=os.environ.get('CC') or configured_cc.split()[0]
     compiler=subprocess.run([compiler_command,'--version'],capture_output=True,text=True,check=True).stdout.splitlines()[0]
@@ -109,6 +116,7 @@ def build(output,openmp_prefix=None,*,profile=False,disable_mansion_cache=False,
         'cpu_native':cpu_native,'avx2':enable_avx2,'lto':lto,'pgo_generate':pgo_generate,'pgo_profile_sha256':profile_digest,
         'production_extension_replaced':False,'profiling':profile,'mansion_cache':not disable_mansion_cache,'work_chunk':work_chunk,
         'experiment_order':experiment_order,'stronghold_after':stronghold_after,'dynamic_preflight':dynamic_preflight,
+        'bedrock_profile':profile_name,
         'scope':'private complete blueprint baseline prototype'}
     (output/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
     return identity
@@ -128,11 +136,12 @@ def main():
     p.add_argument('--pgo-use',type=Path,help='Use profdata with matching source manifest')
     p.add_argument('--experiment-order',type=int,choices=(0,1,2),default=0)
     p.add_argument('--stronghold-after',type=int,choices=(1,2,3,4,5),default=4)
+    p.add_argument('--bedrock-profile',choices=('26.52','26.70'),help="Default: SEED_SEARCH_BEDROCK_PROFILE, else this checkout's seed_search._native profile")
     a=p.parse_args();identity=build(a.output,a.openmp_prefix,profile=a.profile,disable_mansion_cache=a.disable_mansion_cache,work_chunk=a.work_chunk,
                                     cpu_native=a.cpu_native,lto=a.lto,pgo_generate=a.pgo_generate,pgo_use=a.pgo_use,
                                     experiment_order=a.experiment_order,stronghold_after=a.stronghold_after,dynamic_preflight=not a.disable_dynamic_preflight,
-                                    avx2=a.avx2)
-    print(json.dumps({'extension':identity['extension'],'openmp':identity['openmp']}))
+                                    avx2=a.avx2,bedrock_profile=a.bedrock_profile)
+    print(json.dumps({'extension':identity['extension'],'openmp':identity['openmp'],'bedrock_profile':identity['bedrock_profile']}))
 
 
 if __name__=='__main__':main()

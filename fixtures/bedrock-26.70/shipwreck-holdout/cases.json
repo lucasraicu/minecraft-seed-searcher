@@ -1,0 +1,2024 @@
+{
+ "purpose": "Held-out check of the 26.70 shipwreck Ice Caves rule (BDS 1.26.70.3, paired 1.26.52.3 if needed)",
+ "world_settings": {
+  "level_type": "DEFAULT",
+  "experiments": "none"
+ },
+ "predictors": {
+  "legacy": {
+   "profile": "bedrock-26.52",
+   "native": "_native.abi3.so",
+   "native_sha256": "c18610aa8008a27eb130808b18d69099d023771182b55b8c731054883d765f63"
+  },
+  "current": {
+   "profile": "bedrock-26.70",
+   "native": "_native.abi3.so",
+   "native_sha256": "953a92a7ee432337325b932280c4082eaa02e94f01b6d1c59efe526ca55bb5fb"
+  }
+ },
+ "rule_tested": {
+  "radius": 20,
+  "min_y": 4,
+  "text": "shipwreck vetoed when Ice Caves reach Y >= 4 within 20 blocks"
+ },
+ "alternative": {
+  "radius": 32,
+  "below_floor": 36,
+  "text": "Ice Caves within 32 blocks reaching 36 blocks below the estimated floor"
+ },
+ "method": {
+  "locate": "from each exact predicted site; an answer within match_distance of the site means it exists",
+  "match_distance": {
+   "shipwreck": 4
+  },
+  "window": [
+   -6000,
+   6000
+  ]
+ },
+ "reading": "every seed runs in 1.26.70.3; if risk sites are missing, the seed with the most runs in 1.26.52.3. A risk site present in 1.26.52.3 and absent in 1.26.70.3 is a false keep of the rule; any false keep: the rule is too narrow and the union with the floor rule is evaluated on these sites first",
+ "selection": {
+  "labels": "bedrock-26.70-shipwreck-holdout-0..159",
+  "top": [
+   {
+    "seed": "3049659703828074742",
+    "score": 63,
+    "kinds": {
+     "risk: floor rule vetoes": 4,
+     "risk: Ice Caves within 20 at Y 0 or -4": 7,
+     "risk: Ice Caves at Y>=4 within 28": 0,
+     "risk: Ice Caves within 32": 26
+    }
+   },
+   {
+    "seed": "-7718637811523434103",
+    "score": 56,
+    "kinds": {
+     "risk: floor rule vetoes": 0,
+     "risk: Ice Caves within 20 at Y 0 or -4": 11,
+     "risk: Ice Caves at Y>=4 within 28": 0,
+     "risk: Ice Caves within 32": 23
+    }
+   },
+   {
+    "seed": "2135241331276963653",
+    "score": 53,
+    "kinds": {
+     "risk: floor rule vetoes": 4,
+     "risk: Ice Caves within 20 at Y 0 or -4": 7,
+     "risk: Ice Caves at Y>=4 within 28": 0,
+     "risk: Ice Caves within 32": 16
+    }
+   },
+   {
+    "seed": "7106460221148827650",
+    "score": 52,
+    "kinds": {
+     "risk: floor rule vetoes": 1,
+     "risk: Ice Caves within 20 at Y 0 or -4": 5,
+     "risk: Ice Caves at Y>=4 within 28": 2,
+     "risk: Ice Caves within 32": 27
+    }
+   },
+   {
+    "seed": "6713281159996300887",
+    "score": 49,
+    "kinds": {
+     "risk: floor rule vetoes": 4,
+     "risk: Ice Caves within 20 at Y 0 or -4": 4,
+     "risk: Ice Caves at Y>=4 within 28": 0,
+     "risk: Ice Caves within 32": 21
+    }
+   }
+  ]
+ },
+ "inputs": {
+  "ship_2652.json": "9031cafee220d74467c1f85c5e30c40ee6382091cf045d8dd45607c9265be92a",
+  "ship_2670.json": "b98709060912b9c8be5900e073b46f96b341e803814dea15913562349580458e",
+  "ranking.json": "c9e4ba72f4050cfbdfaf70e0a794d331d517949262e0acf9354416b372fff4f8"
+ },
+ "seeds": [
+  {
+   "seed": "3049659703828074742",
+   "label": "bedrock-26.70-shipwreck-holdout-14",
+   "role": "kept shipwrecks with Ice Caves nearby",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -3368,
+      -3432
+     ],
+     "type": "shipwreck",
+     "role": "risk: floor rule vetoes",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": -4,
+      "top32": -4,
+      "floor": 32
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5736,
+      3640
+     ],
+     "type": "shipwreck",
+     "role": "risk: floor rule vetoes",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 0,
+      "top32": 0,
+      "floor": 33
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5256,
+      -2104
+     ],
+     "type": "shipwreck",
+     "role": "risk: floor rule vetoes",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 8,
+      "top32": 8,
+      "floor": 36
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      2104,
+      -3320
+     ],
+     "type": "shipwreck",
+     "role": "risk: floor rule vetoes",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": -4,
+      "top32": 0,
+      "floor": 31
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5576,
+      4840
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": 0,
+      "top32": 0,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -3352,
+      -3624
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 0,
+      "top32": 0,
+      "floor": 37
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -3576,
+      -3608
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": 0,
+      "top32": 0,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      4488,
+      -1112
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 0,
+      "top32": 0,
+      "floor": 51
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -3752,
+      5096
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 8,
+      "top32": 8,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      4520,
+      -1400
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 4,
+      "top32": 4,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4696,
+      2728
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 0,
+      "top32": 0,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5704,
+      3240
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -20,
+      "top28": -16,
+      "top32": -16,
+      "floor": 33
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -3656,
+      -1832
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -16,
+      "top28": -16,
+      "top32": -16,
+      "floor": 35
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      3864,
+      -4072
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -12,
+      "top32": -8,
+      "floor": 37
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4024,
+      -1416
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -16,
+      "top28": -8,
+      "top32": -8,
+      "floor": 35
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      3992,
+      -3768
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -16,
+      "top28": -16,
+      "top32": -12,
+      "floor": 38
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      3144,
+      4360
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -12,
+      "top32": -12,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5096,
+      5208
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -20,
+      "top28": -20,
+      "top32": -20,
+      "floor": 35
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      5944,
+      3896
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -24,
+      "top28": -24,
+      "top32": -24,
+      "floor": 33
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1768,
+      4280
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -28,
+      "top28": -28,
+      "top32": -28,
+      "floor": 36
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      5496,
+      4072
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -12,
+      "top32": -12,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2536,
+      -3544
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -8,
+      "top28": -8,
+      "top32": -8,
+      "floor": 38
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      2008,
+      4264
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -16,
+      "top28": -16,
+      "top32": -16,
+      "floor": 50
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4120,
+      5112
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -8,
+      "top28": -8,
+      "top32": -8,
+      "floor": 34
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5480,
+      2552
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -20,
+      "top28": -16,
+      "top32": -16,
+      "floor": 35
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      5256,
+      -3944
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -12,
+      "top32": -12,
+      "floor": 53
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5912,
+      -1720
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -8,
+      "top28": -4,
+      "top32": 0,
+      "floor": 50
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5880,
+      3352
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": null,
+      "top28": -28,
+      "top32": -24,
+      "floor": 39
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5880,
+      -1064
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -20,
+      "top28": -16,
+      "top32": -12,
+      "floor": 34
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5336,
+      -1896
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -8,
+      "top32": -4,
+      "floor": 48
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      2472,
+      -3304
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -8,
+      "top28": 0,
+      "top32": 8,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1368,
+      -3352
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -8,
+      "top28": -8,
+      "top32": -8,
+      "floor": 51
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      2568,
+      4328
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -16,
+      "top28": -16,
+      "top32": -16,
+      "floor": 37
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5160,
+      3976
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -20,
+      "top28": -20,
+      "top32": -20,
+      "floor": 33
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2568,
+      -5704
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -12,
+      "top32": -12,
+      "floor": 55
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      4456,
+      -4024
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -16,
+      "top28": -8,
+      "top32": -4,
+      "floor": 36
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4088,
+      4808
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": null,
+      "top28": -28,
+      "top32": -24,
+      "floor": 39
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2520,
+      -4760
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule keeps",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 4,
+      "top28": 4,
+      "top32": 4,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      3704,
+      -4472
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule keeps",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 8,
+      "top28": 8,
+      "top32": 8,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      4904,
+      -3352
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule keeps",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 4,
+      "top28": 8,
+      "top32": 12,
+      "floor": 58
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5928,
+      -2760
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule keeps",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 4,
+      "top28": 4,
+      "top32": 4,
+      "floor": 54
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      2696,
+      3912
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 16,
+      "top28": 16,
+      "top32": 20,
+      "floor": 34
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      4776,
+      -2200
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 24,
+      "top28": 24,
+      "top32": 24,
+      "floor": 49
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -984,
+      5864
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 24,
+      "top28": 24,
+      "top32": 24,
+      "floor": 49
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5336,
+      -888
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 12,
+      "top28": 16,
+      "top32": 16,
+      "floor": 47
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1576,
+      -2648
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 16,
+      "top28": 20,
+      "top32": 20,
+      "floor": 49
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5160,
+      -2616
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 28,
+      "top28": 28,
+      "top32": 28,
+      "floor": 52
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4872,
+      -2232
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 4,
+      "top28": 4,
+      "top32": 4,
+      "floor": 33
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      4296,
+      -3352
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 8,
+      "top28": 16,
+      "top32": 20,
+      "floor": 47
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      2984,
+      3656
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 12,
+      "top28": 16,
+      "top32": 16,
+      "floor": 46
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4824,
+      4488
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 8,
+      "top28": 8,
+      "top32": 8,
+      "floor": 34
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4760,
+      -1896
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 16,
+      "top28": 16,
+      "top32": 16,
+      "floor": 37
+     },
+     "floor_rule": "veto"
+    }
+   ],
+   "point_kinds": [],
+   "points": [],
+   "points_predicted_2652": [],
+   "points_predicted_2670": []
+  },
+  {
+   "seed": "-7718637811523434103",
+   "label": "bedrock-26.70-shipwreck-holdout-21",
+   "role": "kept shipwrecks with Ice Caves nearby",
+   "locates": [
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1016,
+      616
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 4,
+      "top32": 4,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      168,
+      -1112
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": 4,
+      "top32": 8,
+      "floor": 49
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      2072,
+      -3144
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 4,
+      "top32": 4,
+      "floor": 50
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2120,
+      4472
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 4,
+      "top32": 4,
+      "floor": 45
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      3768,
+      -2184
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": -4,
+      "top32": 0,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2392,
+      5208
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": 0,
+      "top32": 0,
+      "floor": 44
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      648,
+      -4552
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 0,
+      "top32": 0,
+      "floor": 52
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5512,
+      -1096
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": 0,
+      "top28": 4,
+      "top32": 4,
+      "floor": 48
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      8,
+      -4456
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": -4,
+      "top32": -4,
+      "floor": 38
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4856,
+      -1464
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": -4,
+      "top32": -4,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      616,
+      -3560
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 20 at Y 0 or -4",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -4,
+      "top28": -4,
+      "top32": -4,
+      "floor": 48
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1864,
+      4776
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -16,
+      "top28": -4,
+      "top32": -4,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      696,
+      472
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -16,
+      "top28": -16,
+      "top32": -16,
+      "floor": 48
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2504,
+      5896
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": null,
+      "top28": -12,
+      "top32": -12,
+      "floor": 56
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2952,
+      -4760
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -16,
+      "top28": -16,
+      "top32": -16,
+      "floor": 41
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5656,
+      -1480
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -8,
+      "top28": -8,
+      "top32": -8,
+      "floor": 50
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2456,
+      -1016
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": null,
+      "top28": -8,
+      "top32": 0,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -328,
+      5624
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -20,
+      "top28": -20,
+      "top32": -16,
+      "floor": 33
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -632,
+      -4120
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": null,
+      "top28": -16,
+      "top32": -16,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5848,
+      -1656
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -12,
+      "top32": -12,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4872,
+      -856
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -8,
+      "top28": 0,
+      "top32": 4,
+      "floor": 52
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      504,
+      -4936
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": null,
+      "top28": null,
+      "top32": -28,
+      "floor": 39
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1416,
+      4664
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": null,
+      "top28": null,
+      "top32": -28,
+      "floor": 36
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1080,
+      -3720
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": null,
+      "top28": null,
+      "top32": -28,
+      "floor": 34
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -552,
+      -4600
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -24,
+      "top28": -24,
+      "top32": -24,
+      "floor": 35
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -488,
+      5480
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -12,
+      "top32": -12,
+      "floor": 43
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1688,
+      5784
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -24,
+      "top28": -20,
+      "top32": -12,
+      "floor": 35
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1048,
+      5896
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": null,
+      "top28": -16,
+      "top32": -12,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5352,
+      312
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -4,
+      "top32": -4,
+      "floor": 47
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      888,
+      1032
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -28,
+      "top28": -28,
+      "top32": -24,
+      "floor": 35
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1848,
+      4536
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -12,
+      "top28": -4,
+      "top32": -4,
+      "floor": 45
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -3288,
+      -728
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -8,
+      "top28": -4,
+      "top32": 0,
+      "floor": 57
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      312,
+      -4776
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -28,
+      "top28": -24,
+      "top32": -24,
+      "floor": 32
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      568,
+      -5464
+     ],
+     "type": "shipwreck",
+     "role": "risk: Ice Caves within 32",
+     "predicted_2652": "viable",
+     "predicted_2670": "viable",
+     "ice": {
+      "top20": -24,
+      "top28": -20,
+      "top32": -20,
+      "floor": 43
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      5992,
+      -4584
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule keeps",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 8,
+      "top28": 8,
+      "top32": 8,
+      "floor": 46
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -4520,
+      312
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule keeps",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 16,
+      "top28": 20,
+      "top32": 20,
+      "floor": 58
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      232,
+      232
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule keeps",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 12,
+      "top28": 12,
+      "top32": 12,
+      "floor": 55
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1368,
+      -2664
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule keeps",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 8,
+      "top28": 8,
+      "top32": 8,
+      "floor": 51
+     },
+     "floor_rule": "keep"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      2408,
+      -2776
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 32,
+      "top28": 32,
+      "top32": 40,
+      "floor": 50
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1624,
+      5496
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 20,
+      "top28": 20,
+      "top32": 20,
+      "floor": 34
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2120,
+      5256
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 4,
+      "top28": 20,
+      "top32": 32,
+      "floor": 41
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      936,
+      -1352
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 32,
+      "top28": 32,
+      "top32": 32,
+      "floor": 51
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1640,
+      -4824
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 32,
+      "top28": 32,
+      "top32": 32,
+      "floor": 51
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -1112,
+      5144
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 28,
+      "top28": 28,
+      "top32": 28,
+      "floor": 46
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -840,
+      4632
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 16,
+      "top28": 16,
+      "top32": 16,
+      "floor": 32
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -2408,
+      -344
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 24,
+      "top28": 24,
+      "top32": 24,
+      "floor": 55
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      -5064,
+      -328
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 24,
+      "top28": 24,
+      "top32": 24,
+      "floor": 46
+     },
+     "floor_rule": "veto"
+    },
+    {
+     "dimension": "overworld",
+     "structure": "shipwreck",
+     "origin": [
+      1432,
+      -2968
+     ],
+     "type": "shipwreck",
+     "role": "vetoed: floor rule vetoes too",
+     "predicted_2652": "viable",
+     "predicted_2670": "raw",
+     "ice": {
+      "top20": 24,
+      "top28": 24,
+      "top32": 28,
+      "floor": 47
+     },
+     "floor_rule": "veto"
+    }
+   ],
+   "point_kinds": [],
+   "points": [],
+   "points_predicted_2652": [],
+   "points_predicted_2670": []
+  }
+ ]
+}

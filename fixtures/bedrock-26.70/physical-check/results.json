@@ -1,0 +1,1637 @@
+{
+ "cases_sha256": "e7bad055ae126ce93b551a838b2bd2e1294a7f17aaa6b07e36a33e08582c4929",
+ "report": "/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/worlds/1.26.70.3/8461863610616213128-816065f425/report.json",
+ "status": "observed",
+ "wall_seconds": 165.64,
+ "skipped_requests": 4,
+ "summary": {
+  "monument": {
+   "controls_seen": "3/3",
+   "missing_absent": "4/4",
+   "missing_with_blocks": [],
+   "not_observed": [],
+   "reading": "absent"
+  },
+  "shipwreck": {
+   "controls_seen": "0/2",
+   "missing_absent": "4/4",
+   "missing_with_blocks": [],
+   "not_observed": [],
+   "reading": "inconclusive"
+  },
+  "ice_reads": "48/48",
+  "locates_as_labelled": "14/14",
+  "requests_run": "60/64"
+ },
+ "sites": [
+  {
+   "id": "M1",
+   "structure": "monument",
+   "site": [
+    -1736,
+    1288
+   ],
+   "role": "missing",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": false,
+   "model_2670": "vetoed",
+   "ice_caves_top_within_rule_radius": 20,
+   "rule": {
+    "radius": 28,
+    "vetoing_y_at_least": -4
+   },
+   "expected": "absent",
+   "probe_chunks": [
+    [
+     -109,
+     80
+    ]
+   ],
+   "ice_witness_chunk": [
+    -109,
+    80
+   ],
+   "locate": {
+    "answer": [
+     -1816,
+     696
+    ],
+    "distance": 592,
+    "output": "The nearest minecraft:monument is at block -1816, (y?), 696 (597 blocks away)",
+    "found": false
+   },
+   "probes": 40,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:water": 31,
+    "minecraft:diorite": 5,
+    "minecraft:andesite": 2,
+    "minecraft:stone": 2
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [
+    {
+     "point": [
+      -1730,
+      19,
+      1293
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1730,
+      19,
+      1294
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1729,
+      19,
+      1293
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1729,
+      19,
+      1294
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1730,
+      23,
+      1293
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    },
+    {
+     "point": [
+      -1730,
+      23,
+      1294
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    }
+   ],
+   "physically": "absent",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "M2",
+   "structure": "monument",
+   "site": [
+    -1944,
+    200
+   ],
+   "role": "present",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": true,
+   "model_2670": "kept",
+   "ice_caves_top_within_rule_radius": -8,
+   "rule": {
+    "radius": 28,
+    "vetoing_y_at_least": -4
+   },
+   "expected": "present",
+   "probe_chunks": [
+    [
+     -122,
+     12
+    ]
+   ],
+   "locate": {
+    "answer": [
+     -1944,
+     200
+    ],
+    "distance": 0,
+    "output": "The nearest minecraft:monument is at block -1944, (y?), 200 (0 blocks away)",
+    "found": true
+   },
+   "probes": 40,
+   "probe_errors": 0,
+   "hits": 10,
+   "hit_blocks": {
+    "minecraft:prismarine": 8,
+    "minecraft:prismarine_bricks": 2
+   },
+   "blocks": {
+    "minecraft:water": 30,
+    "minecraft:prismarine": 8,
+    "minecraft:prismarine_bricks": 2
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [],
+   "physically": "present",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "M3",
+   "structure": "monument",
+   "site": [
+    -1416,
+    184
+   ],
+   "role": "missing",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": false,
+   "model_2670": "vetoed",
+   "ice_caves_top_within_rule_radius": -4,
+   "rule": {
+    "radius": 28,
+    "vetoing_y_at_least": -4
+   },
+   "expected": "absent",
+   "probe_chunks": [
+    [
+     -89,
+     11
+    ]
+   ],
+   "ice_witness_chunk": [
+    -89,
+    12
+   ],
+   "locate": {
+    "answer": [
+     -1944,
+     200
+    ],
+    "distance": 528,
+    "output": "The nearest minecraft:monument is at block -1944, (y?), 200 (528 blocks away)",
+    "found": false
+   },
+   "probes": 40,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:water": 37,
+    "minecraft:seagrass": 2,
+    "minecraft:gravel": 1
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [
+    {
+     "point": [
+      -1422,
+      -2,
+      206
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1422,
+      -2,
+      207
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1424,
+      -3,
+      206
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1424,
+      -3,
+      207
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1422,
+      2,
+      206
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    },
+    {
+     "point": [
+      -1422,
+      2,
+      207
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    }
+   ],
+   "physically": "absent",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "M4",
+   "structure": "monument",
+   "site": [
+    -1816,
+    696
+   ],
+   "role": "present",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": true,
+   "model_2670": "kept",
+   "ice_caves_top_within_rule_radius": null,
+   "rule": {
+    "radius": 28,
+    "vetoing_y_at_least": -4
+   },
+   "expected": "present",
+   "probe_chunks": [
+    [
+     -114,
+     43
+    ]
+   ],
+   "locate": {
+    "answer": [
+     -1816,
+     696
+    ],
+    "distance": 0,
+    "output": "The nearest minecraft:monument is at block -1816, (y?), 696 (0 blocks away)",
+    "found": true
+   },
+   "probes": 40,
+   "probe_errors": 0,
+   "hits": 23,
+   "hit_blocks": {
+    "minecraft:prismarine": 11,
+    "minecraft:prismarine_bricks": 11,
+    "minecraft:dark_prismarine": 1
+   },
+   "blocks": {
+    "minecraft:water": 17,
+    "minecraft:prismarine": 11,
+    "minecraft:prismarine_bricks": 11,
+    "minecraft:dark_prismarine": 1
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [],
+   "physically": "present",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "M5",
+   "structure": "monument",
+   "site": [
+    -1336,
+    664
+   ],
+   "role": "missing",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": false,
+   "model_2670": "vetoed",
+   "ice_caves_top_within_rule_radius": 20,
+   "rule": {
+    "radius": 28,
+    "vetoing_y_at_least": -4
+   },
+   "expected": "absent",
+   "probe_chunks": [
+    [
+     -84,
+     41
+    ]
+   ],
+   "ice_witness_chunk": [
+    -84,
+    41
+   ],
+   "locate": {
+    "answer": [
+     -1944,
+     200
+    ],
+    "distance": 608,
+    "output": "The nearest minecraft:monument is at block -1944, (y?), 200 (764 blocks away)",
+    "found": false
+   },
+   "probes": 40,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:packed_ice": 16,
+    "minecraft:water": 13,
+    "minecraft:stone": 9,
+    "minecraft:gravel": 2
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [
+    {
+     "point": [
+      -1342,
+      23,
+      659
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1342,
+      23,
+      660
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1342,
+      23,
+      661
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1342,
+      23,
+      662
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1342,
+      27,
+      659
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    },
+    {
+     "point": [
+      -1342,
+      27,
+      660
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    }
+   ],
+   "physically": "absent",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "M6",
+   "structure": "monument",
+   "site": [
+    -696,
+    1368
+   ],
+   "role": "missing",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": false,
+   "model_2670": "vetoed",
+   "ice_caves_top_within_rule_radius": 28,
+   "rule": {
+    "radius": 28,
+    "vetoing_y_at_least": -4
+   },
+   "expected": "absent",
+   "probe_chunks": [
+    [
+     -44,
+     85
+    ]
+   ],
+   "ice_witness_chunk": [
+    -44,
+    85
+   ],
+   "locate": {
+    "answer": [
+     -1944,
+     200
+    ],
+    "distance": 1248,
+    "output": "The nearest minecraft:monument is at block -1944, (y?), 200 (1709 blocks away)",
+    "found": false
+   },
+   "probes": 40,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:water": 40
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [
+    {
+     "point": [
+      -704,
+      22,
+      1363
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -704,
+      21,
+      1360
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -704,
+      21,
+      1361
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -704,
+      21,
+      1362
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -704,
+      26,
+      1363
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    },
+    {
+     "point": [
+      -704,
+      25,
+      1360
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    }
+   ],
+   "physically": "absent",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "M7",
+   "structure": "monument",
+   "site": [
+    -120,
+    408
+   ],
+   "role": "present",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": true,
+   "model_2670": "kept",
+   "ice_caves_top_within_rule_radius": null,
+   "rule": {
+    "radius": 28,
+    "vetoing_y_at_least": -4
+   },
+   "expected": "present",
+   "probe_chunks": [
+    [
+     -8,
+     25
+    ]
+   ],
+   "locate": {
+    "answer": [
+     -120,
+     408
+    ],
+    "distance": 0,
+    "output": "The nearest minecraft:monument is at block -120, (y?), 408 (0 blocks away)",
+    "found": true
+   },
+   "probes": 40,
+   "probe_errors": 0,
+   "hits": 24,
+   "hit_blocks": {
+    "minecraft:prismarine_bricks": 12,
+    "minecraft:prismarine": 11,
+    "minecraft:dark_prismarine": 1
+   },
+   "blocks": {
+    "minecraft:water": 16,
+    "minecraft:prismarine_bricks": 12,
+    "minecraft:prismarine": 11,
+    "minecraft:dark_prismarine": 1
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [],
+   "physically": "present",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "S1",
+   "structure": "shipwreck",
+   "site": [
+    -1224,
+    680
+   ],
+   "role": "missing",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": false,
+   "model_2670": "vetoed",
+   "ice_caves_top_within_rule_radius": 20,
+   "rule": {
+    "radius": 20,
+    "vetoing_y_at_least": 4
+   },
+   "expected": "absent",
+   "floor_estimate": 36,
+   "probe_chunks": [
+    [
+     -77,
+     42
+    ],
+    [
+     -78,
+     42
+    ],
+    [
+     -77,
+     41
+    ],
+    [
+     -78,
+     41
+    ]
+   ],
+   "ice_witness_chunk": [
+    -77,
+    42
+   ],
+   "locate": {
+    "answer": [
+     -1848,
+     184
+    ],
+    "distance": 624,
+    "output": "The nearest minecraft:shipwreck is at block -1848, (y?), 184 (797 blocks away)",
+    "found": false
+   },
+   "probes": 320,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:water": 250,
+    "minecraft:stone": 56,
+    "minecraft:diorite": 10,
+    "minecraft:andesite": 2,
+    "minecraft:copper_ore": 1,
+    "minecraft:gravel": 1
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [
+    {
+     "point": [
+      -1229,
+      23,
+      686
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1229,
+      23,
+      687
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1228,
+      23,
+      685
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1228,
+      23,
+      686
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1229,
+      27,
+      686
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    },
+    {
+     "point": [
+      -1229,
+      27,
+      687
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    }
+   ],
+   "physically": "absent",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "S2",
+   "structure": "shipwreck",
+   "site": [
+    -168,
+    1368
+   ],
+   "role": "present",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": true,
+   "model_2670": "kept",
+   "ice_caves_top_within_rule_radius": 0,
+   "rule": {
+    "radius": 20,
+    "vetoing_y_at_least": 4
+   },
+   "expected": "present",
+   "floor_estimate": 54,
+   "probe_chunks": [
+    [
+     -11,
+     85
+    ],
+    [
+     -12,
+     85
+    ],
+    [
+     -11,
+     84
+    ],
+    [
+     -12,
+     84
+    ]
+   ],
+   "locate": {
+    "answer": [
+     -168,
+     1368
+    ],
+    "distance": 0,
+    "output": "The nearest minecraft:shipwreck is at block -168, (y?), 1368 (0 blocks away)",
+    "found": true
+   },
+   "probes": 320,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:packed_ice": 185,
+    "minecraft:water": 75,
+    "minecraft:dirt": 39,
+    "minecraft:stone": 7,
+    "minecraft:gravel": 6,
+    "minecraft:blue_ice": 6,
+    "minecraft:ice": 2
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [],
+   "physically": "absent",
+   "as_expected": false,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "S3",
+   "structure": "shipwreck",
+   "site": [
+    -1336,
+    1320
+   ],
+   "role": "missing",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": false,
+   "model_2670": "vetoed",
+   "ice_caves_top_within_rule_radius": 32,
+   "rule": {
+    "radius": 20,
+    "vetoing_y_at_least": 4
+   },
+   "expected": "absent",
+   "floor_estimate": 49,
+   "probe_chunks": [
+    [
+     -84,
+     82
+    ],
+    [
+     -85,
+     82
+    ],
+    [
+     -84,
+     81
+    ],
+    [
+     -85,
+     81
+    ]
+   ],
+   "ice_witness_chunk": [
+    -84,
+    82
+   ],
+   "locate": {
+    "answer": [
+     -1784,
+     1048
+    ],
+    "distance": 448,
+    "output": "The nearest minecraft:shipwreck is at block -1784, (y?), 1048 (524 blocks away)",
+    "found": false
+   },
+   "probes": 320,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:water": 186,
+    "minecraft:packed_ice": 53,
+    "minecraft:stone": 34,
+    "minecraft:andesite": 22,
+    "minecraft:diorite": 12,
+    "minecraft:gravel": 7,
+    "minecraft:blue_ice": 3,
+    "minecraft:granite": 1,
+    "minecraft:coal_ore": 1,
+    "minecraft:iron_ore": 1
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [
+    {
+     "point": [
+      -1339,
+      31,
+      1324
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1338,
+      31,
+      1324
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1338,
+      31,
+      1325
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1338,
+      31,
+      1326
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1339,
+      35,
+      1324
+     ],
+     "predicted": "frozen_ocean",
+     "game": "frozen_ocean",
+     "match": true
+    },
+    {
+     "point": [
+      -1338,
+      35,
+      1324
+     ],
+     "predicted": "frozen_ocean",
+     "game": "frozen_ocean",
+     "match": true
+    }
+   ],
+   "physically": "absent",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "S4",
+   "structure": "shipwreck",
+   "site": [
+    -1848,
+    184
+   ],
+   "role": "present",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": true,
+   "model_2670": "kept",
+   "ice_caves_top_within_rule_radius": -12,
+   "rule": {
+    "radius": 20,
+    "vetoing_y_at_least": 4
+   },
+   "expected": "present",
+   "floor_estimate": 34,
+   "probe_chunks": [
+    [
+     -116,
+     11
+    ],
+    [
+     -117,
+     11
+    ],
+    [
+     -116,
+     10
+    ],
+    [
+     -117,
+     10
+    ]
+   ],
+   "locate": {
+    "answer": [
+     -1848,
+     184
+    ],
+    "distance": 0,
+    "output": "The nearest minecraft:shipwreck is at block -1848, (y?), 184 (0 blocks away)",
+    "found": true
+   },
+   "probes": 320,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:water": 172,
+    "minecraft:stone": 99,
+    "minecraft:gravel": 21,
+    "minecraft:andesite": 10,
+    "minecraft:diorite": 7,
+    "minecraft:granite": 7,
+    "minecraft:dirt": 3,
+    "minecraft:packed_ice": 1
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [],
+   "physically": "absent",
+   "as_expected": false,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "S5",
+   "structure": "shipwreck",
+   "site": [
+    -1048,
+    920
+   ],
+   "role": "missing",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": false,
+   "model_2670": "vetoed",
+   "ice_caves_top_within_rule_radius": 20,
+   "rule": {
+    "radius": 20,
+    "vetoing_y_at_least": 4
+   },
+   "expected": "absent",
+   "floor_estimate": 35,
+   "probe_chunks": [
+    [
+     -66,
+     57
+    ],
+    [
+     -67,
+     57
+    ],
+    [
+     -66,
+     56
+    ],
+    [
+     -67,
+     56
+    ]
+   ],
+   "ice_witness_chunk": [
+    -66,
+    57
+   ],
+   "locate": {
+    "answer": [
+     -1256,
+     904
+    ],
+    "distance": 208,
+    "output": "The nearest minecraft:shipwreck is at block -1256, (y?), 904 (208 blocks away)",
+    "found": false
+   },
+   "probes": 320,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:water": 221,
+    "minecraft:stone": 93,
+    "minecraft:granite": 4,
+    "minecraft:gravel": 2
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [
+    {
+     "point": [
+      -1056,
+      23,
+      923
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1056,
+      23,
+      924
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1055,
+      23,
+      924
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1054,
+      23,
+      924
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -1056,
+      27,
+      923
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    },
+    {
+     "point": [
+      -1056,
+      27,
+      924
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    }
+   ],
+   "physically": "absent",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "S6",
+   "structure": "shipwreck",
+   "site": [
+    -520,
+    1208
+   ],
+   "role": "missing",
+   "found_1_26_52_3": true,
+   "found_1_26_70_3": false,
+   "model_2670": "vetoed",
+   "ice_caves_top_within_rule_radius": 12,
+   "rule": {
+    "radius": 20,
+    "vetoing_y_at_least": 4
+   },
+   "expected": "absent",
+   "floor_estimate": 33,
+   "probe_chunks": [
+    [
+     -33,
+     75
+    ],
+    [
+     -34,
+     75
+    ],
+    [
+     -33,
+     74
+    ],
+    [
+     -34,
+     74
+    ]
+   ],
+   "ice_witness_chunk": [
+    -33,
+    75
+   ],
+   "locate": {
+    "answer": [
+     -664,
+     776
+    ],
+    "distance": 432,
+    "output": "The nearest minecraft:shipwreck is at block -664, (y?), 776 (455 blocks away)",
+    "found": false
+   },
+   "probes": 160,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:water": 95,
+    "minecraft:stone": 39,
+    "minecraft:gravel": 8,
+    "minecraft:andesite": 7,
+    "minecraft:granite": 6,
+    "minecraft:diorite": 2,
+    "minecraft:dirt": 2,
+    "minecraft:copper_ore": 1
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [
+    {
+     "point": [
+      -522,
+      14,
+      1212
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -519,
+      14,
+      1211
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -518,
+      14,
+      1211
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -517,
+      14,
+      1211
+     ],
+     "predicted": "ice_caves",
+     "game": "ice_caves",
+     "match": true
+    },
+    {
+     "point": [
+      -522,
+      18,
+      1212
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    },
+    {
+     "point": [
+      -519,
+      18,
+      1211
+     ],
+     "predicted": "deep_frozen_ocean",
+     "game": "deep_frozen_ocean",
+     "match": true
+    }
+   ],
+   "physically": "absent",
+   "as_expected": true,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  },
+  {
+   "id": "M8",
+   "structure": "monument",
+   "site": [
+    648,
+    1160
+   ],
+   "role": "neither",
+   "found_1_26_52_3": false,
+   "found_1_26_70_3": false,
+   "model_2670": "kept",
+   "ice_caves_top_within_rule_radius": null,
+   "rule": {
+    "radius": 28,
+    "vetoing_y_at_least": -4
+   },
+   "expected": null,
+   "probe_chunks": [
+    [
+     40,
+     72
+    ]
+   ],
+   "locate": {
+    "answer": [
+     1192,
+     1608
+    ],
+    "distance": 544,
+    "output": "The nearest minecraft:monument is at block 1192, (y?), 1608 (704 blocks away)",
+    "found": false
+   },
+   "probes": 40,
+   "probe_errors": 0,
+   "hits": 0,
+   "hit_blocks": {},
+   "blocks": {
+    "minecraft:water": 39,
+    "minecraft:gravel": 1
+   },
+   "mineshaft_flags": 0,
+   "ice_reads": [],
+   "physically": "absent",
+   "as_expected": null,
+   "mineshaft_possible": false,
+   "locate_as_labelled": true
+  }
+ ],
+ "requests": [
+  {
+   "site": "M1",
+   "kind": "probe",
+   "seconds": 2.3
+  },
+  {
+   "site": "M2",
+   "kind": "probe",
+   "seconds": 2.6
+  },
+  {
+   "site": "M3",
+   "kind": "probe",
+   "seconds": 2.55
+  },
+  {
+   "site": "M4",
+   "kind": "probe",
+   "seconds": 2.55
+  },
+  {
+   "site": "M5",
+   "kind": "probe",
+   "seconds": 3.25
+  },
+  {
+   "site": "M6",
+   "kind": "probe",
+   "seconds": 2.9
+  },
+  {
+   "site": "M7",
+   "kind": "probe",
+   "seconds": 2.6
+  },
+  {
+   "site": "S1",
+   "kind": "probe",
+   "seconds": 2.45
+  },
+  {
+   "site": "S1",
+   "kind": "probe",
+   "seconds": 2.85
+  },
+  {
+   "site": "S1",
+   "kind": "probe",
+   "seconds": 2.9
+  },
+  {
+   "site": "S1",
+   "kind": "probe",
+   "seconds": 3.3
+  },
+  {
+   "site": "S2",
+   "kind": "probe",
+   "seconds": 2.25
+  },
+  {
+   "site": "S2",
+   "kind": "probe",
+   "seconds": 2.55
+  },
+  {
+   "site": "S2",
+   "kind": "probe",
+   "seconds": 1.85
+  },
+  {
+   "site": "S2",
+   "kind": "probe",
+   "seconds": 2.15
+  },
+  {
+   "site": "S3",
+   "kind": "probe",
+   "seconds": 2.4
+  },
+  {
+   "site": "S3",
+   "kind": "probe",
+   "seconds": 2.1
+  },
+  {
+   "site": "S3",
+   "kind": "probe",
+   "seconds": 2.7
+  },
+  {
+   "site": "S3",
+   "kind": "probe",
+   "seconds": 2.35
+  },
+  {
+   "site": "S4",
+   "kind": "probe",
+   "seconds": 2.7
+  },
+  {
+   "site": "S4",
+   "kind": "probe",
+   "seconds": 2.4
+  },
+  {
+   "site": "S4",
+   "kind": "probe",
+   "seconds": 2.4
+  },
+  {
+   "site": "S4",
+   "kind": "probe",
+   "seconds": 2.1
+  },
+  {
+   "site": "S5",
+   "kind": "probe",
+   "seconds": 3.35
+  },
+  {
+   "site": "S5",
+   "kind": "probe",
+   "seconds": 2.85
+  },
+  {
+   "site": "S5",
+   "kind": "probe",
+   "seconds": 2.75
+  },
+  {
+   "site": "S5",
+   "kind": "probe",
+   "seconds": 2.45
+  },
+  {
+   "site": "S6",
+   "kind": "probe",
+   "seconds": 2.6
+  },
+  {
+   "site": "S6",
+   "kind": "probe",
+   "seconds": 3.0
+  },
+  {
+   "site": "S6",
+   "kind": "probe",
+   "seconds": 2.2
+  },
+  {
+   "site": "S6",
+   "kind": "probe",
+   "seconds": 2.55
+  },
+  {
+   "site": "M1",
+   "kind": "ice",
+   "seconds": 2.2
+  },
+  {
+   "site": "M3",
+   "kind": "ice",
+   "seconds": 2.15
+  },
+  {
+   "site": "M5",
+   "kind": "ice",
+   "seconds": 3.15
+  },
+  {
+   "site": "M6",
+   "kind": "ice",
+   "seconds": 2.75
+  },
+  {
+   "site": "S1",
+   "kind": "ice",
+   "seconds": 2.5
+  },
+  {
+   "site": "S3",
+   "kind": "ice",
+   "seconds": 2.35
+  },
+  {
+   "site": "S5",
+   "kind": "ice",
+   "seconds": 3.25
+  },
+  {
+   "site": "S6",
+   "kind": "ice",
+   "seconds": 2.55
+  },
+  {
+   "site": "M8",
+   "kind": "probe",
+   "seconds": 2.8
+  },
+  {
+   "site": "S1",
+   "kind": "probe",
+   "seconds": 2.45
+  },
+  {
+   "site": "S1",
+   "kind": "probe",
+   "seconds": 2.85
+  },
+  {
+   "site": "S1",
+   "kind": "probe",
+   "seconds": 2.95
+  },
+  {
+   "site": "S1",
+   "kind": "probe",
+   "seconds": 3.3
+  },
+  {
+   "site": "S2",
+   "kind": "probe",
+   "seconds": 2.2
+  },
+  {
+   "site": "S2",
+   "kind": "probe",
+   "seconds": 2.65
+  },
+  {
+   "site": "S2",
+   "kind": "probe",
+   "seconds": 2.0
+  },
+  {
+   "site": "S2",
+   "kind": "probe",
+   "seconds": 2.25
+  },
+  {
+   "site": "S3",
+   "kind": "probe",
+   "seconds": 2.45
+  },
+  {
+   "site": "S3",
+   "kind": "probe",
+   "seconds": 2.1
+  },
+  {
+   "site": "S3",
+   "kind": "probe",
+   "seconds": 2.7
+  },
+  {
+   "site": "S3",
+   "kind": "probe",
+   "seconds": 2.4
+  },
+  {
+   "site": "S4",
+   "kind": "probe",
+   "seconds": 2.7
+  },
+  {
+   "site": "S4",
+   "kind": "probe",
+   "seconds": 2.4
+  },
+  {
+   "site": "S4",
+   "kind": "probe",
+   "seconds": 2.35
+  },
+  {
+   "site": "S4",
+   "kind": "probe",
+   "seconds": 2.1
+  },
+  {
+   "site": "S5",
+   "kind": "probe",
+   "seconds": 3.25
+  },
+  {
+   "site": "S5",
+   "kind": "probe",
+   "seconds": 2.9
+  },
+  {
+   "site": "S5",
+   "kind": "probe",
+   "seconds": 2.8
+  },
+  {
+   "site": "S5",
+   "kind": "probe",
+   "seconds": 2.45
+  }
+ ]
+}

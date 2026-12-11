@@ -487,6 +487,22 @@ DYNAMIC_V3_LUXURIES=(
     (15,('savanna','savanna_plateau','windswept_savanna','shattered_savanna')),
 )
 
+# Bedrock 26.70 profile: Ice Caves are a v3 luxury biome. They are underground, so they are
+# witnessed on the cave planes (Y=0/-48) inside the window, never on the Y=63 plane. The
+# native evaluator applies the same rule (native/blueprint_dynamic.inc, bit 10). Under the
+# 26.52 profile Ice Caves never generate, so 26.52 scores are unchanged.
+ICE_CAVES_LUXURY_POINTS=25
+DYNAMIC_V3_CAVE_LUXURIES=((ICE_CAVES_LUXURY_POINTS,('ice_caves',)),)
+CAVE_LUXURY_Y=(-48,0)
+
+
+def luxury_biome_names(samples):
+    """Biome names that can earn v3 luxury points: Y=63 names plus cave-plane Ice Caves."""
+    names=[s['biome'] for s in samples if s['coordinate'][1]==63 and s['biome']!='ice_caves']
+    if any(s['biome']=='ice_caves' and s['coordinate'][1] in CAVE_LUXURY_Y for s in samples):
+        names.append('ice_caves')
+    return names
+
 
 DEFAULT_V2_TARGETS = {
     'ruined_portal': 7,
@@ -659,7 +675,7 @@ def dynamic_v3_score(counts,biome_names=(),hub=0,scenic=0,village_spread=0,treas
     luxury=0
     names=set(biome_names)
     distinct_lux=0
-    for points,members in DYNAMIC_V3_LUXURIES:
+    for points,members in DYNAMIC_V3_LUXURIES+DYNAMIC_V3_CAVE_LUXURIES:
         if names.intersection(members):
             luxury+=points
             distinct_lux+=1
@@ -852,7 +868,7 @@ def evaluate_dynamic_seed(index,seed,cfg,*,backend_factory=Backend,combined=True
                     if name in strict:fatal.append('count_'+name)
                     else:deficits.append(name)
             actual=required['stronghold']['predicted_viable']
-            surface=[row['biome'] for row in biomes['sampling']['samples'] if row['coordinate'][1]==63]
+            surface=luxury_biome_names(biomes['sampling']['samples'])
             structures={name:ob['predicted_viable'] for name,ob in {**required,**optional}.items()}
             density=sum(cfg['search']['density_weights'][name]*len({**required,**optional}[name]['predicted_viable'])
                         for name in cfg['search']['density_weights'] if name in {**required,**optional})

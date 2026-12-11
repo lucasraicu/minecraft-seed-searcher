@@ -161,7 +161,10 @@ def _scale_gate(cfg, output, count, allow_prediction_scale):
     report = json.loads(path.read_text())
     if not isinstance(report, dict) or not isinstance(report.get("features"), dict):
         raise ValueError("Invalid persisted compatibility report")
-    expected = {"target_version": "26.52", "bds_version": "1.26.52.3", "prediction_model": "MC_26_50"}
+    from .config import DEFAULT
+    game = DEFAULT["game"]  # Follows the loaded Bedrock profile.
+    expected = {"target_version": game["target_version"], "bds_version": game["bds_version"],
+                "prediction_model": game["backend_model"]}
     if any(report.get(key) != value for key, value in expected.items()):
         raise ValueError("Compatibility report does not match the pinned Realm provider")
     if search.get("mode", "prediction") != "prediction":

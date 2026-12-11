@@ -27,7 +27,8 @@ def setup(path):
 
 def evidence(cfg,kind,points,bounds):
     return {'seed':'42','structure':kind,'actual':True,'verification':'VERIFIED','confirmed_absent':False,
-            'source':{'kind':'actual_generation','provider':'synthetic_control','target_version':'26.52','version':'26.52'},
+            'source':{'kind':'actual_generation','provider':'synthetic_control',
+                      'target_version':cfg['game']['target_version'],'version':cfg['game']['target_version']},
             'anchor_convention':'stronghold_stairway_block_xz' if kind=='stronghold' else 'structure_start_block_xz',
             'coordinates':points,'bounds':json_bounds(bounds),'world_settings':pinned_world_settings(),
             'artifact':'synthetic:positive-import-control','artifact_sha256':'a'*64,

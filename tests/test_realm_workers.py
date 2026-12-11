@@ -108,7 +108,9 @@ def test_scale_gate_and_resource_measurement(tmp_path):
         run_scan(cfg, tmp_path, 3, evaluator=EVALUATOR)
     with pytest.raises(ValueError, match="compatibility.json"):
         run_scan(cfg, tmp_path, 3, evaluator=EVALUATOR, allow_prediction_scale=True)
-    (tmp_path / "compatibility.json").write_text(json.dumps({"target_version": "26.52", "bds_version": "1.26.52.3", "prediction_model": "MC_26_50", "large_search_ready": False, "features": {}}))
+    from seed_search.realm.config import DEFAULT
+    game = DEFAULT["game"]  # the loaded Bedrock profile's pins, as the scale gate checks them
+    (tmp_path / "compatibility.json").write_text(json.dumps({"target_version": game["target_version"], "bds_version": game["bds_version"], "prediction_model": game["backend_model"], "large_search_ready": False, "features": {}}))
     state = run_scan(cfg, tmp_path, 3, evaluator=EVALUATOR, allow_prediction_scale=True)
     assert state["completed_seeds"] == 3
     memory = process_tree_resources()
