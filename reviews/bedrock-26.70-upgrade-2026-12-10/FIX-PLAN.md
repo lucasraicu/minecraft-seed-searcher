@@ -35,8 +35,15 @@ Sources:
   - Commits are local only.
   - No push. No merge except Claude's integration merge (C6). No rebase, reset, stash or clean.
 - **No new Minecraft world runs.** The budget is used up (38/38).
-- **No Gemini/Antigravity workers.** Codex works directly ("Implement this directly in Codex without
-  Antigravity").
+- **Antigravity workers** (the user confirmed quota on 2026-12-10). Codex may use Gemini High workers through
+  `antigravity-workers` for workstream X, per AGENTS.md.
+  - Workers run in isolated snapshots of the X worktree, with explicit owned paths limited to X files and exact
+    permitted commands.
+  - Codex reviews each result before committing it to its branch.
+  - A worker's heavy commands also take the heavy-job lock.
+  - Workers never write to the C worktree, `main` or Central Town.
+  - On a quota or auth failure, Codex stops dispatching and records the interruption in its notes.
+  - Claude uses no workers.
 - **26.70 commands** use `PYTHONPATH=src` from that worktree, `SEED_SEARCH_BEDROCK_PROFILE=26.70`, and
   `/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python`.
 - **26.52 comparisons** run in a separate clean process, from a scratch copy built with 26.52 pins.

@@ -9,6 +9,10 @@ the heavy-job lock.
 - **Builds:** this worktree needs its own built modules and private build. Build them there, under the heavy lock,
   using RESULTS.md §10 with `SEED_SEARCH_BEDROCK_PROFILE=26.70`. Workstream C's build changes reach this branch only
   at integration.
+- **Workers:** Codex may hand items to Gemini High workers through `antigravity-workers`. The rules are in
+  FIX-PLAN.md. Ownership, the lock and the acceptance criteria are unchanged, and Codex reviews and commits.
+  - X1 to X4 are independent and suit separate workers.
+  - X5 depends on X3's regenerated fixtures.
 - **Baselines:** read-only, from `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/runs/bedrock-26.70/baseline-2026-12-10/results/`
   once workstream C publishes them.
 

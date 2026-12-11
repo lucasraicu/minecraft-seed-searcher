@@ -980,4 +980,5 @@ Controller follow-up complete. The final archive is /Users/lucasraicu/Downloads/
   - Workstream X (Codex, worktree `minecraft-seed-search-26.70-codex`, branch `seed-search/bedrock-26.70-codex`): `PLAN-CODEX.md`: multi-machine manifest and launch check, finalist polish, evidence scripts, remaining guards and UI, write-up. Prompt: `CODEX-IMPLEMENTATION-PROMPT.md`.
 - **Correction:** the suspected resume leaderboard bug was wrong (resume already replays stored candidates, `native_batch.py:668-674`); the real defect is the rescore rebuild (`reports.py:568-584`).
 - **Approval:** the user asked for the split plan and authorized the local plan commit ("after the plan is written, you can commit"). **Implementation is not yet approved.** The mansion speed-up needs its own later approval.
+- **Antigravity (user, 2026-12-10):** "codex can use antigravity since we have quota now". Codex may use Gemini High workers for X1–X4 under the worker rules in `FIX-PLAN.md`. Claude uses none.
 - **Next:** user approval; then C0 baseline (matched build set and results), C1–C5 and X1–X5 in parallel, then C6 integration and acceptance.

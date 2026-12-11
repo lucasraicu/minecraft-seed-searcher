@@ -1,7 +1,9 @@
-Implement this directly in Codex without Antigravity.
-
 The user approves workstream X of the Bedrock 26.70 fix plan. Implement it, working in parallel with Claude, who is
 doing workstream C in the original 26.70 worktree.
+
+Antigravity quota is available again (user, 2026-12-10). You may use Gemini High workers through `antigravity-workers`
+for X1–X4, per AGENTS.md and the worker rules in `FIX-PLAN.md`. You stay the orchestrator, reviewer and the only one
+who commits to your branch.
 
 ## Read first
 
@@ -20,8 +22,14 @@ cd /Users/lucasraicu/Downloads/minecraft-seed-search-26.70
 git worktree add -b seed-search/bedrock-26.70-codex /Users/lucasraicu/Downloads/minecraft-seed-search-26.70-codex <PLAN_COMMIT>
 ```
 
-`<PLAN_COMMIT>` is the commit whose subject starts with "Checkpoint Bedrock 26.70 personal search" on
-`seed-search/bedrock-26.70`.
+`<PLAN_COMMIT>` is the commit whose subject is "Allow Antigravity workers for workstream X" on
+`seed-search/bedrock-26.70`. Find it with:
+
+```sh
+git log seed-search/bedrock-26.70 --format=%H -1 --grep='Allow Antigravity workers for workstream X'
+```
+
+Do not branch from a later head; later commits there are workstream C's work in progress.
 
 Then work only in `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70-codex`. Build that worktree's own
 packaged modules and private OpenMP build, per RESULTS.md §10, under the heavy-job lock.
@@ -40,7 +48,13 @@ packaged modules and private OpenMP build, per RESULTS.md §10, under the heavy-
   while holding `/Users/lucasraicu/Downloads/.seed-search-2670-heavy.lock`, exactly as `FIX-PLAN.md` shows.
   - Release it even on failure.
   - Never remove a lock you don't own.
-- **No BDS worlds.** No Gemini/Antigravity workers.
+- **No BDS worlds.**
+- **Workers:**
+  - Give each worker an isolated snapshot of your worktree, owned paths limited to workstream X files, exact
+    permitted commands (including the lock commands for anything heavy) and the item's acceptance criteria from
+    `PLAN-CODEX.md`.
+  - Review every result yourself before committing.
+  - On a quota or auth failure, stop dispatching, keep the results and note it.
 - **Environment:**
   - Always use `PYTHONPATH=src` from your worktree.
   - Use `SEED_SEARCH_BEDROCK_PROFILE=26.70` and `/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python`.
