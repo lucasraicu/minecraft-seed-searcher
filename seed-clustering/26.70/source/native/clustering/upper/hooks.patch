@@ -1,0 +1,56 @@
+--- blueprint_batch.inc
++++ blueprint_batch.inc
+@@ -48,4 +48,5 @@
+ typedef struct NBWorker {
+     SeedContext *ctx;
++    struct NBUpperLayout *upper;
+     int cap, *scratch, *flags;
+     const NBPolicy *p;
+@@ -168,4 +169,6 @@
+     return !!isViableStructurePos(Mansion,&w->ctx->overworld,x,z,0);
+ }
++static int nb_upper_scan(NBWorker *w,int slot,const int *b);
++static int nb_upper_nether(NBWorker *w,const int *b);
+ static int nb_pair(NBWorker *w,int slot,const int *b,NBObservation *o) {
+     int code=nb_capacity(w,b);if(code)return code;
+@@ -175,5 +178,6 @@
+         for(int i=0;i<n;i++){w->scratch[2*i]=b[0]+800+i*16+(w->p->dynamic?w->fixture->x:0);
+             w->scratch[2*i+1]=b[1]+800+(w->p->dynamic?w->fixture->z:0);}
+-    } else n=ss_scan(w->ctx,w->p->types[slot],b[0],b[1],b[2],b[3],0,w->scratch,w->cap);
++    } else if(w->upper) n=nb_upper_scan(w,slot,b);
++    else n=ss_scan(w->ctx,w->p->types[slot],b[0],b[1],b[2],b[3],0,w->scratch,w->cap);
+     nb_clear_full(o);
+     code=nb_copy(w,&o->raw,w->scratch,n);if(code)return code;
+@@ -234,5 +238,5 @@
+     }
+     int code=nb_capacity(w,b);if(code)return code;
+-    int n=ss_nether_pair(w->ctx,b[0],b[1],b[2],b[3],w->scratch,w->flags,w->cap);
++    int n=w->upper?nb_upper_nether(w,b):ss_nether_pair(w->ctx,b[0],b[1],b[2],b[3],w->scratch,w->flags,w->cap);
+     if(n<0)return n;
+     for(int slot=10;slot<=11;slot++) {
+@@ -604,4 +608,6 @@
+     if(!batch->results){free(batch);return NULL;}
+     if(p->retention){batch->verdicts=calloc((size_t)count,sizeof(NBVerdict));if(!batch->verdicts){nb_free(batch);return NULL;}}
++    NBUpperLayout layout;
++    NBUpperLayout *upper=nb_upper_prepare(&layout,p,seeds,count,fixtures);
+     int next=0;
+ #ifdef _OPENMP
+@@ -615,5 +621,5 @@
+         batch->effective_threads=1;
+ #endif
+-        NBWorker w={0};w.ctx=ss_create(0);w.p=p;w.allocated_bytes=&allocated_bytes;
++        NBWorker w={0};w.ctx=ss_create(0);w.p=p;w.allocated_bytes=&allocated_bytes;w.upper=upper;
+         /* Atomic chunk claiming preserves dynamic load balancing without the
+          * newer compiler's dispatch-deinit ABI absent in the pinned libomp. */
+--- blueprint_dynamic.inc
++++ blueprint_dynamic.inc
+@@ -1043,7 +1043,9 @@
+     return 0;
+ }
++#include "clustering/upper/cache.inc"
+ static int nb_dynamic_raw_preflight(NBWorker *w,int *feasible,Pos *dark_mansions_out,int *nm_dark_out) {
+     if(dark_mansions_out&&nm_dark_out)*nm_dark_out=0;
+     if(w->fixture||!NB_DYNAMIC_PREFLIGHT)return 1;
++    if(w->upper)return nb_upper_preflight(w,feasible,dark_mansions_out,nm_dark_out);
+     Pos mansions[64];int nm=0;
+     int mansion_goal=(w->p->flexible_mask&(1u<<0))?w->p->floors[0]:w->p->goals[0];

@@ -1,0 +1,10 @@
+.venv/
+build/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.so
+*.dylib
+*.sqlite*
+*.log
+runs/

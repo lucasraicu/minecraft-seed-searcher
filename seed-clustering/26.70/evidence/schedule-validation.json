@@ -1,0 +1,25 @@
+{
+  "budget": {
+    "campaigns": 72,
+    "layouts": 240000,
+    "polish": 7200,
+    "replay": 6495264,
+    "scheduled": 589824000
+  },
+  "duplicate_full_seeds": 0,
+  "families": 61460,
+  "ok": true,
+  "orders": {
+    "b.r10.w10": 4,
+    "b.w10.r10": 4,
+    "r10.b.w10": 4,
+    "r10.w10.b": 4,
+    "w10.b.r10": 4,
+    "w10.r10.b": 4
+  },
+  "plan_digest": "062482d02857a19dbe5506b5ce25b1cca8d5310ab8e2efbdbc32967e7cb405af",
+  "prior_permutation_hits": 0,
+  "problem_counts": {},
+  "problems": [],
+  "shared_families": 9902
+}
