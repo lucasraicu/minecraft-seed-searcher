@@ -1,7 +1,22 @@
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 from seed_search.clustering import batch, campaign as C, fresh, release as R, runs, sampling as S
+
+
+def test_history_688_exact_origin_distance():
+    # Frozen Mac record, including both serialized copies of the distance.
+    seed = np.array([1940944353873572298], dtype=np.uint64)
+    records, _ = C.FullEvaluator('reference-omp', 1).evaluate(seed, 286634723)
+    (offset, _, record), = records
+    assert offset == 0
+    anchor = record['anchors'][0]
+    assert anchor['evaluation_center'] == [-728, 784]
+    assert anchor['baseline_score_observed'] == 578
+    for fields in (anchor, anchor['ranking']):
+        assert fields['origin_distance_squared'] == 1144640
+        assert fields['origin_distance'] == 1069.878497774397
 
 
 def test_selector_spans_many_chunks(monkeypatch):

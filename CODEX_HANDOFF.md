@@ -2284,3 +2284,454 @@ Direct audit only. No 26.70 server was started or deployed. Antigravity had zero
 ## Combined checkout for winter break · December 11, 2026
 
 This checkout brings together the Central Town Build 58 source for Bedrock 1.26.60.6 and the Bedrock 26.70 seed search. The seed-search worktree’s complete [handoff](CODEX_HANDOFF_SEED_SEARCH.md) is preserved separately. The [Build 58 reproduction guide](docs/central-town-device-findings/BUILD58-REPRODUCTION.md) identifies the private archives required to restore the tested server. The [pack upgrade plan](docs/central-town-device-findings/BUILD58-BEDROCK-26.70-PACK-AUDIT.md) covers the 26.70 port. Pre-Build 58 civic board label source and test snapshots are under [docs/history/pre-build58-civic-board](docs/history/pre-build58-civic-board).
+
+### Fresh Docker test server on this Mac — 2026-11-26
+
+The user chose a fresh local Creative test world. Installed and launched Intel
+Docker Desktop 4.100.1 and built an amd64 gameplay image from the repository's
+hash-pinned Bedrock 1.26.60.6 archive. The `minecraft-framework-local-test`
+container is running with its bind mount at
+`~/minecraft-framework-local-test/server`. Created blank flat world metadata
+using the verified flat preset and enabled Beta APIs. Checked all 19 installed
+release packs against the release stack before first boot. Native startup
+verified Creative, healthy economy, registered commands, zero coin discrepancy,
+zero accounts and an uncommissioned bank. Added the requested Xbox gamertag to
+its allowlist and set fixed daylight, clear weather and keep inventory.
+
+Configured HTTPS Tailscale Serve on this Mac's MagicDNS name at port 443, with
+TCP 19144 bound to loopback and UDP 19134–19143 bound to the Tailscale IPv4.
+Verified HTTP 200 from `/v1/join` locally and through the trusted Tailscale HTTPS
+endpoint. Another device still needs to complete an in-game join. The container
+restart policy is `no` pending that check. No original server state was copied.
+
+### Physical test-town placement — 2026-11-26
+
+Placed the bundled structures around spawn in the local test world. Unrotated
+Overworld origins (X, Y, Z): bank (-16, 4, 12), arena (-70, 1, -55), lottery
+gazebo (25, 4, 14), Nether hub (29, 3, -53), World Map Monument (-24, 4, -27),
+bounty board (14, 4, -27), fountain (-8, 4, -39) and four lamp posts around the
+spawn plaza. Placed the five tellers at the coordinates in the active bank
+layout with their standard bank and slot tags. Verified structure anchor blocks
+and checked all teller slots and the lottery pedestal after a clean restart.
+The structure setup ticking area was removed and the economy reports healthy.
+A clean-stopped pre-placement backup and checksum are in
+`~/minecraft-framework-local-test/backups/before-town-placement-20261126-145938`.
+Physical placement is complete. Operator registration, bank commissioning,
+lottery host setup and filling the map wall are pending.
+
+### Test-world operator access — 2026-11-26
+
+`ExultantSiren92` joined the local test server through Tailscale. Granted OP
+through the Bedrock console and verified the persisted operator entry against
+that authenticated connection. This server's registered-bank setup and
+storefront linking still use the normal in-game operator menus.
+
+### Civic claims and teller diagnosis — 2026-11-26
+
+Central Town now covers Overworld X -80..63 and Z -64..63 at full height,
+including the bank site, fountain, and lamps. Verified the placed arena,
+Lottery Gazebo, Nether Portal Hub, World Map Monument and Bounty Board against
+reviewed landmarks, registered their individual regions, and saved arena
+geometry. Land Claim verified all six civic claims after a clean restart.
+The standard civic entry and exit notices now have registered boundaries.
+Actual client notice rendering/audio has not been observed.
+
+The five teller entities are present, but runtime audit reports no registered
+bank, storage registry, commissioning or protection acknowledgement, with
+maintenance on. Bank setup waited for authenticated Overworld operator
+`ExultantSiren92` and timed out before any bank registration or storage write.
+Finish through Register Manual Placement at (-16, 4, 12), then Finish Bank
+Setup with the operator online. Restored and verified the released economy
+script, removed the temporary ticking area, and verified Tailscale HTTP 200.
+Pre-registration backup is under
+`~/minecraft-framework-local-test/backups/before-civic-register-20261126-150829`.
+
+### 2026-12-19 · gpubox CPU readiness
+
+Fast-forwarded main 787a278 → a321950. Preserved the preceding 61 local
+lines verbatim (original in ~/Downloads/seed-handoff.c0zsqdRk/).
+User requested inspection and a 48-physical-core CPU approach. Read-only
+SSH found two Xeon 8160 sockets, CPUs 0–47 covering 48 distinct cores,
+no session CPU quota, active bitcoind, no seed process or default lock.
+Writable /ssd/lraicu on local XFS. No workers, remote setup or compute.
+Next, pending approval, stage seed-clustering/26.70, provision Python 3.13,
+Clang, LLVM OpenMP and development headers, follow RUNBOOK.md qualification
+and compare 6×8, 8×6 and 12×4 with physical affinity under agreed caps.
+Recheck other workloads and SSD retention before production.
+
+### 2026-12-19 · Antigravity recovery on lraicu Mac
+
+Owner requested restoration. Codex MCP list lacks antigravity-workers.
+~/.gemini/bin/agy 1.6.1 lists gemini-4-hydrogen-high. No bridge source
+found in home, Git history or 27 local archives inspected. Await original
+transfer bundle or source Mac access. Rebuild locally, verify sandbox tests,
+register and inspect manager status. Prior quota pause unresolved. No model
+dispatch, account change or MCP config edit.
+
+### 2026-12-19 · Original bridge restored and gpubox plan reviewed
+
+Owner approved local restoration and High checks, then specified the original
+bundle. All 17 SHA-256 entries passed. Installed the original nine-tool bridge
+in ~/.local/share/antigravity-worker-mcp with its pinned mcp 2.3.0 and psutil
+7.2.2 on private local Python 3.11.4. Adapted machine paths, private keychain
+session, APFS snapshots, nested Git exclusion and context limits. Original
+manager/server retained. Config backup ~/.codex/config.toml.before-antigravity.dTtxYRQe.
+Initial partial rebuild probes failed PTY/wrapper checks and were set aside
+in ~/.local/share/bridge-bootstrap-dec19. No implementation uses them.
+
+83/83 original offline tests passed with Node on PATH. Isolated /effort high,
+same signed-in CLI account available, native probe dc27cc079b6a passed all four
+stages. MCP review 2cab7d4d1785 (gemini-1, gemini-4-hydrogen-high, High,
+state/jobs/2cab7d4d1785/workspace under the bridge, read-only) succeeded in
+one attempt, exit 0, no denials or edits, empty patch, 108879 reported tokens.
+Manager idle, unpaused, concurrency 2 of 4. MCP client works now. Reload Codex
+for direct discovery in a session opened before registration.
+
+Plan seed-clustering/GPUBOX-48-CORE-PLAN.md incorporates verified build,
+timing, writer detection and finish-retry findings. Local archive matched
+150/150 manifest entries. SSH inventory only, bitcoind remained running.
+Await approval for host staging, tests, 16,299,086 archived evaluations and
+100 polish calls plus a time window. Production needs separate caps and approval.
+
+### 2026-12-19 · gpubox execution approved through benchmark selection
+
+Owner approved steps 1–6 and three Hydrogen High workers, stopping before
+production selection. Sharing cores is allowed. Never stop other workloads.
+Production choice remains open, including the distinction between sampling B
+and ranking the entire low32 space. No production creation or search approved.
+
+MCP concurrency set to 3. All three gemini-4-hydrogen-high tasks confirmed
+running in private bridge state/jobs/<id>/workspace, each owning one new
+helper in seed-clustering/ops. gemini-1 b0a74bc8cf15 sample_cpu.py,
+gemini-2 39f88816d8cc check_bench.py, gemini-3 2f1271507ec4 check_qa.py.
+Two RPC submissions timed out during synchronous snapshots. Reconciled
+using manager queue, no duplicate dispatch. Poll existing IDs only.
+
+Verified archive 9262afa9074a985478fe847960b75268ec16a05ba63e3a31e837acfbeff3183f
+at ~/seed-clustering-releases/a321950 on gpubox. All 150 manifest entries
+match. ~/.local/seed-tools/2670/env.sh defines private Python 3.13.18,
+Clang/LLVM OpenMP 18 and external /ssd/lraicu/clustering-data. Pinned wheels,
+pip check, CFFI OpenMP load, WAL, lock and rename passed. No system installs.
+Build session clustering2670-build logs under $data/logs/build-qa.log.
+Inspect build/test/cache exit before the six archived suites. Baseline includes
+33 other Python processes and bitcoind. Preserve them all.
+
+### 2026-12-19 · Helpers integrated, 48-core validation
+
+All three MCP coding jobs above succeeded at High, one attempt each with setup
+and native grants verified, exit 0, no denials, only owned files, self-tests
+passed. Reported total tokens by job: b0a74bc8cf15 136490, 39f88816d8cc
+118749, 2f1271507ec4 103441. Reviewed patches and tightened the benchmark
+check to exactly 393216 inputs. Operator-only tools installed in gpubox
+$TOOLS/ops, kept outside the release. Independent self-tests passed on Mac and
+Linux. Live affinity sampler observed 0-47. Bridge idle, limit restored to 2.
+
+Built all native targets. Both threaded evaluators use the same LLVM libomp.
+Initial pytest under taskset 0-47 had 220 passes and one failure at
+test_evaluator_settings_are_checked. The host reports 96 logical CPUs to
+os.cpu_count(), so 3×18 was allowed despite the affinity mask. Verified
+Python 3.13 -X cpu_count=48 and taskset -c 0-47 together report 48 to both
+the application and scheduler. Full unchanged suite rerun in tmux
+clustering2670-qa, then cache probe and archived qualification gated on success.
+Use source ~/.local/seed-tools/2670/env.sh in bash. Inspect $data/logs/gates.log,
+test48.log and qualification.log, then bench48.sh once only after QA acceptance.
+
+### 2026-12-19 · Qualification active
+
+Full Linux suite passed unchanged with -X cpu_count=48 and taskset 0-47
+(221 tests and 33 subtests). Check identity matched. Instrumented cache
+prepared 1055/1055. Parent suite passed. As of 20:21 UTC qa-history active
+under clustering2670-qa, followed by routine, rejects, positives and polish.
+clustering2670-bench runs $TOOLS/after-qa.sh, waiting for QA exit zero and
+gated on build, receipt, resource, lock, affinity and topology checks. It runs
+the six approved archived B benchmarks sequentially and stops. No production
+step attached. Do not submit duplicates. Inspect $data/logs/{gates,qualification,
+after-qa,benchmark}.log and $data/runs/*/{ledger.jsonl,finished.json}.
+
+### 2026-12-19 · Qualification stopped on exact record mismatch
+
+At 22:54:33 UTC qa-history stopped after 688 completed cases at zero-based
+case 688 (sol-next-batching-v1/a-19, seed 1940944353873572298, ordinal
+286634723). Ledger reserved 1,600,000 evaluations including the incomplete
+case. Parents used 18. Both tmux sessions exited and benchmarks stayed gated.
+No other jobs were stopped. Retain failed root as-is. A single stock diagnostic
+evaluation under the writer lock reproduced only two differences, the two
+origin_distance fields at [-728,784] (Linux 1069.8784977743967, Mac
+1069.878497774397). Evidence in $TOOLS/diagnostic-688. Score 578, center,
+squared distance 1144640, ranking keys and all other normalized data match.
+
+Computed math.sqrt of the exact squared distance on both hosts across all
+60,025 centers on the 8-block grid. Identical SHA-256 a49378f13339c5136bfe6782306e8b97cb66d7c93a5f246a62b382ceff1e3eec.
+Linux np.hypot differed at 188 centers. All 2304 origin_distance fields
+examined in stored history, routine and polish records equal math.sqrt.
+Preserve exact comparison, build a distinct release for any fix. No automatic
+qualification retry or production dispatch. Review 24f25ad877f6 in progress.
+
+Gemini Hydrogen High review 24f25ad877f6 completed, gemini-1 read-only,
+exit 0 first attempt, no denials or changes, 159919 reported tokens.
+Confirmed source and regression-test hashes are tracked in the manifest and
+blueprint.py is part of record_computation_identity. A distinct build needs
+new full build IDs, unchanged native STOCK/UPPER and CONFIG, and exact Mac
+records. Remaining risk is another difference in untested data. Proposed
+v3 distance fix, regression test, independent version, fresh six suites and
+gated benchmarks require approval for up to 1,600,019 additional archived
+evaluations. No fix applied or partial suite retried yet.
+
+### 2026-12-19 · Distance correction and requalification approved
+
+Owner replied “Ok go ahead” to the reviewed distance correction, isolated
+requalification and gated benchmarks. Up to 1,600,019 extra archived
+evaluations including the diagnostic. No production launch. Applied only
+to standalone 26.70 v3 distance output in blueprint.py and added an exact
+regression on case 688 in test_release.py. Updated both file hashes and
+revision a321950-distance1. Original frozen records and comparisons unchanged.
+All 150 file hashes and the intended delta verified on gpubox. Original
+release, environment and failed data preserved. New archive SHA-256
+aa86805e6cb842511f06c84897d74fdd5658a1663fa8c91ad97f5283f1f1d5fe.
+
+Remote bash source ~/.local/seed-tools/2670/distance1/env.sh for this run.
+New source ~/seed-clustering-releases/a321950-distance1/source, data parent
+/ssd/lraicu/clustering-data-distance1. tmux d1-qa started 00:39 UTC Dec 20,
+d1-bench waits for success. Inspect $data/logs/{gates,build-qa,test48,
+qualification,after-qa,benchmark}.log and individual ledgers. No duplicates.
+
+### 2026-12-19 Chicago · gpubox ready for production selection
+
+A–C. Approved scope through CPU benchmarks is complete. No production creation,
+reservation, search or extra benchmark approved. See seed-clustering/GPUBOX-48-CORE-RESULTS.md
+and GPUBOX-48-CORE-PLAN.md. Use a321950-distance1 only for this workflow.
+
+D–G. Linux gates passed 222 tests, 33 subtests and 1,055 cache preparations.
+All six suites passed at 03:46:32 UTC Dec 20 with 3,416 cases, 13,939,790
+evaluations and 100 polish calls. All six archived B benchmarks completed
+03:47:03 UTC, 2,359,296 evaluations. Both tmux sessions exited successfully.
+Direct MCP status showed zero running workers, limit 2, observed maximum 3.
+No additional Gemini submission. Local main a321950, three package edits,
+plan, results and handoff uncommitted. Preserved the failed release and data.
+
+Independently verified 150 source/evidence hashes and 126 remote files,
+all start/finish ledgers, build IDs, budgets, exit codes, 288 Mac receipt
+and verdict matches, SQLite integrity and coverage, and all 20 CPU samples.
+Private copy ~/Downloads/seed2670-distance1-results.5iivRvLz with audit.py
+(run from repo root with that absolute directory as its only argument).
+Fresh batch check matched logs/check48.json. Only fixtures in the new runs
+directory. No active clustering writer, bitcoind and other jobs left alone.
+
+H–J. 8×6 led both passes at pooled 172,748/s vs 12×4 at 171,430/s and 6×8
+at 168,088/s. No conclusive winner. Ranges overlap, short runs, no qualifiers
+in these 48 receipts, little bitcoind contention and memory favored NUMA 0.
+One late sampler read missed an exited process after two full-team samples.
+Production proposal only in results. Obtain selection, caps, time window
+and confirm SSD retention before create. Bash source ~/.local/seed-tools/2670/distance1/env.sh
+then taskset -c 0-47 "${batch[@]}" check. Keep -X cpu_count=48 and the same
+private root. A full low32 ranking is separate from B. No repeat scheduled.
+
+### 2026-12-20 · Approved lower-32 and depth timing fixtures
+
+Owner approved bounded benchmarking on gpubox during independent Claude and
+Hydrogen reviews. Up to 1,000,000 lower-half calls (12 matching rank/position
+fixtures plus 999,988 keyed samples), and 25,165,824 full evaluator calls
+(six matched 4,194,304-input runs). No production creation. Raw timing uses
+the existing R_struct ranking, native positions and AVX2 on 48 processors;
+the reference table is a dummy because raw position enumeration ignores it.
+Depth timing uses two disjoint sets of 64 archived B families, each extended
+to 65,536 uppers, evaluated with identical inputs in each pass at native
+chunk sizes 1,024, 8,192, and 16,384 (the unchanged scheduler limit).
+Process-local C.CHUNK setting only in the fixture harness. 8×6, physical
+CPUs 0–47, root writer guard, exact Mac prefix and cross-chunk checks.
+This isolates batch/caching effects from family selection and yield.
+
+tmux rank-depth-dec20 launched 08:08:46 UTC, Dec 20. Source the distance1
+env; inspect $data/logs/rank-depth-dec20/run.log, rank-finished.json and
+runs/depth-rank-p*-c*/finished.json. Script and logs in dedicated remote
+rank-depth-dec20 directory; local script in ~/Downloads/seed2670-depth-rank.Ejq392F6.
+Do not repeat any completed budget. Existing production build, files and
+other workloads preserved.
+
+### 2026-12-20 · Both timing benchmarks complete
+
+Exited 0 at 08:12:06 UTC (199 seconds total). Report
+seed-clustering/GPUBOX-RANK-AND-DEPTH-BENCHMARK.md. Raw 12 fixture
+calls matched positions and expected structure scores; 999,988 distinct
+ranked samples in 39.802 s (25,124 lower halves/s); projected full domain
+47.5 hours, with 10 million in 6.6 min. R10 score calculation was 78.5%
+of positions+scoring CPU time. 907,805 finite heuristic scores; the coarse
+grid failures cannot certify pruning for the full score.
+All six fixture runs exactly covered 4,194,304 inputs, same schedule within
+each pass. Pooled 1,024 at 119,490/s, 8,192 at 188,717/s, 16,384 at
+194,513/s. The 65,536 depth uses four 16,384 calls. 57.9% gain then 3.1%.
+All receipt digests, Mac prefix verdicts/records, aggregate cross-chunk
+semantic digests and SQLite integrity verified in separate local audit.
+13 cohort qualifiers, repeated across all sizes. No extra stock evaluations.
+Private copy and audit under ~/Downloads/seed2670-depth-rank.Ejq392F6.
+Remote identity unchanged; writer lock free; no active own bench session.
+Other workloads untouched. No production decisions or reservations made.
+Claude and Hydrogen external read-only reviews are user-operated. Await
+their findings and selection of production strategy.
+
+### 2026-12-20 · Ranked-family proposal awaiting approval
+
+User requested three Hydrogen High coding workers, Codex coordination and
+independent checks at meaningful checkpoints. Reviewed plan saved at
+seed-clustering/GPUBOX-RANKED-FAMILY-PLAN.md. No implementation approval
+yet, no code changes for this proposal, no new build, pilot or production.
+Main a321950 retains the local distance correction and earlier reports.
+
+Read-only MCP tasks 6f35e66c874f (gemini-1 native critique, 93,643 tokens),
+5613819d42ed (gemini-2 design critique, 64,495) and b7b9f39f7fb0 (gemini-3
+integration research, 61,897) completed on gemini-4-hydrogen-high with
+--effort high, exit 0, SUCCESS, substantive responses, no denials or patches.
+No acceptance commands assigned. Same baseline 6969b216, snapshots in
+~/.local/share/antigravity-worker-mcp/state/jobs/<id>/workspace. Restored
+concurrency two, queue idle. Do not repeat planning reviews.
+
+Verified private backup of 53 files including both external reviews and
+prototype data in ~/Downloads/seed2670-ranking-evidence.0d8xhgzi/claude-review.zip
+SHA-256 6df893b6214a87e4d30e0ec17992e605b60775c30fdd77216852d914f503f065.
+Source checks confirmed the half-open windows, family reservations,
+generic launcher guards and stock caps. Proposed control-first allocation
+within 32 blocks, no heuristic hard pruning, new preset and separate build.
+After explicit approval recheck space and permissions, assign native,
+schedule/recovery and reference/analysis to three isolated coding workers.
+Stop after the bounded comparison. Exhaustive ranking and production excluded.
+
+### 2026-12-20 · Claude follow-up incorporated into proposed prompt
+
+Updated seed-clustering/GPUBOX-RANKED-FAMILY-PLAN.md only for planning.
+Approval still pending. No coding, new evaluation, SSH or deployment this turn.
+One focused read-only critique a11cce5670f9, gemini-1, Hydrogen High
+(gemini-4-hydrogen-high, effort high), exit 0 SUCCESS, 27,460 tokens,
+no denials, changes or patch, no checks assigned. Same private jobs root.
+Retained fresh paired controls, historical capture check, explicit one-use
+and reuse costs and separate production confirmation. History reuse concerns
+qualification only and requires proven unchanged inputs and loaded artifacts.
+
+Recomputed from saved arrays 54 vs 38 vs 45 of 146, paired discordance
+25/9, nine R10 hits with simulated 390-family denominator. Verified 20
+follow-up files in the same private backup directory, claude-followup.zip
+SHA-256 f181c64ef200a9991e5f18f94c40050628a662edd592a32334c619da48590f42.
+New proposal supersedes 256k blocks with 32 × 8,388,608, two-pass recall
+and 100k/s gates, still 134,217,728 fresh full seeds. Await user approval
+before the three coding assignments. No production authorization.
+
+### 2026-12-20 · Ocean Ruins and four strategy choices
+
+User requested documentation only. Updated GPUBOX-RANKED-FAMILY-PLAN.md
+to require Ocean Ruins after reproducing the ten-group reference. Compared
+the source policy's 14 types with the 19 v3 score terms. Checked links,
+stage totals and all four budgets. Proposal keeps uniform sampling as the
+control/fallback. Broad, direct five-family exhaustion and progressive
+narrowing share a conditional full scan. Progressive total 22,934,454,272.
+Pilot tests ranking only. Deeper confirmation and production remain separate.
+Focused read-only MCP review 3ffd15376fe2 (gemini-1, gemini-4-hydrogen-high,
+effort high, 27,259 tokens) exit 0 SUCCESS, no denials, patches or checks.
+Same private jobs root. Added disjoint calibration and comparison inputs,
+matched spend and tail recall cautions. Verified 2²⁸ lower candidates and
+2²⁷ full pilot evaluations are separate. No implementation or runs started.
+
+### 2026-12-20 · Ten-finalist roadmap and storage clarification
+
+User approved plan edits only. GPUBOX-RANKED-FAMILY-PLAN.md now uses 10
+finalists for both exhaustive options, superseding five. Direct interleaved
+total 42,949,672,960. Progressive 8,192 → 512 → 32 → 10 → same 10 totals
+44,325,404,672. Bulk inventories, live DBs and temporary search data stay
+on the gpubox SSD. Local code, small fixtures, reports and compact exports
+are fine. Preserve prior archives. No transfer, build or seed run this turn.
+Current recommendation remains the paired pilot after approval, with
+uniform fallback. Archived 550+ and 600+ CPU rates and two 16,384-batch
+fixture DB sizes checked. Production strategy remains evidence-dependent.
+Focused read-only critique f9da3ceb55dd, gemini-1, gemini-4-hydrogen-high
+--effort high, exit 0 SUCCESS, 24,849 tokens, no denials, patches or checks,
+same private jobs root. Mapped both final stages, separated audit budgets,
+preserved sparse verdicts and specified confidence rule. No approval for
+implementation, full scan, follow-up comparisons or production yet.
+
+### 2026-12-20 · Reuse and storage proposal, pending approval
+
+Revised GPUBOX-RANKED-FAMILY-PLAN.md after Claude's storage note. No code,
+SSH, backup, pilot or scan. Proposed compact scan files 13.06–14.77 GB,
+optional 16-byte summaries for every family bring this to 81.78–83.49 GB.
+Test recovery, throughput and held-out reranking before choosing. Scores
+alone cannot reconstruct new features or the 961-center average. Off-host
+backup destination remains open. Keep existing Mac archives and bulk on SSD.
+Focused critique f7ae93c26d7c (gemini-1, gemini-4-hydrogen-high --effort high,
+25,451 tokens) exit 0 SUCCESS, no checks, patches or denials. Same jobs root.
+Accepted cross-database recovery and lost-feature risks. Rejected worker's
+file count interpretation. Each file group covers 2²⁴ families, yielding
+16 groups in the pilot and 256 in a full scan. Await reviewed plan approval.
+
+### 2026-12-20 · Preferred storage design
+
+User selected the enhanced ~83 GB ranking inventory as the preferred design
+and requested the full plan outline. Updated the plan to reflect this choice.
+Verify speed, recovery and held-out reranking first. No authorization yet for
+coding, pilot, exhaustive scan or production. No execution started.
+
+### 2026-12-20 · Ten-phase revision ready for Claude
+
+User accepted testing larger summaries and the revised sequence. Updated
+seed-clustering/GPUBOX-RANKED-FAMILY-PLAN.md for read-only review. Compare
+16/32/64/128-byte summaries before locking a format. Phase 6 full scan after
+pilot gates and approval. Phase 7A+B proposed 1,027,604,480 upper evaluations,
+then 7C–D independent model validation and inventory update. Phase 8 strategy
+and launch, 9 learning, 10 verification/report. Confirmation is extra.
+Read-only delta critique 846f6725ed08, gemini-1, gemini-4-hydrogen-high
+--effort high, SUCCESS exit 0, 25,314 tokens, no denials, checks or patches.
+Same private jobs root. Incorporated streaming, family-level holdouts and
+guarded continuation under existing reservations. No code, SSH, pilot,
+storage allocation, model adoption or production authorized or started.
+
+### 2026-12-20 · Verified Claude review and revised pilot plan
+
+Reviewed all 11 findings in the local attachment and saved the audit in
+seed-clustering/GPUBOX-RANKED-FAMILY-REVIEW.md. Updated the ranked-family
+plan, learning-review/BRIEF.md and hydrogen/PROMPT.md. The newer proposal
+supersedes the earlier 4-format benchmark and separate eight-band experiment.
+Preserve v3 Ocean Ruins, omit its ranking term (1,136/1,137 capped in
+history + polish). Tested saved 60k-family arrays and replicated promotion
+simulation under stated assumptions. Compare compact vs 16 bytes on harder
+changes, test fallback under pilot reservations and keep pilot verification.
+Phases 6–10 provisional, reuse early progressive stages subject to controls
+and approval. 60B origin, exposure and sampling policy remain unverified.
+Team prompts ready. No agent dispatch, implementation, SSH or search this
+turn. Await user direction before launching research or any compute.
+
+### 2026-12-20 · Phase 8 decision checkpoint
+
+User requests a recommendation and explicit pause before production. Updated
+GPUBOX-RANKED-FAMILY-PLAN.md to define a bounded path through Phase 8 after
+research review and implementation approval. At Phase 8 deliver the decision
+report and wait for a new user signal. No production reservation, extension,
+fallback or launch on a pass. The three learning-review reports were absent
+at this check. No implementation or compute started.
+
+### 2026-12-20 · Experimental seed discoveries
+
+Added the user's request to retain promising experimental finds to the ranked-family
+plan. Keep every fresh qualifier across arms, summarize distinct top 100 and all
+766+ candidates on gpubox, and report verification status at the Phase 8 stop.
+Documentation only. No logging code or experiment launched.
+
+### 2026-12-20 · Two authorized Git checkpoints
+
+User explicitly authorizes Codex to commit and push project changes to
+origin/main once after all three research reports are reconciled and plan
+edits finalized, then once at the Phase 8 hard stop with the decision report.
+Follow GPUBOX-RANKED-FAMILY-PLAN.md for scope, exclusions and remote verification.
+Keep seed data on gpubox. Neither push approves compute or production.
+Local main and tracking ref at a321950. Codex and Hydrogen reports present,
+Claude report and consolidated decision memo absent at inspection. No push yet.
+
+### 2026-12-20 · Preserve existing server and search tools
+
+Both Git checkpoints now require a scope and preservation check. At a321950
+the tracked server framework, add-ons, root search sources, native code and
+web UI have no pending changes. Preserve full-64-bit and random-family modes
+alongside ranked search. No commit or push performed.
+
+### 2026-12-20 · Ranked-family execution through Phase 8 approved
+
+- A–C. Current assignment supersedes the earlier proposal status. All three reports and final decision present. User approved the amended plan, gated experiments and two Git pushes to origin/main. Planning horizon 42,949,672,960 only. Phase order 1, 2, 3, 4, 5, 7A, conditional 6, 7B, 8. No production, fallback, reservation for production, Phases 9–10 or automatic continuation.
+- D–E. Consolidated GPUBOX-RANKED-FAMILY-PLAN.md. Read-only critique fe5baa66b591 (gemini-1, gemini-4-hydrogen-high --effort high, exit 0 SUCCESS, 50,568 tokens, no denials, changes or checks) under ~/.local/share/antigravity-worker-mcp/state/jobs/. Model listed by agy, bridge headless grants fingerprint and evidence verified. No implementation dispatched yet.
+- F–H. main and remote a3219500da56d2703d6b150b38888fedd8246c27 before checkpoint. Verified all 150 manifest files, matching distance1 SHA and Linux test_history_688_exact_origin_distance. Recomputed 72 historical rows and 1,174,405,120 ceiling. Corrected cross-check to 12.31× conditional on simulated exposure. Clarified 7A-only fit, 16,384-input negative receipts, residual pilot ranks, finish-inclusive economics, grid noise and conditional survivor storage. No fresh data.
+- I–J. Publish checkpoint 1 then freeze cross-component contracts, dispatch three isolated coding owners, qualify before live use. gpubox via SSH as lraicu, 3.8 TiB free at initial check, competing Python and bitcoind untouched. Use bash with the existing private distance1 environment, sibling release, separate fixtures and same SSD live reservation root. Preserve old releases and data.

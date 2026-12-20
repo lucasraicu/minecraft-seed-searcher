@@ -983,12 +983,15 @@ def evaluate_dynamic_seed(index,seed,cfg,*,backend_factory=Backend,combined=True
                     anchor['bonus_total']=components['bonus_total']
                     anchor['radial_key']=radial_key
                     anchor['origin_distance_squared']=orig_dist_sq
+                    # v3 grid distances have exact integer squares. Platform hypot
+                    # can differ by one ULP, which breaks exact record replays.
+                    origin_distance=math.sqrt(orig_dist_sq) if is_v3 else float(np.hypot(*selected))
                     anchor['ranking']={'score':score,'final_score':score,'deficit_tier':len(deficits),
                                        'weighted_radial_dist':radial,'radial_key':radial_key,
-                                       'origin_distance_squared':orig_dist_sq,'origin_distance':float(np.hypot(*selected)),
+                                       'origin_distance_squared':orig_dist_sq,'origin_distance':origin_distance,
                                        'components':components}
                     anchor['weighted_radial_dist']=radial
-                    anchor['origin_distance']=float(np.hypot(*selected))
+                    anchor['origin_distance']=origin_distance
                     scenic_names={'plains','sunflower_plains','meadow','cherry_grove'}
                     cx,cz=selected
                     spawn_cands=[((row['coordinate'][0]-cx)**2+(row['coordinate'][2]-cz)**2,row['coordinate'][0],row['coordinate'][2],row['coordinate'][1],row['biome'])

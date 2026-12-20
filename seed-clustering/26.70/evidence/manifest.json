@@ -1,6 +1,7 @@
 {
   "base": "31ad18bbe2da1d7a651320464d50a53b0a190b9c",
   "bedrock": "26.70",
+  "revision": "a321950-distance1",
   "files": {
     "evidence/analysis.json": "97d68b36033259f257b27e60265067941dd023897c6a506cc0494a3810369b23",
     "evidence/campaigns.json": "d2efd5163677e9deeba623e3fd090b393bc384219524a5e95478acb24a01f5a7",
@@ -74,7 +75,7 @@
     "source/src/seed_search/realm/baseline.py": "cb2632bfd150d46fbb53408eba7448f8145b310b18c661f65947ad040bc02a5d",
     "source/src/seed_search/realm/bds_tools/poc-server.properties": "bba5387a7e5461d98dfedb40aadd9726b21861e6a1e5623804f8e45e0807a332",
     "source/src/seed_search/realm/biomes.py": "7a5554adc9d6e8f327468012ee33736de75f3177299539ee01cf547aaac14c30",
-    "source/src/seed_search/realm/blueprint.py": "4a89ef2b31b136a196b59143874b7316f0fb939b9338d588e97bb549fdba5de5",
+    "source/src/seed_search/realm/blueprint.py": "a07ea15e8662e670e714cca380454279bbe6329f9c877b9fb71bd11ce04a6fcb",
     "source/src/seed_search/realm/bounds.py": "8516e3dbbec7c2ceed04d1623808da2c46a3af7a4c77c9edfdc6f5a265b39aaf",
     "source/src/seed_search/realm/capabilities.py": "af8a969a5d9e316d006ea9bc04437a994d83669c91b5f8d3e6f501eeed2adf40",
     "source/src/seed_search/realm/coastal.py": "f416ffbf5b4966d42066cb555b6385a9350808b08cefffc4c86e2b9d4d7ea511",
@@ -114,7 +115,7 @@
     "source/tests/clustering/test_phase3_schedule.py": "877d361c106fbbcd7d546f7c93160174a10a965f72c713dc5c198608c3e70710",
     "source/tests/clustering/test_policy_oracle.py": "70b8ccfaa24c72e348fd05bad362cc18dfc0aaeda22cf9aa9f005a2e31e62e7a",
     "source/tests/clustering/test_portable_replay.py": "81ca0a3f8a58adb044e69c0a88d54757a4b756f9a2ba2cc3862824e536d06c1e",
-    "source/tests/clustering/test_release.py": "e0c62cb096b9f26c5860bf53480e94ee3d514ef4a7b24966f25171ced51b9284",
+    "source/tests/clustering/test_release.py": "d71a53ae3cc60c603adaaffee66f069fa827abc1aa3909d6d0144937708c525a",
     "source/tests/clustering/test_shadow.py": "dce477961c10395b2314da82fcbafd2f573a6ac9847ad1f935bd6633433b16c4",
     "source/tests/clustering/test_siblings.py": "22c3ceb291780000c98903df97621d6e659d67166fd1f640c6e0f73e2aa5f5ef",
     "source/tests/clustering/test_store.py": "22ef62f782968a6b7d99409bed48caa97f382ea6065d3f1af5cb20d7050f4c61",
