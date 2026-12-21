@@ -1,0 +1,325 @@
+{
+  "costs": {
+    "cpu": {
+      "finish": {
+        "control": 421.61106597699995,
+        "ranked": 793.8011552720001
+      },
+      "inventory": 49900.47461828901,
+      "selection": {
+        "control": 8.68404775599911,
+        "ranked": 1.0013339549925604
+      },
+      "shared": 118.71521439199023,
+      "sweep": 37688.79256435901,
+      "totals": {
+        "finish": 1216.83,
+        "inventory": 49910.16,
+        "sweep": 37806.090000000004
+      }
+    },
+    "wall": {
+      "finish": {
+        "control": 218.01203787801205,
+        "ranked": 303.5579230900039
+      },
+      "inventory": 1334.8714171620422,
+      "selection": {
+        "control": 8.72215684800176,
+        "ranked": 1.0264259899558965
+      },
+      "shared": 34.20753995410985,
+      "sweep": 808.0624990778742,
+      "totals": {
+        "finish": 523.02,
+        "inventory": 1344.62,
+        "sweep": 840.82
+      }
+    }
+  },
+  "discoveries": "3fe42eb80d754f4f3950c2914d94cb66b3db0a68a3d04e785c6289b2c65971cb",
+  "finishes": {
+    "control": {
+      "best_polished": 658,
+      "committed_identity": "6e1373afced25f78771885241bf3b95352782c5b84226d29a88be6dab3a00940",
+      "export": "28f7aed6924960031e29eb2db50ce47e4a0f25c0c65ef3a87b587ec0f1a730ff",
+      "polished": 100,
+      "polished_counts": {
+        "500": 46,
+        "550": 17,
+        "600": 3,
+        "650": 1,
+        "700": 0,
+        "766": 0
+      },
+      "verified": {
+        "evaluations": 196762,
+        "qualifiers": 154,
+        "receipts": 24
+      }
+    },
+    "ranked": {
+      "best_polished": 739,
+      "committed_identity": "3f480aee11d67845ee4e556abb7a434f4b82db904ef712ad111fd5a04a08b20f",
+      "export": "4fb65083eb43a9b361e60ec95aca983f7ecf5a6bf8bc94dc46649b4e3cab0b60",
+      "polished": 100,
+      "polished_counts": {
+        "500": 100,
+        "550": 100,
+        "600": 56,
+        "650": 8,
+        "700": 1,
+        "766": 0
+      },
+      "verified": {
+        "evaluations": 197026,
+        "qualifiers": 418,
+        "receipts": 24
+      }
+    }
+  },
+  "pairs": "54b97a87335c0404be9941e048b6334babf0c0d520d4b273c1e11b29504e59d2",
+  "plan": "f6a97264c66471aabd5cd3719abd629d20724c9f503b6283099ab28e630aaaa4",
+  "private_decision_digest": "6630ffae37bcdd4c336076e21e212fe13f606842754167b3fda1e3dd6d63bb3a",
+  "summary": {
+    "arms": {
+      "control": {
+        "concentration_ge550": {
+          "distinct_successful_families": 17,
+          "max_block_hits": 3,
+          "max_family_hits": 1,
+          "max_family_share": 0.058823529411764705,
+          "nonzero_blocks": 14,
+          "top1_block_share": 0.17647058823529413,
+          "top3_block_share": 0.35294117647058826,
+          "total_hits": 17
+        },
+        "counts": {
+          "500": 46,
+          "550": 17,
+          "600": 3,
+          "650": 1,
+          "700": 0,
+          "766": 0
+        },
+        "cpu_hours": 4.517462854061113,
+        "evaluated": 67108864,
+        "label": "control",
+        "max_prepolish_score": 658,
+        "mean_structure_points": 244.0064935064935,
+        "pair_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "pairs": 32,
+        "per_cpu_hour": {
+          "500": 10.182706861362874,
+          "550": 3.763174274851497,
+          "600": 0.66408957791497,
+          "650": 0.22136319263832333,
+          "700": 0,
+          "766": 0
+        },
+        "per_million": {
+          "500": 0.6854534149169922,
+          "550": 0.25331974029541016,
+          "600": 0.04470348358154297,
+          "650": 0.014901161193847656,
+          "700": 0,
+          "766": 0
+        },
+        "qualifiers": 154,
+        "qualifiers_per_million": 2.294778823852539,
+        "top32_ge550": 1,
+        "wall_hours": 0.16182806623750418
+      },
+      "ranked": {
+        "concentration_ge550": {
+          "distinct_successful_families": 135,
+          "max_block_hits": 16,
+          "max_family_hits": 2,
+          "max_family_share": 0.014598540145985401,
+          "nonzero_blocks": 31,
+          "top1_block_share": 0.11678832116788321,
+          "top3_block_share": 0.22627737226277372,
+          "total_hits": 137
+        },
+        "counts": {
+          "500": 247,
+          "550": 137,
+          "600": 56,
+          "650": 8,
+          "700": 1,
+          "766": 0
+        },
+        "cpu_hours": 6.324927529747497,
+        "evaluated": 67108864,
+        "label": "ranked",
+        "max_prepolish_score": 739,
+        "mean_structure_points": 280.8133971291866,
+        "pair_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "pairs": 32,
+        "per_cpu_hour": {
+          "500": 39.05183084522404,
+          "550": 21.66032722994208,
+          "600": 8.853856385961725,
+          "650": 1.2648366265659607,
+          "700": 0.1581045783207451,
+          "766": 0
+        },
+        "per_million": {
+          "500": 3.680586814880371,
+          "550": 2.041459083557129,
+          "600": 0.8344650268554688,
+          "650": 0.11920928955078125,
+          "700": 0.014901161193847656,
+          "766": 0
+        },
+        "qualifiers": 418,
+        "qualifiers_per_million": 6.22868537902832,
+        "top32_ge550": 21,
+        "wall_hours": 0.21972431788415078
+      }
+    },
+    "cost_questions": {
+      "could_reuse_pay": {
+        "C_ranked_search_finish_cpu_hours": 6.324927529747497,
+        "H_ranked_hits": 137,
+        "R_inventory_cpu_hours": 13.861242949524724,
+        "batch_families": 8192,
+        "scenario_assumption": "Assumes comparable yield across unused batches of equal rank",
+        "smallest_integer_batches_n": 1,
+        "u_uniform_hits_per_cpu_hour": 3.763174274851497,
+        "unused_comparable_families": 0,
+        "unused_inventory_sufficient": false
+      },
+      "did_pilot_pay_for_ranking": {
+        "control_ge550_per_cpu_hour": 3.763174274851497,
+        "control_wall_hours": 0.16182806623750418,
+        "lower_bound": 1.1338852161906288,
+        "ranked_ge550_per_cpu_hour": 6.786824679830967,
+        "ranked_wall_hours": 0.21972431788415078,
+        "ranking_cpu_hours": 13.861242949524724,
+        "ratio": 1.8034840228330349,
+        "uniform_draw_cpu_hours": 0,
+        "upper_bound": 3.1618069264074737
+      },
+      "does_selection_work": {
+        "control_ge550_per_cpu_hour": 3.763174274851497,
+        "inconclusive": false,
+        "leave_one_pair_sensitivity": {
+          "max_ratio": 6.937190960151171,
+          "min_ratio": 5.411288507870648
+        },
+        "lower_bound": 3.618415181152868,
+        "ranked_ge550_per_cpu_hour": 21.66032722994208,
+        "ratio": 5.755866098121869,
+        "upper_bound": 10.090827640807126,
+        "zero_denominator_draws": 0
+      }
+    },
+    "diagnostics": {
+      "control_top32_ge550": 1,
+      "ge600_review": {
+        "alpha": 0.025,
+        "decline_observed": false,
+        "draws": 100000,
+        "inconclusive": false,
+        "leave_one_pair_sensitivity": {
+          "max_ratio": 19.995432767494556,
+          "min_ratio": 12.168842543542317
+        },
+        "lower_bound": 0,
+        "lower_index": 2499,
+        "observed_den_cpu": 4.517462854061113,
+        "observed_den_hits": 3,
+        "observed_den_rate": 0.66408957791497,
+        "observed_num_cpu": 6.324927529747497,
+        "observed_num_hits": 56,
+        "observed_num_rate": 8.853856385961725,
+        "observed_ratio": 13.332322446257955,
+        "pairs": 32,
+        "resolved_by_review": false,
+        "seed": 267003,
+        "sparse_uncertainty": true,
+        "unresolved_decline_blocks": false,
+        "upper_bound": 46.13381439096683,
+        "upper_index": 97499,
+        "zero_denominator_draws": 4404,
+        "zero_denominator_fraction": 0.04404
+      },
+      "mean_structure_shift": 36.80690362269311,
+      "ranked_top32_ge550": 21
+    },
+    "fresh_only": true,
+    "historical_sensitivity": null,
+    "pairs": 32,
+    "pilot_2x_safeguard_passed": true,
+    "pilot_screen_passed": true,
+    "production_action": false,
+    "screen_failure_reasons": []
+  }
+}

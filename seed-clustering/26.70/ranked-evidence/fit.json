@@ -1,0 +1,110 @@
+{
+  "calibration": {
+    "257-838": {
+      "clamp_report": {
+        "count": 960,
+        "high_count": 0,
+        "high_fraction": 0,
+        "low_count": 0,
+        "low_fraction": 0,
+        "total_clamped_fraction": 0
+      },
+      "count": 960,
+      "observed_500": 161,
+      "observed_550": 90,
+      "predicted_500": 186.17961719896442,
+      "predicted_550": 88.05792705356426,
+      "ratio_obs_to_pred": 1.0220544931208113,
+      "stable": true
+    },
+    "83887-419430": {
+      "clamp_report": {
+        "count": 960,
+        "high_count": 0,
+        "high_fraction": 0,
+        "low_count": 0,
+        "low_fraction": 0,
+        "total_clamped_fraction": 0
+      },
+      "count": 960,
+      "observed_500": 49,
+      "observed_550": 19,
+      "predicted_500": 59.32865359982457,
+      "predicted_550": 28.060849675592703,
+      "ratio_obs_to_pred": 0.6770999531253032,
+      "stable": true
+    },
+    "8389-83886": {
+      "clamp_report": {
+        "count": 960,
+        "high_count": 0,
+        "high_fraction": 0,
+        "low_count": 0,
+        "low_fraction": 0,
+        "total_clamped_fraction": 0
+      },
+      "count": 960,
+      "observed_500": 128,
+      "observed_550": 51,
+      "predicted_500": 115.43896733075073,
+      "predicted_550": 54.59951157535507,
+      "ratio_obs_to_pred": 0.9340742898333946,
+      "stable": true
+    },
+    "839-8388": {
+      "clamp_report": {
+        "count": 960,
+        "high_count": 0,
+        "high_fraction": 0,
+        "low_count": 0,
+        "low_fraction": 0,
+        "total_clamped_fraction": 0
+      },
+      "count": 960,
+      "observed_500": 180,
+      "observed_550": 85,
+      "predicted_500": 157.05276187045925,
+      "predicted_550": 74.28171169548749,
+      "ratio_obs_to_pred": 1.1442924248764132,
+      "stable": true
+    }
+  },
+  "digest": "ce0c31b179356b34474a1308e63d153e662de5364f58c7d6f3d6bf86762755aa",
+  "floor": -6245468,
+  "model": {
+    "a": -13.227829898917806,
+    "b": 0.569782232161581,
+    "clamped_to_zero_slope": false,
+    "fallback_to_structural_rank": false,
+    "k_prior": 3,
+    "key_center": 1398194.0716145833,
+    "key_scale": 1000000,
+    "model_digest": "a87ef9ce85e22a8ed9a2b1dcaa2f710bb8a43827ec96733795b7ca36e5d02600",
+    "n_families": 3840,
+    "observed_550_to_500_ratio": 0.47297297297297297,
+    "slope_se": 0.07095693214912173,
+    "stability_reasons": [],
+    "stable": true,
+    "support_max_key": 2369690,
+    "support_min_key": -6245468,
+    "total_hits_500": 518,
+    "total_hits_550": 245,
+    "total_uppers": 251658240,
+    "train_clamp_fractions": {
+      "high_fraction": 0,
+      "low_fraction": 0,
+      "total_clamped_fraction": 0
+    },
+    "unit_cpu_per_upper": 8.59817781918457e-08
+  },
+  "outcome": "3a5364c49a1c24a016b42d7749615a2cfa25bf1d58075059a598a18abb0aa40d",
+  "supported_population": {
+    "effective_sample_size": 1425.2881017724894,
+    "hit_field": "hits_550",
+    "n_rows": 3840,
+    "rate_per_upper": 4.140683129881768e-07,
+    "weighted_hits": 363984.40178911405,
+    "weighted_uppers": 879044327643.3644
+  },
+  "zero_mass": 32
+}

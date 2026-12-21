@@ -1,0 +1,78 @@
+{
+  "calibration": {
+    "clamp_report": {
+      "count": 3072,
+      "high_count": 53,
+      "high_fraction": 0.017252604166666668,
+      "low_count": 0,
+      "low_fraction": 0,
+      "total_clamped_fraction": 0.017252604166666668
+    },
+    "count": 3072,
+    "observed_500": 628,
+    "observed_550": 325,
+    "predicted_500": 601.9814042374651,
+    "predicted_550": 284.7209344366389,
+    "ratio_obs_to_pred": 1.141468577444293,
+    "stable": true
+  },
+  "digest": "d05810e0c432d611fddbf0733b4dcbf958e121b13205386957b3ee27449a7723",
+  "evidence": {
+    "best": 739,
+    "best_polished": 739,
+    "counts": {
+      "500": 640,
+      "550": 331,
+      "600": 108,
+      "650": 24,
+      "700": 5,
+      "766": 0
+    },
+    "cpu": 99036.35,
+    "finish": {
+      "export_sha256": "424caba7ea2b49ea1bd2f301ae4d865ff65dc8bd84298e0156caa680aa35fb43",
+      "identity": "e4c364cf6bc23c49d80dc0236f36b89b8dac4e0ddc4d4f8843120b0bb690f38b",
+      "polish": 100,
+      "scheduled": 222298112,
+      "stock": {
+        "evaluations": 394378,
+        "qualifiers": 1162,
+        "receipts": 24
+      }
+    },
+    "outcome": "5d7c5e351a68875aed0da07b20ad6eb8de2e1d4845f174870a568b4a268607af",
+    "polished_counts": {
+      "500": 100,
+      "550": 100,
+      "600": 100,
+      "650": 24,
+      "700": 5,
+      "766": 0
+    },
+    "replay": 1715.8523614659982,
+    "shared": 466.88256047008326,
+    "times": {
+      "prefix-finish": {
+        "cpu": 2076.89,
+        "peak_kib": 178144,
+        "wall": 731.6
+      },
+      "prefix-plan": {
+        "cpu": 87.74000000000001,
+        "peak_kib": 252076,
+        "wall": 87.76
+      },
+      "prefix-sweep": {
+        "cpu": 96871.72,
+        "peak_kib": 384008,
+        "wall": 2531.18
+      }
+    }
+  },
+  "ledger": {
+    "digest": "6708958e8933dabdd91f6a518e9c8fa3c323b57f5c251000dcdf16208999a209",
+    "record_review": false,
+    "total": 2974
+  },
+  "roster": "afb2cb8ed388298ad5a3cc0c70acb0c3d43a07412e1f0ef789b0fdb22df9926b"
+}

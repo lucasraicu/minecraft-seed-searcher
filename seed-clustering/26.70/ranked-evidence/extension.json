@@ -1,0 +1,473 @@
+{
+  "evidence": {
+    "best": 761,
+    "best_polished": 761,
+    "counts": {
+      "500": 1428,
+      "550": 728,
+      "600": 243,
+      "650": 59,
+      "700": 12,
+      "766": 0
+    },
+    "cpu": 234159.06,
+    "finish": {
+      "export_sha256": "1f6c2a524228d45e757a65ad615db7c36b1ea429ac69d0ade8818d23923c883c",
+      "identity": "698c031b8c446a0de199a2b9b0f6bf25c79170b83e0e40e8505dc072d279cea4",
+      "polish": 100,
+      "scheduled": 503316480,
+      "stock": {
+        "evaluations": 395775,
+        "qualifiers": 2559,
+        "receipts": 24
+      }
+    },
+    "outcome": "5c50c68e22196262df4083b077a454ae7fa147ca84d80c3c03e241a545c93ad2",
+    "polished_counts": {
+      "500": 100,
+      "550": 100,
+      "600": 100,
+      "650": 59,
+      "700": 12,
+      "766": 0
+    },
+    "replay": 3525.119568721005,
+    "shared": 512.2491830639483,
+    "times": {
+      "extension-finish": {
+        "cpu": 3980.8199999999997,
+        "peak_kib": 165736,
+        "wall": 1193.67
+      },
+      "extension-plan": {
+        "cpu": 3.74,
+        "peak_kib": 105128,
+        "wall": 3.75
+      },
+      "extension-sweep": {
+        "cpu": 230174.5,
+        "peak_kib": 373292,
+        "wall": 5434.43
+      }
+    }
+  },
+  "groups": {
+    "best_score": {
+      "best": 761,
+      "counts": {
+        "500": 394,
+        "550": 202,
+        "600": 64,
+        "650": 20,
+        "700": 4,
+        "766": 0
+      },
+      "cpu_hours": 16.828660161492216,
+      "evaluated": 125829120,
+      "families": 128,
+      "qualifiers": 700
+    },
+    "challenger": {
+      "best": 761,
+      "counts": {
+        "500": 366,
+        "550": 185,
+        "600": 58,
+        "650": 12,
+        "700": 4,
+        "766": 0
+      },
+      "cpu_hours": 17.02627734291639,
+      "evaluated": 125829120,
+      "families": 128,
+      "qualifiers": 669
+    },
+    "control": {
+      "best": 646,
+      "counts": {
+        "500": 39,
+        "550": 18,
+        "600": 5,
+        "650": 0,
+        "700": 0,
+        "766": 0
+      },
+      "cpu_hours": 5.90711964843917,
+      "evaluated": 62914560,
+      "families": 64,
+      "qualifiers": 116
+    },
+    "passed_over": {
+      "best": 740,
+      "counts": {
+        "500": 418,
+        "550": 204,
+        "600": 71,
+        "650": 20,
+        "700": 3,
+        "766": 0
+      },
+      "cpu_hours": 17.824131663687897,
+      "evaluated": 133693440,
+      "families": 136,
+      "qualifiers": 737
+    },
+    "structural": {
+      "best": 761,
+      "counts": {
+        "500": 410,
+        "550": 223,
+        "600": 81,
+        "650": 16,
+        "700": 6,
+        "766": 0
+      },
+      "cpu_hours": 17.038973355049706,
+      "evaluated": 125829120,
+      "families": 128,
+      "qualifiers": 714
+    },
+    "union": {
+      "best": 761,
+      "counts": {
+        "500": 971,
+        "550": 506,
+        "600": 167,
+        "650": 39,
+        "700": 9,
+        "766": 0
+      },
+      "cpu_hours": 41.312932021206265,
+      "evaluated": 306708480,
+      "families": 312,
+      "qualifiers": 1706
+    }
+  },
+  "ledger": {
+    "digest": "5b0356b4f8d397fffa4ed7717c8730522f0d024a5dce3c984dda74c9fa9412a3",
+    "record_review": false,
+    "total": 5533
+  },
+  "membership": [
+    [
+      8,
+      5
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      10,
+      9
+    ],
+    [
+      11,
+      7
+    ],
+    [
+      12,
+      2
+    ]
+  ],
+  "private_decision_digest": "ab0c93ebf0fce7dfb1f0499d1053ded8f2175b7ab0e66648f1a68319067bcd06",
+  "roster": "8f5bdd34547e9731142abdd94ecb9844fec5ad4f477a597a493bc49138fbd83f",
+  "summary": {
+    "challenger_beats_structural_rank": false,
+    "comparisons": {
+      "best_score_vs_structural_rank": {
+        "ge600_review": {
+          "alpha": 0.025,
+          "decline_observed": true,
+          "draws": 100000,
+          "inconclusive": false,
+          "leave_one_pair_sensitivity": {
+            "max_ratio": 0.8560245360416605,
+            "min_ratio": 0.7620068756339052
+          },
+          "lower_bound": 0.577341254153969,
+          "lower_index": 2499,
+          "observed_den_cpu": 17.038973355049706,
+          "observed_den_hits": 81,
+          "observed_den_rate": 4.753807539466259,
+          "observed_num_cpu": 16.828660161492216,
+          "observed_num_hits": 64,
+          "observed_num_rate": 3.8030359746907534,
+          "observed_ratio": 0.7999978844574227,
+          "pairs": 32,
+          "resolved_by_review": false,
+          "seed": 267003,
+          "sparse_uncertainty": false,
+          "unresolved_decline_blocks": true,
+          "upper_bound": 1.1141495737611224,
+          "upper_index": 97499,
+          "zero_denominator_draws": 0,
+          "zero_denominator_fraction": 0
+        },
+        "incremental": {
+          "alpha": 0.025,
+          "draws": 100000,
+          "inconclusive": false,
+          "leave_one_pool_sensitivity": {
+            "max_ratio": 0.9515569939242527,
+            "min_ratio": 0.8852567641912482
+          },
+          "lower_bound": 0.7695818235648632,
+          "lower_index": 2499,
+          "observed_den_cpu": 17.038973355049706,
+          "observed_den_hits": 223,
+          "observed_den_rate": 13.087642979024395,
+          "observed_num_cpu": 16.828660161492216,
+          "observed_num_hits": 202,
+          "observed_num_rate": 12.00333229511769,
+          "observed_ratio": 0.9171500410238473,
+          "pairs": 32,
+          "seed": 267003,
+          "upper_bound": 1.0954662825268733,
+          "upper_index": 97499,
+          "zero_denominator_draws": 0,
+          "zero_denominator_fraction": 0
+        },
+        "whole_policy": {
+          "alpha": 0.025,
+          "draws": 100000,
+          "inconclusive": false,
+          "lower_bound": 0.8988600863681706,
+          "lower_index": 2499,
+          "observed_den_cpu": 42.566420816228145,
+          "observed_den_hits": 548,
+          "observed_den_rate": 12.873997613421114,
+          "observed_num_cpu": 42.356107622670656,
+          "observed_num_hits": 527,
+          "observed_num_rate": 12.442125341043587,
+          "observed_ratio": 0.96645391079401,
+          "pairs": 32,
+          "seed": 267003,
+          "upper_bound": 1.0355362956930303,
+          "upper_index": 97499,
+          "zero_denominator_draws": 0,
+          "zero_denominator_fraction": 0
+        }
+      },
+      "challenger_vs_best_score": {
+        "ge600_review": {
+          "alpha": 0.025,
+          "decline_observed": true,
+          "draws": 100000,
+          "inconclusive": false,
+          "leave_one_pair_sensitivity": {
+            "max_ratio": 0.9379863800914885,
+            "min_ratio": 0.8610603747283172
+          },
+          "lower_bound": 0.6963182046541653,
+          "lower_index": 2499,
+          "observed_den_cpu": 16.828660161492216,
+          "observed_den_hits": 64,
+          "observed_den_rate": 3.8030359746907534,
+          "observed_num_cpu": 17.02627734291639,
+          "observed_num_hits": 58,
+          "observed_num_rate": 3.4064991913297074,
+          "observed_ratio": 0.895731519238839,
+          "pairs": 32,
+          "resolved_by_review": false,
+          "seed": 267003,
+          "sparse_uncertainty": false,
+          "unresolved_decline_blocks": true,
+          "upper_bound": 1.1445328208103027,
+          "upper_index": 97499,
+          "zero_denominator_draws": 0,
+          "zero_denominator_fraction": 0
+        },
+        "incremental": {
+          "alpha": 0.025,
+          "draws": 100000,
+          "inconclusive": false,
+          "leave_one_pool_sensitivity": {
+            "max_ratio": 0.924966963745362,
+            "min_ratio": 0.8876224613722257
+          },
+          "lower_bound": 0.8010379811993737,
+          "lower_index": 2499,
+          "observed_den_cpu": 16.828660161492216,
+          "observed_den_hits": 202,
+          "observed_den_rate": 12.00333229511769,
+          "observed_num_cpu": 17.02627734291639,
+          "observed_num_hits": 185,
+          "observed_num_rate": 10.865557765448203,
+          "observed_ratio": 0.9052117777217354,
+          "pairs": 32,
+          "seed": 267003,
+          "upper_bound": 1.0127157468765533,
+          "upper_index": 97499,
+          "zero_denominator_draws": 0,
+          "zero_denominator_fraction": 0
+        },
+        "whole_policy": {
+          "alpha": 0.025,
+          "draws": 100000,
+          "inconclusive": false,
+          "lower_bound": 0.9212505561945213,
+          "lower_index": 2499,
+          "observed_den_cpu": 42.356107622670656,
+          "observed_den_hits": 527,
+          "observed_den_rate": 12.442125341043587,
+          "observed_num_cpu": 42.55372480409483,
+          "observed_num_hits": 510,
+          "observed_num_rate": 11.984849795121205,
+          "observed_ratio": 0.9632477946180191,
+          "pairs": 32,
+          "seed": 267003,
+          "upper_bound": 1.0044936100036213,
+          "upper_index": 97499,
+          "zero_denominator_draws": 0,
+          "zero_denominator_fraction": 0
+        }
+      },
+      "challenger_vs_structural_rank": {
+        "ge600_review": {
+          "alpha": 0.025,
+          "decline_observed": true,
+          "draws": 100000,
+          "inconclusive": false,
+          "leave_one_pair_sensitivity": {
+            "max_ratio": 0.7588838143802469,
+            "min_ratio": 0.6742328863968224
+          },
+          "lower_bound": 0.5430227420054434,
+          "lower_index": 2499,
+          "observed_den_cpu": 17.038973355049706,
+          "observed_den_hits": 81,
+          "observed_den_rate": 4.753807539466259,
+          "observed_num_cpu": 17.02627734291639,
+          "observed_num_hits": 58,
+          "observed_num_rate": 3.4064991913297074,
+          "observed_ratio": 0.7165833204329044,
+          "pairs": 32,
+          "resolved_by_review": false,
+          "seed": 267003,
+          "sparse_uncertainty": false,
+          "unresolved_decline_blocks": true,
+          "upper_bound": 0.9513652545706249,
+          "upper_index": 97499,
+          "zero_denominator_draws": 0,
+          "zero_denominator_fraction": 0
+        },
+        "incremental": {
+          "alpha": 0.025,
+          "draws": 100000,
+          "inconclusive": false,
+          "leave_one_pool_sensitivity": {
+            "max_ratio": 0.8618307010977964,
+            "min_ratio": 0.8036039107077654
+          },
+          "lower_bound": 0.6938063000738072,
+          "lower_index": 2499,
+          "observed_den_cpu": 17.038973355049706,
+          "observed_den_hits": 223,
+          "observed_den_rate": 13.087642979024395,
+          "observed_num_cpu": 17.02627734291639,
+          "observed_num_hits": 185,
+          "observed_num_rate": 10.865557765448203,
+          "observed_ratio": 0.8302150190727594,
+          "pairs": 32,
+          "seed": 267003,
+          "upper_bound": 0.9907395625428769,
+          "upper_index": 97499,
+          "zero_denominator_draws": 0,
+          "zero_denominator_fraction": 0
+        },
+        "whole_policy": {
+          "alpha": 0.025,
+          "draws": 100000,
+          "inconclusive": false,
+          "lower_bound": 0.8652398976494801,
+          "lower_index": 2499,
+          "observed_den_cpu": 42.566420816228145,
+          "observed_den_hits": 548,
+          "observed_den_rate": 12.873997613421114,
+          "observed_num_cpu": 42.55372480409483,
+          "observed_num_hits": 510,
+          "observed_num_rate": 11.984849795121205,
+          "observed_ratio": 0.93093459817229,
+          "pairs": 32,
+          "seed": 267003,
+          "upper_bound": 0.9966762053159278,
+          "upper_index": 97499,
+          "zero_denominator_draws": 0,
+          "zero_denominator_fraction": 0
+        }
+      }
+    },
+    "disagreements": {
+      "best_score_vs_structural_rank": 236,
+      "challenger_only_550": 142,
+      "challenger_only_cpu": 12.793779784575966,
+      "challenger_vs_structural_rank": 192,
+      "rank_only_vs_challenger_550": 180,
+      "rank_only_vs_challenger_cpu": 12.806475796709288
+    },
+    "experiment_unique_cpu_hours": 65.04418333333332,
+    "experiment_unique_evaluations": 503316480,
+    "passed_over_ipw": {
+      "rate_per_seed": 1.520841785867049e-06,
+      "rows": 136,
+      "weighted_evaluated": 2713190400,
+      "weighted_hits_550": 4126.333333333333
+    },
+    "policies": {
+      "best_score": {
+        "concentration_incremental_550": {
+          "max_block_hits": 15,
+          "nonzero_blocks": 32,
+          "top1_block_share": 0.07425742574257425,
+          "top3_block_share": 0.18811881188118812,
+          "total_hits": 202
+        },
+        "incremental_550_per_cpu_hour": 12.00333229511769,
+        "incremental_cpu_hours": 16.828660161492216,
+        "incremental_hits_550": 202,
+        "incremental_hits_600": 64,
+        "whole_550_per_cpu_hour": 12.442125341043587,
+        "whole_cpu_hours": 42.356107622670656,
+        "whole_hits_550": 527,
+        "whole_hits_600": 171
+      },
+      "challenger": {
+        "concentration_incremental_550": {
+          "max_block_hits": 14,
+          "nonzero_blocks": 32,
+          "top1_block_share": 0.07567567567567568,
+          "top3_block_share": 0.1945945945945946,
+          "total_hits": 185
+        },
+        "incremental_550_per_cpu_hour": 10.865557765448203,
+        "incremental_cpu_hours": 17.02627734291639,
+        "incremental_hits_550": 185,
+        "incremental_hits_600": 58,
+        "whole_550_per_cpu_hour": 11.984849795121205,
+        "whole_cpu_hours": 42.55372480409483,
+        "whole_hits_550": 510,
+        "whole_hits_600": 165
+      },
+      "structural_rank": {
+        "concentration_incremental_550": {
+          "max_block_hits": 15,
+          "nonzero_blocks": 32,
+          "top1_block_share": 0.06726457399103139,
+          "top3_block_share": 0.17040358744394618,
+          "total_hits": 223
+        },
+        "incremental_550_per_cpu_hour": 13.087642979024395,
+        "incremental_cpu_hours": 17.038973355049706,
+        "incremental_hits_550": 223,
+        "incremental_hits_600": 81,
+        "whole_550_per_cpu_hour": 12.873997613421114,
+        "whole_cpu_hours": 42.566420816228145,
+        "whole_hits_550": 548,
+        "whole_hits_600": 188
+      }
+    },
+    "pools": 32,
+    "production_action": false
+  }
+}

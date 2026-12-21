@@ -1,0 +1,71 @@
+{
+  "alternative_budget": 2796.535706128192,
+  "available": [
+    17664,
+    240633,
+    2414894,
+    10736073
+  ],
+  "bands": "0655f1facef20f589e1083d17f494c4e4c39fb0593f82503dad441480bd58979",
+  "decision": {
+    "authorize_full_scan": false,
+    "break_even_budgets_cpu_hours": {
+      "1.1017006357883907": 2403.042142451196,
+      "2.1701540233337173": 411.4044482877114,
+      "2.229754737663392": 402.21665140868646
+    },
+    "budget_b_cpu_hours": 2891.176226599112,
+    "capped_band_yield_ratio": 3.467330612151744,
+    "capped_lower_lift_vs_uniform": 2.1701540233337173,
+    "failure_reasons": [
+      "lower yield vs best remaining pilot inventory (1.0000) <= hurdle (1.0831)"
+    ],
+    "lower_lift_vs_inventory": 1,
+    "production_action": false,
+    "required_hurdle_ratio": 1.0831029891501196,
+    "scan_cost_r_cpu_hours": 221.8306005956818
+  },
+  "digest": "4ab9953d48fe5cb0a3955149fddd8470c6a2d2b374ebea3b3fb2e585f60c0f28",
+  "estimated_audit_cpu_hours": 0.050713403286205404,
+  "horizon": 42949672960,
+  "pilot": "6630ffae37bcdd4c336076e21e212fe13f606842754167b3fda1e3dd6d63bb3a",
+  "sensitivity": {
+    "best_band": "257-838",
+    "full_prefix_counts": [
+      429056,
+      226304,
+      0,
+      0
+    ],
+    "lower": [
+      2.1701540233337173,
+      1,
+      2.229754737663392,
+      1.1017006357883907
+    ],
+    "order": [
+      "capped_vs_uniform",
+      "capped_vs_unused",
+      "prefix_vs_uniform",
+      "prefix_vs_unused"
+    ],
+    "pilot_prefix_counts": [
+      17664,
+      240633,
+      397063,
+      0
+    ],
+    "point": [
+      3.467330612151744,
+      1,
+      3.4165510194431237,
+      1.3443953434726426
+    ],
+    "upper": [
+      5.985448499294878,
+      1,
+      5.7653721083977665,
+      1.641849454736512
+    ]
+  }
+}

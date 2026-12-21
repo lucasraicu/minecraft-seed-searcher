@@ -157,3 +157,81 @@ def plan(key, families, depth, budget, excluded, permutations, *, start=0):
         chosen.extend(kept[:remaining])
 
     return [{'kind': 'family', 'low32': low} for low in chosen]
+
+
+def compile_permutations(permutations):
+    """Public wrapper returning compiled (starts, ends_incl) uint64 arrays for permutation checks."""
+    return _compile_permutations(permutations)
+
+
+def interval_hits_permutations(low32, offset, stride, start_ord, end_ord, permutations=None, *, compiled=None):
+    """Return True if any seed of (low32, offset, stride) over [start_ord, end_ord) hits permutations."""
+    if isinstance(low32, bool) or not isinstance(low32, (int, np.integer)) or not 0 <= int(low32) <= S.M32:
+        raise ValueError('low32 must be an unsigned 32-bit integer')
+    if type(start_ord) is not int or type(end_ord) is not int or not 0 <= start_ord <= end_ord <= DOMAIN:
+        raise ValueError('Ordinal range must satisfy 0 <= start_ord <= end_ord <= 2^32')
+    S.upper_half(offset, stride, 0)
+    if end_ord == start_ord:
+        return False
+    if compiled is None:
+        starts, ends_incl = _compile_permutations(permutations if permutations is not None else [])
+    else:
+        starts, ends_incl = compiled
+    if starts is None:
+        return False
+    low = int(low32)
+    for a in range(start_ord, end_ord, CHUNK_SEEDS):
+        b = min(a + CHUNK_SEEDS, end_ord)
+        if _hits_permutations(S.full_seeds(low, offset, stride, a, b), starts, ends_incl).any():
+            return True
+    return False
+
+
+def scan_block(key, count, excluded, *, start=0):
+    """Collect `count` eligible low32 values in keyed-mix32-v1 scan order from `start`, skipping `excluded`.
+
+    Returns (low32_array, next_start, skipped_count).
+    """
+    if type(key) is not int or not 0 <= key <= S.M64:
+        raise ValueError('key must be a strict unsigned 64-bit integer')
+    if type(count) is not int or count <= 0:
+        raise ValueError('count must be a positive integer')
+    if type(start) is not int or not 0 <= start <= DOMAIN:
+        raise ValueError('start must be an integer in [0, 2^32]')
+    if excluded is None or isinstance(excluded, (str, bytes, bytearray)):
+        raise ValueError('excluded must be a collection of unsigned 32-bit integers')
+    excluded_set = set()
+    for x in excluded:
+        if isinstance(x, bool) or not isinstance(x, (int, np.integer)) or not 0 <= int(x) <= S.M32:
+            raise ValueError(f'excluded entry {x!r} must be an unsigned 32-bit integer')
+        excluded_set.add(int(x))
+    if count > DOMAIN - start:
+        raise ValueError('Exhausted scan domain [start, 2^32) before finding enough eligible families')
+
+    chosen = np.empty(count, dtype=np.uint32)
+    filled = 0
+    skipped = 0
+    scan_idx = start
+    while filled < count:
+        if scan_idx >= DOMAIN:
+            raise ValueError('Exhausted scan domain [start, 2^32) before finding enough eligible families')
+        need = count - filled
+        span = DOMAIN - scan_idx
+        step = min(_SCAN_MAX, max(_SCAN_MIN, need), span) if excluded_set else min(_SCAN_MAX, need, span)
+        lows = S.low32_range('permutation', scan_idx, scan_idx + step, key)
+        if not excluded_set:
+            take = min(need, len(lows))
+            chosen[filled:filled + take] = lows[:take]
+            filled += take
+            scan_idx += take
+            continue
+        for i, low in enumerate(lows.tolist()):
+            scan_idx += 1
+            if low in excluded_set:
+                skipped += 1
+            else:
+                chosen[filled] = low
+                filled += 1
+                if filled == count:
+                    break
+    return chosen, scan_idx, skipped

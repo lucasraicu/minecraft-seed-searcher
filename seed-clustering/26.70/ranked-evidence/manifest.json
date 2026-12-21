@@ -1,0 +1,56 @@
+{
+  "environment": {
+    "clang": "18.1.3",
+    "cpus": "0-47",
+    "openmp": "LLVM",
+    "os": "Ubuntu Linux x86_64",
+    "python": "3.13.18",
+    "sweep_workers": 8,
+    "threads_per_worker": 6
+  },
+  "parent": "c5f1f1d1626d3b225f18e8ff8a67f6783eb63706",
+  "ranker": {
+    "flags": [
+      "-O3",
+      "-std=c11",
+      "-fwrapv",
+      "-fPIC",
+      "-shared",
+      "-pthread",
+      "-lm"
+    ],
+    "library_sha256": "79f50fe19f9f696e283531796d8b0ce427d3dc721b893ac5691f1d34e1feec0b",
+    "source_digest": "6c2cb5e618780b08e290ab605df881c5c2148d1f4fd3aa537e68a3ac986b80b2"
+  },
+  "release": "ranked-v1",
+  "release_manifest": "85679b42af4603f9bc1e049a5033e20a69c8356eacd9d992dffe8fe6b6605691",
+  "sha256_relative_to_26_70": {
+    "../GPUBOX-PHASE-8-DECISION.md": "c62043b34827b147714aff85bed661c273f20689978481991cdc4561e4229f41",
+    "../RANKED-CONTRACT.md": "f950a2362557b939340d789d2ff202cb4d60bf06383dcc3680287b9f98fbaf2f",
+    "operators/README.md": "0296a1860270be255e1e7231f340ffff31bdd58484a453c76826c83e1645d17c",
+    "operators/audit_bands.py": "eed9fabeca4ee4c80bb60bf9f89c8c5abf8ca614b599f1a51d9e9be8a5b35413",
+    "operators/audit_extension.py": "336fdfba8749f9a8e9b66eb9a07e4299c6b0a1a421d9421ac3d949f8e37fdd24",
+    "operators/audit_pilot.py": "6778736fa6596f8c791712584c18afa02e605bfca85c9f761105108232f817d8",
+    "operators/audit_prefix.py": "fbca15bf0bd5db295bfde0ae97379de7f21c977dba4d2055a2000b9ec5fc15fd",
+    "operators/check_inventory.py": "191980159e143061b4a1aa60f916f6e26d509bee02cf2928c20d4f6fc8444754",
+    "operators/check_pilot.py": "b16058bf411f6cf2005d49d5ffb1eac63951cf04b9df27ddc3656ac38c5843a7",
+    "operators/check_pools.py": "00e0fb9c58e838e405bfbf3d5e1dc206b6785e9aef44992e6ae79f6ebdeb9b52",
+    "operators/check_trial.py": "e9bed4215badbae17271c391e8e0c49d719d43e99376a6fb83e3e4ab4469ae45",
+    "operators/pilot.py": "00a7e58b225f32acea496c7af4022d4a1ca2505b2e17dbbbde8cbfbb55481180",
+    "operators/pools.py": "8b4f4cb1e6fb3c233d792b11eb20cd7e9a14603abdbbe2a819e154f347950c70",
+    "operators/scan_decision.py": "7e4d14d950999a39d2fc029090bd2a9d4d9233f724e874e9e90f5b5ee665eee3",
+    "operators/trial.py": "539291756d4942e3541f08e770a43bb22f5e9c9aab562f4c4bb763455df6732e",
+    "operators/verify_closeout.py": "c74b07706688804aff07f6b7faae0b5f61c797bfb5da376a63ecad156d2bb278",
+    "ranked-evidence/bands.json": "9ff7d67b668331288b6396d0a2731d528faa455b94a740a0c1d03903d44adbe9",
+    "ranked-evidence/closeout.json": "ad1d51c869c7963f8c6fd91bdf2a4c91315d3b120494a309eeb6ca392475a2d8",
+    "ranked-evidence/economics.json": "eb7e8afc456d623e78a236d2d88fe6809f2c9ad7a840e79a7528df99d63aba89",
+    "ranked-evidence/extension.json": "f019331c1f53397a9807e07ad36570a043973563fb54aba1a10f0530937cf811",
+    "ranked-evidence/fit.json": "ac79c3d03113939409641f55773db6770a966f51808878228d738eaec19e0f23",
+    "ranked-evidence/inventory.json": "9c2e5973293c0b0a7aa553d5e80b5dea49d83d437a26c57dfbc956f1722626ac",
+    "ranked-evidence/lower-qualification.json": "510a34d9d52c569811934ab1298502798156b48cb4a7cc6d4f3c673a9e1f0548",
+    "ranked-evidence/pilot.json": "23432e3177de2dae291451475d2c901b1a5b4e0e8dfe81d6b42e37a651c8a8f5",
+    "ranked-evidence/prefix.json": "66a0ce344259d05b9ad58a63aa245f0b98613635a513034faef98852d9a8511f",
+    "ranked-evidence/replay.json": "c7f279d4160c383da398a48833ede97b51dc4e9e75aacdd422235ef2365a082b",
+    "ranked-evidence/resources.json": "501654eaa32dd38fa0ca95146aeb5e3cb690d2824433d3fb0dad78b94be82c48"
+  }
+}

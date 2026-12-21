@@ -1,0 +1,24 @@
+{
+  "audit": {
+    "clipped_counts": 0,
+    "digest": "d9941ffb966344526b5ee63779d303cd41aec3ec343db03f33ade2ccf3dbfe77",
+    "global_top": "6306d96bfec8cbe82a60511c1e6ab86a6cea8f33c7a4d86f54c750e2e229b928",
+    "inputs": 268435456,
+    "payload_bytes": 816043968,
+    "plan": "f6a97264c66471aabd5cd3719abd629d20724c9f503b6283099ab28e630aaaa4",
+    "replacements": 0,
+    "skipped": 7336,
+    "survivors": 13421792,
+    "top": 2684355,
+    "verified": true
+  },
+  "inner": {
+    "cpu": 49909.934937299004,
+    "digest": "57defc4f26213e862f9ec343af8941c87281f89ba983af13df048ef89e7c3fc4",
+    "inputs": 268435456,
+    "peak_kib": 1034548,
+    "plan": "f6a97264c66471aabd5cd3719abd629d20724c9f503b6283099ab28e630aaaa4",
+    "rate": 199672.77202020682,
+    "wall": 1344.376868634019
+  }
+}

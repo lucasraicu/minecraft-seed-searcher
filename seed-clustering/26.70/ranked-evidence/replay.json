@@ -1,0 +1,104 @@
+{
+  "build": {
+    "manifest": "85679b42af4603f9bc1e049a5033e20a69c8356eacd9d992dffe8fe6b6605691",
+    "predictor": "d9e70fb46c30f1de4dba2e8792df3b0125f8c2dc2cf250e3cb2aac2e76d0bb9b",
+    "stock": "e09cd8162a2f5067f6739fcc4ebcc4cf884527571c6e545ac601fe85c26e46c6",
+    "upper": "230b587ebe8ccf60ec1986c61e943ac5db22b4bcd7397b6c6d985a665050c7ff"
+  },
+  "cache": {
+    "baseline_sha256": "13f6139267c4fa71d8ed8235a4188e5f5ed6485c94bece8aa8489c7f39f6961e",
+    "prepared": 1055,
+    "probe_sha256": "fd7b90ce28fa4ad0755018eefd56dcf377d39fb13ce7aa8570e707e7951332ee"
+  },
+  "parity": [
+    {
+      "archived": {
+        "mean": 54,
+        "mean_only": 25,
+        "peak": 38,
+        "peak_only": 9,
+        "without_strongholds": 45
+      },
+      "placements": 12,
+      "tables": 4
+    },
+    {
+      "avx2": true,
+      "capture_lower": -7,
+      "families": 4096,
+      "original": 53,
+      "parity": "02517e12467f5e937e5bd4c0aafdd6375a7b98edd40bcb669dc1aa4aa68fe918",
+      "positive_families": 145,
+      "shifted": 50
+    },
+    {
+      "differences": 0,
+      "first_indices": [],
+      "prototype_rows": 102514
+    }
+  ],
+  "resource_units": "GNU time, wall and process CPU in seconds, peak RSS in KiB",
+  "suites": {
+    "history": {
+      "cases": 1055,
+      "cpu_seconds": 22769.21,
+      "elapsed": 10044.872930000012,
+      "evaluations": 7450240,
+      "ledger": "20a8490b90817e8cf107b15aafb1b78dd6c3a0343c362b7cd175b7dd44c5027d",
+      "peak_kib": 676648,
+      "polish": 0,
+      "wall": 10045.71
+    },
+    "parents": {
+      "cases": 1,
+      "cpu_seconds": 7.239999999999999,
+      "elapsed": 4.171502791985404,
+      "evaluations": 18,
+      "ledger": "b22d30c185c1dd9253c69c00f78121d5b52cbbfccfc7514964f427c62398ea66",
+      "peak_kib": 137712,
+      "polish": 0,
+      "wall": 5.04
+    },
+    "polish": {
+      "cases": 100,
+      "cpu_seconds": 172.07,
+      "elapsed": 171.39826309299679,
+      "evaluations": 0,
+      "ledger": "e26038f4b4854b51d74c6761c23ded82c3aa4d6bb5b9a36d9de98ad67f2fa347",
+      "peak_kib": 121692,
+      "polish": 100,
+      "wall": 172.19
+    },
+    "positives": {
+      "cases": 1468,
+      "cpu_seconds": 1847.92,
+      "elapsed": 344.4897552480106,
+      "evaluations": 1468,
+      "ledger": "b718c2e6c92a88b48f49478d050531351e2875100ba2a1bcbc6b19f0cef80d14",
+      "peak_kib": 118688,
+      "polish": 0,
+      "wall": 345.28
+    },
+    "rejects": {
+      "cases": 72,
+      "cpu_seconds": 180.2,
+      "elapsed": 29.909152776992414,
+      "evaluations": 589824,
+      "ledger": "5967722f4b6d057c392dc394557bbb1506e3cca697923fe70f32570ed0f68256",
+      "peak_kib": 84804,
+      "polish": 0,
+      "wall": 30.7
+    },
+    "routine": {
+      "cases": 720,
+      "cpu_seconds": 1210.3600000000001,
+      "elapsed": 201.648233600019,
+      "evaluations": 5898240,
+      "ledger": "07fe3b1c0f179b6710a9e8a6292067dc72121bdab2daa3077ef020ee4727ab75",
+      "peak_kib": 113764,
+      "polish": 0,
+      "wall": 202.56
+    }
+  },
+  "tests": "253 passed, 33 subtests passed in 142.02s (0:02:22)"
+}

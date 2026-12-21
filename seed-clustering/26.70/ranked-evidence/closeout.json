@@ -1,0 +1,160 @@
+{
+  "databases": {
+    "bands": {
+      "bytes": 57266176,
+      "cases": [
+        19200,
+        314572800,
+        1240
+      ],
+      "export": "3d86f6886fde594bb99326cf35b9094dcc5da90a7b936bccb4cba2d56f937274",
+      "identity": "16c1c1288c661de4812c36666182a019f249fd75b1cbdb1698c01de0f5bf7a56",
+      "outcomes": [
+        1240,
+        562,
+        264,
+        84,
+        22,
+        3,
+        0,
+        731
+      ],
+      "polished": 100,
+      "receipts": "6564bd732929634b1b957c1dae734ed1b3af4084022e3423914e7fcb479debaf",
+      "sha256": "57a3f29d8edce311058ebb5681bd0ee645cd0714eaa1c981b8e476adb97f71bb",
+      "stock": 394456
+    },
+    "control": {
+      "bytes": 16027648,
+      "cases": [
+        8192,
+        67108864,
+        154
+      ],
+      "export": "28f7aed6924960031e29eb2db50ce47e4a0f25c0c65ef3a87b587ec0f1a730ff",
+      "identity": "6e1373afced25f78771885241bf3b95352782c5b84226d29a88be6dab3a00940",
+      "outcomes": [
+        154,
+        46,
+        17,
+        3,
+        1,
+        0,
+        0,
+        658
+      ],
+      "polished": 100,
+      "receipts": "2d5abe7ca1d0d0ba86ecacbb15eff1945b55a4760cb78c50e8b19e0599ed9496",
+      "sha256": "a1a2a903ae973be209869b880db2fd799dc8a58ec09d483f5d0471eca38da30f",
+      "stock": 196762
+    },
+    "extension": {
+      "bytes": 105881600,
+      "cases": [
+        30720,
+        503316480,
+        2559
+      ],
+      "export": "1f6c2a524228d45e757a65ad615db7c36b1ea429ac69d0ade8818d23923c883c",
+      "identity": "698c031b8c446a0de199a2b9b0f6bf25c79170b83e0e40e8505dc072d279cea4",
+      "outcomes": [
+        2559,
+        1428,
+        728,
+        243,
+        59,
+        12,
+        0,
+        761
+      ],
+      "polished": 100,
+      "receipts": "57adcfa8b69a20e4c9ea8b551e2993970dcf3ce2beee4d9cd2d429c3fe6e8f9b",
+      "sha256": "9b75fae447050c2a1f75a3f7d27288f582152ff30a6840ff2be2aa10df08d69a",
+      "stock": 395775
+    },
+    "prefix": {
+      "bytes": 51372032,
+      "cases": [
+        13568,
+        222298112,
+        1162
+      ],
+      "export": "424caba7ea2b49ea1bd2f301ae4d865ff65dc8bd84298e0156caa680aa35fb43",
+      "identity": "e4c364cf6bc23c49d80dc0236f36b89b8dac4e0ddc4d4f8843120b0bb690f38b",
+      "outcomes": [
+        1162,
+        640,
+        331,
+        108,
+        24,
+        5,
+        0,
+        739
+      ],
+      "polished": 100,
+      "receipts": "4c41b42abac2ba990819bc8298e5a161bd89697db87fb3846758e341fe904857",
+      "sha256": "9dd2ef0a5a08c27d8f07c48d7e5087ccf2b0f6dc165b5d9c0cde6265cd7973ad",
+      "stock": 394378
+    },
+    "ranked": {
+      "bytes": 24625152,
+      "cases": [
+        8192,
+        67108864,
+        418
+      ],
+      "export": "4fb65083eb43a9b361e60ec95aca983f7ecf5a6bf8bc94dc46649b4e3cab0b60",
+      "identity": "3f480aee11d67845ee4e556abb7a434f4b82db904ef712ad111fd5a04a08b20f",
+      "outcomes": [
+        418,
+        247,
+        137,
+        56,
+        8,
+        1,
+        0,
+        739
+      ],
+      "polished": 100,
+      "receipts": "4ee56d1f75f49b9978729637e5cbdc9e1fef7dc414481657f0eeb61e7102480e",
+      "sha256": "fc7ee7095193aa7ce16b0e90cf1620fb2cc64304c972c49d02d74e7afe4ccdf6",
+      "stock": 197026
+    }
+  },
+  "digest": "8c8ff115dad3bb855619389a5fa2c7eb49c8e64085736e27585ee8b77fca1217",
+  "learning": {
+    "bytes": 25292800,
+    "missing": 0,
+    "rows": [
+      25088,
+      1174405120,
+      5533,
+      2923,
+      1477,
+      494,
+      114,
+      21,
+      0
+    ],
+    "sha256": "040c8e30f4881e31fe1d847937a1778dfb029f0025d85cb064b5254539eb2766",
+    "windows": 529
+  },
+  "ledger": "5b0356b4f8d397fffa4ed7717c8730522f0d024a5dce3c984dda74c9fa9412a3",
+  "polished": 500,
+  "record_checks": [
+    0,
+    0,
+    0
+  ],
+  "stock": 1578397,
+  "total": 1174405120,
+  "totals": [
+    5533,
+    2923,
+    1477,
+    494,
+    114,
+    21,
+    0
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "processes": {
+    "bands-audit": {
+      "peak_kib": 160104,
+      "system": 2.74,
+      "user": 89.57,
+      "wall": 51.64
+    },
+    "bands-finish": {
+      "peak_kib": 182816,
+      "system": 57.34,
+      "user": 1901.36,
+      "wall": 543.87
+    },
+    "bands-plan": {
+      "peak_kib": 574132,
+      "system": 0.96,
+      "user": 8.89,
+      "wall": 9.87
+    },
+    "bands-plan2": {
+      "peak_kib": 620172,
+      "system": 16.55,
+      "user": 236.98,
+      "wall": 253.79
+    },
+    "bands-sweep": {
+      "peak_kib": 422868,
+      "system": 171.06,
+      "user": 90740.73,
+      "wall": 1961.16
+    },
+    "closeout": {
+      "peak_kib": 78240,
+      "system": 1.4,
+      "user": 4.7,
+      "wall": 6.56
+    },
+    "extension-audit": {
+      "peak_kib": 240544,
+      "system": 5.03,
+      "user": 343.62,
+      "wall": 307
+    },
+    "extension-finish": {
+      "peak_kib": 165736,
+      "system": 129.74,
+      "user": 3851.08,
+      "wall": 1193.67
+    },
+    "extension-plan": {
+      "peak_kib": 105128,
+      "system": 0.27,
+      "user": 3.47,
+      "wall": 3.75
+    },
+    "extension-sweep": {
+      "peak_kib": 373292,
+      "system": 440.77,
+      "user": 229733.73,
+      "wall": 5434.43
+    },
+    "pilot-audit": {
+      "peak_kib": 462820,
+      "system": 2.39,
+      "user": 47.68,
+      "wall": 33.21
+    },
+    "pilot-check": {
+      "peak_kib": 1121084,
+      "system": 5.6,
+      "user": 230.62,
+      "wall": 236.39
+    },
+    "pilot-finish": {
+      "peak_kib": 189788,
+      "system": 29.06,
+      "user": 1187.77,
+      "wall": 523.02
+    },
+    "pilot-inventory": {
+      "peak_kib": 1034548,
+      "system": 50.25,
+      "user": 49859.91,
+      "wall": 1344.62
+    },
+    "pilot-sweep": {
+      "peak_kib": 438296,
+      "system": 119.11,
+      "user": 37686.98,
+      "wall": 840.82
+    },
+    "prefix-audit": {
+      "peak_kib": 202108,
+      "system": 2.62,
+      "user": 107.94,
+      "wall": 91.24
+    },
+    "prefix-finish": {
+      "peak_kib": 178144,
+      "system": 61.62,
+      "user": 2015.27,
+      "wall": 731.6
+    },
+    "prefix-plan": {
+      "peak_kib": 252076,
+      "system": 1.26,
+      "user": 86.48,
+      "wall": 87.76
+    },
+    "prefix-sweep": {
+      "peak_kib": 384008,
+      "system": 175.61,
+      "user": 96696.11,
+      "wall": 2531.18
+    }
+  },
+  "units": "GNU time seconds and peak KiB, successful and charged commands"
+}

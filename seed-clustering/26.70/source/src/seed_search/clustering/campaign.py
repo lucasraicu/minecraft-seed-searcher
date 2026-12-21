@@ -1017,11 +1017,26 @@ def cli(args):
     _drive(path, ev, args)
 
 
+RANKED_PRESETS = frozenset({
+    'ranked-pilot-2670-v1',
+    'ranked-7a-2670-v1',
+    'ranked-7b-prefix-2670-v1',
+    'ranked-7b-ext-2670-v1',
+})
+
+
+def _reject_dedicated_preset(preset, action):
+    if preset in ('random-family-2670-v1', 'archived-benchmark'):
+        raise CampaignError('Use the dedicated batch launcher' if action == 'resume'
+                            else 'Use batch finish with independent stock checks')
+    if preset in RANKED_PRESETS:
+        raise CampaignError(f'Use the dedicated ranked stage launcher for {preset}; generic {action} is refused')
+
+
 def cli_resume(args, path):
     from .cli import budget, heavy
     _, info = runs.open_run(path.name, 'campaign', root=path.parent)
-    if info.get('preset') in ('random-family-2670-v1', 'archived-benchmark'):
-        raise CampaignError('Use the dedicated batch launcher')
+    _reject_dedicated_preset(info.get('preset'), 'resume')
     budget(args, full=info['totals']['total'])
     heavy(args, 'campaign resume')
     _drive(path, evaluator_for(info['evaluator'], getattr(args, 'threads', 1)), args)
@@ -1031,7 +1046,6 @@ def cli_polish(args):
     from .cli import emit, heavy, root_of
     heavy(args, 'polish')
     path, info = runs.open_run(args.run, 'campaign', root=root_of(args))
-    if info.get('preset') in ('random-family-2670-v1', 'archived-benchmark'):
-        raise CampaignError('Use batch finish with independent stock checks')
+    _reject_dedicated_preset(info.get('preset'), 'polish')
     with Campaign(path, evaluator_for(info['evaluator'])) as c:
         emit({'run': args.run, 'polish': c.polish()})
