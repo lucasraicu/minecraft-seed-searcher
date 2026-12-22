@@ -1,0 +1,155 @@
+{
+  "receipt": {
+    "status": "FAIL",
+    "errors": [
+      "claims response failed"
+    ],
+    "responses": {
+      "qualification:claims_ack": {
+        "status": "FAIL",
+        "phase": "capture",
+        "fixtureMode": "production_confirmation_not_ui",
+        "errors": [
+          "getClaimAt missed fixture at (160,-60,160)",
+          "getClaimAt missed fixture at (223,-60,223)"
+        ],
+        "usage": "scriptevent qualification:claims capture|restore",
+        "evidence": {
+          "storageReady": true,
+          "storageFrozen": false,
+          "head": {
+            "schema": 2,
+            "generation": 0,
+            "chunkCount": 1,
+            "legacyBackupPresent": false
+          },
+          "bounded": {
+            "ok": true,
+            "samples": {
+              "s64": {
+                "x": 64,
+                "z": 64
+              },
+              "s65": {
+                "x": 64,
+                "z": 64
+              },
+              "s128x32": {
+                "x": 64,
+                "z": 32
+              },
+              "s16x200": {
+                "x": 16,
+                "z": 64
+              },
+              "sPlot": {
+                "x": 64,
+                "z": 64
+              }
+            }
+          },
+          "claim": {
+            "id": 1,
+            "baseId": 1,
+            "owner": "CTPlot",
+            "ownerId": "-12884901886",
+            "dimension": "minecraft:overworld",
+            "min": {
+              "x": 160,
+              "z": 160
+            },
+            "max": {
+              "x": 223,
+              "z": 223
+            },
+            "sizeX": 64,
+            "sizeZ": 64
+          },
+          "edges": {
+            "ok": false,
+            "insidePassed": 9,
+            "insideTotal": 11,
+            "outsidePassed": 7,
+            "outsideTotal": 7
+          },
+          "oversizeLegacy": {
+            "capturedCount": 0,
+            "retainedCount": 0,
+            "currentOversizeCount": 0,
+            "retainedAll": true
+          },
+          "players": {
+            "owner": "CTPlot",
+            "outsider": "CTGuest",
+            "ownerRecord": true,
+            "outsiderRecord": true,
+            "online": [
+              "CTGuest",
+              "CTPlot"
+            ]
+          },
+          "totalClaims": 1,
+          "bothOversizesRejected": true
+        }
+      },
+      "qualification:progress_ack": {
+        "status": "PASS",
+        "action": "capture",
+        "playerName": "CTProgress",
+        "evidence": {
+          "playerId": "-12884901887",
+          "recordKey": "ba2:p:-12884901887",
+          "recordAvailable": true,
+          "advId": "minecraft:story/mine_stone",
+          "method": "awardCriterion",
+          "criterion": "get_stone",
+          "firstAwarded": true,
+          "duplicateRejected": true,
+          "completionCount": 1,
+          "completionSources": [
+            "criteria"
+          ],
+          "isDone": true,
+          "doneAt": 1797890363227,
+          "dirtyAfterSave": false,
+          "persistedHasRecord": true,
+          "persistedMatches": true,
+          "backupKey": "qualification:progress_backup",
+          "backupPersisted": true
+        },
+        "errors": []
+      }
+    },
+    "placements": {
+      "CTPlot-164": {
+        "used": true,
+        "amount": 3,
+        "block": "minecraft:red_concrete"
+      },
+      "CTGuest-159": {
+        "used": true,
+        "amount": 3,
+        "block": "minecraft:red_concrete"
+      },
+      "CTGuest-161": {
+        "used": true,
+        "amount": 4,
+        "block": "minecraft:air"
+      }
+    },
+    "phase": "capture",
+    "owner": {
+      "saved": "-12884901886",
+      "actor": "-12884901886"
+    }
+  },
+  "engine": "stock",
+  "serverSha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "logSha256": "a252fdabfe1803d4229b16c3a6bea6c211b66bb64cb380f7b173f7a82cb4fa95",
+  "packageSha256": "2e83e8ae5b3306686b5d8fc390fd0011c3c894d36fc6cdcaa423ab9f5dc5b51a",
+  "fixtures": {
+    "fixture_driver.js": "8fab0196bfd86cb1f6091221c79850546fc99291d721d0db5e7f49ae51e65105",
+    "claim_fixture.js": "b8abe70cab08d4acd1702e4b2fe6827ac2f8a00fad2622c9972bb92e696215dc",
+    "advancement_fixture.js": "b5b141da1c88da2da501f8251d160c929a02b89e19c7732dbe066c3af70a8c06"
+  }
+}

@@ -1,0 +1,404 @@
+{
+  "receipt": {
+    "status": "PASS",
+    "errors": [],
+    "responses": {
+      "qualification:claims_ack": {
+        "status": "PASS",
+        "phase": "restore",
+        "fixtureMode": "production_confirmation_not_ui",
+        "errors": [],
+        "usage": "scriptevent qualification:claims capture|restore",
+        "evidence": {
+          "storageReady": true,
+          "storageFrozen": false,
+          "head": {
+            "schema": 2,
+            "generation": 1,
+            "chunkCount": 1,
+            "legacyBackupPresent": false
+          },
+          "bounded": {
+            "ok": true,
+            "samples": {
+              "s64": {
+                "x": 64,
+                "z": 64
+              },
+              "s65": {
+                "x": 64,
+                "z": 64
+              },
+              "s128x32": {
+                "x": 64,
+                "z": 32
+              },
+              "s16x200": {
+                "x": 16,
+                "z": 64
+              },
+              "sPlot": {
+                "x": 64,
+                "z": 64
+              }
+            }
+          },
+          "claim": {
+            "id": 1,
+            "baseId": 1,
+            "owner": "CTPlot",
+            "ownerId": "-12884901886",
+            "dimension": "minecraft:overworld",
+            "min": {
+              "x": 160,
+              "z": 160
+            },
+            "max": {
+              "x": 223,
+              "z": 223
+            },
+            "sizeX": 64,
+            "sizeZ": 64
+          },
+          "edges": {
+            "ok": true,
+            "insidePassed": 11,
+            "insideTotal": 11,
+            "outsidePassed": 9,
+            "outsideTotal": 9
+          },
+          "oversizeLegacy": {
+            "capturedCount": 0,
+            "retainedCount": 0,
+            "currentOversizeCount": 0,
+            "retainedAll": true
+          },
+          "players": {
+            "owner": "CTPlot",
+            "outsider": "CTGuest",
+            "ownerRecord": true,
+            "outsiderRecord": true,
+            "online": [
+              "CTGuest",
+              "CTPlot"
+            ]
+          },
+          "totalClaims": 1
+        }
+      },
+      "qualification:progress_ack": {
+        "status": "PASS",
+        "action": "restore",
+        "playerName": "CTProgress",
+        "evidence": {
+          "grantedOnDifferentIdentity": false,
+          "currentPlayerId": "-17179869183",
+          "originalPlayerId": "-12884901887",
+          "originalRecordKey": "ba2:p:-12884901887",
+          "identityMatch": false,
+          "identityMode": "changed_identity",
+          "advId": "minecraft:story/mine_stone",
+          "expectedDoneAt": 1797912948889,
+          "completionsObserved": 0,
+          "unexpectedCompletions": 0,
+          "originalRecordExists": true,
+          "originalRecordAvailable": true,
+          "originalRecordDone": true,
+          "originalDoneAt": 1797912948889,
+          "originalRecordMatchesBackup": true,
+          "exactRawMatch": true,
+          "currentRecordExists": true,
+          "currentRecordDone": false,
+          "duplicateRejected": null
+        },
+        "errors": []
+      }
+    },
+    "placements": {
+      "CTPlot-164": {
+        "used": true,
+        "amount": 4,
+        "block": "minecraft:air"
+      },
+      "CTGuest-159": {
+        "used": true,
+        "amount": 3,
+        "block": "minecraft:red_concrete"
+      },
+      "CTGuest-161": {
+        "used": true,
+        "amount": 4,
+        "block": "minecraft:air"
+      }
+    },
+    "phase": "restore",
+    "owner": {
+      "saved": "-12884901886",
+      "actor": "-17179869182"
+    },
+    "policyCalls": [
+      [
+        "CTGuest",
+        159,
+        "sheep",
+        "shears",
+        false
+      ],
+      [
+        "CTGuest",
+        159,
+        "armor_stand",
+        "iron_chestplate",
+        false
+      ],
+      [
+        "CTGuest",
+        159,
+        "chest_boat",
+        "stick",
+        false
+      ],
+      [
+        "CTGuest",
+        159,
+        "oak_chest_boat",
+        "stick",
+        false
+      ],
+      [
+        "CTGuest",
+        159,
+        "chest_minecart",
+        "stick",
+        false
+      ],
+      [
+        "CTGuest",
+        159,
+        "hopper_minecart",
+        "stick",
+        false
+      ],
+      [
+        "CTGuest",
+        159,
+        "cow",
+        "lead",
+        false
+      ],
+      [
+        "CTGuest",
+        159,
+        "cow",
+        "name_tag",
+        false
+      ],
+      [
+        "CTGuest",
+        159,
+        "sheep",
+        "wheat",
+        false
+      ],
+      [
+        "CTGuest",
+        161,
+        "sheep",
+        "shears",
+        true
+      ],
+      [
+        "CTGuest",
+        161,
+        "armor_stand",
+        "iron_chestplate",
+        true
+      ],
+      [
+        "CTGuest",
+        161,
+        "chest_boat",
+        "stick",
+        true
+      ],
+      [
+        "CTGuest",
+        161,
+        "oak_chest_boat",
+        "stick",
+        true
+      ],
+      [
+        "CTGuest",
+        161,
+        "chest_minecart",
+        "stick",
+        true
+      ],
+      [
+        "CTGuest",
+        161,
+        "hopper_minecart",
+        "stick",
+        true
+      ],
+      [
+        "CTGuest",
+        161,
+        "cow",
+        "lead",
+        true
+      ],
+      [
+        "CTGuest",
+        161,
+        "cow",
+        "name_tag",
+        true
+      ],
+      [
+        "CTGuest",
+        161,
+        "sheep",
+        "wheat",
+        false
+      ],
+      [
+        "CTPlot",
+        159,
+        "sheep",
+        "shears",
+        false
+      ],
+      [
+        "CTPlot",
+        159,
+        "armor_stand",
+        "iron_chestplate",
+        false
+      ],
+      [
+        "CTPlot",
+        159,
+        "chest_boat",
+        "stick",
+        false
+      ],
+      [
+        "CTPlot",
+        159,
+        "oak_chest_boat",
+        "stick",
+        false
+      ],
+      [
+        "CTPlot",
+        159,
+        "chest_minecart",
+        "stick",
+        false
+      ],
+      [
+        "CTPlot",
+        159,
+        "hopper_minecart",
+        "stick",
+        false
+      ],
+      [
+        "CTPlot",
+        159,
+        "cow",
+        "lead",
+        false
+      ],
+      [
+        "CTPlot",
+        159,
+        "cow",
+        "name_tag",
+        false
+      ],
+      [
+        "CTPlot",
+        159,
+        "sheep",
+        "wheat",
+        false
+      ],
+      [
+        "CTPlot",
+        161,
+        "sheep",
+        "shears",
+        true
+      ],
+      [
+        "CTPlot",
+        161,
+        "armor_stand",
+        "iron_chestplate",
+        true
+      ],
+      [
+        "CTPlot",
+        161,
+        "chest_boat",
+        "stick",
+        true
+      ],
+      [
+        "CTPlot",
+        161,
+        "oak_chest_boat",
+        "stick",
+        true
+      ],
+      [
+        "CTPlot",
+        161,
+        "chest_minecart",
+        "stick",
+        true
+      ],
+      [
+        "CTPlot",
+        161,
+        "hopper_minecart",
+        "stick",
+        true
+      ],
+      [
+        "CTPlot",
+        161,
+        "cow",
+        "lead",
+        true
+      ],
+      [
+        "CTPlot",
+        161,
+        "cow",
+        "name_tag",
+        true
+      ],
+      [
+        "CTPlot",
+        161,
+        "sheep",
+        "wheat",
+        false
+      ]
+    ]
+  },
+  "engine": "endstone",
+  "serverSha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "logSha256": "436fce0302413ace21286198c3b6802b6ef1b5a8aad2eaaba7402bfdb938e509",
+  "packageSha256": "e35a449b9a692e1a741e6984f3c9b528372b5885c393079b5fafab0485efe761",
+  "fixtures": {
+    "rc_driver.js": "c96f55cc59c401f17a06917a4eb55dbfeff21e77e8ecd6a0f998febe674c5c4d",
+    "rc_policy.js": "c9bd7ee16bd9187ffb83d6497bce81f9d593655cd5440a43abf644b46ee31cfd",
+    "claim_fixture.js": "ed7138eafbb7c51782b7ad8f22a912dd8bf850cffc936a70845e2b8ab142866d",
+    "advancement_fixture.js": "b5b141da1c88da2da501f8251d160c929a02b89e19c7732dbe066c3af70a8c06"
+  }
+}

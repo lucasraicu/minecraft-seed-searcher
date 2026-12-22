@@ -2,7 +2,7 @@
 
 User approved implementation with “go ahead” after Gemini High plan critique
 5eba49ab5ec6. Changes are installed under
-`/Users/lucasraicu/.local/share/antigravity-worker-mcp`.
+`${HOME}/.local/share/antigravity-worker-mcp`.
 
 Implementation assignments now require explicit dependency `preflight_commands`
 from their exact approved argv list. Before implementation, the bridge validates

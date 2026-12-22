@@ -227,4 +227,4 @@ Evidence: [summary](SUMMARY.json),[storage](STORAGE.json),[queries](QUERIES.json
 [counter-only attribution](QUERY_COUNTERS.json),[resources](RESOURCES.json),
 [artifact map](ARTIFACTS.json),[final verification](FINAL_VERIFICATION.json).
 Raw copied catalogs, SQLite prototypes and `.prof` files remain under
-`/Users/lucasraicu/.local/share/antigravity-worker-mcp/storage-query-profile-20261022`.
+`${HOME}/.local/share/antigravity-worker-mcp/storage-query-profile-20261022`.

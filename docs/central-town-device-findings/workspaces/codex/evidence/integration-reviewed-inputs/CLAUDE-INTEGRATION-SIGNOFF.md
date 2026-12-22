@@ -1,6 +1,6 @@
 # Central Town assembled source for Claude signoff
 
-The assembled source is ready at `/Users/lraicu/Documents/Central-Town-recovery-2026-12-04/workspaces/integration/1.26.60.6`. This is the designated integration tree at the pre-build stage. Please verify it read-only and record your independent signoff against the two approved patch digests, the sole reviewed merge, and the exact VCMC bytes.
+The assembled source is ready at `${HOME}/Documents/Central-Town-recovery-2026-12-04/workspaces/integration/1.26.60.6`. This is the designated integration tree at the pre-build stage. Please verify it read-only and record your independent signoff against the two approved patch digests, the sole reviewed merge, and the exact VCMC bytes.
 
 | Input | SHA-256 |
 | --- | --- |
@@ -17,7 +17,7 @@ Codex verified **6,606 files and 118 unique reviewed paths** with all three auth
 From any working directory, run:
 
 ```sh
-root=/Users/lraicu/Documents/Central-Town-recovery-2026-12-04/workspaces
+root=${HOME}/Documents/Central-Town-recovery-2026-12-04/workspaces
 tree="$root/integration/1.26.60.6"
 evidence="$root/codex/evidence/integration-reviewed-inputs"
 python3 -B "$root/codex/benchmark/verify-integration-inventory.py" "$tree" "$root/baseline-files.sha256" "$evidence/combined-authored-inventory.json"

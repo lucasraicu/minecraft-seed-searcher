@@ -12,7 +12,7 @@ import time
 import uuid
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
-DOCKER='/Users/lucasraicu/.docker/bin/docker'
+DOCKER='docker'
 
 
 def run(output,seed,*,seconds=1200):

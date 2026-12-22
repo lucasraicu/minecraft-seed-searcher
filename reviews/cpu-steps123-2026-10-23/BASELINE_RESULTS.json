@@ -16,7 +16,7 @@
         "seconds": 27.269408600055613,
         "process_exit": 0,
         "peak_rss_bytes": 799154176,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/prepare.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/prepare.log"
       },
       {
         "label": "calibration-sparse",
@@ -24,7 +24,7 @@
         "seconds": 1.2798100309446454,
         "process_exit": 1,
         "peak_rss_bytes": 79048704,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/calibration-sparse.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/calibration-sparse.log"
       },
       {
         "label": "calibration-sparse-2",
@@ -32,7 +32,7 @@
         "seconds": 0.9975550980307162,
         "process_exit": 1,
         "peak_rss_bytes": 63004672,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/calibration-sparse-2.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/calibration-sparse-2.log"
       },
       {
         "label": "calibration-sparse-3",
@@ -40,7 +40,7 @@
         "seconds": 1.288938901037909,
         "process_exit": 1,
         "peak_rss_bytes": 76763136,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/calibration-sparse-3.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/calibration-sparse-3.log"
       },
       {
         "label": "calibration-sparse-4",
@@ -48,7 +48,7 @@
         "seconds": 30.980168415000662,
         "process_exit": 0,
         "peak_rss_bytes": 337375232,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/calibration-sparse-4.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/calibration-sparse-4.log"
       },
       {
         "label": "calibration-dense",
@@ -56,7 +56,7 @@
         "seconds": 31.80417286499869,
         "process_exit": 0,
         "peak_rss_bytes": 336609280,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/calibration-dense.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/calibration-dense.log"
       },
       {
         "label": "record-sparse",
@@ -64,7 +64,7 @@
         "seconds": 52.47360742499586,
         "process_exit": 0,
         "peak_rss_bytes": 1043120128,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/record-sparse.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/record-sparse.log"
       },
       {
         "label": "trace-conversion",
@@ -72,7 +72,7 @@
         "seconds": 2.959002275019884,
         "process_exit": 0,
         "peak_rss_bytes": 561717248,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/trace-conversion.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/trace-conversion.log"
       },
       {
         "label": "record-dense",
@@ -80,7 +80,7 @@
         "seconds": 38.58680990210269,
         "process_exit": 0,
         "peak_rss_bytes": 365764608,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/record-dense.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/record-dense.log"
       },
       {
         "label": "baseline-sparse-0-a",
@@ -88,7 +88,7 @@
         "seconds": 37.09273442905396,
         "process_exit": 0,
         "peak_rss_bytes": 343617536,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-0-a.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-0-a.log"
       },
       {
         "label": "baseline-dense-0-a",
@@ -96,7 +96,7 @@
         "seconds": 37.72101323993411,
         "process_exit": 0,
         "peak_rss_bytes": 366628864,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-0-a.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-0-a.log"
       },
       {
         "label": "baseline-sparse-0-b",
@@ -104,7 +104,7 @@
         "seconds": 33.75922560901381,
         "process_exit": 0,
         "peak_rss_bytes": 333787136,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-0-b.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-0-b.log"
       },
       {
         "label": "baseline-dense-0-b",
@@ -112,7 +112,7 @@
         "seconds": 36.337518346030265,
         "process_exit": 0,
         "peak_rss_bytes": 309547008,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-0-b.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-0-b.log"
       },
       {
         "label": "baseline-dense-1-b",
@@ -120,7 +120,7 @@
         "seconds": 36.15746508294251,
         "process_exit": 0,
         "peak_rss_bytes": 335364096,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-1-b.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-1-b.log"
       },
       {
         "label": "baseline-sparse-1-b",
@@ -128,7 +128,7 @@
         "seconds": 35.9311996109318,
         "process_exit": 0,
         "peak_rss_bytes": 348573696,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-1-b.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-1-b.log"
       },
       {
         "label": "baseline-dense-1-a",
@@ -136,7 +136,7 @@
         "seconds": 38.33327573200222,
         "process_exit": 0,
         "peak_rss_bytes": 350744576,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-1-a.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-1-a.log"
       },
       {
         "label": "baseline-sparse-1-a",
@@ -144,7 +144,7 @@
         "seconds": 34.81477742805146,
         "process_exit": 0,
         "peak_rss_bytes": 335380480,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-1-a.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-1-a.log"
       },
       {
         "label": "baseline-sparse-2-a",
@@ -152,7 +152,7 @@
         "seconds": 35.04907922795974,
         "process_exit": 0,
         "peak_rss_bytes": 353861632,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-2-a.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-2-a.log"
       },
       {
         "label": "baseline-dense-2-a",
@@ -160,7 +160,7 @@
         "seconds": 35.320471455925144,
         "process_exit": 0,
         "peak_rss_bytes": 324587520,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-2-a.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-2-a.log"
       },
       {
         "label": "baseline-sparse-2-b",
@@ -168,7 +168,7 @@
         "seconds": 32.553187860990874,
         "process_exit": 0,
         "peak_rss_bytes": 311848960,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-2-b.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-sparse-2-b.log"
       },
       {
         "label": "baseline-dense-2-b",
@@ -176,7 +176,7 @@
         "seconds": 39.2313349340111,
         "process_exit": 0,
         "peak_rss_bytes": 360718336,
-        "log": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-2-b.log"
+        "log": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/baseline-dense-2-b.log"
       }
     ],
     "approval": "User approved increasing only Step1 cap600->750; preserve consumed time and all trials; Step2/3 unchanged, Step4 excluded."
@@ -186,5 +186,5 @@
     29.11938473000191
   ],
   "scope": "Full configured production pipeline, finite recorded clocks/work, actual native computations and durable publication; instrumentation included; no throughput extrapolation",
-  "raw_evidence": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023"
+  "raw_evidence": "${HOME}/Downloads/minecraft-cpu-steps123-20261023"
 }

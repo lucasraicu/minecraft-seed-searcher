@@ -1,8 +1,8 @@
 {
   "status": "PASS",
   "seconds": 4.8142923100385815,
-  "catalog_capsule": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/catalog_rollback_capsule.json",
-  "personal_capsule": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/personal_rollback_capsule.json",
+  "catalog_capsule": "${HOME}/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/catalog_rollback_capsule.json",
+  "personal_capsule": "${HOME}/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/personal_rollback_capsule.json",
   "catalog_tables": {
     "automation_control": 1,
     "automation_members": 109918,

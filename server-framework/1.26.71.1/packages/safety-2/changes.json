@@ -1,0 +1,72 @@
+[
+  {
+    "path": "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/manifest.json",
+    "old": "acc8f63d2990a826b2139c291982064ffde1cdf034f331b29dd2d4f0156b51a8",
+    "new": "e0c1f4a6354258fcc1baa3b2c9d2108252fc8e2136d201f73f4faeb23c514d35"
+  },
+  {
+    "path": "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/combat-log-port.js",
+    "old": "c9e2202e647e5b93370af6cbc0dd5e8f5e28659e4a5cc5f2e27a63975726bc78",
+    "new": "1e68ce916df6e7d6d719aa828f1deb0dfd0a8aea82c1b852b617dc841d5486c4"
+  },
+  {
+    "path": "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+    "old": "e0fac6af895f58e5d5716c1988ca9e0096545e641975edda1f220da59b57a4c3",
+    "new": "a3b2c3ec1d90b4e29d27355d4472ebcda7f8c61c2d91a280618bc9154c9e1121"
+  },
+  {
+    "path": "behavior_packs/pack_3960504b-f277-484b-9c7b-c865e19bc50e/manifest.json",
+    "old": "453d98900f8a00a5b64e6b777770399c72046677d404ba03e608253f04fb7cbf",
+    "new": "3a1b9de0f611628fbcc95ee72e4b329cc719c872d466ab9f2ad0edea649db943"
+  },
+  {
+    "path": "behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/manifest.json",
+    "old": "8bd0811b4ec1874588d42788e8771a4061232cafc8607e0dbddbd6dfc6cdc76a",
+    "new": "a30517f4a2fcec993608bb56aec3eabcec094b981f8f15edd8148cc2b13525c8"
+  },
+  {
+    "path": "behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab/manifest.json",
+    "old": "696467fb8caf9c73bf7cc9d0eab6ea3ef68f0368f29b2c5a3e47b0d42c595aaf",
+    "new": "1ab419575cdfe0ae4cfe6881302a04590dc0c9454fd9a809a87d4668e1cd9605"
+  },
+  {
+    "path": "behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab/scripts/server-policy.js",
+    "old": "59bf4633d1d57fe60e2a7ff3789abf7e585336087eff6d2e566f1025cba64022",
+    "new": "0c7a248d8ce698d7fc295d06a4b8f8284f94fb1ea1f7382765037a70d1b16be1"
+  },
+  {
+    "path": "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/manifest.json",
+    "old": "1a85b0916e4900f3a40bf8f229dfd92d99b829f70579bab1c89f575c6d68fa22",
+    "new": "16a225bd08a0b9d15cdb2e679a0e1ea3e8bd988bcd89c681a1f50a7eae017717"
+  },
+  {
+    "path": "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/scripts/main.js",
+    "old": "7b9ad51a280769a931647007fb39b11b579aa11f8bddbd2ba88604f464664a45",
+    "new": "6fb18c0150977c741d5029996679978c291c3b66e065115f44b12bdbb4fb7e6c"
+  },
+  {
+    "path": "resource_packs/pack_1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a/manifest.json",
+    "old": "8d0e3c81d5dce1a08a38c70bb62f142891a4c6825786d76dc5cde88e018d3f57",
+    "new": "084c75553bf997fcacb5759c20361f5fba697dbc25bdc4c17e49a7221b6773db"
+  },
+  {
+    "path": "resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/manifest.json",
+    "old": "f345111805c29b8624dcbda901b2f8d8df194c59aab7eccdaabc428f0cd539c5",
+    "new": "32071093e8998c6283c71148e1e6fa5d867c0a721ea405161d7fa3575fdd0f8b"
+  },
+  {
+    "path": "resource_packs/pack_a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c/manifest.json",
+    "old": "3f9b270cfbfacb3008ab3a4944d1876f4247cfbcd15b56266536f13e75e4dfc0",
+    "new": "b050878c1da1b4f6ce3e3fb8c710dc3255aebadf36d2bbeba4a8b683c2aae2f4"
+  },
+  {
+    "path": "resource_packs/pack_b17af4d5-486d-480e-8d1f-f864c9a33a20/manifest.json",
+    "old": "9c1ea95b592653ba82fc93969a94146fa5aaeb2a7a939e79f2366fae03c54b35",
+    "new": "ee9cc7908c51d2067014db3e519387abb1d3bb861fd375a7895b24f9fe35f204"
+  },
+  {
+    "path": "resource_packs/pack_c99fc491-08bc-4c78-9fd3-378352949a2c/manifest.json",
+    "old": "0b94a1405d6942a9adb50eb0a71a2d06f71fbb1a261de3cb1a466b12a5e5d68c",
+    "new": "5c687cff1d7f9ef04d6fa8555b09e8237766ebf8ea7f276e8b9631f6f33f0e81"
+  }
+]

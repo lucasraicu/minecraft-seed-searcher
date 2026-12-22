@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import time
 
-BASE = Path('/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023')
+BASE = (Path.home() / 'Downloads/minecraft-cpu-steps123-20261023')
 source = Path(os.environ.get('CPU_SOURCE', str(BASE/'reference')))
 sys.path.insert(0, str(source/'src'))
 from seed_search.catalog.service import CatalogService
@@ -14,10 +14,10 @@ from seed_search.catalog.store import AutomationStore
 
 
 def main():
-    instrument = Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/instrument.py')
+    instrument = (Path.home() / '.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/instrument.py')
     spec = importlib.util.spec_from_file_location('cpu_instrument', instrument)
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-    cases = json.loads((Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')/
+    cases = json.loads(((Path.home() / 'Downloads/minecraft-seed-searcher')/
         'reviews/pre-gpu-implementation-2026-10-22/SERVING_AFTER.json').read_text())['cases']
     service = CatalogService(BASE/'catalog-copy', secret=b'cpu-steps123-serving-secret')
     store = AutomationStore(service.root)

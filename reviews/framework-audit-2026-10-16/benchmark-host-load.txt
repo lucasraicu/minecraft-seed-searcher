@@ -5,4 +5,4 @@
   227   5.8 01-23:48:12 /usr/sbin/coreaudiod
 38105   5.0       00:00 (clang)
 34628   3.2    23:28:13 /System/Volumes/Preboot/Cryptexes/App/System/Library/StagedFrameworks/Safari/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
- 2379   2.8 01-23:47:18 /Users/lucasraicu/.vscode/extensions/openai.chatgpt-26.1007.21434-darwin-x64/bin/macos-x86_64/codex -c features.code_mode_host=true app-server --analytics-default-enabled
+ 2379   2.8 01-23:47:18 ${HOME}/.vscode/extensions/openai.chatgpt-26.1007.21434-darwin-x64/bin/macos-x86_64/codex -c features.code_mode_host=true app-server --analytics-default-enabled

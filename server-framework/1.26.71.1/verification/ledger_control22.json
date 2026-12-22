@@ -1,0 +1,141 @@
+{
+  "status": "PASS",
+  "generation": 210,
+  "reserveDiamonds": 134,
+  "balances": [
+    [
+      258,
+      0,
+      0,
+      25
+    ],
+    [
+      5,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      238,
+      0,
+      0,
+      8
+    ]
+  ],
+  "history": [
+    [
+      "LIST",
+      "COMMITTED",
+      null,
+      null
+    ],
+    [
+      "RENAME_STALL",
+      "COMMITTED",
+      null,
+      null
+    ],
+    [
+      "ROYAL_DEPOSIT",
+      "COMMITTED",
+      null,
+      null
+    ],
+    [
+      "UPGRADE_STALL",
+      "COMMITTED",
+      null,
+      null
+    ],
+    [
+      "UPGRADE_STALL",
+      "COMMITTED",
+      null,
+      null
+    ],
+    [
+      "WITHDRAW",
+      "COMMITTED",
+      null,
+      null
+    ],
+    [
+      "WITHDRAW",
+      "COMMITTED",
+      null,
+      null
+    ],
+    [
+      "WITHDRAW",
+      "COMMITTED",
+      null,
+      null
+    ],
+    [
+      "WITHDRAW",
+      "COMMITTED",
+      null,
+      null
+    ]
+  ],
+  "listings": [
+    [
+      "ACTIVE",
+      5,
+      19,
+      1,
+      "esc_retail_x3_y1_z15_lot_1796170138275_1"
+    ],
+    [
+      "ACTIVE",
+      5,
+      16,
+      1,
+      "esc_retail_x3_y1_z15_lot_1796171403260_2"
+    ],
+    [
+      "ACTIVE",
+      5,
+      16,
+      1,
+      "esc_retail_x3_y1_z15_lot_1796171619350_3"
+    ],
+    [
+      "ACTIVE",
+      5,
+      56,
+      1,
+      "esc_retail_x3_y1_z15_lot_1796171644238_4"
+    ]
+  ],
+  "counts": [
+    2,
+    0,
+    4,
+    1,
+    81
+  ],
+  "monetary": {
+    "withdrawalBurnCoins": 0,
+    "marketTaxBurnCoins": 0,
+    "ticketBurnCoins": 0,
+    "otherFeeBurnCoins": 0,
+    "jobHeldCoins": 0,
+    "lotteryPotCoins": 100,
+    "lotteryReservedCoins": 0,
+    "lotteryClaimsCoins": 0,
+    "publicHeldCoins": 739
+  }
+}

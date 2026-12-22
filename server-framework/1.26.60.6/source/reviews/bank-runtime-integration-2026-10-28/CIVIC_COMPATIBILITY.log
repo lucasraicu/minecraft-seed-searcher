@@ -62,11 +62,11 @@ ok 12 - offline cancellation persists home restoration until the player returns
 # [Bank claim] Protection remains unverified: SyntaxError: Unexpected token 'N', "NOT_VALID_JSON{" is not valid JSON
 # [Grave] Bank exclusion remains unverified: SyntaxError: Unexpected token 'M', "MALFORMED_"... is not valid JSON
 # [Claims] FAILED to save data snapshot; freezing storage to protect data: Error: Dynamic property write failure for landclaim_data_g1_0
-#     at MockWorld.setDynamicProperty (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:339:13)
+#     at MockWorld.setDynamicProperty (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:339:13)
 #     at saveAllData (landclaim_bank_module.js:386:19)
 #     at landclaim_bank_module.js:707:15
-#     at MockEventSignal.fire (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:25:7)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_protection_test.mjs:562:41)
+#     at MockEventSignal.fire (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:25:7)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_protection_test.mjs:562:41)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -732,8 +732,8 @@ ok 97 - failed discard leaves a durable fence and no blind retry
   ---
   duration_ms: 0.75198
   ...
-# Subtest: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_recovery_vm.mjs
-ok 11 - /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_recovery_vm.mjs
+# Subtest: ${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_recovery_vm.mjs
+ok 11 - ${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_recovery_vm.mjs
   ---
   duration_ms: 105.51623
   ...
@@ -1222,7 +1222,7 @@ ok 130 - trusted civic registration persists manual town and exact child fixture
 # [Claims] Storage head corrupted; freezing storage: SyntaxError: Unexpected token 'i', "invalid" is not valid JSON
 #     at JSON.parse (<anonymous>)
 #     at Object.loadAllData (database.js:205:29)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)

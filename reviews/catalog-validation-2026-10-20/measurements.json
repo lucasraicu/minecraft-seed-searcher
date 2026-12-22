@@ -1304,7 +1304,7 @@
     "verified_view_seconds": 16.68844163400354,
     "worlds": 100
   },
-  "run_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-validation-20261020",
+  "run_root": "${HOME}/.local/share/antigravity-worker-mcp/catalog-validation-20261020",
   "saved_verification": {
     "completed_worlds": 100,
     "ledger_sha256": "ecfdf2c57682bbe24f59e36f1e164be051be5d3b3a6c8ad878a721637bfde8d5",

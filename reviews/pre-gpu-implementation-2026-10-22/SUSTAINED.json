@@ -131,7 +131,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-0-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-0-control",
       "started": 715952.042131399,
       "ended": 715955.912699103
     },
@@ -257,7 +257,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-1-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-1-control",
       "started": 715955.91271279,
       "ended": 715959.399165353
     },
@@ -383,7 +383,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-2-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-2-control",
       "started": 715959.399183298,
       "ended": 715962.80981859
     },
@@ -509,7 +509,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-3-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-3-control",
       "started": 715962.809834267,
       "ended": 715966.211661406
     },
@@ -635,7 +635,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-4-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-4-control",
       "started": 715966.211681064,
       "ended": 715969.593193986
     },
@@ -761,7 +761,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-5-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-5-control",
       "started": 715969.59321308,
       "ended": 715972.997078705
     },
@@ -887,7 +887,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-6-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-6-control",
       "started": 715972.997095621,
       "ended": 715976.474711272
     },
@@ -1013,7 +1013,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-7-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-7-control",
       "started": 715976.474731957,
       "ended": 715979.86622392
     },
@@ -1139,7 +1139,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-8-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-8-control",
       "started": 715979.866240867,
       "ended": 715983.310324561
     },
@@ -1265,7 +1265,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-9-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-9-control",
       "started": 715983.31034257,
       "ended": 715986.823645465
     },
@@ -1391,7 +1391,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-10-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-10-control",
       "started": 715986.823662458,
       "ended": 715990.466310987
     },
@@ -1517,7 +1517,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-11-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-11-control",
       "started": 715990.466334465,
       "ended": 715994.010109808
     },
@@ -1643,7 +1643,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-12-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-12-control",
       "started": 715994.010128041,
       "ended": 715997.53398816
     },
@@ -1769,7 +1769,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-13-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-13-control",
       "started": 715997.534005276,
       "ended": 716001.087636024
     },
@@ -1895,7 +1895,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-14-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-14-control",
       "started": 716001.087655214,
       "ended": 716004.608100637
     },
@@ -2021,7 +2021,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-15-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-15-control",
       "started": 716004.608119627,
       "ended": 716008.117216688
     },
@@ -2147,7 +2147,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-16-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-16-control",
       "started": 716008.117235803,
       "ended": 716011.695807483
     },
@@ -2273,7 +2273,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-17-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-17-control",
       "started": 716011.695828317,
       "ended": 716015.37687626
     },
@@ -2399,7 +2399,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-18-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-18-control",
       "started": 716015.376893424,
       "ended": 716018.965408153
     },
@@ -2525,7 +2525,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-19-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-19-control",
       "started": 716018.965425812,
       "ended": 716022.629086153
     },
@@ -2651,7 +2651,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-20-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-20-control",
       "started": 716022.629102592,
       "ended": 716026.286860456
     },
@@ -2777,7 +2777,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-21-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-21-control",
       "started": 716026.286879443,
       "ended": 716029.818103022
     },
@@ -2903,7 +2903,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-22-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-22-control",
       "started": 716029.818122377,
       "ended": 716033.440525825
     },
@@ -3029,7 +3029,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-23-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-23-control",
       "started": 716033.440544718,
       "ended": 716036.945000988
     },
@@ -3155,7 +3155,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-24-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-24-control",
       "started": 716036.945018395,
       "ended": 716040.483819744
     },
@@ -3281,7 +3281,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-25-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-25-control",
       "started": 716040.483840549,
       "ended": 716044.043756359
     },
@@ -3407,7 +3407,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-26-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-26-control",
       "started": 716044.043775683,
       "ended": 716047.568714963
     },
@@ -3533,7 +3533,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-27-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-27-control",
       "started": 716047.568732083,
       "ended": 716051.044790056
     },
@@ -3659,7 +3659,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-28-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-28-control",
       "started": 716051.044808825,
       "ended": 716054.549179044
     },
@@ -3785,7 +3785,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-29-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-29-control",
       "started": 716054.549195961,
       "ended": 716058.100830043
     },
@@ -3911,7 +3911,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-30-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-30-control",
       "started": 716058.100846494,
       "ended": 716061.634916705
     },
@@ -4037,7 +4037,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-31-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-31-control",
       "started": 716061.634936856,
       "ended": 716065.112465782
     },
@@ -4163,7 +4163,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-32-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-32-control",
       "started": 716065.112481774,
       "ended": 716068.63395533
     },
@@ -4289,7 +4289,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-33-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-33-control",
       "started": 716068.63397282,
       "ended": 716072.116240668
     },
@@ -4415,7 +4415,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-34-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-34-control",
       "started": 716072.116260358,
       "ended": 716075.749841343
     },
@@ -4541,7 +4541,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-35-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-35-control",
       "started": 716075.749857861,
       "ended": 716079.298507438
     },
@@ -4667,7 +4667,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-36-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-36-control",
       "started": 716079.298525894,
       "ended": 716082.940166789
     },
@@ -4793,7 +4793,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-37-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-37-control",
       "started": 716082.940185047,
       "ended": 716086.472037905
     },
@@ -4919,7 +4919,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-38-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-38-control",
       "started": 716086.472057457,
       "ended": 716090.001321382
     },
@@ -5045,7 +5045,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-39-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-39-control",
       "started": 716090.00134088,
       "ended": 716093.536773709
     },
@@ -5171,7 +5171,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-40-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-40-control",
       "started": 716093.536792333,
       "ended": 716097.019788011
     },
@@ -5297,7 +5297,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-41-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-41-control",
       "started": 716097.019806744,
       "ended": 716100.542186991
     },
@@ -5423,7 +5423,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-42-control",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-42-control",
       "started": 716100.542205897,
       "ended": 716104.32757183
     },
@@ -5549,13 +5549,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-0-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-0-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-0-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-0-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -5685,13 +5685,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-1-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-1-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-1-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-1-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -5821,13 +5821,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-2-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-2-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-2-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-2-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -5957,13 +5957,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-3-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-3-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-3-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-3-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -6093,13 +6093,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-4-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-4-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-4-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-4-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -6229,13 +6229,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-5-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-5-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-5-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-5-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -6365,13 +6365,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-6-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-6-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-6-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-6-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -6501,13 +6501,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-7-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-7-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-7-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-7-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -6637,13 +6637,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-8-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-8-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-8-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-8-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -6773,13 +6773,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-9-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-9-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-9-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-9-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -6909,13 +6909,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-10-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-10-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-10-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-10-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -7045,13 +7045,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-11-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-11-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-11-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-11-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -7181,13 +7181,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-12-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-12-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-12-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-12-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -7317,13 +7317,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-13-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-13-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-13-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-13-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -7453,13 +7453,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-14-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-14-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-14-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-14-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -7589,13 +7589,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-15-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-15-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-15-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-15-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -7725,13 +7725,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-16-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-16-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-16-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-16-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -7861,13 +7861,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-17-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-17-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-17-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-17-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -7997,13 +7997,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-18-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-18-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-18-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-18-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -8133,13 +8133,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-19-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-19-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-19-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-19-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -8269,13 +8269,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-20-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-20-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-20-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-20-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -8405,13 +8405,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-21-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-21-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-21-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-21-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -8541,13 +8541,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-22-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-22-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-22-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-22-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -8677,13 +8677,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-23-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-23-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-23-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-23-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -8813,13 +8813,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-24-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-24-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-24-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-24-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -8949,13 +8949,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-25-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-25-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-25-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-25-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -9085,13 +9085,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-26-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-26-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-26-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-26-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -9221,13 +9221,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-27-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-27-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-27-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-27-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -9357,13 +9357,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-28-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-28-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-28-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-28-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -9493,13 +9493,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-29-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-29-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-29-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-29-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -9629,13 +9629,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-30-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-30-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-30-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-30-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -9765,13 +9765,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-31-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-31-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-31-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-31-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -9901,13 +9901,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-32-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-32-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-32-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-32-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -10037,13 +10037,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-33-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-33-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-33-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-33-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -10173,13 +10173,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-34-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-34-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-34-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-34-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -10309,13 +10309,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-35-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-35-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-35-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-35-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -10445,13 +10445,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-36-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-36-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-36-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-36-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -10581,13 +10581,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-37-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-37-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-37-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-37-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -10717,13 +10717,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-38-active",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-38-active",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-handoff",
         "sample_cap": 2,
         "campaign_id": "ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-38-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained/personal-38-active/catalog-handoff/ad175de53a362769713d828ef01272a11120a09cd9f01ba56a35e17965951577.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -28235,19 +28235,19 @@
       "started": 716104.330651623,
       "ended": 716149.951590055,
       "seconds": 45.62093843205366,
-      "report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-record-0.json"
+      "report": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-record-0.json"
     },
     {
       "started": 716149.95161189,
       "ended": 716195.163110929,
       "seconds": 45.211499038967304,
-      "report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-record-1.json"
+      "report": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-record-1.json"
     },
     {
       "started": 716195.163133195,
       "ended": 716240.016685695,
       "seconds": 44.85355250001885,
-      "report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-record-2.json"
+      "report": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/sustained-record-2.json"
     }
   ],
   "http_board_seconds": [

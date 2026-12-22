@@ -21,7 +21,7 @@ and the existing personal-search regressions. There were no failures.
 
 Raw run, including controls, receipts, observations, SQLite/artifacts, selected
 memberships and per-request results:
-`/Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-validation-20261020`.
+`${HOME}/.local/share/antigravity-worker-mcp/catalog-validation-20261020`.
 Snapshot: `50d6935290393476a803247d5bdbe1f3efb90642b760d8fa65005fc43bdb8807`.
 Portable measurements and provenance are in [measurements.json](measurements.json);
 final checks and preservation evidence are in [verification.json](verification.json).
@@ -201,7 +201,7 @@ Reproduce analysis without new seed work:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python reviews/catalog-validation-2026-10-20/analyze.py \
-  /Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-validation-20261020
+  ${HOME}/.local/share/antigravity-worker-mcp/catalog-validation-20261020
 ```
 
 The separate validation CLI and source/build-matching resume instructions are in

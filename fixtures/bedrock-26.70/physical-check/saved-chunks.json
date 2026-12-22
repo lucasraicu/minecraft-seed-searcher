@@ -1,6 +1,6 @@
 {
  "note": "Post-hoc: not pre-registered. Every block of each chunk the physical-check world saved, read offline from its LevelDB write-ahead log after the run.",
- "world": "/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/worlds/1.26.70.3/8461863610616213128-816065f425/worlds/check",
+ "world": "${HOME}/Downloads/minecraft-bedrock-26.70-seedcheck/worlds/1.26.70.3/8461863610616213128-816065f425/worlds/check",
  "cases_sha256": "e7bad055ae126ce93b551a838b2bd2e1294a7f17aaa6b07e36a33e08582c4929",
  "chunks": [
   {

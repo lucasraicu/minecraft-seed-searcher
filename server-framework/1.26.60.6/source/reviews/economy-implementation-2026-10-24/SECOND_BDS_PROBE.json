@@ -4,13 +4,13 @@
     "server-addons/economy/tools/bedrock/harness.py",
     "--run",
     "--root",
-    "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/capability-2",
+    "${HOME}/Downloads/minecraft-economy-tests-20261024/capability-2",
     "--bank",
-    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/structures/bank.mcstructure",
+    "${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/economy_bp/structures/bank.mcstructure",
     "--timeout",
     "60",
     "--budget-file",
-    "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/budget.json"
+    "${HOME}/Downloads/minecraft-economy-tests-20261024/budget.json"
   ],
   "exit_code": 1,
   "elapsed": 17.20410279300995,

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "ct:outlaw_head",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/portraits/outlaw_head"
+      },
+      "geometry": {
+        "default": "geometry.ct.worn"
+      },
+      "render_controllers": [
+        "controller.render.ct.portrait"
+      ]
+    }
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "phase": "blocks",
+  "variant": "base",
+  "serverSha256": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+  "logSha256": "a46dee58b263a5f440b03961cd79350bc43288a1a6446791f7c5a0f02e1aca74",
+  "bundleSha256": "089d289cb87a5c5a669facea8130f2d708725e2bab1f9121aac9af3cb28ca1ca",
+  "receipt": {
+    "status": "PASS",
+    "blocks": [
+      {
+        "id": "effect99:blackstone_grave",
+        "placed": "effect99:blackstone_grave",
+        "states": {
+          "block:destructible": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 31,
+        "broken": true,
+        "drops": [
+          [
+            "effect99:blackstone_grave",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "effect99:golden_blackstone_grave",
+        "placed": "effect99:golden_blackstone_grave",
+        "states": {
+          "block:destructible": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 31,
+        "broken": true,
+        "drops": [
+          [
+            "effect99:golden_blackstone_grave",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "effect99:golden_cross_netherite_grave",
+        "placed": "effect99:golden_cross_netherite_grave",
+        "states": {
+          "block:destructible": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 80.688,
+        "breakStarted": true,
+        "ticks": 31,
+        "broken": true,
+        "drops": [
+          [
+            "effect99:golden_cross_netherite_grave",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "effect99:golden_netherite_grave",
+        "placed": "effect99:golden_netherite_grave",
+        "states": {
+          "block:destructible": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 31,
+        "broken": true,
+        "drops": [
+          [
+            "effect99:golden_netherite_grave",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "effect99:grave",
+        "placed": "effect99:grave",
+        "states": {
+          "block:destructible": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 80.25,
+        "breakStarted": true,
+        "ticks": 31,
+        "broken": true,
+        "drops": [
+          [
+            "effect99:grave",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "effect99:stone_cross_grave",
+        "placed": "effect99:stone_cross_grave",
+        "states": {
+          "block:destructible": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 31,
+        "broken": true,
+        "drops": [
+          [
+            "effect99:stone_cross_grave",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "effect99:stone_grave",
+        "placed": "effect99:stone_grave",
+        "states": {
+          "block:destructible": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 31,
+        "broken": true,
+        "drops": [
+          [
+            "effect99:stone_grave",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "effect99:stone_slab_grave",
+        "placed": "effect99:stone_slab_grave",
+        "states": {
+          "block:destructible": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 31,
+        "broken": true,
+        "drops": [
+          [
+            "effect99:stone_slab_grave",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "effect99:wooden_grave",
+        "placed": "effect99:wooden_grave",
+        "states": {
+          "block:destructible": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 31,
+        "broken": true,
+        "drops": [
+          [
+            "effect99:wooden_grave",
+            1
+          ]
+        ]
+      },
+      {
+        "id": "economy:job_board",
+        "placed": "economy:job_board",
+        "states": {
+          "economy:screen_edge": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 80,
+        "breakStarted": true,
+        "ticks": 75,
+        "broken": false,
+        "drops": []
+      },
+      {
+        "id": "economy:lottery_terminal",
+        "placed": "economy:lottery_terminal",
+        "states": {},
+        "solid": false,
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 75,
+        "broken": false,
+        "drops": []
+      },
+      {
+        "id": "economy:market_board",
+        "placed": "economy:market_board",
+        "states": {
+          "economy:screen_edge": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 80,
+        "breakStarted": true,
+        "ticks": 75,
+        "broken": false,
+        "drops": []
+      },
+      {
+        "id": "economy:market_stall",
+        "placed": "economy:market_stall",
+        "states": {},
+        "solid": false,
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 75,
+        "broken": false,
+        "drops": []
+      },
+      {
+        "id": "economy:wealth_board",
+        "placed": "economy:wealth_board",
+        "states": {
+          "economy:screen_edge": 0,
+          "minecraft:cardinal_direction": "south"
+        },
+        "solid": false,
+        "rotation": "west",
+        "landingY": 80,
+        "breakStarted": true,
+        "ticks": 75,
+        "broken": false,
+        "drops": []
+      },
+      {
+        "id": "ba:advancement_lectern",
+        "placed": "ba:advancement_lectern",
+        "states": {
+          "ba:direction": 0
+        },
+        "solid": false,
+        "rotation": 1,
+        "landingY": 81,
+        "breakStarted": true,
+        "ticks": 75,
+        "broken": false,
+        "drops": []
+      }
+    ],
+    "errors": [],
+    "maxStacks": {
+      "diamond": {
+        "error": "PropertyOutOfBoundsError: Unsupported or out of bounds value set on Property: amount, Value: 256, Property bounds: [1, 255]"
+      },
+      "ender_pearl": {
+        "error": "PropertyOutOfBoundsError: Unsupported or out of bounds value set on Property: amount, Value: 256, Property bounds: [1, 255]"
+      },
+      "snowball": {
+        "error": "PropertyOutOfBoundsError: Unsupported or out of bounds value set on Property: amount, Value: 256, Property bounds: [1, 255]"
+      },
+      "egg": {
+        "error": "PropertyOutOfBoundsError: Unsupported or out of bounds value set on Property: amount, Value: 256, Property bounds: [1, 255]"
+      },
+      "bucket": {
+        "error": "PropertyOutOfBoundsError: Unsupported or out of bounds value set on Property: amount, Value: 256, Property bounds: [1, 255]"
+      },
+      "arrow": {
+        "error": "PropertyOutOfBoundsError: Unsupported or out of bounds value set on Property: amount, Value: 256, Property bounds: [1, 255]"
+      },
+      "diamond_sword": {
+        "error": "PropertyOutOfBoundsError: Unsupported or out of bounds value set on Property: amount, Value: 256, Property bounds: [1, 255]"
+      },
+      "potion": {
+        "error": "PropertyOutOfBoundsError: Unsupported or out of bounds value set on Property: amount, Value: 256, Property bounds: [1, 255]"
+      }
+    }
+  }
+}

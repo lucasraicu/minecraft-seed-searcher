@@ -702,5 +702,5 @@
   "qualificationScriptSha256": "2d3170e927a0b0acfd91b57dc58403f514b8a14c401173605e881fafdeb1e3d2",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "liveWorldModified": false,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/cow-1"
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/cow-1"
 }

@@ -1,7 +1,7 @@
 {
   "status": "passed",
   "fingerprint": "6e22e4d7ad04207dc0c7654a09d4c4c543e4cf5e857ece936421e237fa001fb9",
-  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/probes/headless-preflight-bc64360fc525",
+  "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/probes/headless-preflight-bc64360fc525",
   "stages": [
     {
       "name": "positive",

@@ -34,7 +34,7 @@
   "timeoutSeconds": 40,
   "maximumAdditionalBudgetSeconds": 1600,
   "usedAutomatedSeconds": 5583.03,
-  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "budgetPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
   "bundleSha256": "5e1f5cd836d283e02db5bfeea796f923dc31241bec0862b38eb92258721e8460",
   "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "approvalRecorded": true,
@@ -53,9 +53,9 @@
     "server-addons/compatibility/vendor/grave/scripts/grave.js": "abfa202eda366c368a5c9ce44b883d2a57b031e252bdf909eb96188750186424"
   },
   "gravePublisherArchiveSha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-4b161e4832",
+  "pairedBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-4b161e4832",
   "restoredBackupPath": null,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-f828727fc9",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-f828727fc9",
   "clientRenderingQualified": false,
   "graveLogoutCustodyQualified": false,
   "silentStalkerQualified": false

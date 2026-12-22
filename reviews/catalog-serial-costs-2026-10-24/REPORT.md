@@ -27,7 +27,7 @@ source-bound configuration policy. Successful durable checkpoint writes also
 record exact ordered payload hashes: 119 acknowledgements each in all 12 records.
 No coverage, tile order, sample count, fsync frequency or validator was reduced.
 Full individual times and identities are in FULL_RESULTS.json; full raw manifests,
-traces and logs remain under /Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024.
+traces and logs remain under ${HOME}/Downloads/minecraft-catalog-serial-20261024.
 
 These fixed-work medians are not sustained worlds/hour,222-world writer capacity,
 or a universal speedup. Local decision clocks replay the original finite work;
@@ -132,7 +132,7 @@ No budget reset/increase. Failed attempts remain charged. Owned-process peak RSS
 stayed below 4GiB; scratch 154.0MiB below 6GiB. Workers
 followed repository no-model-timeout policy; experiments had independent bounds.
 
-Fresh profile /Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/profiles/native-4 is source-bound to
+Fresh profile ${HOME}/Downloads/minecraft-catalog-serial-20261024/profiles/native-4 is source-bound to
 this delivered code, four threads/quantum1024, paused/zero jobs. Existing live and
 prior private configurations were not repinned. Earlier private profiles remain
 historical; do not try to resume them against changed sources. Use a fresh root

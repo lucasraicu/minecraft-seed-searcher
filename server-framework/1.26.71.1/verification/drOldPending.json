@@ -1,0 +1,20 @@
+{
+  "phase": "immediate",
+  "material": "pending",
+  "variant": "plain",
+  "engine": "endstone",
+  "sha256": "8d5a57b1349d3e851bc5cf04d06c27c17f5eabc2a4502f09687dc12e97e40217",
+  "log": "1674b615cc18858d9f240fe7324bdcece2bdfe737ebe83bc930ba350a5acb808",
+  "bundle": "02686b9d6d83b368124925d3dd1800a3c84bfa71696f29feacbdddaf92d839c6",
+  "receipt": {
+    "status": "FAIL",
+    "ack": {
+      "grave": true,
+      "landclaim": true
+    },
+    "errors": [
+      "Error: unsafe placement"
+    ]
+  },
+  "errors": 0
+}

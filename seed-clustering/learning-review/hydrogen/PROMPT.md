@@ -1,8 +1,8 @@
 # Gemini Hydrogen High · independent learning-algorithm review
 
-You are the Gemini Hydrogen High lead for one independent team. Work from `/Users/lraicu/Downloads/minecraft-seed-searcher`.
+You are the Gemini Hydrogen High lead for one independent team. Work from `${HOME}/Downloads/minecraft-seed-searcher`.
 
-Read and follow `/Users/lraicu/Downloads/minecraft-seed-searcher/seed-clustering/learning-review/BRIEF.md`. Use a top-level Hydrogen High session with three direct Hydrogen High specialists at explicit High reasoning. Verify the actual model and effort where available. A single MCP worker cannot recursively dispatch children under this repository's policy. Use a capable top-level orchestrator. If unavailable, report the limitation without changing models or permissions.
+Read and follow `${HOME}/Downloads/minecraft-seed-searcher/seed-clustering/learning-review/BRIEF.md`. Use a top-level Hydrogen High session with three direct Hydrogen High specialists at explicit High reasoning. Verify the actual model and effort where available. A single MCP worker cannot recursively dispatch children under this repository's policy. Use a capable top-level orchestrator. If unavailable, report the limitation without changing models or permissions.
 
 Assign exactly one specialist to each responsibility below. Send each the shared brief, its own role, relevant input paths and read-only limits. Specialists return findings only to you and must not spawn others.
 
@@ -13,6 +13,6 @@ Assign exactly one specialist to each responsibility below. Send each the shared
 You own the single compilation. Verify claims against source evidence, resolve the strongest disagreement, then deliver the complete shared report contract, including topics beyond your team's primary emphasis.
 
 Save the only generated document at
-`/Users/lraicu/Downloads/minecraft-seed-searcher/seed-clustering/learning-review/hydrogen/REPORT.md`
+`${HOME}/Downloads/minecraft-seed-searcher/seed-clustering/learning-review/hydrogen/REPORT.md`
 
-Do not inspect other teams’ work, edit the implementation plan, run searches or contact gpubox. Report the path and your most consequential finding to the user. Do not begin a cross-team review.
+Do not inspect other teams’ work, edit the implementation plan, run searches or contact compute-host. Report the path and your most consequential finding to the user. Do not begin a cross-team review.

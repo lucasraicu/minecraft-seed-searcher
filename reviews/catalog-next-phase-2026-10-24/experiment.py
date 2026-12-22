@@ -6,7 +6,7 @@ import signal
 import subprocess
 import time
 
-BASE = Path('/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024')
+BASE = (Path.home() / 'Downloads/minecraft-catalog-next-20261024')
 LIMITS = {'A':1200,'B':1320,'C':900,'D':1200,'E':1200,'tests':900}
 
 

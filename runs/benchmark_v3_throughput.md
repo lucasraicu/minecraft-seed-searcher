@@ -3,7 +3,7 @@
 **Execution Timestamp:** `2026-10-16T21:55:55.684897+00:00`  
 **Architecture / Realm:** `dynamic-envelope-2048-v3` (Overworld: 2048x2048, Nether: 1024x1024, Macro: 4000x4000)  
 **Benchmark Cohort Size:** `65,536` seeds per thread configuration  
-**OpenMP Runtime:** `/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib`  
+**OpenMP Runtime:** `${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib`  
 **Hardware Platform:** `darwin` | `os.cpu_count() = 36` cores  
 
 ## 1. Multi-Threaded Sweep Throughput vs. Baseline

@@ -156,21 +156,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-0.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-0.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-0",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-0",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -251,7 +251,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
         "flags": [
           "-O3",
@@ -259,7 +259,7 @@
           "-fwrapv",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "028447f7c9536fb320c0d2af77dc7104c2d755b3c7b72e83a6c60f12a487328d",
@@ -373,7 +373,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "e0f09cb485ff3e1f4e1eaa0e633801f45e69df887d077cbd16be703860d1c9d5"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype"
       },
@@ -518,21 +518,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-0.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-0.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-0",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-0",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -613,7 +613,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
         "flags": [
           "-O3",
@@ -621,7 +621,7 @@
           "-fwrapv",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "028447f7c9536fb320c0d2af77dc7104c2d755b3c7b72e83a6c60f12a487328d",
@@ -735,7 +735,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "e0f09cb485ff3e1f4e1eaa0e633801f45e69df887d077cbd16be703860d1c9d5"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype"
       },
@@ -860,21 +860,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-1.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-1.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-1",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-1",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -955,7 +955,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
         "flags": [
           "-O3",
@@ -963,7 +963,7 @@
           "-fwrapv",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "028447f7c9536fb320c0d2af77dc7104c2d755b3c7b72e83a6c60f12a487328d",
@@ -1077,7 +1077,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "e0f09cb485ff3e1f4e1eaa0e633801f45e69df887d077cbd16be703860d1c9d5"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype"
       },
@@ -1228,21 +1228,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-1.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-1.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-1",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-1",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -1323,7 +1323,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
         "flags": [
           "-O3",
@@ -1331,7 +1331,7 @@
           "-fwrapv",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "028447f7c9536fb320c0d2af77dc7104c2d755b3c7b72e83a6c60f12a487328d",
@@ -1445,7 +1445,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "e0f09cb485ff3e1f4e1eaa0e633801f45e69df887d077cbd16be703860d1c9d5"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype"
       },
@@ -1616,21 +1616,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-2.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-2.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-2",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-locked_one_miss-2",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -1711,7 +1711,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
         "flags": [
           "-O3",
@@ -1719,7 +1719,7 @@
           "-fwrapv",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "028447f7c9536fb320c0d2af77dc7104c2d755b3c7b72e83a6c60f12a487328d",
@@ -1833,7 +1833,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "e0f09cb485ff3e1f4e1eaa0e633801f45e69df887d077cbd16be703860d1c9d5"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype"
       },
@@ -1978,21 +1978,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-2.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-2.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-2",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/compact_cli-river_one_miss-2",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -2073,7 +2073,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
         "flags": [
           "-O3",
@@ -2081,7 +2081,7 @@
           "-fwrapv",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "028447f7c9536fb320c0d2af77dc7104c2d755b3c7b72e83a6c60f12a487328d",
@@ -2195,7 +2195,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "e0f09cb485ff3e1f4e1eaa0e633801f45e69df887d077cbd16be703860d1c9d5"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype"
       },
@@ -2335,21 +2335,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-0.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-0.yaml",
         "baseline",
         "--count",
         "5000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-0",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-0",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
         "--native-threads",
         "16",
         "--native-batch-size",
@@ -2426,7 +2426,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
         "flags": [
           "-O3",
@@ -2434,7 +2434,7 @@
           "-fwrapv",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "028447f7c9536fb320c0d2af77dc7104c2d755b3c7b72e83a6c60f12a487328d",
@@ -2548,7 +2548,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "e0f09cb485ff3e1f4e1eaa0e633801f45e69df887d077cbd16be703860d1c9d5"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype"
       },
@@ -2989,16 +2989,16 @@
         "interrupted": false
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-0.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-0.yaml",
         "baseline",
         "--count",
         "5000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-0",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-0",
         "--prediction-scale",
         "--workers",
         "36"
@@ -3487,16 +3487,16 @@
         "interrupted": false
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-1.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-1.yaml",
         "baseline",
         "--count",
         "5000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-1",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-1",
         "--prediction-scale",
         "--workers",
         "36"
@@ -3686,21 +3686,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-1.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-1.yaml",
         "baseline",
         "--count",
         "5000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-1",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-1",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
         "--native-threads",
         "16",
         "--native-batch-size",
@@ -3777,7 +3777,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
         "flags": [
           "-O3",
@@ -3785,7 +3785,7 @@
           "-fwrapv",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "028447f7c9536fb320c0d2af77dc7104c2d755b3c7b72e83a6c60f12a487328d",
@@ -3899,7 +3899,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "e0f09cb485ff3e1f4e1eaa0e633801f45e69df887d077cbd16be703860d1c9d5"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype"
       },
@@ -4048,21 +4048,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-2.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-2.yaml",
         "baseline",
         "--count",
         "5000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-2",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_native_full-2",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native",
         "--native-threads",
         "16",
         "--native-batch-size",
@@ -4139,7 +4139,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
         "flags": [
           "-O3",
@@ -4147,7 +4147,7 @@
           "-fwrapv",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "028447f7c9536fb320c0d2af77dc7104c2d755b3c7b72e83a6c60f12a487328d",
@@ -4261,7 +4261,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "e0f09cb485ff3e1f4e1eaa0e633801f45e69df887d077cbd16be703860d1c9d5"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype"
       },
@@ -4702,16 +4702,16 @@
         "interrupted": false
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-2.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-2.yaml",
         "baseline",
         "--count",
         "5000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-2",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/final-benchmarks/full_cli-river_python_full-2",
         "--prediction-scale",
         "--workers",
         "36"

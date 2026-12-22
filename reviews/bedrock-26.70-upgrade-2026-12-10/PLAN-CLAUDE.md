@@ -3,7 +3,7 @@
 Part of [FIX-PLAN.md](FIX-PLAN.md). Read that first for the shared rules, the identity contract, file ownership and
 the heavy-job lock.
 
-- **Worktree:** `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`
+- **Worktree:** `${HOME}/Downloads/minecraft-seed-search-26.70`
 - **Branch:** `seed-search/bedrock-26.70`
 - **Scratch:** the Claude session scratchpad
 

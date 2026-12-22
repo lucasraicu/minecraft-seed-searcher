@@ -1,5 +1,5 @@
 {
-  "backup": "/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028/backup-ready-for-client-testing",
+  "backup": "${HOME}/Downloads/minecraft-civic-creative-test-20261028/backup-ready-for-client-testing",
   "cleanExit": 0,
   "hashes": {
     "allowlist.json": "7eaaf2971207706836d0e7ded5651fa3e2f19ac021c83eec737d08a042e9c2b0",

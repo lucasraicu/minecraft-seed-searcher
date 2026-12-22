@@ -117,7 +117,7 @@
     "downloadLock": "DOWNLOAD_LOCK.json",
     "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
   },
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-shelf_rotation-ddb02c39",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-shelf_rotation-ddb02c39",
   "stagedPackHashes": {
     "behavior_packs/economy_probe/manifest.json": "068217aa6b6ac2da10139e01dbaf080d11f87f900fb324c188c3c89b94ecccc4",
     "behavior_packs/economy_probe/scripts/probe.js": "eeda190fb118a1ab4f92cda9f1e68e559523efea2ac1b79ee2d35bcf1efa51a1"

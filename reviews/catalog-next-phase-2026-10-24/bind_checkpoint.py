@@ -1,5 +1,5 @@
 from pathlib import Path
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/candidate/src/seed_search/catalog')
+BASE=(Path.home() / 'Downloads/minecraft-catalog-next-20261024/candidate/src/seed_search/catalog')
 p=BASE/'native_execution.py';s=p.read_text().replace("'catalog/biome_extension.py','catalog/ingestion.py','catalog/accuracy.py')","'catalog/biome_extension.py','catalog/ingestion.py','catalog/accuracy.py','catalog/checkpoint_store.py')")
 s=s.replace('def pin(threads=1, quantum=1024):','def pin(threads=1, quantum=1024, *, checkpoint=None):\n    if checkpoint not in (None,\'catalog-checkpoint-delta-v1\'):raise ValueError(\'Invalid checkpoint execution revision\')')
 s=s.replace('return dict(revision=REVISION,threads=threads,quantum=quantum,','return dict(revision=REVISION,threads=threads,quantum=quantum,\n        **({\'checkpoint\':checkpoint} if checkpoint is not None else {}),')

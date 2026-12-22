@@ -1,0 +1,69 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Twixxel's Stalkers [3.0.1]",
+    "description": "Add-On Developed by PnTMC",
+    "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+    "version": [
+      3,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "6a1d9c48-2f7b-4b3e-9e5a-1c8d4f6a2037",
+      "version": [
+        3,
+        0,
+        1
+      ],
+      "entry": "",
+      "language": ""
+    },
+    {
+      "type": "script",
+      "uuid": "b7e2f459-0c3a-4d8e-8f1b-5a9e6c2d7148",
+      "version": [
+        3,
+        0,
+        1
+      ],
+      "entry": "scripts/main.js",
+      "language": "javascript"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.0.0"
+    },
+    {
+      "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+      "version": [
+        3,
+        0,
+        1
+      ]
+    }
+  ],
+  "capabilities": [],
+  "subpacks": [],
+  "metadata": {
+    "authors": [
+      "PnTMC"
+    ],
+    "license": "All Rights Reserved",
+    "url": "https://www.youtube.com/@PnTMCvn"
+  }
+}

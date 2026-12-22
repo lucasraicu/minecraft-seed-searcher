@@ -1,23 +1,23 @@
 {
   "revision": "accuracy-expansion-evidence-v2",
   "archive": "accuracy-evidence-v2.tar.gz",
-  "archive_sha256": "4b99b4503fe9ca9ddaf7eb51a5332737bf7272dd0d6e4ea376e4dccfdc1c23b4",
+  "archive_sha256": "055cdd240be655f45af9b187aeb45917f6c097ba8efb7c6835ad91c2bdaba59d",
   "files": {
     "camp-locate/first/console.log": {
       "bytes": 5180,
       "sha256": "0a10f615d923e4981a911818ed3076707001dffa62f47f82d0729255ecd08078"
     },
     "camp-locate/first/report.json": {
-      "bytes": 3743,
-      "sha256": "207f0a6e411840fea82aa42e267609a775943251ea007da09029fc4fb780e464"
+      "bytes": 3733,
+      "sha256": "e6a944c1274e07b6c6ee88a6f0437b891f3eb2c3a6dd560e46ecf00ab79a5f43"
     },
     "camp-locate/heldout/console.log": {
       "bytes": 5181,
       "sha256": "a0d2dbc1759707b356892df3bc2ce817a09db0c46ebff545ca3cdc290975a2e7"
     },
     "camp-locate/heldout/report.json": {
-      "bytes": 3741,
-      "sha256": "f35e131a5a2ace5fc2b3b8aac2fb3d3215b45fae1307ebeffef7702443d40ece"
+      "bytes": 3731,
+      "sha256": "08c87882ca63c56650587a3d836cf3956db62425a60851a17ee525ad049ef6a0"
     },
     "fresh/00/console.log": {
       "bytes": 231293,
@@ -25,7 +25,7 @@
     },
     "fresh/00/export.json": {
       "bytes": 47966,
-      "sha256": "d803f0f98d4d81b43a3200df1256c39d9905a66f589ee01fa0e7da31dd23d22c"
+      "sha256": "f532a051e19ccc694973214ea68f8c64896fb59c390dc41f215d29dba39b6363"
     },
     "fresh/00/level.dat": {
       "bytes": 3013,
@@ -33,7 +33,7 @@
     },
     "fresh/00/report.json": {
       "bytes": 1148407,
-      "sha256": "71de7a66a325141384e28b0696937191d5529ce1ac76363e67cdd3b3152b0d28"
+      "sha256": "2a87d374458fca4349280b6b86762aa8bea4f85c27896867048531f2d44739fa"
     },
     "fresh/00/server.properties": {
       "bytes": 562,
@@ -45,7 +45,7 @@
     },
     "fresh/01/export.json": {
       "bytes": 40286,
-      "sha256": "98d07e751db9265335e65b4ca3f69d88fdd91b739a144095aa6aae68f2494c00"
+      "sha256": "f4fb6bc19fbbb7c20fd3491e5484bbcaa11c66aa077f90c19377aed429a4b4e7"
     },
     "fresh/01/level.dat": {
       "bytes": 3013,
@@ -53,7 +53,7 @@
     },
     "fresh/01/report.json": {
       "bytes": 1124239,
-      "sha256": "fbd50e4cd49ce608ab3bc2f8cb1981a81b92709ac61939721040c87c7337c46c"
+      "sha256": "6f5b2cf0ac4e50e3a43a19cf63bdf2e875b2f5c9e81ac74e6a0ed5d7df273d48"
     },
     "fresh/01/server.properties": {
       "bytes": 562,
@@ -65,7 +65,7 @@
     },
     "fresh/02/export.json": {
       "bytes": 7994,
-      "sha256": "7f297e642b7b89fe241882f6f35d823c4e79748bb65670452947ff4302c4ea26"
+      "sha256": "6ae5308a39fa9d20f63e4dafb6d47c86a6d37a8575cf5af143b66b379f992fa7"
     },
     "fresh/02/level.dat": {
       "bytes": 3013,
@@ -73,7 +73,7 @@
     },
     "fresh/02/report.json": {
       "bytes": 1077456,
-      "sha256": "2033a830a8f73174215045b377460d87a903d8a4b8edcff46dc2a41dc6d26e6a"
+      "sha256": "2e0b1789b0ad4f344fae1819c14cde176b06b96ea19d9d620ebc42db757a611e"
     },
     "fresh/02/server.properties": {
       "bytes": 561,
@@ -85,7 +85,7 @@
     },
     "fresh/03/export.json": {
       "bytes": 40283,
-      "sha256": "64dfe5456f1f945cf41d794143c79774c172d5988c66f5971f41c275acd7bdac"
+      "sha256": "fbf4a968365decbfb6af94d75b24df832225f2ce15961bcd74ff28fe9353ae20"
     },
     "fresh/03/level.dat": {
       "bytes": 3013,
@@ -93,7 +93,7 @@
     },
     "fresh/03/report.json": {
       "bytes": 1121423,
-      "sha256": "8b6c5ff7cc24fad92dc87c08cd4536c1f1a75e2f506e5134608ce10149b0b518"
+      "sha256": "ebc1c01c1acd5d96dea24cad2ea7afb009915546666f62f0bfffd3619d7a4df5"
     },
     "fresh/03/server.properties": {
       "bytes": 562,
@@ -105,7 +105,7 @@
     },
     "fresh/04/export.json": {
       "bytes": 69099,
-      "sha256": "93d4f21050e6193d254aaa207845779a1978fea13639af17764d47713ea0a341"
+      "sha256": "08b0d810228686920d7f83a2a471cd60872bffa18981c1b6b10a452abe87889a"
     },
     "fresh/04/level.dat": {
       "bytes": 3013,
@@ -113,7 +113,7 @@
     },
     "fresh/04/report.json": {
       "bytes": 1109305,
-      "sha256": "29165826d64a79a5598b4774d5f11fa5d582fcae663d151116da458896bb5adc"
+      "sha256": "2837c33db85d500e50ddb2358b8fb9712badc885704b1168d8cfd5fb67f2dd6f"
     },
     "fresh/04/server.properties": {
       "bytes": 561,
@@ -125,7 +125,7 @@
     },
     "fresh/05/export.json": {
       "bytes": 38201,
-      "sha256": "f3404f46e4e3c09f1e9e0bcc37a6d68309f4a44a7c8ba4fe58bb0816dad96dec"
+      "sha256": "af643a15508c44af7e2fa9d49bdd4d67bd164429372dc4114aafd6248c0f2c06"
     },
     "fresh/05/level.dat": {
       "bytes": 3013,
@@ -133,7 +133,7 @@
     },
     "fresh/05/report.json": {
       "bytes": 1131257,
-      "sha256": "236b7002200f6e6c729ca38a9ea5cf314bd517c49bb03fc95402235c51daa328"
+      "sha256": "2a8dc3fb3851ca69673b8216b2907f0fa25cb53156678880f7926c0ca7aad1a0"
     },
     "fresh/05/server.properties": {
       "bytes": 560,
@@ -145,7 +145,7 @@
     },
     "fresh/06/export.json": {
       "bytes": 44452,
-      "sha256": "e5042af1b6a94e7cdd1cd7e67e379d3558d4c139794257443168f1230cc85400"
+      "sha256": "e85e92536514567248e23c993f1017dc7f0096178299853bd506e0c484b16bc1"
     },
     "fresh/06/level.dat": {
       "bytes": 3013,
@@ -153,7 +153,7 @@
     },
     "fresh/06/report.json": {
       "bytes": 1069783,
-      "sha256": "5a11fcd2886d99b5e5bef724fd16a05d8e3a52846a3961933e1666315a6be2a6"
+      "sha256": "c4d3cf2cb8c72f291992e4bf9a89baf0a2dac9d90bb90580bf2b554b0da285d9"
     },
     "fresh/06/server.properties": {
       "bytes": 562,
@@ -165,7 +165,7 @@
     },
     "fresh/07/export.json": {
       "bytes": 4357,
-      "sha256": "72c69fc226f484c0c06acac3487a9a9d98e6630e2950fa0a9ad6221e01477d32"
+      "sha256": "4a036a798c1b88f1224c3f4d5ede266c91323a6e279a7d2a1ad0636ab5ff5092"
     },
     "fresh/07/level.dat": {
       "bytes": 3013,
@@ -173,7 +173,7 @@
     },
     "fresh/07/report.json": {
       "bytes": 1081255,
-      "sha256": "b5dde45d6c8678bb51a4c7f039e1131315ddc8f1ba50d15ec2b64707c7a9add1"
+      "sha256": "2fe962ec3b2bb6ed8398a6ebd014b80577c1750aa23b0827067a577203e94ad9"
     },
     "fresh/07/server.properties": {
       "bytes": 561,
@@ -184,48 +184,48 @@
       "sha256": "19c2ab6920a3fe4127679f5933ac7083ac04f40e29ceedf31552f76f422068a4"
     },
     "membership/00/report.json": {
-      "bytes": 28597,
-      "sha256": "07d54df34110e8d4d233cfba390e97c0d86e0c20f4ff4f08058c665042664cb5"
+      "bytes": 28587,
+      "sha256": "e392b7bf9ea7b99989bd58655d3ca63817cc0022846d3963b4591e816013000e"
     },
     "membership/01/console.log": {
       "bytes": 13036,
       "sha256": "f752e7b42bb9ad4553d37073df81158177fcbe64d197d320d1c236db95c25b3d"
     },
     "membership/01/report.json": {
-      "bytes": 29998,
-      "sha256": "5363b661309fad142b0e72db38cd248e32e90aa8b7096bf260b2739d8e0ba0ac"
+      "bytes": 29988,
+      "sha256": "482deac52f9f7c13404a5318292ce0ff5130ba4b751213243f33a5f82a60858b"
     },
     "membership/02/console.log": {
       "bytes": 13012,
       "sha256": "3a9469af7f80a984bafb399de37ab45239002e9d9b70bc09e425c266ee75579c"
     },
     "membership/02/report.json": {
-      "bytes": 29716,
-      "sha256": "c87a268ca28c29f799914a118e89ed2351455ffd186ef55ff99f3cc83ba9d774"
+      "bytes": 29706,
+      "sha256": "64ffa4d82ed5a853d3f891bd5954af82053dde2a3fac5ccd5cba5bc1d2bbe7f6"
     },
     "membership/03/console.log": {
       "bytes": 7691,
       "sha256": "80c2afc84bc1fcefbda2cf15b3b6e2b25ac123edf5550732ee2d9de4aa0491ed"
     },
     "membership/03/report.json": {
-      "bytes": 13071,
-      "sha256": "6b3910fa823269425c20ae51b60c3440fadb6b13ce56b55c95171aa222463dd0"
+      "bytes": 13061,
+      "sha256": "6134ef4c86c95fc0f9393c962421285215382d87729694040e8862995f98c76d"
     },
     "membership/04/console.log": {
       "bytes": 9639,
       "sha256": "57cb2c89423a34b43156be58d6215f78d48e0037731053721a03a0bc93f81e22"
     },
     "membership/04/report.json": {
-      "bytes": 19481,
-      "sha256": "0ac731367a32ab9849e737157981d075ec77f40f9a2283b94e25258a9901897d"
+      "bytes": 19471,
+      "sha256": "64c9755d5aa1f6eec5cb78e967eb366c63ae97f3da275e1fe38afdf315b991e4"
     },
     "membership/05/console.log": {
       "bytes": 6204,
       "sha256": "0855db4440d97973c135f1df5228ff95e13510a483f168de23af298ff18b25b7"
     },
     "membership/05/report.json": {
-      "bytes": 8050,
-      "sha256": "8d0b085182979f5847ad31c4b14fb07fb311c2df0f7d3bd6164b60924c900837"
+      "bytes": 8040,
+      "sha256": "8e19c5e0b2c9d54b437e597538043ff3e8d4a05958fa9812e74888c591ee4058"
     },
     "persistence/console.log": {
       "bytes": 207073,
@@ -233,11 +233,11 @@
     },
     "persistence/export.json": {
       "bytes": 7092,
-      "sha256": "889582c0389506cd19fc07c9925a3acb360137edf537f5d5d24a2e374e597977"
+      "sha256": "0165f35588e8c73273c294168c6f2f30c25bb51e69bcb5bf80ff93cf17716c53"
     },
     "persistence/report.json": {
-      "bytes": 1082553,
-      "sha256": "9e749f919857c9fdb21d3a1579cb5ea1d1419adc80723748c073a0ad4a661b25"
+      "bytes": 1082543,
+      "sha256": "cc29ced7371956194b3050336c70de1f72e62f320b620174e24e25b147631dee"
     },
     "protocol/aliases.json": {
       "bytes": 2631,
@@ -245,7 +245,7 @@
     },
     "protocol/analysis.json": {
       "bytes": 13868,
-      "sha256": "1b02ffbc91295e83a13ee8f0decbe6b0b7ba646099c9a42878f8fc0674b8cdb6"
+      "sha256": "e0101bac3e41f7a2272742dc99e6eedc416084b7416bc89f3b65051b8bd9776c"
     },
     "protocol/camp-command-protocol.json": {
       "bytes": 1258,
@@ -261,23 +261,23 @@
     },
     "protocol/frozen.json": {
       "bytes": 1002872,
-      "sha256": "6db2f86e4c052d8bf3a981089bcca51cb2b193924d79e826dc8769b9903d931d"
+      "sha256": "63123d284960ab5bf61351e830191dd8c0c78a4265d38510a5500522054d3496"
     },
     "protocol/frozen.sha256": {
       "bytes": 65,
-      "sha256": "33c90516d5306c221b208c274e429952ee283a1068831be8768f6ea9963b3a55"
+      "sha256": "e278d700bc4048fffec86ce07176210a89217cfc43e7ac78aca1dfa903f10095"
     },
     "protocol/membership-analysis.json": {
       "bytes": 33138,
       "sha256": "dcc86c5c3e9a07d0946a51463533057bf593c408c89f68d6ba1596c0ac54deae"
     },
     "protocol/membership-frozen.json": {
-      "bytes": 15368,
-      "sha256": "4b8a2497306ffd0f6cc1ffcb5709f0b2418a1cf2914f2361a88d58647b261252"
+      "bytes": 15308,
+      "sha256": "e5edaf58cbfbac140d12efa3689eca50cae1369b8ab7863221804a15c8cd7f9d"
     },
     "protocol/membership-frozen.sha256": {
       "bytes": 65,
-      "sha256": "0b1d361b1fe667cfe83f1896830be678e440a30d66da0ff772c1fdd6800beb91"
+      "sha256": "9bbd671805d9a888e03e56d8ed8de784a3a28862f0e950549ef5e7a4d3e60e08"
     },
     "protocol/nether-persistence-protocol.json": {
       "bytes": 872,
@@ -300,8 +300,8 @@
       "sha256": "d6b9b35f2c6197b85348604bda6554bb6543ec3c29332e6b03f91b8104197cb8"
     },
     "protocol/runner.py": {
-      "bytes": 15691,
-      "sha256": "9aa27b6474e98131acdb0d92aba70355e6be23d8ddd4f2934a7da843f955f573"
+      "bytes": 15683,
+      "sha256": "b2f4a50d44aae5a6cfa50d5f189db6a9c52605bb0553c8e2aa3cec96f5a483e6"
     },
     "protocol/spawn-summary-verification.json": {
       "bytes": 195,
@@ -320,20 +320,20 @@
       "sha256": "3f35b6127247004b09b98062a859701646c8e07de0a9cae9df1e4acb12bd9317"
     },
     "reproduction/analyze.py": {
-      "bytes": 2170,
-      "sha256": "76ad90102d86dfda0a83d2524f32c953d561e2e70875129a43ce94b2c77d690c"
+      "bytes": 2162,
+      "sha256": "93ea658ed66ef2a647f38faa5b45efe047cf3bb3b6aa83a4548c81ee43a0045b"
     },
     "reproduction/bds_runner.py": {
       "bytes": 6996,
       "sha256": "62e229d3ff7f18b6caeed12c61966aadce892a36d33ffcc6741f01b2a901bb3f"
     },
     "reproduction/camp_locate.py": {
-      "bytes": 1768,
-      "sha256": "b2952b6f4f5d60423d32ecef721a3f9624cabac8e98d8d1793cea39a948ce9de"
+      "bytes": 1760,
+      "sha256": "d3c7642203cd26deb5430eb427ea7f079332d0a4c44a71c0986c0862caccd2ef"
     },
     "reproduction/camp_locate_heldout.py": {
-      "bytes": 1817,
-      "sha256": "128ca3d7fe44bf6dc45745977bc0ed206f39b7d9950be2c7e23de8076ef1d633"
+      "bytes": 1809,
+      "sha256": "b9ae3e9a212c98fc5c06aefff84c833932e0038308f8404d557af5ceca6c4cfb"
     },
     "reproduction/enable_beta_copy.py": {
       "bytes": 496,
@@ -344,28 +344,28 @@
       "sha256": "d2261438bdcae2669120ada9bdec2bc63bbb0ab9768c3efcffca1c7e37beac91"
     },
     "reproduction/freeze_membership.py": {
-      "bytes": 3646,
-      "sha256": "b35aa587bdc773dd015ab75f2298294e40417bd242599e7cfa96c96e5b79c07e"
+      "bytes": 3638,
+      "sha256": "c2e47e221e6b4b93bfa3a20a1d97e9c73fadc1a831aa34664ef3eb75ced5764e"
     },
     "reproduction/observer-nether-persist.js": {
       "bytes": 3852,
       "sha256": "82485f17b5910b5ef23ee235a0ef9e890774cdaa1dca583300fc559e676fb1ed"
     },
     "reproduction/persistence_followup.py": {
-      "bytes": 2205,
-      "sha256": "110dd699e98288a2bc3c7ffbce069bb722161644b845bd726a4c72cd663b0a0d"
+      "bytes": 2197,
+      "sha256": "18756b7355c09065b8ed53bb3683dd467c6f9039962ec38fc244cd744d79cc3c"
     },
     "reproduction/predictor_storage_probe.py": {
       "bytes": 13246,
       "sha256": "c2335691e81dac723dbc1b14d6bea39707c1f9794dcfb97b2d3a3e61afbd834f"
     },
     "reproduction/refine_type_points.py": {
-      "bytes": 2628,
-      "sha256": "8521ca3077f1b1ed6ad86f6e64eda0b9bca9417f7831f9bfe0e95fdfedd21ac1"
+      "bytes": 2620,
+      "sha256": "ea7e82fd0dbcfe62adbbcacfffd511d8f3fc6201a675f19a5c4113b65211d5c4"
     },
     "reproduction/run_membership.py": {
-      "bytes": 2790,
-      "sha256": "ce73026b0c816fde831c9917b50043fc4fa339150807f8715d12fbed662a474c"
+      "bytes": 2782,
+      "sha256": "9190d3d4b44e816e06f018f3c4db0a6d5d2196db2ae1d4e75b3597bf97c73477"
     },
     "reproduction/spawn_predict.c": {
       "bytes": 1243,
@@ -380,32 +380,32 @@
       "sha256": "c456e1f4d10c45dd7e144b2cccea74c5d04898bceef38ad8b41b2ddbc98f4381"
     },
     "reproduction/validate_storage.py": {
-      "bytes": 3055,
-      "sha256": "16f25030dfb832e681f94ed965ba411522478efed5abc1fd6e18eb4125bf1006"
+      "bytes": 3047,
+      "sha256": "afeb85af4836001c6de9228f25c94e300f4d38075bd4e09cd91c2f79f9765114"
     },
     "type-refinement/camp/console.log": {
       "bytes": 14030,
       "sha256": "194ce4680f34b31b9d05b31087ea1c2fb021593c4edb91d8deec5b7ac7ee104b"
     },
     "type-refinement/camp/report.json": {
-      "bytes": 34421,
-      "sha256": "c66354a026971d971f596c99bf7978aa4d4ce9a36ce2d1407cce851a16c6a627"
+      "bytes": 34411,
+      "sha256": "9a4003e7175e487ae58ae9bfcd01d08b947d80b10e45e1b541afa36a4294f0ec"
     },
     "type-refinement/jungle/console.log": {
       "bytes": 12312,
       "sha256": "f4035973ac97470c104c9451eb4c970f8d518de697ccecc1db18e85df62c1aa4"
     },
     "type-refinement/jungle/report.json": {
-      "bytes": 27278,
-      "sha256": "df3c4c762a19936f2eb7a3e6861caa28171c5b6ea0f1a87d9c1af4ee345a4839"
+      "bytes": 27268,
+      "sha256": "c5f64cfd9f20820d843daaaa38bb22d677e519c3468adbe3d2cf0291cf40ebf7"
     },
     "type-refinement/outpost/console.log": {
       "bytes": 10805,
       "sha256": "83364d8991ec9c2dd9228a5da544a237950aafbcad0d6f4446c99029e1825d0f"
     },
     "type-refinement/outpost/report.json": {
-      "bytes": 23080,
-      "sha256": "bf190ee254e05ca0847b04d0d9700012d1bede4a47a3bafb5c58556eb7b4e217"
+      "bytes": 23070,
+      "sha256": "c495f2282345431745340db550a6419e714032200c6e7b45a2042aedc99f2020"
     }
   },
   "scope": "8defaultworlds+owned-copy persistence and bounded type witnesses; player landing/physical totals not verified"

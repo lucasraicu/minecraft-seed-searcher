@@ -21,7 +21,7 @@ import unittest
 import uuid
 import zipfile
 
-DEFAULT_BUDGET_FILE = "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/budget.json"
+DEFAULT_BUDGET_FILE = str(pathlib.Path.home() / "Downloads/minecraft-economy-tests-20261024/budget.json")
 MAX_SCRATCH_BYTES = 5 * 1024 * 1024 * 1024  # 5 GiB scratch limit
 RUNTIME_MARKER = "[ECONOMY_RUNTIME]"
 ECONOMY_ONLY = False

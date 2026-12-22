@@ -8,15 +8,15 @@
       "worlds": 200
     },
     "changed_biome_points": 210114,
-    "derived": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-engine-20261020/catalog-reextract/derived-0c367bd0b24e",
+    "derived": "${HOME}/.local/share/antigravity-worker-mcp/predictor-engine-20261020/catalog-reextract/derived-0c367bd0b24e",
     "implementation_sha256": "0c367bd0b24e4ffa2dce751475eba9a14ce8651e0e89252002e48a9b6d44753e",
     "layouts": 48600,
     "native_sha256": "aac26a213aa9a56de51f7d4de21977fa4a171c43947127dc7f8a7ebc163f0209",
     "rebound_game_worlds": 4,
-    "rehearsal": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-engine-20261020/catalog-reextract/rehearsal-0c367bd0b24e",
+    "rehearsal": "${HOME}/.local/share/antigravity-worker-mcp/predictor-engine-20261020/catalog-reextract/rehearsal-0c367bd0b24e",
     "revision": "native-engine-correction-refresh-v1",
     "snapshot_id": "b48a7932a54a4e69b1ba28dc56f9ec5f973f9706399a2c483f7ecb6e9e8e66ae",
-    "source_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/private-pilot-indexed-import-20261020/catalog",
+    "source_root": "${HOME}/.local/share/antigravity-worker-mcp/private-pilot-indexed-import-20261020/catalog",
     "source_sha256": "f51d3b3b48375ddd2c1f6a3c1b3b94ac0b2e0c246865962d19d5b8df134c3fef",
     "source_snapshot_id": "ab4089d3ccd9c4cbb9fec395382cf5c277be8370e287cde8c91abe8ea81b24da",
     "structure_deltas": {
@@ -82,7 +82,7 @@
   },
   "independent_verification": {
     "snapshot_id": "b48a7932a54a4e69b1ba28dc56f9ec5f973f9706399a2c483f7ecb6e9e8e66ae",
-    "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-engine-20261020/catalog-reextract/rehearsal-0c367bd0b24e",
+    "root": "${HOME}/.local/share/antigravity-worker-mcp/predictor-engine-20261020/catalog-reextract/rehearsal-0c367bd0b24e",
     "verifier_sha256": "86e9c9850eb930fe6ebb8790f2dcc35f6296cf3e10739c268363e04088020f06",
     "worlds": 200,
     "layouts": 48600,

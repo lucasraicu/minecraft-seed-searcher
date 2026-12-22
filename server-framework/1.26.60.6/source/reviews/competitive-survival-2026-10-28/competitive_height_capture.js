@@ -24771,7 +24771,7 @@ function runHeight(stage, ack) {
 var HEIGHT_BACKUP_ACK_default = {
   status: "VERIFIED_PAIRED_BACKUP_ACK_PREPARED",
   container: "bds-econ-test-76e0484a7306",
-  backup: "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-competitive-c0d35c18cd",
+  backup: "${HOME}/minecraft-native/1.26.60.6/native-paired-backup-competitive-c0d35c18cd",
   manifestSha256: "6ab412d5bc0421cf5d1718a17ff43ec48f23e9e45165e7bc019289e9b29d73ce",
   filesVerified: 3204,
   request: {
@@ -24786,11 +24786,11 @@ var HEIGHT_BACKUP_ACK_default = {
     version: 1,
     requestId: "arena_backup_mxa153gi_nvj8epp1",
     previewSignature: "8169b9ba9894b449",
-    id: "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-competitive-c0d35c18cd",
+    id: "${HOME}/minecraft-native/1.26.60.6/native-paired-backup-competitive-c0d35c18cd",
     manifestSha256: "6ab412d5bc0421cf5d1718a17ff43ec48f23e9e45165e7bc019289e9b29d73ce",
     verified: true
   },
-  consoleCommand: 'scriptevent economy:arena_move_backup_ack {"version":1,"requestId":"arena_backup_mxa153gi_nvj8epp1","previewSignature":"8169b9ba9894b449","id":"/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-competitive-c0d35c18cd","manifestSha256":"6ab412d5bc0421cf5d1718a17ff43ec48f23e9e45165e7bc019289e9b29d73ce","verified":true}',
+  consoleCommand: 'scriptevent economy:arena_move_backup_ack {"version":1,"requestId":"arena_backup_mxa153gi_nvj8epp1","previewSignature":"8169b9ba9894b449","id":"${HOME}/minecraft-native/1.26.60.6/native-paired-backup-competitive-c0d35c18cd","manifestSha256":"6ab412d5bc0421cf5d1718a17ff43ec48f23e9e45165e7bc019289e9b29d73ce","verified":true}',
   executed: false
 };
 

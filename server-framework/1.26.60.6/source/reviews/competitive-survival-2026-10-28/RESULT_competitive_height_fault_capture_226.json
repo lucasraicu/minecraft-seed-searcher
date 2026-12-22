@@ -378,7 +378,7 @@
     "downloadLock": "DOWNLOAD_LOCK.json",
     "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
   },
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-fcda9e5a",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_height_fault_capture-fcda9e5a",
   "stagedPackHashes": {
     "behavior_packs/vanilla_1.17.10/loot_tables/chests/bastion_other.json": "a7add36b1e5170d278e91e7cc06ec1896383742a3c7729fa9792dffe1427904b",
     "behavior_packs/vanilla_1.17.10/loot_tables/chests/bastion_treasure.json": "99e8d7e57bbb3fe9acd8a7c2505ed4450a14e45f25f209c38602e9db17dc722e",
@@ -6752,6 +6752,6 @@
     "source/server-addons/economy/src/runtime/auction_qualification.ts"
   ],
   "restoredFileHashes": null,
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-47be477a3d",
+  "pairedBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-47be477a3d",
   "pairedBackupManifestSha256": "8bf6d5fd30d5d292691f6808d61a93af6c60a5b17176645c52cde423f8dc3827"
 }

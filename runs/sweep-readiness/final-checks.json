@@ -10,7 +10,7 @@
     {
       "case": "artifact_hash_changed",
       "rejected": true,
-      "reason": "Readiness artifact missing or changed: /Users/lucasraicu/Downloads/minecraft-seed-searcher/SWEEP_READINESS.md"
+      "reason": "Readiness artifact missing or changed: ${HOME}/Downloads/minecraft-seed-searcher/SWEEP_READINESS.md"
     },
     {
       "case": "unready",

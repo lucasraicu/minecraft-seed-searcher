@@ -133,7 +133,7 @@ ok 13 - wrong identity, code, expired pending request or failed result cannot em
 # [Claims] Storage head corrupted; freezing storage: SyntaxError: Unexpected token 'i', "invalid" is not valid JSON
 #     at JSON.parse (<anonymous>)
 #     at Object.loadAllData (database.js:205:29)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -328,9 +328,9 @@ ok 50 - main border cannot be disabled, enlarged or bypassed by a named area
 # [WorldBorder] Safe return queue full (20). Request dropped to prevent unbounded queue.
 # [WorldBorder] Player player-1 still mounted; deferring teleport.
 # [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
-#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
+#     at Object.createTickingArea (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
 #     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:166:34)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:35)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:35)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.start (node:internal/test_runner/test:702:17)
@@ -339,9 +339,9 @@ ok 50 - main border cannot be disabled, enlarged or bypassed by a named area
 #     at new Promise (<anonymous>)
 #     at new SafePromise (node:internal/per_context/primordials:450:29)
 # [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
-#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
+#     at Object.createTickingArea (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
 #     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:166:34)
-#     at async TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:25)
+#     at async TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:25)
 #     at async Test.run (node:internal/test_runner/test:797:9)
 #     at async Promise.all (index 0)
 #     at async Suite.run (node:internal/test_runner/test:1135:7)

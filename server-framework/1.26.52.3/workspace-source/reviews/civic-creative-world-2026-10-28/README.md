@@ -1,8 +1,8 @@
 # Civic Creative Day Test — October 28, 2026
 
-The new blank flat world **Civic Creative Day Test** is running in `minecraft-civic-creative-test-20261028`, root `/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028`.
+The new blank flat world **Civic Creative Day Test** is running in `minecraft-civic-creative-test-20261028`, root `${HOME}/Downloads/minecraft-civic-creative-test-20261028`.
 
-Connect as before: **ioans-imac-pro.tailf1f04e.ts.net**, port **443**, with Tailscale enabled. Reconnect if still showing the previous world.
+Connect as before: **endpoint-4.example.invalid**, port **443**, with Tailscale enabled. Reconnect if still showing the previous world.
 
 - Creative is the default and forced join mode (`gamemode=creative`, `force-gamemode=true`, saved GameType1/ForceGameType1).
 - Time is frozen at noon (6000) with `dodaylightcycle=false`. Repeated console readbacks and a clean restart confirm it persists. Weather is clear with its cycle disabled.

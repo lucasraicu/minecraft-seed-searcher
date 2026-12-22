@@ -1,5 +1,5 @@
 {
-  "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+  "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/river-highway-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
   "extension_sha256": "67ef684de99fb268a3ccfe6a41031d2c3d1cf5733486fa686966bf821d5637c3",
   "inputs": {
     "scripts/build_blueprint_batch.py": "76ad50733fe075e11a68dc996d2a49f4e879f72768dc109bb4754053a4b1b0a9",
@@ -47,10 +47,10 @@
     "-fwrapv",
     "-Xpreprocessor",
     "-fopenmp",
-    "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+    "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
   ],
   "openmp": true,
-  "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+  "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
   "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
   "production_extension_replaced": false,
   "profiling": false,

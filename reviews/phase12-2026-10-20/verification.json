@@ -75,7 +75,7 @@
     "phases12-render-tests.log": "7f2d0e7225eae0b53c2f181a66979087ec3c2763ced105996e48a16908cd9af6",
     "phases12-web-lint.log": "a015ae468f85212a02be10e3456d005b2b651fb8f0808277e947351fcc329a0a"
   },
-  "raw_log_directory": "/Users/lucasraicu/.local/share/antigravity-worker-mcp",
+  "raw_log_directory": "${HOME}/.local/share/antigravity-worker-mcp",
   "current_source_sha256": {
     ".gitignore": "86c7de2938ae1df7d458f6a05dc6f6175c1992cc56b13279928afc5712c30528",
     "CODEX_HANDOFF.md": "e508c1a48ab8b685ed05a17da03581cc5cb16bf33889932ee529f0d3ebfd2b57",

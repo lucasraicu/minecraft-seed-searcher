@@ -64,15 +64,15 @@ All tests in tests/test_catalog_public_mode.cjs PASSED!
 Running Catalog Public UI verification tests...
 ReferenceError: localStorage is not defined
     at evalmachine.<anonymous>:14:28
-    at useReducer (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:4086:15)
-    at Object.useState (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10277:18)
-    at process.env.NODE_ENV.exports.useState (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react/cjs/react.development.js:1309:34)
+    at useReducer (${HOME}/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:4086:15)
+    at Object.useState (${HOME}/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10277:18)
+    at process.env.NODE_ENV.exports.useState (${HOME}/Downloads/minecraft-seed-searcher/web-ui/node_modules/react/cjs/react.development.js:1309:34)
     at SeedRollModal (evalmachine.<anonymous>:12:70)
-    at Object.react_stack_bottom_frame (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10371:18)
-    at renderWithHooks (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5361:19)
-    at renderElement (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5796:23)
-    at retryNode (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6772:31)
-    at renderNodeDestructive (/Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6717:11)
+    at Object.react_stack_bottom_frame (${HOME}/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10371:18)
+    at renderWithHooks (${HOME}/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5361:19)
+    at renderElement (${HOME}/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5796:23)
+    at retryNode (${HOME}/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6772:31)
+    at renderNodeDestructive (${HOME}/Downloads/minecraft-seed-searcher/web-ui/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6717:11)
 Catalog UI contracts passed: signed64 identities, malformed favorites, deduplication and canonical request serialization.
 Catalog card rendering passed: full seed, complete bounds and explicit unknown coverage.
 === Suite 1: Constants & Vocabulary Verification ===

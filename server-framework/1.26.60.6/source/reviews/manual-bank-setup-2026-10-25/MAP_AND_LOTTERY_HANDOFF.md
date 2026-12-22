@@ -83,9 +83,9 @@ Both structures are generated, verified, and deployed into the server world's st
 ## 2. World Map Monument System
 
 ### 2.1 Monument Structure Asset
-* **Asset Path:** [`structures/world_map_monument.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/world_map_monument.mcstructure)
-* **Live Server Deployment:** `/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/server/worlds/Bedrock level/structures/world_map_monument.mcstructure`
-* **Generator Script:** [`scripts/generate_world_map_monument.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/generate_world_map_monument.py)
+* **Asset Path:** [`structures/world_map_monument.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/world_map_monument.mcstructure)
+* **Live Server Deployment:** `${HOME}/Downloads/minecraft-economy-mobile-test-20261024/server/worlds/Bedrock level/structures/world_map_monument.mcstructure`
+* **Generator Script:** [`scripts/generate_world_map_monument.py`](file://${HOME}/Downloads/minecraft-seed-searcher/scripts/generate_world_map_monument.py)
 * **Dimensions:** $12\text{ blocks wide} \times 13\text{ blocks high} \times 5\text{ blocks deep}$ ($X \in [0, 11], Y \in [0, 12], Z \in [0, 4]$).
 * **Orientation:** Facing South ($+Z$).
 * **Architectural Palette:**
@@ -105,10 +105,10 @@ Both structures are generated, verified, and deployed into the server world's st
 * **Grid Layout:** $8\text{ columns} \times 8\text{ rows} = 64\text{ maps total}$ ($8 \times 256 = 2048\text{ blocks}$).
 * **Relative Midpoint Offsets from Center:**
   $$\Delta \in \{-896, -640, -384, -128, +128, +384, +640, +896\}$$
-* **Coordinate Directory:** Staged in [`structures/SURVEY_64_MAPS.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/SURVEY_64_MAPS.md).
+* **Coordinate Directory:** Staged in [`structures/SURVEY_64_MAPS.md`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/SURVEY_64_MAPS.md).
 
 ### 2.3 Automated Aerial Survey Engine
-* **Script:** [`scripts/auto_surveyor.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/auto_surveyor.py)
+* **Script:** [`scripts/auto_surveyor.py`](file://${HOME}/Downloads/minecraft-seed-searcher/scripts/auto_surveyor.py)
 * **Execution:**
   ```bash
   python3 scripts/auto_surveyor.py [gamertag] [--cx CX] [--cz CZ] [--rx RX] [--ry RY] [--rz RZ] [--delay SECONDS]
@@ -164,9 +164,9 @@ Where:
   * Replaced all 453 `minecraft:sandstone` blocks in the structure palette with **`minecraft:grass_block`**.
   * **Safety Verification:** 100% of the modified blocks were located strictly at $Y=0$ (ground perimeter/lawn). Zero blocks at $Y \ge 1$ were touched. The gazebo building is 100% intact, and the base blends naturally into the Bank Plaza lawn.
 * **Staged Assets:**
-  * [`structures/lottery_final.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/lottery_final.mcstructure)
-  * [`structures/lottery_gazebo.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/lottery_gazebo.mcstructure)
-  * Deployed to live server world: `/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/server/worlds/Bedrock level/structures/lottery_final.mcstructure`
+  * [`structures/lottery_final.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/lottery_final.mcstructure)
+  * [`structures/lottery_gazebo.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/lottery_gazebo.mcstructure)
+  * Deployed to live server world: `${HOME}/Downloads/minecraft-economy-mobile-test-20261024/server/worlds/Bedrock level/structures/lottery_final.mcstructure`
 * **In-Game Load Command:**
   ```text
   /structure load lottery_final ~ ~ ~
@@ -174,7 +174,7 @@ Where:
 
 ### 3.3 Nether Portal Hub Asset (vxShay "Dead Shores")
 * **Source:** Extracted from user-provided Java Litematica schematic `Nether-Portal-OS-dead-shores.litematic`.
-* **Conversion:** Big-Endian NBT and bit-packed LongArray block parser translated into Bedrock Little-Endian NBT format version 2 via [`scripts/convert_litematic_to_mcstructure.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/convert_litematic_to_mcstructure.py).
+* **Conversion:** Big-Endian NBT and bit-packed LongArray block parser translated into Bedrock Little-Endian NBT format version 2 via [`scripts/convert_litematic_to_mcstructure.py`](file://${HOME}/Downloads/minecraft-seed-searcher/scripts/convert_litematic_to_mcstructure.py).
 * **Dimensions:** $27\text{ blocks wide} \times 44\text{ blocks high} \times 25\text{ blocks deep}$ ($27 \times 44 \times 25$).
 * **Block Parity:** 2,540 non-air blocks, 110 palette entries, 100% verified in BDS `1.26.52.3`:
   * Full 9×14 obsidian portal frame (42 blocks) centered at $X=13$, $Y=8 \dots 21$, $Z=6 \dots 14$.
@@ -188,9 +188,9 @@ Where:
     /structure load economy:nether_portal_hub ~ ~-7 ~
     ```
 * **Staged Assets:**
-  * [`structures/nether_portal_hub.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/nether_portal_hub.mcstructure)
+  * [`structures/nether_portal_hub.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/nether_portal_hub.mcstructure)
   * Behavior pack: `server-addons/economy/economy_bp/structures/economy/nether_portal_hub.mcstructure`
-  * Live server world: `/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/server/worlds/Bedrock level/structures/nether_portal_hub.mcstructure`
+  * Live server world: `${HOME}/Downloads/minecraft-economy-mobile-test-20261024/server/worlds/Bedrock level/structures/nether_portal_hub.mcstructure`
 
 ---
 
@@ -198,13 +198,13 @@ Where:
 
 | File Path | Description |
 |---|---|
-| [`structures/world_map_monument.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/world_map_monument.mcstructure) | Compiled 12×13×5 Neoclassical Monument with 64 embedded Item Frames. |
-| [`structures/lottery_final.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/lottery_final.mcstructure) | Extracted 31×11×31 Gazebo structure with grass perimeter. |
-| [`structures/nether_portal_hub.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/nether_portal_hub.mcstructure) | Converted 27×44×25 Nether Portal Hub with beacon, obsidian frame, and pale oak architecture. |
-| [`scripts/convert_litematic_to_mcstructure.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/convert_litematic_to_mcstructure.py) | Standalone Litematic to Bedrock .mcstructure converter with 100% block state translation. |
-| [`scripts/generate_world_map_monument.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/generate_world_map_monument.py) | Standalone Python generator for the map monument. |
-| [`scripts/auto_surveyor.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/auto_surveyor.py) | Automated 64-tile flight survey and chunk pre-generation tool. |
-| [`structures/SURVEY_64_MAPS.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/SURVEY_64_MAPS.md) | Full 64-tile coordinate directory and manual command reference. |
+| [`structures/world_map_monument.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/world_map_monument.mcstructure) | Compiled 12×13×5 Neoclassical Monument with 64 embedded Item Frames. |
+| [`structures/lottery_final.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/lottery_final.mcstructure) | Extracted 31×11×31 Gazebo structure with grass perimeter. |
+| [`structures/nether_portal_hub.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/nether_portal_hub.mcstructure) | Converted 27×44×25 Nether Portal Hub with beacon, obsidian frame, and pale oak architecture. |
+| [`scripts/convert_litematic_to_mcstructure.py`](file://${HOME}/Downloads/minecraft-seed-searcher/scripts/convert_litematic_to_mcstructure.py) | Standalone Litematic to Bedrock .mcstructure converter with 100% block state translation. |
+| [`scripts/generate_world_map_monument.py`](file://${HOME}/Downloads/minecraft-seed-searcher/scripts/generate_world_map_monument.py) | Standalone Python generator for the map monument. |
+| [`scripts/auto_surveyor.py`](file://${HOME}/Downloads/minecraft-seed-searcher/scripts/auto_surveyor.py) | Automated 64-tile flight survey and chunk pre-generation tool. |
+| [`structures/SURVEY_64_MAPS.md`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/SURVEY_64_MAPS.md) | Full 64-tile coordinate directory and manual command reference. |
 
 ---
 

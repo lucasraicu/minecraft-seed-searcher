@@ -1,0 +1,979 @@
+## ============================================================================
+## BedrockAdvancements: Korean (ko_KR) Language File
+## ============================================================================
+##
+## TRANSLATORS: To create a translation, copy this file and rename it to your
+## locale code (e.g. fr_FR.lang, de_DE.lang, es_ES.lang, ja_JP.lang).
+##
+## Translate ONLY the values (text after the = sign). Do NOT change key names.
+##
+## Do NOT translate any of the following:
+##   - Formatting codes: §e §r §c §l §6 §7 §8 §a §b §d §5 §f etc.
+##   - Newlines: \n
+##   - Parameters: %1 %2 %3 %1$s (these are replaced at runtime)
+##   - The word CONFIRM in the global reset dialog: it must stay as CONFIRM
+##
+## Save this file as UTF-8 (no BOM).
+##
+## Translated by: Jesse5576
+## ============================================================================
+
+## Accessibility / About
+accessibility.screenName.achievements=도전 과제
+accessibility.tabName.about=정보
+accessibility.about.creator=myGen님께서 창작한 것이에요!
+accessibility.about.discord=디스코드에 참가하세요! @ discord.mygen.co.uk
+
+## Achievements (Bedrock Edition)
+## These are legacy Bedrock Edition achievements, listed alphabetically.
+## Keys use achievement.<id> for the name and achievement.<id>.desc for the description.
+achievement.ahoy=어어이!
+achievement.ahoy.desc=난파선을 찾아보라구.
+achievement.alternativeFuel=대체용 땔감이라...
+achievement.alternativeFuel.desc=말린 다시마 블록으로 화로에 불을 지펴봐.
+achievement.acquireIron=철이 철철 넘쳐!
+achievement.acquireIron.desc=철괴 1개를 녹여서 만들어봐.
+achievement.archer=궁수가 되어볼래!
+achievement.archer.desc=화살로 크리퍼를 무찔러봐.
+achievement.artificialSelection=인공적인 교배 실험
+achievement.artificialSelection.desc=말과 당나귀를 교배시켜 노새를 얻어봐.
+achievement.atlantis=저거 아틀란티스야?
+achievement.atlantis.desc=해저 폐허를 찾아봐.
+achievement.bakeCake=케이크가 거짓말이라니?
+achievement.bakeCake.desc=밀, 설탕, 우유, 달걀로 케이크를 만들어봐.
+achievement.beamMeUp=눈 깜박할 사이
+achievement.beamMeUp.desc=엔더 진주를 1번 던져서 100m 이상을 순간이동해봐.
+achievement.beeOurGuest=벌청객
+achievement.beeOurGuest.desc=벌들을 자극하지 않게 모닥불을 놓고 유리병에 꿀을 담아봐.
+achievement.birthdaySong=생일 축하 노래를 부르자!
+achievement.birthdaySong.desc=알레이가 소리 블록 위에 케이크를 떨어뜨리게 해 줘, 나 오늘 생일이거든!
+achievement.blaze_rod=포화 속으로
+achievement.blaze_rod.desc=블레이즈가 막대를 떨어뜨리게 해, 근데 어떻게 할 거야?
+achievement.bodyGuard=마을 지킴이 고용하기!
+achievement.bodyGuard.desc=철 골렘을 만들어줘.
+achievement.bookcase=도서관 사서도 되어볼까?
+achievement.bookcase.desc=효과부여대 강화를 위해 책장을 만들어봐.
+achievement.breedCow=교배시키기!
+achievement.breedCow.desc=밀로 소 2마리를 교배시켜봐.
+achievement.buildBetterPickaxe=보다 더 나은 건 뭘까?
+achievement.buildBetterPickaxe.desc=더 좋은 곡괭이가 있는 것 같아, 나무보단 돌이지, 이게 힌트야!
+achievement.buildFurnace=화끈한 화제
+achievement.buildFurnace.desc=8개의 조약돌로 화로를 만들어봐! 광석 제련이랑 요리가 가능해져!
+achievement.buildHoe=땅 갈 시간이야, 농사해야지!
+achievement.buildHoe.desc=막대기와 판자로 나무 괭이를 만들어봐.
+achievement.buildPickaxe=채굴할 시간이야, 광석 얻어야 할 거 아니야!
+achievement.buildPickaxe.desc=막대기와 판자로 나무 곡괭이를 만들어봐!
+achievement.buildSword=공격할 시간이야, 괴물들이 몰려올 거야!
+achievement.buildSword.desc=막대기와 판자로 나무 검을 만들어봐!
+achievement.buildWorkBench=작업을 걸어볼까?
+achievement.buildWorkBench.desc=판자 4개로 제작대를 만들어봐, 생존의 기초라구!
+achievement.bullseye=명중이다!
+achievement.bullseye.desc=과녁의 정중앙을 맞혀봐, 쉽지 않다?
+achievement.buyLowSellHigh=싸게 사, 그리고 비싸게 팔아보자고!
+achievement.buyLowSellHigh.desc=제일 좋은 가격으로 거래해봐.
+achievement.camouflage=위장한 살인자
+achievement.camouflage.desc=같은 종류의 생명체 머리를 쓰고 그 머리에 해당하는 생명체를 무찔러봐.
+achievement.carefulRestoration=세심한 복원
+achievement.carefulRestoration.desc=도자기 조각 4개로 장식된 도자기를 만들어봐, 왠지 고고학자 된 기분일걸?
+achievement.castaway=조난자 역할놀이
+achievement.castaway.desc=말린 다시마만 먹고 게임 내 3일을 버텨봐.
+achievement.cavesAndCliffs=동굴과 절벽을 느껴볼래?
+achievement.cavesAndCliffs.desc=세계의 정상(건축 제한 높이)에서 세계의 바닥으로 자유낙하해서 살아남아 줘, 다치면 안돼!
+achievement.cheatingDeath=죽음을 초월한 자
+achievement.cheatingDeath.desc=죽음을 피하기 위해 불사의 토템을 이용해봐.
+achievement.chestfulOfCobblestone=상자에 조약돌이 꽉 차 있네!
+achievement.chestfulOfCobblestone.desc=조약돌 1,728개를 캐고 그걸 다 상자 안에 넣어둬.
+achievement.cookFish=둘이 먹다 하나가 죽어도 모를 맛이네!
+achievement.cookFish.desc=물고기를 잡아서 구워봐!
+achievement.coverMeInDebris=잔해로 날 감싸줘!
+achievement.coverMeInDebris.desc=네더라이트 갑옷 세트를 입어봐.
+achievement.craftersCraftingCrafters=제작기를 제작하는 제작기!
+achievement.craftersCraftingCrafters.desc=제작기가 제작기를 만들 때 근처에 있어줘.
+achievement.diamonds=다이아몬드? 심봤다!
+achievement.diamonds.desc=너의 철 도구로 다이아몬드를 얻어봐, 근데 뭔 도구인진 알지?
+achievement.diamondsToYou=그대에게 다이아몬드를 드릴게요!
+achievement.diamondsToYou.desc=다른 플레이어에게 다이아몬드를 다치지 않게 던져줘.
+achievement.disenchanted=효과부여도 해제할 수 있었어?
+achievement.disenchanted.desc=숫돌로 효과부여를 해제해서 경험치를 얻어봐.
+achievement.dispenseWithThis=발사기 만들기!
+achievement.dispenseWithThis.desc=발사기를 제작해봐.
+achievement.doABarrelRoll=물 속에서의 회전 곡예!
+achievement.doABarrelRoll.desc=거친 해류 마법으로 수중에서의 속도를 올려봐, 삼지창이 필요할거야.
+achievement.drySpell=건조기가 된 화로
+achievement.drySpell.desc=화로에서 스펀지를 말려.
+achievement.echolocation=돌고래의 초음파 능력
+achievement.echolocation.desc=돌고래에게 먹이를 줘서 보물로 이동하게 해.
+achievement.enchantments=효과부여자가 되어보자!
+achievement.enchantments.desc=효과부여대 하나를 만들어봐.
+achievement.exploreAllBiomes=모험할 시간이야!
+achievement.exploreAllBiomes.desc=17개의 생물 군계를 발견하고 와, 시간이 오래 걸릴거야!
+achievement.feelingIll=오늘따라 왜 이렇게 찜찜하지?
+achievement.feelingIll.desc=소환사나 무찔러볼까?
+achievement.feelsLikeHome=고향 같은 편안함이야...
+achievement.feelsLikeHome.desc=지상의 용암 호수에서 스트라이더를 타고 머어어얼리 이동해봐.
+achievement.flyPig=돼지가 난다고? 에이, 말도 안 돼!
+achievement.flyPig.desc=안장을 씌워서 돼지를 타, 그리고 절벽에서 떨어져봐, 타박상 안 당하게 조심하고.
+achievement.freeDiver=숨 참기 대회에 참가한 잠수부
+achievement.freeDiver.desc=해저에서 2분 동안 있어봐, 숨 막히지? 나오고 싶지?
+achievement.freightStation=화물역
+achievement.freightStation.desc=깔때기로 상자 광물 수레에 있는 물품을 상자로 옮겨.
+achievement.fruitOnTheLoom=베틀 위의 과일
+achievement.fruitOnTheLoom.desc=효과부여 사과 배너 무늬로 배너를 만들어봐, 이 무늬는 Mojang 로고 무늬로도 불리지.
+achievement.fullBeacon=난 신호자야!
+achievement.fullBeacon.desc=최대로 출력되는 신호기를 만들어봐, 광물이 많이 필요할거야.
+achievement.ghast=전해지지 않은 사랑의 편지라... 슬프군...
+achievement.ghast.desc=화염구를 받아쳐서 가스트를 물리쳐봐.
+achievement.greatViewFromUpHere=여기 경치 좋은데?
+achievement.greatViewFromUpHere.desc=셜커의 공격을 받고 50블록만큼 떠올라봐, 떨어질 때 조심해!
+achievement.haveAShearfulDay=양털이 날리는 부드러운 날이군.
+achievement.haveAShearfulDay.desc=양에게서 양털을 얻기 위해 가위를 써 봐.
+achievement.heartTransplanter=심장 이식 수술을 진행하자!
+achievement.heartTransplanter.desc=창백한 참나무 원목 2개 사이에 크리킹 심장을 올바르게 배치해줘.
+achievement.hotTouristDestination=뜨거운 지옥의 관광지라... 그런 게 있었어?
+achievement.hotTouristDestination.desc=모든 지옥 생물 군계를 방문해봐, 그래도 지상보단 적으니 오래는 안 걸릴지도?
+achievement.imAMarineBiologist=해양 생물학자 직업체험
+achievement.imAMarineBiologist.desc=양동이 안에 물고기를 담아봐.
+achievement.inception=교차 설계
+achievement.inception.desc=피스톤을 다른 피스톤으로 누르고, 원래 피스톤이 다른 피스톤을 밀어내게 해줘, 난 너무 어렵더라고...
+achievement.ironBelly=생각보다 튼튼한 너의 위장
+achievement.ironBelly.desc=썩은 살점을 먹어서 허기를 채워봐, 식중독 위험도 있지만 말야.
+achievement.ironMan=난 아이언맨이다!
+achievement.ironMan.desc=철 갑옷 세트를 입어봐.
+achievement.itsASign=이건 표지판이야!
+achievement.itsASign.desc=참나무 표지판을 만들어서 놓아봐, 근데 다른 나무로 만들어도 괜찮을까?
+achievement.itSpreads=퍼져간다...
+achievement.itSpreads.desc=스컬크 촉매 근처에서 생명체를 무찔러봐.
+achievement.iveGotABadFeeling=나 왜 불길한 예감이 들지?
+achievement.iveGotABadFeeling.desc=우민 대장을 없애버려.
+achievement.killCow=도축업자
+achievement.killCow.desc=가죽을 얻어봐, 방어구나 책 등에 많이 쓰여!
+achievement.killEnemy=괴물 사냥꾼
+achievement.killEnemy.desc=괴물을 공격해서 무찔러줘!
+achievement.killTheBeast=야수를 처치하자!
+achievement.killTheBeast.desc=파괴수를 무찔러 없애버려.
+achievement.killWither=응, 시작이야.
+achievement.killWither.desc=위더를 없애버려!
+achievement.leaderOfThePack=무리의 지도자
+achievement.leaderOfThePack.desc=늑대 5마리를 길들여봐, 전투할 때 도움이 될지도 몰라.
+achievement.letItGo=내가 누구냐고? 난 얼음의 요정이야!
+achievement.letItGo.desc=차가운 걸음'효과가 부여된 부츠를 신고, 깊은 바다의 얼어 있는 수면 위를 1블록 이상 이동해봐.
+achievement.lionHunter=사자 사냥꾼
+achievement.lionHunter.desc=오셀롯의 신뢰를 얻어봐.
+achievement.makeBread=갓 구운 빵
+achievement.makeBread.desc=밀 3개로 빵을 만들어봐, 빵 좋아해?
+achievement.mapRoom=지도실
+achievement.mapRoom.desc=3×3 배열로 된 아이템 액자에 완전히 탐사된 지도 9장을 잘 맞게 배치해봐, 난 "완전히" 탐사된 것이라고 말했다?
+achievement.masterTrader=거래의 달인
+achievement.masterTrader.desc=1,000개의 에메랄드를 거래해봐.
+achievement.meGold=노다지의 끝은? 보물이다!
+achievement.meGold.desc=묻힌 보물을 파내봐.
+achievement.mineWood=최초의 나무를 얻어보자!
+achievement.mineWood.desc=그냥 나무를 얻을 때까지 나무 블록을 때려봐.
+achievement.moarTools=다양한 도구
+achievement.moarTools.desc=모든 도구 유형을 만들어봐!
+achievement.mobKabob=생명체로 만든 케밥이라고?
+achievement.mobKabob.desc=창을 이용한 돌진 공격으로 5마리의 생명체를 공격해봐.
+achievement.uhOh=어라?
+achievement.uhOh.desc=황 큐브가 TNT 블록을 흡수하게 하세요
+achievement.moskstraumen=거대한 소용돌이
+achievement.moskstraumen.desc=도관을 활성화시켜.
+achievement.onARail=철길 위에서 여행하자!
+achievement.onARail.desc=광물 수레를 타고 너가 출발한 곳에서부터 최소 500m를 한 방향으로 쭉 이동해봐.
+achievement.onePickleTwoPickle=해일, 해이, 해삼, 해사...
+achievement.onePickleTwoPickle.desc=4마리의 해삼을 한 군집에 배치시켜봐.
+achievement.ooohShiny=오, 반짝반짝!
+achievement.ooohShiny.desc=금으로 피글린의 관심을 돌려봐.
+achievement.openInventory=소지품을 열어보자!
+achievement.openInventory.desc=단순해, 그냥 너의 소지품을 열어보라고, 뭐가 있는진 알아야 할 거 아니야?
+achievement.organizationalWizard=꼼꼼한 마법사가 될래!
+achievement.organizationalWizard.desc=모루에서 셜커 상자에 이름을 붙여줘.
+achievement.overkill=지나친 피해
+achievement.overkill.desc=1번의 타격으로 하트 9개분의 피해를 입혀봐, 자칫하면 너 자신을 희생을 해야 할 수 있어!
+achievement.overOverkill=하늘에서 철퇴가 내린다면 어떨까?
+achievement.overOverkill.desc=철퇴 타격 1번으로 하트 50개분의 피해를 입혀봐, 특정 마법이 필요할수도...
+achievement.overpowered=압도적인 힘이군!
+achievement.overpowered.desc=Notch의 사과(효과부여된 황금 사과)를 먹어봐.
+achievement.passingTheTime=세월이 지남에 따라...
+achievement.passingTheTime.desc=100일 동안 플레이해.
+achievement.plantingThePast=과거를 심어볼까?
+achievement.plantingThePast.desc=스니퍼의 씨앗을 심어봐, 근데 스니퍼는 어디서 구해?
+achievement.plethoraOfCats=고양이투성이
+achievement.plethoraOfCats.desc=야생 고양이 20마리와 친구가 되어봐, 할 수 있겠어?
+achievement.porkChop=돼지고기 먹고 싶다...
+achievement.porkChop.desc=돼지고기를 익혀서 먹어봐, 맛 끝내줄걸?
+achievement.portal=지옥으로 가자!
+achievement.portal.desc=지옥 차원문을 건설하고 불까지 붙여 들어가봐.
+achievement.potion=물약 양조장
+achievement.potion.desc=물약 1병을 양조해봐.
+achievement.potPlanter=화분 심기
+achievement.potPlanter.desc=화분을 만들어서 놓아봐.
+achievement.rabbitSeason=토끼 시즌 개막!
+achievement.rabbitSeason.desc=토끼고기를 요리해서 먹어봐.
+achievement.rainbowCollection=형형색색의 양털들이네!
+achievement.rainbowCollection.desc=16색의 양털을 모두 얻어봐.
+achievement.renewableEnergy=재생 에너지
+achievement.renewableEnergy.desc=더 많은 숯을 만들고 싶으면 나무를 숯으로 태워봐.
+achievement.revaulting=불길에 뛰어들어볼래?
+achievement.revaulting.desc=불길한 시련의 열쇠로 불길한 금고를 잠금 해제해줘.
+achievement.saddleUp=안장을 준비하자!
+achievement.saddleUp.desc=단순해, 말만 한 번 길들여봐.
+achievement.sailTheSevenSeas=7대양 항해하기!
+achievement.sailTheSevenSeas.desc=모든 바다 생물 군계를 방문해봐, 시간이 얼마나 걸릴까?
+achievement.sleepWithTheFishes=물고기와 함께 하는 밤
+achievement.sleepWithTheFishes.desc=해저에서 1일을 보내봐, 숨이 찰 걸?
+achievement.smeltEverything=모조리 제련해봐!
+achievement.smeltEverything.desc=깔때기 3개로 상자 3개를 화로 하나랑 연결해줘.
+achievement.smithingWithStyle=형판 좋은 대장장이
+achievement.smithingWithStyle.desc=첨탑, 돼지 코, 갈비뼈, 파수, 고요, 벡스, 물결, 길잡이 형판을 최소 1번 적용시켜봐.
+achievement.sneak100=은밀하게 위대하게, 100점!
+achievement.sneak100.desc=스컬크 감지체가 감지를 못 하게 조용히 지나가봐.
+achievement.snipeSkeleton=저격 대결
+achievement.snipeSkeleton.desc=50m보다 더 멀리에서 스켈레톤을 화살 1발로 무찔러봐.
+achievement.soIGotThatGoingForMe=성취감은 너의 만족이야.
+achievement.soIGotThatGoingForMe.desc=최소 5마리의 라마가 있는 무리를 끌고 이동해봐.
+achievement.soundOfMusic=음악의 소리
+achievement.soundOfMusic.desc=전축기로 음악을 틀어서 목초지에 활기를 불어넣어 줘.
+achievement.soundTheAlarm=경보를 발동시켜!
+achievement.soundTheAlarm.desc=마을의 종을 쳐서 주민들에게 우민이 온다는 걸 알려!
+achievement.spawnWither=시작이야?
+achievement.spawnWither.desc=위더를 생성해봐, 폭발이 있으니 주의하고.
+achievement.starTrader=최고의 상인
+achievement.starTrader.desc=건축 제한 높이에서 주민과 거래해봐, 짜릿할걸?
+achievement.stayHydrated=수분도 섭취해줘야 해!
+achievement.stayHydrated.desc=마른 가스트를 물속에 놓아줘, 목마르대.
+achievement.stayinFrosty=이한치한
+achievement.stayinFrosty.desc=화염 저항 효과가 지속되는 동안 용암에서 헤엄쳐봐.
+achievement.stickySituation=끈적한 상황에 처했군...
+achievement.stickySituation.desc=떨어지는 속도를 줄이고 싶어? 그럼 꿀 블록에 붙어서 미끄러져 내려가봐.
+achievement.superFuel=최고의 땔감이군...
+achievement.superFuel.desc=용암 양동이로 화로에 불을 지펴봐, 한 번에 100개를 녹이거나 구울 수 있다니까?
+achievement.tasteOfYourOwnMedicine=네 약 맛이 어떤지 너도 느껴볼까?
+achievement.tasteOfYourOwnMedicine.desc=마녀에게 독 물약을 던져서 중독시켜버려.
+achievement.theDeepEnd=해저 깊은 곳의 끝은 뭘까?
+achievement.theDeepEnd.desc=바로, 엘더 가디언이지! 이제 무찔러버려!
+achievement.theEnd=이걸로 끝이야?
+achievement.theEnd.desc=엔드 차원문을 활성화시키고 들어가봐.
+achievement.theEnd2=응, 끝이야.
+achievement.theEnd2.desc=엔더 드래곤을 처치하자! 위험하니까 마음 단단히 먹어!
+achievement.theEnd3=끝 아녔어?
+achievement.theEnd3.desc=엔더 드래곤을 다시 소환시켜.
+achievement.theHaggler=흥정의 달인이 되어보자!
+achievement.theHaggler.desc=주민과 거래하면서 에메랄드 30개를 얻거나 사용해봐.
+achievement.theHealingPowerOfFriendship=이게 우정의 치유력이야!
+achievement.theHealingPowerOfFriendship.desc=아홀로틀과 같이 싸워서 이겨봐.
+achievement.tieDyeOutfit=염색된 의상
+achievement.tieDyeOutfit.desc=가마솥을 사용해서 가죽 방어구 4개를 염색해봐.
+achievement.timeForStew=스튜 먹을 시간이야!
+achievement.timeForStew.desc=누군가에게 스튜를 선물로 줘 보는 건 어때?
+achievement.topOfTheWorld=세계의 정상까지!
+achievement.topOfTheWorld.desc=건축 제한 높이까지 발판을 쌓아봐.
+achievement.totalBeelocation=벌들의 이주
+achievement.totalBeelocation.desc=섬세한 손길 마법을 이용해서 벌 3마리가 들은 벌집을 옮겨서 놓아줘.
+achievement.trampoline=트램폴린 탈 시간이야!
+achievement.trampoline.desc=슬라임 블록 위로 블록 30개를 튕겨올려봐.
+achievement.treasureHunter=보물 사냥꾼이 되어볼까?
+achievement.treasureHunter.desc=지도 제작자 주민에게서 지도를 거래해서 얻어, 그리고 거기 표시된 건물에 입장해.
+achievement.waxOnWaxOff=밀랍칠을 하고, 밀랍칠을 벗기자!
+achievement.waxOnWaxOff.desc=모든 구리 블록에 밀랍칠을 하고 또 벗겨내봐.
+achievement.wereBeingAttacked=우리는 공격당할거야!
+achievement.wereBeingAttacked.desc=우민 습격을 일으켜봐, 주민들은 무서워하겠지만...
+achievement.whateverFloatsYourGoat=너 좋을 대로 해봐!
+achievement.whateverFloatsYourGoat.desc=염소와 함께 보트를 타 보는 경험을 해봐.
+achievement.whereHaveYouBeen=너 어디 있었어, 야옹아?
+achievement.whereHaveYouBeen.desc=아침에 길들인 고양이이게서 선물을 받아봐.
+achievement.whoNeedsRockets=누가 로켓 필요하다고 했니?
+achievement.whoNeedsRockets.desc=돌풍구로 너를 8블록 이상 띄워봐.
+achievement.withOurPowersCombined=우리의 힘을 합치자!
+achievement.withOurPowersCombined.desc=소지품에 모든 개구리불 3종을 넣어봐.
+achievement.youNeedAMint=양치질이 필요해 보이는데?
+achievement.youNeedAMint.desc=유리병에 드래곤의 숨결을 담아봐.
+achievement.zombieDoctor=좀비 의사
+achievement.zombieDoctor.desc=좀비 주민을 치료해줘, 주민이 고마워할걸?
+achievement.zoologist=동물학자 직업체험
+achievement.zoologist.desc=대나무로 판다 2마리를 교배해봐.
+achievement.unknown=응???
+achievement.uninitScore=--
+
+## Biomes
+## Bedrock does not expose biome translations to addons, so we must define our own.
+biome.minecraft.ice_plains=눈 덮인 평원
+biome.minecraft.ice_plains_spikes=역 고드름
+biome.minecraft.cold_taiga=눈 덮인 침엽수림
+biome.minecraft.grove=산림
+biome.minecraft.snowy_slopes=눈 덮인 비탈
+biome.minecraft.jagged_peaks=뾰족한 봉우리
+biome.minecraft.frozen_peaks=얼어붙은 봉우리
+biome.minecraft.extreme_hills=바람이 세차게 부는 언덕
+biome.minecraft.extreme_hills_plus_trees=바람이 세차게 부는 숲
+biome.minecraft.extreme_hills_mutated=바람이 세차게 부는 자갈투성이 언덕
+biome.minecraft.taiga=침엽수림
+biome.minecraft.mega_taiga=원시 소나무 침엽수림
+biome.minecraft.redwood_taiga_mutated=원시 거대 소나무 침엽수림
+biome.minecraft.stone_beach=돌 해변가
+biome.minecraft.plains=평원
+biome.minecraft.sunflower_plains=해바라기 평원
+biome.minecraft.forest=숲
+biome.minecraft.flower_forest=꽃 숲
+biome.minecraft.birch_forest=자작나무 숲
+biome.minecraft.birch_forest_mutated=자작나무 원시림
+biome.minecraft.roofed_forest=어두운 숲
+biome.minecraft.swampland=늪
+biome.minecraft.mangrove_swamp=맹그로브 늪
+biome.minecraft.jungle=정글
+biome.minecraft.jungle_edge=듬성듬성한 정글
+biome.minecraft.bamboo_jungle=대나무 정글
+biome.minecraft.pale_garden=창백한 정원
+biome.minecraft.beach=해변가
+biome.minecraft.mushroom_island=버섯 들판
+biome.minecraft.meadow=목초지
+biome.minecraft.cherry_grove=벚나무 숲
+biome.minecraft.stony_peaks=돌 봉우리
+biome.minecraft.desert=사막
+biome.minecraft.savanna=사바나
+biome.minecraft.savanna_plateau=사바나 고원
+biome.minecraft.savanna_mutated=바람이 세차게 부는 사바나
+biome.minecraft.mesa=악지
+biome.minecraft.mesa_plateau_stone=나무가 우거진 악지
+biome.minecraft.mesa_bryce=침식된 악지
+biome.minecraft.river=강
+biome.minecraft.frozen_river=얼어붙은 강
+biome.minecraft.cold_beach=눈 덮인 해변가
+biome.minecraft.ocean=바다
+biome.minecraft.deep_ocean=깊은 바다
+biome.minecraft.frozen_ocean=얼어붙은 바다
+biome.minecraft.deep_frozen_ocean=깊은 얼어붙은 바다
+biome.minecraft.cold_ocean=차가운 바다
+biome.minecraft.deep_cold_ocean=깊고 차가운 바다
+biome.minecraft.lukewarm_ocean=미지근한 바다
+biome.minecraft.deep_lukewarm_ocean=깊고 미지근한 바다
+biome.minecraft.warm_ocean=따뜻한 바다
+biome.minecraft.deep_dark=깊은 어둠
+biome.minecraft.dripstone_caves=점적석 동굴
+biome.minecraft.lush_caves=무성한 동굴
+biome.minecraft.sulfur_caves=황 동굴
+biome.minecraft.nether_wastes=네더 황무지
+biome.minecraft.soulsand_valley=영혼 모래 골짜기
+biome.minecraft.crimson_forest=진홍빛 숲
+biome.minecraft.warped_forest=뒤틀린 숲
+biome.minecraft.basalt_deltas=현무암 삼각주
+biome.minecraft.the_end=엔드
+
+## Vanilla Advancements - Minecraft
+advancement.minecraft.root.title=마인크래프트
+advancement.minecraft.root.desc=게임의 핵심과 이야기가 시작되는 단계에요! 생존의 기초가 되는 블록을 얻어보세요!
+advancement.minecraft.stone_age.title=석기 시대 개막!
+advancement.minecraft.stone_age.desc=새로운 곡괭이로 돌을 캐 보세요.
+advancement.minecraft.getting_an_upgrade.title=더욱 더 좋게 해야지!
+advancement.minecraft.getting_an_upgrade.desc=더 좋은 곡괭이를 만드세요, 나무보단 돌이죠? 이게 힌트에요!
+advancement.minecraft.acquire_hardware.title=철이 철철 넘쳐!
+advancement.minecraft.acquire_hardware.desc=철괴를 제련하세요.
+advancement.minecraft.isnt_it_iron_pick.title=이젠 철 좀 들어라...
+advancement.minecraft.isnt_it_iron_pick.desc=곡괭이를 개선하세요, 언제까지나 돌에 머무를 순 없잖아요?
+advancement.minecraft.hot_stuff.title=화끈한 화제
+advancement.minecraft.hot_stuff.desc=양동이에 용암을 채우세요.
+advancement.minecraft.suit_up.title=차려입기!
+advancement.minecraft.suit_up.desc=철 갑옷으로 스스로를 보호하세요.
+advancement.minecraft.diamonds.title=다이아몬드? 심봤다!
+advancement.minecraft.diamonds.desc=철 도구로 다이아몬드를 얻어보세요.
+advancement.minecraft.ice_bucket_challenge.title=아이스 버킷 챌린지에 도전하다!
+advancement.minecraft.ice_bucket_challenge.desc=흑요석 블록을 얻으세요, 다이아몬드 이상의 곡괭이가 필요해요!
+advancement.minecraft.not_today_thank_you.title=저희는 그런 건 안 받아요!
+advancement.minecraft.not_today_thank_you.desc=방패로 발사체를 튕겨내세요.
+advancement.minecraft.enchanter.title=마법부여자
+advancement.minecraft.enchanter.desc=마법부여대로 물건에 마법을 부여하세요.
+advancement.minecraft.cover_me_with_diamonds.title=다이아몬드로 날 감싸줘!
+advancement.minecraft.cover_me_with_diamonds.desc=다이아몬드 갑옷은 생명을 구해주지요.
+advancement.minecraft.we_need_to_go_deeper.title=더 깊은 곳으로 가자!
+advancement.minecraft.we_need_to_go_deeper.desc=지옥 차원문을 짓고, 불을 붙여 들어가세요, 위험한 곳이니 준비 잘 하세요!
+advancement.minecraft.eye_spy.title=스무고개
+advancement.minecraft.eye_spy.desc=엔더의 눈을 따라가세요.
+advancement.minecraft.zombie_doctor.title=좀비 의사
+advancement.minecraft.zombie_doctor.desc=좀비 주민을 약화시키고 치료해주세요, 고마워할걸요?
+advancement.minecraft.the_end.title=이걸로 끝이야?
+advancement.minecraft.the_end.desc=세상의 저펀으로 가는 차원문을 활성화시키고 들어가보세요.
+
+## Vanilla Advancements - Nether
+advancement.nether.root.title=지옥
+advancement.nether.root.desc=여긴 더워요, 여름옷을 가져오세요!
+advancement.nether.this_boat_has_legs.title=두 발 달린 보트네, 신기하다...
+advancement.nether.this_boat_has_legs.desc=뒤틀린 균 낚싯대를 들고 스트라이더 위에 타세요.
+advancement.nether.oh_shiny.title=반짝반짝 눈이 부셔!
+advancement.nether.oh_shiny.desc=금으로 피글린의 주의를 돌리세요, 금 방어구를 입고 하면 더 안전해요!
+advancement.nether.who_is_cutting_onions.title=누가 양파를 써나?
+advancement.nether.who_is_cutting_onions.desc=우는 흑요석을 얻으세요, 오, 이런... 이 흑요석에게 무슨 슬픈 일이라도 있었나요?
+advancement.nether.a_terrible_fortress.title=이런... 끔찍한 요새군!
+advancement.nether.a_terrible_fortress.desc=지옥 요새 안으로 들어가세요.
+advancement.nether.subspace_bubble.title=천 리 길도 한 걸음이라고!
+advancement.nether.subspace_bubble.desc=지옥을 이용해 지상의 7km를 이동하세요.
+advancement.nether.hidden_in_the_depths.title=깊이 파묻힌 잔해
+advancement.nether.hidden_in_the_depths.desc=고대의 잔해를 얻으세요.
+advancement.nether.those_were_the_days.title=그때가 좋았지...
+advancement.nether.those_were_the_days.desc=보루 잔해에 진입하세요.
+advancement.nether.return_to_sender.title=전해지지 않은 사랑의 편지라... 슬프네요...
+advancement.nether.return_to_sender.desc=화염구를 받아쳐 가스트를 물리치세요, 가스트야, 미안해...
+advancement.nether.hot_tourist_destinations.title=화끈한 관광 명소!
+advancement.nether.hot_tourist_destinations.desc=모든 지옥의 생물 군계를 방문하세요.
+advancement.nether.feels_like_home.title=고향 같은 편안함...
+advancement.nether.feels_like_home.desc=지상의 용암 호수에서 스트라이더를 타고 머어어얼리 이동하세요.
+advancement.nether.not_quite_nine_lives.title=목숨 충전!
+advancement.nether.not_quite_nine_lives.desc=리스폰 정박기를 최대로 충전하세요, 충전하려면 발광석이 필요해요!
+advancement.nether.into_fire.title=포화 속으로
+advancement.nether.into_fire.desc=블레이즈의 막대기를 얻으세요, 근데 어떻게요?
+advancement.nether.spooky_scary_skeleton.title=으스스한 스켈레톤
+advancement.nether.spooky_scary_skeleton.desc=위더 스켈레톤의 해골을 얻으세요.
+advancement.nether.cover_me_in_debris.title=잔해로 날 감싸줘!
+advancement.nether.cover_me_in_debris.desc=네더라이트 갑옷을 모두 얻으세요, 고대의 잔해를 많이 찾아야 할 거에요!
+advancement.nether.war_pigs.title=돼지와 전쟁하자!
+advancement.nether.war_pigs.desc=보루 잔해의 상자에서 노획물을 얻으세요, 피글린들에게 안 들키게 조심하세요!
+advancement.nether.uneasy_alliance.title=쉽지 않은 동행
+advancement.nether.uneasy_alliance.desc=지옥에서 가스트를 구출해 지상으로 안전하게 데려온 다음... 죽이세요, 가스트야, 오랜만에 지상 구경 하는데 미안하다...
+advancement.nether.local_brewery.title=물약 양조장
+advancement.nether.local_brewery.desc=물약을 양조하세요.
+advancement.nether.withering_heights.title=시들어 버린 언덕
+advancement.nether.withering_heights.desc=위더를 소환하세요, 영혼 블록이랑 위더 스켈레톤 해골이 필요해요!
+advancement.nether.a_furious_cocktail.title=뿅 가는 폭탄주!
+advancement.nether.a_furious_cocktail.desc=모든 '물약' 효과를 동시에 가지세요, 좀 어려울 거에요...
+advancement.nether.bring_home_the_beacon.title=신호기 꾸리기
+advancement.nether.bring_home_the_beacon.desc=신호기를 제작하고 설치하세요.
+advancement.nether.how_did_we_get_here.title=어쩌다 이 지경까지...
+advancement.nether.how_did_we_get_here.desc=모든 효과를 동시에 가지세요, 이건 훨씬 더 어려워요!
+advancement.nether.beaconator.title=난 신호자다!
+advancement.nether.beaconator.desc=신호기의 출력을 최대로 만드세요, 광물이 많이 필요할 거에요!
+
+## Vanilla Advancements - The End
+advancement.the_end.root.title=세상의 저편
+advancement.the_end.root.desc=끝일까요, 아니면 시작일까요?
+advancement.the_end.free_the_end.title=엔드를 해방시켜주세요!
+advancement.the_end.free_the_end.desc=행운을 빌게요...
+advancement.the_end.you_need_a_mint.title=양치질이 필요해 보이는걸...
+advancement.the_end.you_need_a_mint.desc=유리병에 드래곤의 숨결을 담으세요.
+advancement.the_end.the_end_again.title=끝 아녔어?
+advancement.the_end.the_end_again.desc=엔더 드래곤을 다시 소환하세요.
+advancement.the_end.remote_getaway.title=머나먼 휴양지
+advancement.the_end.remote_getaway.desc=섬을 탈출하세요.
+advancement.the_end.the_next_generation.title=그 다음 세대는?
+advancement.the_end.the_next_generation.desc=드래곤 알을 들어올리세요.
+advancement.the_end.the_city_at_the_end_of_the_game.title=게임의 끝에서 만난 도시
+advancement.the_end.the_city_at_the_end_of_the_game.desc=들어가 보세요, 무슨 일이 일어날까요?
+advancement.the_end.great_view_from_up_here.title=위쪽 공기 좋은데?
+advancement.the_end.great_view_from_up_here.desc=셜커의 공격을 맞고 블록 50개만큼 공중부양하세요, 떨어질 때 조심하세요!
+advancement.the_end.skys_the_limit.title=불가능은 없다고!
+advancement.the_end.skys_the_limit.desc=겉날개를 찾으세요.
+
+## Vanilla Advancements - Husbandry
+advancement.husbandry.root.title=농사
+advancement.husbandry.root.desc=세상은 친구들과 음식으로 가득 차 있어요!
+advancement.husbandry.fishy_business.title=강태공이 세월을 낚듯
+advancement.husbandry.fishy_business.desc=물고기를 잡으세요.
+advancement.husbandry.the_parrots_and_the_bats.title=아기는 어떻게 태어나?
+advancement.husbandry.the_parrots_and_the_bats.desc=동물 2마리를 교배시키세요.
+advancement.husbandry.total_beelocation.title=한 벌 한 벌 정성껏 모시겠습니다.
+advancement.husbandry.total_beelocation.desc=벌 3마리가 들은 벌집을 섬세한 손길을 사용해 옮기세요.
+advancement.husbandry.best_friends_forever.title=인생의 동반자
+advancement.husbandry.best_friends_forever.desc=동물을 길들이세요.
+advancement.husbandry.whatever_floats_your_goat.title=염소 떴소!
+advancement.husbandry.whatever_floats_your_goat.desc=염소와 함께 보트에 타세요.
+advancement.husbandry.bee_our_guest.title=벌집을 내 집처럼!
+advancement.husbandry.bee_our_guest.desc=꿀벌을 자극하지 않도록 모닥불을 사용해 벌집이나 벌통에 든 꿀을 병에 담으세요.
+advancement.husbandry.glow_and_behold.title=밝은 말, 고운 말!
+advancement.husbandry.glow_and_behold.desc=표지판의 글자가 빛나게 만드세요.
+advancement.husbandry.youve_got_a_friend_in_me.title=난 너의 친구야.
+advancement.husbandry.youve_got_a_friend_in_me.desc=알레이에게 물건을 건네받으세요.
+advancement.husbandry.bukkit_bukkit.title=양동이에 올챙이 한 마리
+advancement.husbandry.bukkit_bukkit.desc=양동이로 올챙이를 잡으세요.
+advancement.husbandry.stay_hydrated.title=수분도 섭취해줘야 해요!
+advancement.husbandry.stay_hydrated.desc=마른 가스트를 물 속에 넣으세요.
+advancement.husbandry.a_seedy_place.title=씨앗이 자라나는 곳
+advancement.husbandry.a_seedy_place.desc=씨앗을 심고 자라나는 걸 지켜보세요.
+advancement.husbandry.smells_interesting.title=흥미로운 냄새
+advancement.husbandry.smells_interesting.desc=스니퍼 알을 얻으세요, 근데 어디서요?
+advancement.husbandry.tactical_fishing.title=이 대신 잇몸으로!
+advancement.husbandry.tactical_fishing.desc=물고기를 잡으세요... 근데 낚싯대 없이요!
+advancement.husbandry.two_by_two.title=짝지어주기!
+advancement.husbandry.two_by_two.desc=모든 동물을 교배시키세요!
+advancement.husbandry.shear_brilliance.title=탁월한 가위질
+advancement.husbandry.shear_brilliance.desc=가위를 사용해 늑대에게서 늑대 갑옷을 벗기세요.
+advancement.husbandry.uh_oh.title=어라?
+advancement.husbandry.uh_oh.desc=황 큐브가 TNT 블록을 흡수하게 하세요
+advancement.husbandry.good_as_new.title=새것처럼!
+advancement.husbandry.good_as_new.desc=아르마딜로 인갑을 사용해 손상된 늑대 갑옷을 수리하세요.
+advancement.husbandry.a_complete_catalogue.title=집사 그 자체
+advancement.husbandry.a_complete_catalogue.desc=모든 종류의 고양이를 길들이세요!
+advancement.husbandry.the_whole_pack.title=외롭지 못한 늑대
+advancement.husbandry.the_whole_pack.desc=모든 종류의 늑대를 한 마리씩 길들이세요, 많은 지역을 여행해야 할 거에요!
+advancement.husbandry.wax_on.title=밀랍을 칠하자!
+advancement.husbandry.wax_on.desc=구리 블록에 벌집 조각을 사용하세요!
+advancement.husbandry.serious_dedication.title=도를 넘은 전념
+advancement.husbandry.serious_dedication.desc=네더라이트 주괴로 괭이를 강화한 후, 삶의 선택들을 돌이켜보세요.
+advancement.husbandry.birthday_song.title=생일 축하 노래
+advancement.husbandry.birthday_song.desc=알레이가 소리 블록에 케이크를 떨구게 하세요, 생일 축하해요!
+advancement.husbandry.little_sniffs.title=조그만 킁킁이
+advancement.husbandry.little_sniffs.desc=아기 스니퍼에게 먹이를 주세요.
+advancement.husbandry.when_the_squad_hops_into_town.title=개구리 삼총사 출동!
+advancement.husbandry.when_the_squad_hops_into_town.desc=모든 종류의 개구리를 끈으로 묶으세요.
+advancement.husbandry.a_balanced_diet.title=균형 잡힌 식단
+advancement.husbandry.a_balanced_diet.desc=먹을 수 있다면 모두 먹으세요, 그것이 건강에 좋지 않더라도 말이죠.
+advancement.husbandry.the_cutest_predator.title=귀여운 포식자
+advancement.husbandry.the_cutest_predator.desc=양동이로 아홀로틀을 잡으세요.
+advancement.husbandry.the_healing_power_of_friendship.title=이게 우정의 치유력이야!
+advancement.husbandry.the_healing_power_of_friendship.desc=아홀로틀과 협력해 싸워 이기세요.
+advancement.husbandry.wax_off.title=밀랍을 벗기자!
+advancement.husbandry.wax_off.desc=구리 블록의 밀랍칠을 벗기세요!
+advancement.husbandry.with_our_powers_combined.title=우리의 힘을 합친다면 안 되는 건 없어!
+advancement.husbandry.with_our_powers_combined.desc=소지품에 모든 개구리불을 가지세요.
+advancement.husbandry.planting_the_past.title=과거를 심자!
+advancement.husbandry.planting_the_past.desc=아무 스니퍼 씨앗이나 심으세요.
+
+## Vanilla Advancements - Adventure
+advancement.adventure.root.title=모험
+advancement.adventure.root.desc=모험, 탐사와 전투 같은 흥미로운 게 많아요!
+advancement.adventure.surge_protector.title=번개야, 멈춰!
+advancement.adventure.surge_protector.desc=주민의 감전 사고를 화재 없이 막으세요.
+advancement.adventure.minecraft_trials_edition.title=인생은 시련의 연속이야!
+advancement.adventure.minecraft_trials_edition.desc=시련의 회당에 발을 들여놓으세요.
+advancement.adventure.heart_transplanter.title=심장 이식 수술을 시작하자!
+advancement.adventure.heart_transplanter.desc=창백한 참나무 원목 2개 사이에 크리킹 심장을 올바른 방향으로 설치하세요.
+advancement.adventure.sneak_100.title=은밀하게 위대하게, 100점!
+advancement.adventure.sneak_100.desc=스컬크 감지체나 워든 근처에서 웅크린 채 움직여 당신을 발견하지 못하게 하세요.
+advancement.adventure.isnt_it_scute.title=이게 인갑인갑다?
+advancement.adventure.isnt_it_scute.desc=솔을 사용해 아르마딜로에게서 아르마딜로 인갑을 얻으세요.
+advancement.adventure.monster_hunter.title=괴물 사냥꾼
+advancement.adventure.monster_hunter.desc=적대적 괴물을 죽이세요.
+advancement.adventure.is_it_a_bird.title=새인가요?
+advancement.adventure.is_it_a_bird.desc=망원경으로 앵무새를 바라보세요.
+advancement.adventure.respecting_the_remnants.title=소중한 잔해
+advancement.adventure.respecting_the_remnants.desc=수상한 블록을 솔질해 도자기 조각을 얻으세요.
+advancement.adventure.caves_and_cliffs.title=동굴과 절벽
+advancement.adventure.caves_and_cliffs.desc=세계의 위쪽 끝(건축 제한)에서 아래쪽 끝까지 자유낙하하고 살아남으세요, 다치지 않게 조심하세요!
+advancement.adventure.country_lode_take_me_home.title=집으로 이끌려가네
+advancement.adventure.country_lode_take_me_home.desc=자석석에 나침반을 사용하세요.
+advancement.adventure.voluntary_exile.title=자진 유배
+advancement.adventure.voluntary_exile.desc=습격 대장을 죽이세요, 당분간 마을에서 떨어져 있는 게 좋을지도 몰라요...
+advancement.adventure.sweet_dreams.title=달콤한 꿈
+advancement.adventure.sweet_dreams.desc=침대에서 자서 재생성 지역을 바꾸세요.
+advancement.adventure.crafting_a_new_look.title=유행의 선도자
+advancement.adventure.crafting_a_new_look.desc=대장장이 작업대에서 장식된 갑옷을 제작하세요.
+advancement.adventure.what_a_deal.title=훌륭한 거래군요!
+advancement.adventure.what_a_deal.desc=주민과 거래하세요.
+advancement.adventure.sticky_situation.title=달콤함에 몸을 맡기자!
+advancement.adventure.sticky_situation.desc=꿀 블록을 향해 뛰어서 낙하를 멈추세요.
+advancement.adventure.crafters_crafting_crafters.title=제작기 제 자신 제작기
+advancement.adventure.crafters_crafting_crafters.desc=제작기가 제작기를 제작할 때 근처에 있으세요.
+advancement.adventure.ol_betsy.title=부러진 화살
+advancement.adventure.ol_betsy.desc=석궁을 쏘세요!
+advancement.adventure.the_power_of_books.title=책의 힘!
+advancement.adventure.the_power_of_books.desc=비교기를 사용하여 조각된 책장의 레드스톤 신호를 측정하세요.
+advancement.adventure.who_needs_rockets.title=누가 로켓이 필요하대요?
+advancement.adventure.who_needs_rockets.desc=돌풍구를 사용해 자신을 8블록만큼 쏘아 올리세요.
+advancement.adventure.over_overkill.title=하늘에서 철퇴가 내린다면... 어떨까?
+advancement.adventure.over_overkill.desc=철퇴를 사용한 단 한 번의 타격으로 피해를 하트 50개만큼 입히세요, 힘이 좋아야 할 거에요!
+advancement.adventure.blowback.title=역풍
+advancement.adventure.blowback.desc=브리즈가 쏜 돌풍구를 튕겨내 브리즈를 죽이세요.
+advancement.adventure.lighten_up.title=불 좀 켜 줄래?
+advancement.adventure.lighten_up.desc=구리 전구를 도끼로 긁어내 더 밝아지게 하세요.
+advancement.adventure.under_lock_and_key.title=열쇠로 잠금 해제하기!
+advancement.adventure.under_lock_and_key.desc=시련의 열쇠로 금고의 잠금을 해제하세요.
+advancement.adventure.postmortal.title=죽음을 초월한 자
+advancement.adventure.postmortal.desc=불사의 토템으로 죽음을 면하세요.
+advancement.adventure.a_throwaway_joke.title=준비하시고... 쏘세요!
+advancement.adventure.a_throwaway_joke.desc=무언가를 향해 삼지창을 던지세요(참고:가지고 있는 유일한 무기를 내던진다? 전 그건 좋은 생각이 아니라고 말하고 싶네요.).
+advancement.adventure.take_aim.title=정조준
+advancement.adventure.take_aim.desc=화살로 무언가를 맞추세요.
+advancement.adventure.it_spreads.title=퍼져간다...
+advancement.adventure.it_spreads.desc=스컬크 촉매 근처에서 생명체를 죽이세요.
+advancement.adventure.monsters_hunted.title=괴물 도감 만들기!
+advancement.adventure.monsters_hunted.desc=모든 적대적 괴물을 하나 이상씩 죽이세요.
+advancement.adventure.mob_kabob.title=생명체로 만든 꼬치라고?
+advancement.adventure.mob_kabob.desc=창으로 한 번 돌격해 생명체 5마리를 맞히세요.
+advancement.adventure.is_it_a_balloon.title=풍선인가요?
+advancement.adventure.is_it_a_balloon.desc=망원경으로 가스트를 바라보세요.
+advancement.adventure.careful_restoration.title=세심한 복원
+advancement.adventure.careful_restoration.desc=도자기 조각 4개로 장식된 도자기를 만드세요.
+advancement.adventure.hero_of_the_village.title=마을의 영웅이 될래!
+advancement.adventure.hero_of_the_village.desc=습격으로부터 마을을 지켜내세요, 주민들이 고마워할 거에요.
+advancement.adventure.light_as_a_rabbit.title=토끼처럼 가볍게!
+advancement.adventure.light_as_a_rabbit.desc=가루눈 위를 걸으세요... 빠지지 않고요.
+advancement.adventure.adventuring_time.title=모험의 시간이야!
+advancement.adventure.adventuring_time.desc=모든 생물 군계를 발견하세요, 시간이 오래 걸릴 거에요!
+advancement.adventure.sound_of_music.title=음악의 소리
+advancement.adventure.sound_of_music.desc=전축기로 음악을 틀어 목초지에 활기를 불어넣어 주세요.
+advancement.adventure.smithing_with_style.title=형판 좋은 대장장이
+advancement.adventure.smithing_with_style.desc=첨탑, 돼지 코, 갈비뼈, 파수, 고요, 벡스, 물결, 길잡이 형판을 한 번씩 적용시켜 보세요.
+advancement.adventure.hired_help.title=도우미 고용 센터
+advancement.adventure.hired_help.desc=마을 방어를 돕기 위해 철 골렘을 소환하세요.
+advancement.adventure.star_trader.title=최고의 거래란?
+advancement.adventure.star_trader.desc=건축 높이 제한에서 주민과 거래하는 것이죠!
+advancement.adventure.two_birds_one_arrow.title=일전쌍조
+advancement.adventure.two_birds_one_arrow.desc=관통 화살 한 발로 팬텀 2마리를 죽이세요.
+advancement.adventure.whos_the_pillager_now.title=이제 누가 약탈자지?
+advancement.adventure.whos_the_pillager_now.desc=약탈자에게 똑같은 무기로 앙갚음해 주세요, 무슨 무기인지 알죠?
+advancement.adventure.arbalistic.title=난 명사수다!
+advancement.adventure.arbalistic.desc=석궁 한 발로 종류가 다른 생명체 5마리를 죽이세요.
+advancement.adventure.revaulting.title=불길에 뛰어드는 나, 어때?
+advancement.adventure.revaulting.desc=불길한 시련의 열쇠로 불길한 금고의 잠금을 해제하세요.
+advancement.adventure.very_very_frightening.title=동에 번쩍, 서에 번쩍!
+advancement.adventure.very_very_frightening.desc=주민에게 벼락을 떨어뜨리세요.
+advancement.adventure.sniper_duel.title=저격 대결
+advancement.adventure.sniper_duel.desc=50m 이상 떨어져 있는 스켈레톤을 죽이세요, 왜 이렇게 어려운 대결을 신청받으셨어요...
+advancement.adventure.bullseye.title=명중이다!
+advancement.adventure.bullseye.desc=30m 이상 떨어진 곳에서 과녁의 정중앙을 맞추세요, 좀 어려울 수도 있어요!
+advancement.adventure.is_it_a_plane.title=비행기인가요?
+advancement.adventure.is_it_a_plane.desc=망원경으로 엔더 드래곤을 바라보세요.
+
+## Variant Names (wolf, cat, frog variants for progress messages)
+ba.variant.wolf.pale=회백색 늑대
+ba.variant.wolf.ashen=잿빛 늑대
+ba.variant.wolf.black=검은색 늑대
+ba.variant.wolf.chestnut=밤색 늑대
+ba.variant.wolf.rusty=적갈색 늑대
+ba.variant.wolf.snowy=흰색 늑대
+ba.variant.wolf.spotted=반점 늑대
+ba.variant.wolf.striped=줄무늬 늑대
+ba.variant.wolf.woods=숲 늑대
+ba.variant.cat.white=하얀색 고양이
+ba.variant.cat.tuxedo=턱시도 고양이
+ba.variant.cat.red=빨간색 고양이
+ba.variant.cat.siamese=샴 고양이
+ba.variant.cat.british_shorthair=브리티시 숏헤어 고양이
+ba.variant.cat.calico=삼색털 고양이
+ba.variant.cat.persian=페르시안 고양이
+ba.variant.cat.ragdoll=래그돌 고양이
+ba.variant.cat.tabby=얼룩 고양이
+ba.variant.cat.black=검은 고양이
+ba.variant.cat.jellie=젤리 고양이
+ba.variant.frog.temperate=온대 개구리
+ba.variant.frog.cold=차가운 개구리
+ba.variant.frog.warm=따뜻한 개구리
+ba.variant.unknown=알 수 없는 종
+
+## Custom Items & Blocks
+item.ba:advancements_book.name=발전 과제 책
+tile.ba:advancement_lectern.name=발전 과제 독서대
+
+## Tab Titles (shown on the advancement UI frame)
+ba.tab.minecraft=마인크래프트
+ba.tab.nether=지옥
+ba.tab.the_end=세상의 저편
+ba.tab.adventure=모험
+ba.tab.husbandry=농사
+ba.tab.achievements=도전 과제
+ba.tab.about=정보
+
+## Category Info
+ba.category.minecraft.title=마인크래프트
+ba.category.minecraft.desc=게임의 핵심과 이야기가 시작되는 단계에요!
+ba.category.nether.title=지옥
+ba.category.nether.desc=여긴 더워요, 여름옷을 가져오세요!
+ba.category.the_end.title=세상의 저편
+ba.category.the_end.desc=끝일까요, 아니면 시작일까요?
+ba.category.adventure.title=모험
+ba.category.adventure.desc=모험, 탐사와 전투 같은 흥미로운 게 많아요!
+ba.category.husbandry.title=농사
+ba.category.husbandry.desc=세상은 친구들과 음식으로 가득 차 있어요!
+ba.category.achievements.title=도전 과제
+ba.category.achievements.desc=베드락 에디션 도전 과제
+
+## Achievement Subcategories
+ba.achievements.subcategory.getting_started=초기 시작 단계야!
+ba.achievements.subcategory.exploring=너의 세계를 탐험해봐!
+ba.achievements.subcategory.mining=채굴을 시작해볼래?
+ba.achievements.subcategory.farming=농사 이야기를 시작해보자!
+ba.achievements.subcategory.culinary=같이 요리하자!
+ba.achievements.subcategory.building=건축과 장식을 해 보는 건 어때?
+ba.achievements.subcategory.village=마을과 약탈 시리즈 개막!
+ba.achievements.subcategory.magic=마법처럼 느껴지는데?!
+ba.achievements.subcategory.redstone=레드스톤 전문가가 되어 볼 생각 없어?
+ba.achievements.subcategory.aquatic=수중 시리즈 개막!
+ba.achievements.subcategory.zoology=동물학자가 된 당신!
+ba.achievements.subcategory.gear=차려입자!
+ba.achievements.subcategory.combat=전투에 능해질 당신!
+ba.achievements.subcategory.nether=지옥 세계는 어떨까? 지옥 시리즈 개막!
+ba.achievements.subcategory.the_end=세상의 저편은 어떨까? 같이 가 볼까?
+ba.achievements.subcategory.other=다른 이야기들
+
+## Toast Notifications
+ba.toast.goal=§e목표를 달성했어요, 계속 힘내요!
+ba.toast.challenge=§d어려운 도전을 달성했어요, 고생 많으셨어요!
+ba.toast.achievement=§b도전 과제가 잠금 해제됐어요!
+ba.toast.advancement=§e발전 과제를 달성했어요!
+
+## Broadcast & Progress Messages
+## %1 = player name, %2 = advancement name (in brackets)
+## ba.progress: %1 = category, %2 = current count, %3 = total count, %4 = percentage
+ba.broadcast.goal=§f%1님이 목표 §a[%2]§f를 달성했습니다
+ba.broadcast.challenge=§f%1님이 도전 §5[%2]§f를 완료했습니다
+ba.broadcast.achievement=§f%1님이 도전 과제 §b[%2]§f를 잠금 해제했습니다
+ba.broadcast.advancement=§f%1님이 발전 과제 §a[%2]§f를 달성했습니다
+ba.progress=§7[§e%1§7] §f진행도: §a%2§7/§a%3 §7(§f%4§7)
+
+## Progress Detail View
+ba.progress.title=§l§e발전 과제 진전 현황
+ba.progress.select=§7당신이 뭘 해야 하는지 보기 위해 발전 과제를 선택하세요:
+ba.progress.close=닫기
+ba.progress.back_to_list=§e< 목록으로 돌아가기
+ba.progress.summary=%1 of %2 완료됨
+ba.progress.completed=완료됨
+ba.progress.remaining=남음
+ba.progress.no_progress=§7당신은 아직 발전 과제를 시작하지도 않았어요.\n\n§8추적하기 위해 생물 군계를 탐험하고, 음식을 먹고, 동물을 길들이고, 사냥을 시작하세요!
+
+## Admin UI - Main Menu
+ba.admin.menu.title=§l§6관리자 메뉴
+ba.admin.menu.body=§7BedrockAdvancements를 위한 관리자 조작
+ba.admin.menu.view_advancements=§e발전 과제 보기\n§r§8플레이어 발전 과제 현황 보기
+ba.admin.menu.grant_advancement=§a발전 과제 달성시키기\n§r§8플레이어에게 발전 과제 달성시키기
+ba.admin.menu.statistics=§b발전 과제 현황\n§r§8세계적 발전 과제 현황 보기
+ba.admin.menu.debug_enable=§a디버그 활성화하기\n§r§8디버그 모드 켜기
+ba.admin.menu.debug_disable=§c디버그 비활성화하기\n§r§8디버그 모드 끄기
+ba.admin.menu.achievements_enable=§a도전 과제 활성화시키기\n§r§8베드락 도전 과제 켜기
+ba.admin.menu.achievements_disable=§c도전 과제 비활성화하기\n§r§8베드락 도전 과제 끄기
+ba.admin.menu.creative_enable=§a창작 모드 얻기 활성화하기\n§r§8창작에서 물품 얻기
+ba.admin.menu.creative_disable=§c창작 모드 얻기 비활성화하기\n§r§8창작에서 물품 얻어도 달성 안 됨
+ba.admin.menu.floating_text=§d떠 있는 텍스트 설정\n§r§8독서대 디스플레이 설정
+ba.admin.menu.reset=§c모든 발전 과제 초기화하기\n§r§8모든 발전 과제 데이터 지우기
+
+## Admin UI - View Advancements
+## %1 = player name, %2 = category name, %3 = count
+ba.admin.view.title=§l§e플레이어 발전 과제 현황 보기
+ba.admin.view.no_data_title=§l§e데이터가 없어요!
+ba.admin.view.no_data_body=§c발전 과제 데이터를 가지고 있는 플레이어가 없어요.\n\n§7플레이어들은 이 목록에 뜨기 전에 최소 하나의 발전 과제를 달성해야 해요.
+ba.admin.view.select_player=§7발전 과제 현황을 볼 플레이어를 선택하세요:
+ba.admin.view.invalid_player=§c올바르지 않은 플레이어 선택이에요.
+ba.admin.view.player_title=§l§e%1의 발전 과제 현황
+ba.admin.view.no_data=§c이 플레이어의 어떤 발전 과제 데이터도 찾지 못했어요.
+ba.admin.view.total=§7모든 발전 과제: §e%1\n\n
+ba.admin.view.select_category=§7발전 과제 현황을 볼 목록을 선택하세요:\n\n
+ba.admin.view.category_button=§e%1\n§r§8%2/%3 달성됨
+ba.admin.view.reset_player_button=§c⚠ 모든 발전 과제 초기화하기\n§r§8이 플레이어의 모든 발전 과제 초기화하기
+ba.admin.view.category_title=§l§e%1 - %2
+ba.admin.view.category_desc=§7%1\n\n
+ba.admin.view.unlocked_count=§7U달성됨: §e%1§7/§e%2\n\n
+ba.admin.view.no_unlocked=§c이 목록에서는 달성된 발전 과제가 없는 것 같아요.\n
+ba.admin.view.click_to_revoke=§7철회하고 싶은 발전 과제를 선택하세요:\n\n
+ba.admin.view.unknown_date=알 수 없는 날짜
+ba.admin.view.adv_button=§f%1\n§r§8%2
+
+## Admin UI - Grant Advancement
+## %1 = player name, %2 = advancement description, %3 = player name (confirm dialog)
+ba.admin.grant.title=§l§a발전 과제 달성시키기
+ba.admin.grant.no_players=§c현재 플레이 중인 플레이어가 없어요.
+ba.admin.grant.select_player=§7발전 과제를 달성시키고 싶은 풀레이어를 선택하세요:
+ba.admin.grant.invalid_player=§c올바르지 않은 플레이어 선택이에요.
+ba.admin.grant.category_title=§l§a%1에게 부여
+ba.admin.grant.category_body=§7목록을 선택하세요:\n\n
+ba.admin.grant.category_button=§e%1\n§r§8%2 남음
+ba.admin.grant.list_title=§l§a부여 - %1
+ba.admin.grant.all_unlocked=§a%1은(는) 이 목록에서 이미 모든 발전 과제를 달성했어요!
+ba.admin.grant.select_adv=§7§e%1§7에게 달성시키고 싶은 발전 과제를 선택하세요:\n\n§8%2 locked advancements\n
+ba.admin.grant.adv_button=§f%1\n§r§8%2
+ba.admin.grant.confirm_title=§l§a달성시키기 확인하기
+ba.admin.grant.confirm_body=§7발전 과제를 부여합니다:\n\n§e%1\n§8%2\n\n§7대상: §e%3§7\n\n§7전체 발전 과제 흐름이 실행됩니다\n§7(토스트, 브로드캐스트, Discord, 경험치 보상).
+ba.admin.grant.confirm_button=§a발전 과제 달성시키기
+ba.admin.grant.success=§aSuccessfully granted §e%1§a to §e%2
+ba.admin.grant.failed=§cFailed to grant §e%1§c to §e%2§c — 아마 이미 달성했을 거에요.
+
+## Admin UI - Revoke
+## %1 = advancement name, %2 = player name
+ba.admin.revoke.title=§l§c발전 과제 철회하기
+ba.admin.revoke.body=§7진짜 이 발전 과제를 철회하길 원하세요?:\n\n§e%1\n\n§7from §e%2§7?\n\n§c이건 되돌릴 수 없어요.
+ba.admin.revoke.button=§c발전 과제 철회하기
+ba.admin.revoke.success=§a성공적으로 철회됐어요!
+advancement §e%1§a from §e%2
+
+## Admin UI - Reset Player
+## %1 = player name
+ba.admin.reset_player.title=§l§c⚠ 모든 발전 과제 초기화하기
+ba.admin.reset_player.body=§7§eALL§7의 발전 과제를 철회하길 원하세요?:\n\n§e%1\n\n§c이건 이 플레이어의 모든 발전 과제 데이터를 지울 거에요!\n§c이건 되돌릴 수 없어요.
+ba.admin.reset_player.button=모든 발전 과제 초기화
+ba.admin.reset_player.success=§aSuccessfully reset all advancements for §e%1
+
+## Admin UI - Statistics
+## %1 = category/advancement name, %2 = stat value
+ba.admin.stats.title=§l§b발전 과제 통계
+ba.admin.stats.body=§7발전 과제 통계를 볼 카테고리를 선택하세요:\n\n
+ba.admin.stats.category_button=§e%1\n§r§8%2
+ba.admin.stats.category_title=§l§b%1 통계
+ba.admin.stats.category_body=§7자세한 통계를 볼 발전 과제를 선택하세요:\n\n
+ba.admin.stats.adv_button=§f%1\n§r§8%2
+ba.admin.stats.detail_title=§l§b%1
+ba.admin.stats.detail_desc=§7%1\n\n
+ba.admin.stats.detail_separator=§7━━━━━━━━━━━━━━━━━━━━\n\n
+ba.admin.stats.total_players=§7총 플레이어: §e%1\n
+ba.admin.stats.players_unlocked=§7잠금 해제한 플레이어: §e%1\n
+ba.admin.stats.unlock_rate=§7잠금 해제 비율: §e%1%\n\n
+ba.admin.stats.first_player=§7첫 플레이어: §e%1\n
+ba.admin.stats.first_unlock=§7첫 잠금 해제: §e%1\n\n
+ba.admin.stats.players_list=§7이걸 잠금 해제한 플레이어:\n
+ba.admin.stats.player_entry=§e%1. §f%2\n
+ba.admin.stats.and_more=§7...그 외 %1명\n
+ba.admin.stats.no_players=§7이 발전 과제를 달성한 플레이어가 없어요.\n
+
+## Admin UI - Global Reset
+## The user must type CONFIRM exactly to proceed. Do NOT translate "CONFIRM".
+## %1 = user input (failed dialog) or deleted count (result)
+ba.admin.global_reset.title=§l§c⚠ 모든 발전 과제 초기화하기
+ba.admin.global_reset.body=§7이건 §c모든 플레이어의 모든 발전 과제 데이터를§7영원히 §c지울 R§7거에요!\n\n§c이건 되돌릴 수 없어요!\n\n§7동의하기 위해, §eCONFIRM §7단어를 아래 텍스트 상자에 써주세요:
+ba.admin.global_reset.placeholder=여기에 CONFIRM을 입력하세요.
+ba.admin.global_reset.complete_title=§l§a초기화를 완료했어요!
+ba.admin.global_reset.complete_body=§a모든 발전 과제 데이터가 영구적으로 삭제됐어요.\n\n§7모든 플레이어의 발전 과제가 초기화됐어요.
+ba.admin.global_reset.failed_title=§l§c동의 얻기에 실패했어요!
+ba.admin.global_reset.failed_body=§c당신은 입력했어요: §e%1\n\n§7당신은 동의하기 위해 §eCONFIRM§7을 정확히 입력해야 해요.\n\n§7초기화가 취소됐어요.
+ba.admin.global_reset.result=§a초기화에 성공했어요: §e%1§a의 데이터가 말끔히 지워졌어요(발전 과제 + 추적).
+
+## Admin UI - Floating Text
+## %1 = display mode or position value
+ba.admin.ft.title=§l§d떠 있는 텍스트 설정
+ba.admin.ft.body=§7독서대 위에 뜨는 텍스트를 맞춤 설정하세요.\n\n
+ba.admin.ft.toggle_enable=§a떠 있는 텍스트 활성화하기\n§r§8독서대 위에 텍스트 보이기
+ba.admin.ft.toggle_disable=§c떠 있는 텍스트 비활성화하기\n§r§8독서대 위에 텍스트 안 보이기
+ba.admin.ft.ray_enable=§a벽 숨기기 활성화하기\n§r§8벽 뒤에 텍스트 숨기기
+ba.admin.ft.ray_disable=§c벽 숨기기 비할성화하기\n§r§8벽 뒤에 텍스트 보이기
+ba.admin.ft.mode_button=§e보이는 모드: §f%1\n§r§8Toggle: 최소 / 일반
+ba.admin.ft.position_button=§e위치: §f%1\n§r§8Toggle: 위 / 독서대 아래
+ba.admin.ft.status_enabled=§7뜬 텍스트 §a활성화됨
+ba.admin.ft.status_disabled=§7뜬 텍스트 §c비활성화됨
+ba.admin.ft.ray_enabled=§7벽 숨기기 §a활성화됨
+ba.admin.ft.ray_disabled=§7벽 숨기기 §c비활성화됨
+ba.admin.ft.mode_set=§7보이는 모드가 §e%1(으)로 설정됨
+ba.admin.ft.position_set=§7텍스트 위치가 §e%1(으)로 설정됨
+
+## Admin UI - Toggles
+ba.admin.toggle.debug_enabled=§7디버그 활성화됨
+ba.admin.toggle.debug_disabled=§7디버그 비활성화됨
+ba.admin.toggle.ach_enabled=§7베드락 도전 과제 활성화됨
+ba.admin.toggle.ach_disabled=§7베드락 도전 과제 비활성화됨
+ba.admin.toggle.ach_stop=§8도전 과제 트리거는 다음 번 세계 입장 시 좋은 성능을 위해 멈출 거에요.
+ba.admin.toggle.ach_start=§8도전 과제 트리거 발생을 위해 세계를 다시 불러오세요.
+ba.admin.toggle.creative_enabled=§7창작 달성 §a활성화됨
+ba.admin.toggle.creative_enabled_desc=§8플레이어는 창작 모드에서 발전 과제를 달성할 수 있어요.
+ba.admin.toggle.creative_disabled=§7창작 달성 §c비활성화됨
+ba.admin.toggle.creative_disabled_desc=§8플레이어는 창작 모드에서 발전 과제를 달성할 수 없어요.
+
+## Common Navigation
+ba.admin.back=뒤로 가기
+ba.admin.back_menu=관리자 메뉴로 돌아가기
+ba.admin.back_players=플레이어 선택으로 돌아가기
+ba.admin.back_categories=목록으로 돌아가기
+ba.admin.back_advancements=발전 과제로 돌아가기
+ba.admin.cancel=취소하기
+
+## BedrockAdvancements 2.0
+ba.gui.advancements=발전 과제
+ba.toast.task=§e발전 과제 달성!
+ba.gui.empty=§7아직 볼 것이 없습니다. 탐험해 보세요!
+ba.details.tab=탭: %1
+ba.details.frame.task=발전 과제
+ba.details.frame.goal=목표
+ba.details.frame.challenge=도전 과제
+ba.details.completed=%1에 완료됨
+ba.details.progress=진행도: %1/%2
+ba.details.not_completed=아직 완료되지 않음
+ba.details.reward_xp=보상: 경험치 %1
+ba.details.back=뒤로
+ba.details.close=닫기
+ba.book.menu.title=§l발전 과제의 책
+ba.book.dd.advancements=발전 과제
+ba.book.dd.advancements.tip=발전 과제 화면 열기
+ba.book.dd.in_progress=진행 중
+ba.book.dd.in_progress.tip=아직 해야 할 일
+ba.book.dd.admin=관리자 메뉴
+ba.book.dd.admin.tip=플레이어, 통계 및 설정
+ba.lectern.placed=§7독서대에 §5발전 과제의 책§7을 놓았습니다.
+ba.admin.menu.settings=§b설정\n§r§8발전 과제 월드 옵션
+ba.settings.title=§l발전 과제 설정
+ba.settings.builtinTabs=기본 탭 (Java 발전 과제와 도전 과제)
+ba.settings.builtinTabs.auto_shown=자동: 표시됨
+ba.settings.builtinTabs.auto_hidden=자동: %1에서 숨김
+ba.settings.builtinTabs.show=항상 표시
+ba.settings.builtinTabs.hide=항상 숨김
+ba.settings.javaAdvancements=Java 발전 과제 탭
+ba.settings.achievements=베드락 업적 탭
+ba.settings.creativeProgress=크리에이티브 모드 플레이어도 발전 과제 획득
+ba.settings.announce=채팅에 발전 과제 알림
+ba.settings.toasts=발전 과제 팝업 표시
+ba.settings.xpRewards=경험치 보상 지급
+ba.settings.revealAll=모든 발전 과제 표시 (숨김 또는 잠금 없음)
+ba.settings.discord=Discord에 발전 과제 게시 (BedrockRelay)
+ba.settings.floatingText=발전 과제 독서대 위 떠있는 텍스트
+ba.settings.floatingTextRaycast=벽 뒤 독서대 텍스트 숨기기
+ba.settings.debug=디버그 로깅
+ba.settings.floatingTextMode=독서대 텍스트
+ba.settings.floatingTextPosition=독서대 텍스트 위치
+ba.settings.mode.normal=이름 및 진행도
+ba.settings.mode.minimal=이름만
+ba.settings.position.above=독서대 위
+ba.settings.position.below=독서대 아래
+ba.settings.save=저장
+ba.settings.saved=§7발전 과제 설정이 저장되었습니다
+
+## BedrockAdvancements 2.0
+ba.lectern.not_yours=§c이 발전 과제 독서대는 %1의 소유입니다
+
+## BedrockAdvancements 2.0
+ba.details.frame.achievement=도전 과제
+
+## From Minecraft's own translations
+ba.admin.dd.player=플레이어
+
+## BedrockAdvancements 2.0
+ba.admin.dd.summary=§7플레이어 %1명 · %3개 탭의 발전 과제 %2개
+ba.admin.dd.players=플레이어
+ba.admin.dd.players.tip=플레이어의 발전 과제 확인, 부여 및 취소
+ba.admin.dd.statistics=통계
+ba.admin.dd.statistics.tip=누가 무엇을 잠금 해제했는지 확인
+ba.admin.dd.settings=설정
+ba.admin.dd.settings.tip=월드 설정, 변경 시 자동 저장
+ba.admin.dd.reset=모두 초기화
+ba.admin.dd.reset.tip=모든 플레이어의 발전 과제 삭제
+ba.admin.dd.back=뒤로
+ba.admin.dd.player_status=§e%1 §r(%2§r): 발전 과제 §e%3§r개
+ba.admin.dd.online=§a온라인
+ba.admin.dd.offline=§7오프라인
+ba.admin.dd.tab_button=%1 (%2/%3)
+ba.admin.dd.tab_off=%1 (꺼짐)
+ba.admin.dd.reset_player=이 플레이어 초기화
+ba.admin.dd.player_tab_title=%1: %2
+ba.admin.dd.player_tab_help=§7발전 과제를 켜거나 끈 다음 변경 사항을 적용하세요.
+ba.admin.dd.done_on=%1 잠금 해제됨
+ba.admin.dd.apply=변경 사항 %1개 적용
+ba.admin.dd.apply_none=변경 사항 없음
+ba.admin.dd.apply_title=변경 사항 적용
+ba.admin.dd.apply_body=§e%3§r에게 발전 과제 §e%1§r개를 부여하고 §e%2§r개를 취소하시겠습니까?\n\n§7부여 시 전체 흐름이 실행됩니다: 토스트, 채팅, Discord 및 보상.
+ba.admin.dd.apply_yes=적용
+ba.admin.dd.applied=§a§e%3§a에게 발전 과제 §e%1§a개를 부여하고 §e%2§a개를 취소했습니다.
+ba.admin.dd.tab=탭
+ba.admin.dd.stats_pick=§7아래에서 발전 과제를 선택하여 세부 정보를 확인하세요.
+ba.admin.dd.stats_button=%1 (%2/%3)
+ba.admin.dd.stats_detail_title=§l§b%1§r\n
+ba.admin.dd.settings_help=§7변경 사항은 즉시 저장됩니다.
+ba.admin.dd.reset_all_button=모두 초기화
+ba.admin.dd.page=§7%2페이지 중 %1페이지
+ba.admin.dd.prev=이전 페이지
+ba.admin.dd.next=다음 페이지
+
+## BedrockAdvancements 2.0
+ba.admin.dd.about=정보
+ba.admin.dd.about.tip=버전, 에디션, 크레딧 및 링크
+ba.admin.dd.about_title=BedrockAdvancements 정보
+ba.admin.dd.about_version=§7버전 §f%1
+ba.admin.dd.about_edition=§7에디션 §f%1
+ba.admin.dd.about_standard=표준
+ba.admin.dd.about_beta=베타
+ba.admin.dd.about_exact_structures=§a정확한 구조물 감지 활성화됨 (베타 기능)
+ba.admin.dd.about_exact_crafting=§a정확한 제작 감지 활성화됨 (베타 기능)
+ba.admin.dd.about_credits=크레딧
+ba.admin.dd.about_website=§7웹사이트 §fbedrockadvancements.com
+ba.admin.dd.about_translate=§7Help translate it into your language at §fbedrockadvancements.com/translate
+
+## From Minecraft's own translations
+biome.minecraft.dappled_forest=얼룩덜룩한 숲
+
+## BedrockAdvancements 2.0
+ba.book.dd.summary=§7%2개 중 %1개의 발전 과제 완료
+ba.book.dd.toasts=발전 과제 알림 표시
+ba.book.dd.toasts.tip=본인에게만 적용: 다른 사람은 유지됨
+
+## BedrockAdvancements 2.0
+ba.settings.debugOutput=디버그 출력
+ba.settings.debugOutput.console=콘텐츠 로그
+ba.settings.debugOutput.chat=관리자 채팅
+ba.settings.debugOutput.both=콘텐츠 로그 및 관리자 채팅

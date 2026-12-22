@@ -766,7 +766,7 @@ builder repair claimed. DedicatedVCMCServer retained, not vendorWorldoverlay.
 Restart BDS1.26.52.3PASS/noERROR/economyhealthy/invarianttrue/VCMCrelayready;
 bank remains maintenance/uncommissioned (operator /economy:admin for setup).
 HTTPSjoin200/version1.26.52/protocol2193; Tailscalehealthy/iPhonepong99ms.
-Connect ioans-imac-pro.tailf1f04e.ts.net PORT443 with deviceTailscale connected.
+Connect endpoint-4.example.invalid PORT443 with deviceTailscale connected.
 No new client join/UI behavior claimed; server left running. Evidence:
 reviews/server-readiness-2026-10-25/REPORT.md/REFRESH_RECEIPT.json/STARTUP.log;
 staging in Downloads/minecraft-server-readiness-20261025. No new feature coding;
@@ -796,7 +796,7 @@ live qualification/deployment remains separately authorized. No new worker activ
 
 FIVE-FEATURE SPEC REVIEW COMPLETE (2026-10-25, latest): user requested review
 of plan5_FEATURE_SPECIFICATION.md; unique matching artifact found at
-~/.gemini/antigravity/brain/74de8286-6925-4c07-8111-12952f97f9f1/5_FEATURE_SPECIFICATION.md.
+~/.gemini/antigravity/brain/LOCAL_SESSION/5_FEATURE_SPECIFICATION.md.
 Report/input/probe/results/worker receipt: reviews/five-feature-plan-2026-10-25/.
 Verdict revise before implementation: burn invariant and persistence/migration,
 restock escrow ownership/bundle state machine, durable transfer contract; receipt
@@ -871,7 +871,7 @@ current economy, packaged/verified archives. Economy BP/RP bumped1.0.1 incl cros
 links for device resource refresh. Compatibility grave/advancements/landclaim/
 worldborder rebuilt from immutable originals and safely staged (seven pack dirs).
 Graceful FIFO stop exited0; stopped paired backup preserved world/config/old packs:
-/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-device-update-20261025T065432Z
+${HOME}/Downloads/minecraft-economy-mobile-test-20261024/backup-before-device-update-20261025T065432Z
 Installed nine BP/RP dirs into existing economy-mobile-test-20261024 server, updating
 only existing world pack-version refs; retained world/UUIDs/network/accounts/roles.
 Restart SUCCESS BDS1.26.52.3. Startup healthy/invariantHolds true,2accounts,0coins,
@@ -879,7 +879,7 @@ Restart SUCCESS BDS1.26.52.3. Startup healthy/invariantHolds true,2accounts,0coi
 for operator placement. New structure hash2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7.
 VCMC authenticated relay ready; no startup errors; all installed hashes verified;
 local signaling TCP19144 reachable. Evidence/archives/STARTUP.log/full receipt:
-/Users/lucasraicu/Downloads/minecraft-device-update-20261024
+${HOME}/Downloads/minecraft-device-update-20261024
 Device placement/HUD/mobile/death behavior remains user qualification; no claim of
 actual live player placement or completed broader bank commissioning/migration.
 Current deployment task complete; server left running for device testing.
@@ -1017,7 +1017,7 @@ user tests. No new bank deployment, final qualification or completion notificati
 THREE CODEX SUBAGENTS AUTHORIZED (latest): User explicitly asked to spawn three
 subagents while Antigravity works. Started /root/bank_core, /root/bank_runtime,
 /root/bank_packaging in isolated snapshots under
-/Users/lucasraicu/Downloads/bank-codex-parallel-20261024/{core,runtime,packaging}.
+${HOME}/Downloads/bank-codex-parallel-20261024/{core,runtime,packaging}.
 All include relevant current uncommitted source and SNAPSHOT_MANIFEST.json; shared
 dependencies are read-only symlinks. core owns src/core + tests/core; runtime owns
 runtime/bank.ts, bank_storage.ts, bank_protection_bridge.ts, storage_builder.ts +
@@ -1032,7 +1032,7 @@ BANK PARALLEL TEST HANDOFF (latest, 2026-10-24): User asked for a task to give
 Antigravity to accelerate the approved implementation. This permits the specific
 independent test assignment below; it does not restore broad offloading. No worker
 was dispatched by Codex. Prepared isolated snapshot including current uncommitted
-vendor sources at /Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024.
+vendor sources at ${HOME}/Downloads/bank-compatibility-antigravity-20261024.
 TASK.md specifies Gemini High, test-only ownership (grave_owner_test.mjs plus new
 bank_protection_test.mjs/helpers and results), no production edits/server actions.
 SOURCE_MANIFEST.json records snapshot hashes. Baseline wrapper verified 52/52 tests
@@ -1302,7 +1302,7 @@ completion claim or notification while waiting for humanchecks.
 PHONE REJOIN DIAGNOSIS (2026-10-24 23:14UTC): user says phone cannotjoin. LiveDocker
 running since22:54restart; HTTPS /v1/join200, privateServe443 unchanged, mappedUDP/IP
 correct. ManualCoin7571 ACTUALLY rejoined23:00:49/spawn23:00:54UTC. iPad Tailscale
-ping PASS direct8ms; iPhone100.78.193.30 ping5sec TIMEOUT even though controlplane
+ping PASS direct8ms; iPhone192.0.2.9 ping5sec TIMEOUT even though controlplane
 listsOnline. Do not call serverdown or assert definitecause. PhoneVPNpath unresponsive;
 no new Exultantjoin afterrestart. Asyncrequested exactMinecrafterror andphoneTailscale
 Connected status. Suggest reconnect phoneTailscale andfullyreopenMinecraft, sameDNS443.
@@ -1328,7 +1328,7 @@ Worker9e43d7df7076 CANCELLED when user superseded bound-key behavior with reusab
 requirement; partial owned-test artifact preserved, manually reviewed/adapted including
 realistic36/42slot mock capacity and netherID, independently tested; NOT workerSUCCESS.
 6f67414b69d2 High critique terminalSUCCESS/exit0/denied[]; no owned workers active.
-USER RETEST PENDING: reconnect same ioans-imac-pro.tailf1f04e.ts.net:443; Exultant
+USER RETEST PENDING: reconnect same endpoint-4.example.invalid:443; Exultant
 /economy:admin and /ba:advancements all7tabs. Then two expendable-item deaths, samekey
 bothownedgraves, publicname visibility, otherplayer/OP cannotmine/usekey. Vanilla
 cheat commands now enabled for OP; realclient command/UI results stillneed confirmation.
@@ -1400,26 +1400,26 @@ Exultant /economy:admin opens; Manual samecommand denied. Asyncresultpending.
 Bank remainsuncommissionedmaintenance; protection beforetrading. Next VCMCcompanion
 individual verification/nearfarvoice andbankclaim/placementcommissioning, bordermounted/
 Netherportalreturn, itemfidelity andUI checks. TheseNOTyetverified bysuccessfuljoin.
-Currentclientendpoint ioans-imac-pro.tailf1f04e.ts.net PORT443. KeepTailscaleonline.
+Currentclientendpoint endpoint-4.example.invalid PORT443. KeepTailscaleonline.
 No completionnotification for broadpack/clientqualification, no productiondeployment.
 
 
 CURRENT PRIVATE TEST CONNECTION (2026-10-24): User approved recommendation fortemporary
 Tailscale campus testing; at home wants ordinary friends' server access later, LANworld
 is fallback gameplay test only. Userinstalled officialTailscale MacCLI + bothiOSdevices,
-all3sameprivateTailnet online. Mac100.108.91.84; peers100.78.193.30/100.103.226.104.
+all3sameprivateTailnet online. Mac192.0.2.10; peers192.0.2.9/192.0.2.15.
 BothpingedviaDERPsfo314/183ms; CLIexit1 due --c1 until-directdefault, actualpongsSUCCESS.
 UserenabledServeHTTPS through Tailscaleaccountapproval. Serve443 HTTPS proxies privately
 to127.0.0.1:19144; noFunnel, exitnode, subnetroutes orACL broadening. ValidtrustedTLS1.3
 certificate + GET/v1/join HTTP200/protocol2193/version1.26.52 verified. Firstcertificate
 provision attempttimedout; retry succeeded normally. AdvertisedBDSgameplayUDP now
-100.108.91.84:19134–19143 matchingDockerhostports. StoppedonlyownedBDS, preservedpersistent
+192.0.2.10:19134–19143 matchingDockerhostports. StoppedonlyownedBDS, preservedpersistent
 world/accounts/packs/roles, backedserver.properties.before-tailscale; restart/noERRORs
 andactualVCMCauthenticatedrelaysync PASS. Current Minecraftclient entry:
-ioans-imac-pro.tailf1f04e.ts.net PORT443 (no https:// in addressfield). Existing backend
+endpoint-4.example.invalid PORT443 (no https:// in addressfield). Existing backend
 19144 remains. Usertoldbothdevicesjoin withTailscaleconnected; asyncjoinresultpending.
 “All in” referredTailscale, NOTverifiedMinecraftjoin. ExultantSiren92 OPstillpendingfirst
-actualauthenticatedjoin, ManualCoin7571 member. LANeduroam endpoint historical10.45.2.197.
+actualauthenticatedjoin, ManualCoin7571 member. LANeduroam endpoint historical192.0.2.11.
 EvidenceTAILSCALE_SESSION.json external+reviews. Highcritique899bebc900b3 terminalSUCCESS/
 exit0/denied[]; explicitGeminiHigh verified. SeparateHTTPS/UDP/humanOSconsent/relayoutcome
 accepted; no voice-UDPclaim (VCMCusesownrelay). AllownedGeminiworkers terminal.
@@ -1437,12 +1437,12 @@ Tailscaledocs supportDERPfallback/ServeHTTPS/freePersonal; combinedMinecraftsetu
 inference, not yetverified. PublicUbuntu is NOT inherentlyrequired for private testing;
 earlier inference too restrictive. PlayitNetherNetTCP/UDP currentlypremium; no purchase.
 No VPN/software/domain/publicnetworkchanges authorized or performed by research.
-CurrentBDSremains10.45.2.197:19144 and iPadjoin unverified. Implementation of new network
+CurrentBDSremains192.0.2.11:19144 and iPadjoin unverified. Implementation of new network
 route stillneeds explicit chosen scope; do not claimresearchcompletedfullpack.
 
 
 PHONE NETWORK RESULT: user confirms Minecraft LocalNetworkpermission enabled. Safari
-HTTP10.45.2.197:19144 on currenteduroam reports networkconnectionlost; host listener
+HTTP192.0.2.11:19144 on currenteduroam reports networkconnectionlost; host listener
 reverifiedHTTP404 with runningBDS. Phone HTTPconnection is unverified/failed, not proven
 campusfirewall rootcause. Separate localTLSalert40 reproducible, so VPN alone cannot be
 promised as sufficient. Need reachable authorized testnetwork or publichost+trustedTLS
@@ -1451,14 +1451,14 @@ Do not continue arbitraryportchanges or claimphonecanjoin. Currentport19144 unch
 
 
 CURRENT IPAD CONNECTION DIAGNOSIS (2026-10-24): Screenshot NetherNet InitialConnection-13,
-client1.26.52/iPad8,5. Server remains10.45.2.197:19144. No playerjoin seen around attempt.
+client1.26.52/iPad8,5. Server remains192.0.2.11:19144. No playerjoin seen around attempt.
 LOCAL TLS handshake reproduced inside owncontainer openssl127.0.0.1:19144 -> alert40 /
 handshakefailure exit1; HTTPstill404 responds. Thus previousHTTPcheck did NOT prove iOS
 NetherNet path. Matching primary reports in itzg/docker-minecraft-bedrock-server#680
 (including exactBDS1.26.52.3+clientRakNet2193). No claim error13 uniquelyprovesTLS; actual
 phonepacketpath/campusfiltering/localnetworkpermission stillunverified. Asyncasked iPad
 SettingsPrivacy&SecurityLocalNetworkMinecraft enabled; user confirmed YES. Current
-iPad Safari HTTP10.45.2.197:19144 reachability question pending; server reverified
+iPad Safari HTTP192.0.2.11:19144 reachability question pending; server reverified
 running/currentIP/listenerHTTP404. LocalTLSfailure alone does not establish actual
 iPad attempt rootcause; distinguish campuspath from TLS before asserting. No ongoing game
 clienttest yet. User wants eduroam; hotspotbroken. Internet-access setup needs legitimate
@@ -1476,13 +1476,13 @@ VCMCcorrection already independentlyPASS separate from optional installerproposa
 
 CURRENT NETWORK PORT UPDATE: user requested a different port. Gracefully stopped and
 recreated only owned Docker testcontainer economy-mobile-test-20261024, same persistent
-world/allowlist/permissions/packs/4CPU4GiB. Current endpoint10.45.2.197:19144 (TCPNetherNet
+world/allowlist/permissions/packs/4CPU4GiB. Current endpoint192.0.2.11:19144 (TCPNetherNet
 signaling); gameplayUDP19134–19143 unchanged. Old TCP19132 mapping removed. Current
-server.properties server-port19144, currenteduroam advertisedIP10.45.2.197. RestartPASS,
+server.properties server-port19144, currenteduroam advertisedIP192.0.2.11. RestartPASS,
 LAN HTTP404 listener responsePASS, authenticatedVCMCrelay synchronizationPASS, no script
 or startupERRORs. See PORT_CHANGE.json. Realphonejoin/audio stillunverified, campus
 routing mayblock. ExultantSiren92 OP pending firstjoin. Prior checkpoints with19132 or
-Visitor10.61.60.161 are historical. Installerproposal644f12a52ede stillrunning High at
+Visitor192.0.2.12 are historical. Installerproposal644f12a52ede stillrunning High at
 lastpoll; no duplicate, no integration. Preserve all unrelatedcatalog/release work.
 
 
@@ -1503,7 +1503,7 @@ ACTUAL authenticated relay synchronization200 with parsedresponse PASS. Temporar
 HTTPGETprobe confirmed404 then removed; finalsource/livehashmustmatch finalreceipt.
 One-time success healthline remains. See VCMC_SERVER_INSTALL.json/VCMC_SERVER_RUNTIME.json.
 WiFi moved eduroam->Berkeley-Visitor->hotspot(broken)->eduroam peruser. CurrentMacIP
-10.45.2.197; signalingTCP19132 + advertisedUDP19134–19143 restored to currentIP.
+192.0.2.11; signalingTCP19132 + advertisedUDP19134–19143 restored to currentIP.
 PhoneBedrock26.52 matches. Phone could not open HTTP19132 on Visitor; no game join
 verified. PrivateLANaddress is not internetreachable; campus inbound restrictions may
 block clients. User currently wants eduroam; do not keep asking them to switchhotspot.
@@ -1530,8 +1530,8 @@ local Docker and joining with two mobile devices. ExultantSiren92 and ManualCoin
 are allowlisted as members; no operator assigned. ManualCoin7571 added through live
 BDS console allowlist command and persisted entry independently verified. Running container
 `economy-mobile-test-20261024`, 4CPU/4GiB, source/world/config persisted separately at
-`/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/server`.
-LAN endpoint10.45.2.197:19132; required NetherNet uses TCP19132 + advertised/mapped
+`${HOME}/Downloads/minecraft-economy-mobile-test-20261024/server`.
+LAN endpoint192.0.2.11:19132; required NetherNet uses TCP19132 + advertised/mapped
 UDP19134–19143. Initial RakNet startup rejected by actual BDS log; gracefully stopped,
 corrected to NetherNet, recreated container. Current startup/noERROR + healthy economy
 verified; LAN TCP signaling returnsHTTP404 as expected for genericGET. Authenticated
@@ -1663,7 +1663,7 @@ checks285.169/900. Ownworkers/experiments terminal; failures preserved/charged.
 High reviews6a58a5dc45cb/fa94f3c3240b/9b13550c8d4c succeeded; optional9b4b7c0f2e29
 failed/empty notcounted; malformed bridge calls corrected beforecreation. No bypass.
 Codex implemented/independently tested. A/C/Ddelivery manifests and frozenafter-D:
-/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024. No commit/push/reset/stash.
+${HOME}/Downloads/minecraft-catalog-next-20261024. No commit/push/reset/stash.
 No required catalog work remains; no live activation/GPU/migration authorized.
 Preserve independent economy work above. Older catalog handoff facts preserved in
 reviews/catalog-next-phase-2026-10-24/HANDOFF_BEFORE_COMPLETION.md.
@@ -1771,7 +1771,7 @@ Potential later incremental checkpoint design/source-bound recovery study, defer
 writer/capacity study, then real GPU parity/end-to-end proof. No GPU bound claimed.
 
 ## J. Environment and Recovery
-Evidence: /Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/
+Evidence: ${HOME}/Downloads/minecraft-catalog-serial-20261024/
 (reference,candidate,source hashes,known-world traces,full receipts/budgets/profiles).
 Report/scripts: reviews/catalog-serial-costs-2026-10-24/.
 Fixed Python: ~/.local/share/minecraft-seed-searcher/runtime/
@@ -1782,7 +1782,7 @@ CATALOG_TEST_SOURCE; launcher now protects pytest entry for multiprocessing spaw
 Live personal8918:3000 completed, catalog36961:3001 paused/zerojobs/twoqueryworkers,
 Vite17880:5173 unchanged. Live root ~/.local/share/antigravity-worker-mcp/
 treasure-activation-approved-20261022/catalog. Snapshotcd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d.
-Fresh paused root: /Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/profiles/native-4.
+Fresh paused root: ${HOME}/Downloads/minecraft-catalog-serial-20261024/profiles/native-4.
 KMP_BLOCKTIME=0/OMP_MAX_ACTIVE_LEVELS=1 before native import; numericlibs1thread.
 Prior OpenMP/CPUsteps1–3 evidence and older handoff archives remain preserved.
 
@@ -1888,7 +1888,7 @@ or changed. Larger catalog maximum remains unverified for a live enlarged sessio
 Evidence reviews/bridge-preflight-2026-10-24/INSTRUCTION_CONTEXT_AUDIT.json.
 
 600k context configuration (2026-10-25): user requested increase to600k.
-Backed up global config to /Users/lucasraicu/.codex/backups/config-before-600k-1792914038.toml; set model_context_window631579
+Backed up global config to ${HOME}/.codex/backups/config-before-600k-1792914038.toml; set model_context_window631579
 and model_auto_compact_token_limit540000, targeting600000usable at95percent.
 Other settings preserved; TOML reread and codex debug models parse PASS; selected
 catalog advertises max872000. Running chat not restarted or claimed enlarged.

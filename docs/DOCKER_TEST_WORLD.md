@@ -7,7 +7,7 @@ private backups stay outside the Git checkout. Neither route upgrades Bedrock,
 starts the competition or freezes Day 0.
 
 The original server is recorded at
-`/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server`,
+`${HOME}/Downloads/minecraft-framework-1.26.60.6-test-20261028/server`,
 container `minecraft-framework-1.26.60.6-test-20261028`, world
 `Framework 1.3.1 Empty Test 20261029`. The saved properties still select that
 world. **Docker's daemon was unavailable during this documentation check on
@@ -79,7 +79,7 @@ adding this guide.
 ```sh
 set -eu
 export MC_SOURCE_CONTAINER="minecraft-framework-1.26.60.6-test-20261028"
-export MC_SOURCE_SERVER="/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server"
+export MC_SOURCE_SERVER="${HOME}/Downloads/minecraft-framework-1.26.60.6-test-20261028/server"
 export MC_TRANSFER="$HOME/minecraft-test-transfer-$(date +%Y%m%d-%H%M%S)"
 mkdir "$MC_TRANSFER"
 
@@ -342,7 +342,7 @@ tailscale serve status
 See [Tailscale's Serve command reference](https://tailscale.com/docs/reference/tailscale-cli/serve).
 On the Bedrock client, keep Tailscale connected and add the **new computer's**
 Tailscale IPv4 or MagicDNS name, port 443 if configured above (otherwise 19144).
-The old `ioans-imac-pro...` address continues to refer to the old computer.
+The old `device-4...` address continues to refer to the old computer.
 Do not configure public Funnel for this private test.
 
 ## 4. Allow players, verify and manage the server

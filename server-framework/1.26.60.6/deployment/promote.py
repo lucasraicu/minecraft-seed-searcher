@@ -9,8 +9,8 @@ from pathlib import Path
 import subprocess,json,time,shutil,hashlib
 BASE=Path(__file__).resolve().parents[1]
 OLD='minecraft-civic-creative-test-20261028';NEW='minecraft-framework-1.26.60.6-test-20261028'
-SOURCE=Path('/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028/server')
-ROOT=Path('/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028');SERVER=ROOT/'server'
+SOURCE=(Path.home() / 'Downloads/minecraft-civic-creative-test-20261028/server')
+ROOT=(Path.home() / 'Downloads/minecraft-framework-1.26.60.6-test-20261028');SERVER=ROOT/'server'
 BACKUP=SOURCE.parent/'backup-before-1.26.60.6-upgrade';WORLD='Civic Creative Day Test'
 def run(*args):return subprocess.check_output(args,text=True).strip()
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -69,6 +69,6 @@ except BaseException:
  run('docker','update','--restart='+old_policy,OLD)
  if run('docker','inspect','--format','{{.State.Running}}',OLD)=='false':run('docker','start',OLD)
  raise
-receipt={'container':NEW,'root':str(ROOT),'world':WORLD,'engineVersion':'1.26.60.6','image':image,'economyPackVersion':[1,1,0],'oldContainer':OLD,'oldRoot':str(SOURCE.parent),'oldRestartPolicy':old_policy,'oldCleanExit':0,'oldStoppedRestartDisabled':True,'rollbackBackup':str(BACKUP),'rollbackBackupFiles':len(before),'worldCopyMatchesStoppedOriginalBeforeNewEngine':True,'selectedPacks':selected['packs'],'noPreplacedStructures':True,'status':'STARTED_PENDING_RUNTIME_AND_CLIENT_CHECK','connection':{'address':'ioans-imac-pro.tailf1f04e.ts.net','port':443,'requiresTailscale':True}}
+receipt={'container':NEW,'root':str(ROOT),'world':WORLD,'engineVersion':'1.26.60.6','image':image,'economyPackVersion':[1,1,0],'oldContainer':OLD,'oldRoot':str(SOURCE.parent),'oldRestartPolicy':old_policy,'oldCleanExit':0,'oldStoppedRestartDisabled':True,'rollbackBackup':str(BACKUP),'rollbackBackupFiles':len(before),'worldCopyMatchesStoppedOriginalBeforeNewEngine':True,'selectedPacks':selected['packs'],'noPreplacedStructures':True,'status':'STARTED_PENDING_RUNTIME_AND_CLIENT_CHECK','connection':{'address':'endpoint-4.example.invalid','port':443,'requiresTailscale':True}}
 (BASE/'deployment/DEPLOYMENT.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print('Promoted26.60.6Creative COPY; oldworld/engine untouched and clean-stopped, rollbackbackupverified')

@@ -1,0 +1,28 @@
+{
+  "stagedEconomy": "npm test passed, includes 34 Python and 23 packaging checks",
+  "portraitPort": {
+    "typecheck": "PASS",
+    "core": 903,
+    "gameplay": 1064,
+    "runtimeSuites": 34,
+    "bankEntries": 8,
+    "compatibility": 440,
+    "builder": 8
+  },
+  "localLogsSha256": {
+    "full-regress.log": "f76e4ca71c79ab79e39416c42dee73a60dcd92254e92e4e2861b6d48d9ea4687",
+    "testRC.log": "6240ae924a0551938d7fe7df15c626f9b055c63c534307317760a1a1c54ab4fb",
+    "selfcheck.log": "08bc3b1416c10f0ed3f09a62127851b973e48c332cd08a9297fe0fe03e7f3f2d",
+    "nativeFinal.log": "311e4c499bdbbf219d0a8410d3a9e0ac88c1b8fb7e03da918a08433a582f13aa",
+    "candFinal.log": "dbe1be4bf6a5f18766a4b3117671396dc022368c5cfd33c6589d14e1b1adabbd",
+    "cleanRebuild.log": "00bcca1056bdf48789690e89f1f9adb7826ad3724bee3a51c80c401b3266ed1b",
+    "probeFinal.log": "ee2c498926b22adb942dec3620b6ec5d7247efad19711e703a249d8cb58051b3",
+    "recheck.log": "ae508c7c27f20b380262d19dfd1d601625841824ffb373d34671006c8eaa475d",
+    "accept1.log": "1303b56b061e20254ea357a97b15633073d7b460ad835891ea681cb63613b5e3"
+  },
+  "standaloneVerification": {
+    "ok": true,
+    "self_test": true,
+    "tests_run": 3
+  }
+}

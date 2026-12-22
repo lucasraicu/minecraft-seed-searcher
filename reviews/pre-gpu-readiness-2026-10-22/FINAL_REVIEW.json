@@ -90,7 +90,7 @@
       ],
       "exit_status": 0,
       "seconds": 6.726317808032036,
-      "tail": "  [100%]\n=============================== warnings summary ===============================\ntests/test_native_runtime_guard.py::test_fork_resets_lock_and_runtime_validation\n  /Users/lucasraicu/Downloads/minecraft-seed-searcher/tests/test_native_runtime_guard.py:195: DeprecationWarning: This process (pid=29046) is multi-threaded, use of fork() may lead to deadlocks in the child.\n    pid=os.fork()\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n26 passed, 1 warning in 6.37s\n"
+      "tail": "  [100%]\n=============================== warnings summary ===============================\ntests/test_native_runtime_guard.py::test_fork_resets_lock_and_runtime_validation\n  ${HOME}/Downloads/minecraft-seed-searcher/tests/test_native_runtime_guard.py:195: DeprecationWarning: This process (pid=29046) is multi-threaded, use of fork() may lead to deadlocks in the child.\n    pid=os.fork()\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n26 passed, 1 warning in 6.37s\n"
     }
   ],
   "preservation": {

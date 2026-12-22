@@ -1,0 +1,11 @@
+vcmc.book.intro=§lMABILISANG SIMULA SA VCMC§r\nKopyahin ang verification command mula sa app at i-paste sa chat.\n\nDapat eksaktong pareho ang pangalan mo sa VCMC at Minecraft.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nBinubuksan ang voice menu.\n\n§1/vcmc:verify <code>§r\nIniuugnay ang Minecraft sa app.\n\n§1/vcmc:book [user|admin]§r\nIbinabalik ang gabay.
+vcmc.book.user.audio=§lPERSONAL NA AUDIO§r\n§1/vcmc:m§r mina-mute ang mikropono.\n\n§1/vcmc:d§r pinapatay o ibinabalik ang pakikinig.
+vcmc.book.user.groups=§lVOICE GROUPS§r\n§1/vcmc:groups§r namamahala ng grupo.\n\n§1/vcmc:groups-settings§r nagbabago ng sarili mong grupo.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nVoice menu.\n\n§l§1/vcmc:admin§r\nServer settings.\n\n§1/vcmc:verify§r nag-uugnay sa app.\n§1/vcmc:book§r nagbabalik ng gabay.
+vcmc.book.admin.user=§lMGA UTOS NG PLAYER§r\n§1/vcmc:m§r i-mute ang sarili\n§1/vcmc:d§r huwag makarinig\n§1/vcmc:groups§r pamahalaan ang grupo\n§1/vcmc:groups-settings§r ayusin ang grupo.
+vcmc.book.admin.moderation=§lMODERATION§r\n§1/vcmc:mute§r sapilitang mute.\n§1/vcmc:deafen§r sapilitang deafen.\n§1/vcmc:groups-admin§r namamahala sa lahat ng grupo.
+vcmc.book.admin.voice=§lSERVER VOICE§r\n§1/vcmc:stt§r kumokontrol sa transkripsyon.\n\n§1/vcmc:megaphone§r kumokontrol sa megaphone.
+vcmc.book.admin.effects=§lVOICE EFFECTS§r\n§1/vcmc:sfx§r namamahala ng effects.\n\n§1/vcmc:sfx-player§r nagtatalaga o nag-aalis ng effect.
+vcmc.book.admin.policy=§lVOICE POLICIES§r\n§1/vcmc:force-volume§r pinipilit ang volume.\n\n§1/vcmc:force-distance§r pinipilit ang distansya.
+vcmc.book.footer=§lKARAGDAGANG IMPORMASYON§r\nTingnan ang dokumentasyon ng VCMC para sa buong syntax at mga halimbawa.\n\nAlisin lang ang §1vcmc:§r kung walang ibang add-on na gumagamit ng parehong command.

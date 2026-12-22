@@ -24,5 +24,5 @@
   },
   "query_p95_regression_percent": -39.33631372674588,
   "default_world_workers": 1,
-  "source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/candidate-D"
+  "source": "${HOME}/Downloads/minecraft-catalog-next-20261024/candidate-D"
 }

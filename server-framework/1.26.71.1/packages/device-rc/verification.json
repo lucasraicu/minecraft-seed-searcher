@@ -1,0 +1,30 @@
+{
+  "plain": {
+    "ok": true,
+    "world": "Central Town Device Test",
+    "files_verified": 865,
+    "total_bytes": 12449058,
+    "behavior_packs": 6,
+    "resource_packs": 8,
+    "config_grants": [
+      "0b5d4c36-7f8a-4e9d-1c23-4a5b6c7d8e9f",
+      "e1bcc5eb-5c3f-4b21-bd19-165642d62b24"
+    ],
+    "changes_count": 11,
+    "files_json_sha256": "e35a449b9a692e1a741e6984f3c9b528372b5885c393079b5fafab0485efe761"
+  },
+  "heads": {
+    "ok": true,
+    "world": "Central Town Device Test",
+    "files_verified": 887,
+    "total_bytes": 12472135,
+    "behavior_packs": 7,
+    "resource_packs": 9,
+    "config_grants": [
+      "0b5d4c36-7f8a-4e9d-1c23-4a5b6c7d8e9f",
+      "e1bcc5eb-5c3f-4b21-bd19-165642d62b24"
+    ],
+    "changes_count": 36,
+    "files_json_sha256": "698e77a4aa1d395a9d42abe2b2bade83065d893a424440a2aacabd737e5ca649"
+  }
+}

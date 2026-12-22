@@ -19,5 +19,5 @@ texturepack-required=true
 content-log-file-enabled=true
 enable-lan-visibility=true
 content-log-console-output-enabled=true
-server-udp-ports=100.108.91.84:19134-19143:19134-19143
+server-udp-ports=192.0.2.10:19134-19143:19134-19143
 force-gamemode=true

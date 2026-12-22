@@ -112,19 +112,19 @@
   "activation": {
     "primary_artifacts": [
       {
-        "path": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/_native.abi3.so",
+        "path": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/_native.abi3.so",
         "before_sha256": "beb32b857a4818c3f9e426f2408a98a5aa54da8eaafd59d30c782dd0e23dedd0",
         "after_sha256": "c18610aa8008a27eb130808b18d69099d023771182b55b8c731054883d765f63",
-        "backup": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-restoration-20261021/previous-primary/_native.abi3.so"
+        "backup": "${HOME}/.local/share/antigravity-worker-mcp/openmp-restoration-20261021/previous-primary/_native.abi3.so"
       },
       {
-        "path": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/_blueprint_batch.abi3.so",
+        "path": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/_blueprint_batch.abi3.so",
         "before_sha256": "f9bd5e3370aacde03cb0529d3e17a1777a5a06a5aa73a824f0dd9438cb0cc233",
         "after_sha256": "3fbb286e4f06a4726e3c1e7216a5aad4d30f2abc6b0bf7b97532bf085b372687",
-        "backup": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-restoration-20261021/previous-primary/_blueprint_batch.abi3.so"
+        "backup": "${HOME}/.local/share/antigravity-worker-mcp/openmp-restoration-20261021/previous-primary/_blueprint_batch.abi3.so"
       }
     ],
-    "private_runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
+    "private_runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
     "personal_process_restarted": false,
     "source_fingerprint": "72694b1420170b4582358eef577cc252c11e138daec817bbf97d4af68e645c1a"
   },

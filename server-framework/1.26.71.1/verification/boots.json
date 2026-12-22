@@ -1,0 +1,359 @@
+{
+  "package": {
+    "modules": 18,
+    "dependencies": 11,
+    "packFilesChanged": 9,
+    "manifest": "73ffdb93507ac4931c5815472c12d5c4be3936c12d18410417e8d775f2c1d4b2"
+  },
+  "boots": {
+    "restore58": {
+      "engine": "old",
+      "label": "restore58",
+      "sha256": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+      "after": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+      "ready": true,
+      "exit": 0,
+      "seconds": 13.89,
+      "logSha256": "a8193ee189e434a37257bf3b3da5b18798083882c8bab6baedade9a5da3ec561",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 451,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    },
+    "restore58-2": {
+      "engine": "old",
+      "label": "restore58-2",
+      "sha256": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+      "after": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+      "ready": true,
+      "exit": 0,
+      "seconds": 14.75,
+      "logSha256": "8bbd3ad57f788eaa9bd2574cac51884d27e7ea000cf646c5bd07eec3b9d8709c",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 501,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    },
+    "local-stock-1": {
+      "engine": "stock",
+      "label": "local-stock-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 10.53,
+      "logSha256": "968e806ba0641d93a40d840a6eb46b5b8ea9f1e77b636698a4d28cd095b79a65"
+    },
+    "local-stock-2": {
+      "engine": "stock",
+      "label": "local-stock-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 9.86,
+      "logSha256": "ff62edcd09b357a1dbcfbe6f63412f74fa184e26b8de46c346660fadd98885bd"
+    },
+    "fresh-stock-1": {
+      "engine": "stock",
+      "label": "fresh-stock-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 14.87,
+      "logSha256": "14debdca86c01431e03d20f96e08dc950d61d0cbc5eba1a644ec52af83f8bd70",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": false,
+        "registered": false,
+        "maintenance": true,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "activeStalls": 0,
+        "activeLots": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    },
+    "fresh-stock-2": {
+      "engine": "stock",
+      "label": "fresh-stock-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 12.62,
+      "logSha256": "1fb96249ad94f044c7ca45cc3b5c719cc2f214359e462e1905aec9bfdad7bce9",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": false,
+        "registered": false,
+        "maintenance": true,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "activeStalls": 0,
+        "activeLots": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    },
+    "converted-stock-1": {
+      "engine": "stock",
+      "label": "converted-stock-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 12.56,
+      "logSha256": "f0bcc1807703ab4537e96a9f6d0ffd3023bdc28d45bf61d4d59cbca211002975",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 451,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    },
+    "converted-stock-2": {
+      "engine": "stock",
+      "label": "converted-stock-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 12.51,
+      "logSha256": "63a38f0f4548c83386707899ac6d9ae893b82d5e3272cec939935fb0d5a807e7",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 501,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    },
+    "local-endstone-1": {
+      "engine": "endstone",
+      "label": "local-endstone-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 6.94,
+      "logSha256": "619d3d0f8b0c5bc9817b19a86c3eccdbbba471b76ce20f0ac7453b0abd1fc737"
+    },
+    "local-endstone-2": {
+      "engine": "endstone",
+      "label": "local-endstone-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 7.0,
+      "logSha256": "a4f6d34255fe45bfa946c23879db9199681c8be926e4d0a57d13c635c22f68c5"
+    },
+    "fresh-endstone-1": {
+      "engine": "endstone",
+      "label": "fresh-endstone-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 12.76,
+      "logSha256": "6a935fb2d4e0867571980d38f64cadf90ad90c17f95c9a25732b34f50fdb5f99",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": false,
+        "registered": false,
+        "maintenance": true,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "activeStalls": 0,
+        "activeLots": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    },
+    "fresh-endstone-2": {
+      "engine": "endstone",
+      "label": "fresh-endstone-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 12.61,
+      "logSha256": "58d1ba24a36dec3b125848f144df0f7bd3c51970ebd4a754f5bee7f7a51ec4f0",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": false,
+        "registered": false,
+        "maintenance": true,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "activeStalls": 0,
+        "activeLots": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    },
+    "converted-endstone-1": {
+      "engine": "endstone",
+      "label": "converted-endstone-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 13.81,
+      "logSha256": "dd937e6eb8550bc5302d4ce05cc0f54770c546a7852db23730e99948c32bf601",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 451,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    },
+    "converted-endstone-2": {
+      "engine": "endstone",
+      "label": "converted-endstone-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 12.43,
+      "logSha256": "c52d7494349ec971fdc4a8197a9ab3fa039c52d58d45299df4c07b2de9fa8223",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 501,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ]
+    }
+  },
+  "releaseApproved": false,
+  "protocol": 2259,
+  "unresolved": [
+    "Bank death marker",
+    "Border magma hazard in base",
+    "Member cache and market recovery",
+    "Arena readiness and practice",
+    "Physical clients, signed-in join and voice"
+  ]
+}

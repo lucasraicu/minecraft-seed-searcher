@@ -2,10 +2,10 @@
 import hashlib,json,os,subprocess,sys,time
 from pathlib import Path
 import psutil
-P=Path(__file__).parent;ROOT=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher');PY=ROOT/'.venv/bin/python'
+P=Path(__file__).parent;ROOT=(Path.home() / 'Downloads/minecraft-seed-searcher');PY=ROOT/'.venv/bin/python'
 start=time.monotonic();peak=0;cpu_peak=0;phases=[];failure=None
 # Actual immutable files, not service-created lock/SQLite journal metadata.
-live=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
+live=(Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
 immutable={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for folder in ['automation/objects','automation/snapshots','automation/generations'] for p in (live/folder).rglob('*') if p.is_file()}
 immutable[str(live/'automation/current.json')]=hashlib.sha256((live/'automation/current.json').read_bytes()).hexdigest()
 (P/'IMMUTABLE_PRE_HASHES.json').write_text(json.dumps(immutable)+'\n')

@@ -235,8 +235,8 @@
       "after": "../proposals/Public_Catalog_Master_Plan.md"
     }
   ],
-  "staging": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-stage",
-  "backup": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz",
+  "staging": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-stage",
+  "backup": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz",
   "backup_sha256": "7b3e789b88eca32011bb5d92529f9906b7d3a5f2fa81a19a8f42bcba1f8e8326",
   "backup_extraction_verified": true,
   "scope": "Only four approved-next documents and their actual active inbound links. No historical report normalization, code, contracts, deletion or commits."

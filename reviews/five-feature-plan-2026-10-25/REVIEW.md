@@ -3,7 +3,7 @@
 Reviewed 2026-10-25 (America/Los_Angeles). Verdict: revise before implementation.
 Scope: specification and current source review; no feature implementation, pack rebuild, live deployment or server changes.
 
-Input: `/Users/lucasraicu/.gemini/antigravity/brain/74de8286-6925-4c07-8111-12952f97f9f1/5_FEATURE_SPECIFICATION.md`.
+Input: `${HOME}/.gemini/antigravity/brain/LOCAL_SESSION/5_FEATURE_SPECIFICATION.md`.
 `INPUT_SPEC.md` preserves its 160 lines; SHA-256 `4bbba9c16e6022db5810e2881412088c662e2ee227ea2a1ebd7f6ce036260e21`.
 All specification line references below refer to that copy. Source paths are relative to the repository.
 The document calls the features approved; this review does not establish implementation approval.

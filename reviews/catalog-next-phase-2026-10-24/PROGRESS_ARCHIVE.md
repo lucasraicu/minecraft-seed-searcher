@@ -42,7 +42,7 @@ Vite17880 unchanged. No live restart, campaign, migration or GPU device access.
 Unrelated economy work/workers are preserved. Experiments have stopped at this gate;
 no catalogue worker/benchmark remains active. No task-completion notification issued.
 
-Evidence: /Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/.
+Evidence: ${HOME}/Downloads/minecraft-catalog-next-20261024/.
 Catalog execution state: CHECKPOINT.json. All budget ledgers persistent; no resets.
 
 ## Stage C publication qualification

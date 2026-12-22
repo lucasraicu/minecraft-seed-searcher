@@ -1,0 +1,20 @@
+{
+  "phase": "arena",
+  "serverSha256": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+  "logSha256": "fb852b22e51c234635aeb57ffaf77ffd1fd8b1f70bf19f80add088356d0327bc",
+  "bundleSha256": "6767e2978de37dc1f0a7a879280a38389e6ab1912b23d65398b881617982c72e",
+  "receipt": {
+    "probe": "native-installed-arena-2v2-v1",
+    "status": "FAIL",
+    "checks": {},
+    "errors": [
+      "Error: Colosseum Ready is unavailable until the public area and arena return are registered"
+    ],
+    "physicalCheckpointInputQualified": false,
+    "scriptedReadiness": true,
+    "countdownBypassed": true,
+    "qualificationFixture": true,
+    "teamCase": "standard",
+    "liveWorldModified": false
+  }
+}

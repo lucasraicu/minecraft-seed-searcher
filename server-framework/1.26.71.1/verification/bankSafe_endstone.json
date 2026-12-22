@@ -1,0 +1,36 @@
+{
+  "phase": "bank_safety",
+  "variant": "safety",
+  "serverSha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "logSha256": "8c18399987cc2f14a8dc11741c61df78fc92701d31efa0a8f9a2fbffc86bafa9",
+  "bundleSha256": "c7aff4874f12aeedd0492aa56097f06475ba0707c3ad1aae396b0d127e4641cb",
+  "receipt": {
+    "status": "FAIL",
+    "ack": {
+      "grave": true,
+      "landclaim": true
+    },
+    "errors": [
+      "Error: unsafe bank marker"
+    ],
+    "grave": {
+      "x": 140.5,
+      "y": 82,
+      "z": 122.5,
+      "floor": "minecraft:stone",
+      "marker": "effect99:wooden_grave"
+    },
+    "held": [
+      [
+        "minecraft:diamond",
+        7,
+        null
+      ],
+      [
+        "minecraft:diamond_sword",
+        1,
+        3
+      ]
+    ]
+  }
+}

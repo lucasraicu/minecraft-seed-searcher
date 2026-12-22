@@ -189,7 +189,7 @@ Python Environment:
 MCP Workers (`antigravity-workers`):
 ```sh
 codex mcp get antigravity-workers
-/Users/lucasraicu/.local/share/antigravity-worker-mcp/.venv/bin/python /Users/lucasraicu/.local/share/antigravity-worker-mcp/mcp_client.py gemini_worker_status '{}'
+${HOME}/.local/share/antigravity-worker-mcp/.venv/bin/python ${HOME}/.local/share/antigravity-worker-mcp/mcp_client.py gemini_worker_status '{}'
 ```
 Rules: Bounded objectives, explicit acceptance criteria, isolated snapshots, ceiling of 4 workers,
 all Gemini roles explicitly use High reasoning (`gemini-3.8-flash-high --effort high`).

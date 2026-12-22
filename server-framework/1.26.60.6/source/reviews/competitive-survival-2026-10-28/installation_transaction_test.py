@@ -1,6 +1,6 @@
 """The historical reviewed installer (19-pack proof, Bank Layout test container) is
 retired for the Central Town 16-pack release. Its earlier mocked transaction tests
-read packs from the old machine's /Users/lucasraicu/... server and errored on this
+read packs from the old machine's ${HOME}/... server and errored on this
 host before this change; the current transaction, rollback and restore coverage is
 central_town_install_test.py. This test proves the retired entry point refuses
 before any Docker call or file read.

@@ -3,7 +3,7 @@
   "container": "minecraft-framework-1.26.60.6-test-20261028",
   "world": "Bank Layout Test 20261029",
   "oldWorld": "Civic Creative Day Test",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/backup-before-fresh-bank-world-20261029",
+  "backup": "${HOME}/Downloads/minecraft-framework-1.26.60.6-test-20261028/backup-before-fresh-bank-world-20261029",
   "cleanStopExit": 0,
   "backupHashes": {
     "permissions.json": "b90fc74e72e778081ad50f360f3fa5e505cc1623ec14cd8ab433cee3156a2a10",
@@ -4786,7 +4786,7 @@
   "bankRegistered": false,
   "commissioned": false,
   "connection": {
-    "address": "ioans-imac-pro.tailf1f04e.ts.net",
+    "address": "endpoint-4.example.invalid",
     "port": 443,
     "requiresTailscale": true
   },

@@ -1,0 +1,11 @@
+vcmc.book.intro=§lБЫСТРЫЙ СТАРТ VCMC§r\nСкопируйте команду проверки из приложения и вставьте её в чат.\n\nИмя в VCMC и Minecraft должно полностью совпадать.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nОткрывает меню голоса.\n\n§1/vcmc:verify <код>§r\nСвязывает Minecraft с приложением.\n\n§1/vcmc:book [user|admin]§r\nВозвращает руководство.
+vcmc.book.user.audio=§lЛИЧНЫЙ ЗВУК§r\n§1/vcmc:m§r выключает микрофон.\n\n§1/vcmc:d§r включает или выключает слышимость.
+vcmc.book.user.groups=§lГОЛОСОВЫЕ ГРУППЫ§r\n§1/vcmc:groups§r управляет группами.\n\n§1/vcmc:groups-settings§r меняет настройки вашей группы.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nМеню игрока.\n\n§l§1/vcmc:admin§r\nНастройки сервера.\n\n§1/vcmc:verify§r связывает приложение.\n§1/vcmc:book§r возвращает книгу.
+vcmc.book.admin.user=§lКОМАНДЫ ИГРОКА§r\n§1/vcmc:m§r микрофон\n§1/vcmc:d§r слышимость\n§1/vcmc:groups§r группы\n§1/vcmc:groups-settings§r настройки группы.
+vcmc.book.admin.moderation=§lМОДЕРАЦИЯ§r\n§1/vcmc:mute§r принудительно выключает микрофон.\n§1/vcmc:deafen§r отключает звук.\n§1/vcmc:groups-admin§r управляет группами.
+vcmc.book.admin.voice=§lГОЛОС СЕРВЕРА§r\n§1/vcmc:stt§r управляет распознаванием речи.\n\n§1/vcmc:megaphone§r управляет мегафоном.
+vcmc.book.admin.effects=§lЭФФЕКТЫ§r\n§1/vcmc:sfx§r управляет эффектами.\n\n§1/vcmc:sfx-player§r назначает или удаляет эффект.
+vcmc.book.admin.policy=§lПРАВИЛА ГОЛОСА§r\n§1/vcmc:force-volume§r задаёт громкость.\n\n§1/vcmc:force-distance§r задаёт дальность.
+vcmc.book.footer=§lПОДРОБНЕЕ§r\nПолный синтаксис и примеры смотрите в документации VCMC.\n\nУбирайте §1vcmc:§r только если другое дополнение не использует эту команду.

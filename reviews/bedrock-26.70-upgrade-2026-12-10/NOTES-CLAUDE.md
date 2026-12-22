@@ -2,7 +2,7 @@
 
 Progress, commits, test results and requests for workstream C of [FIX-PLAN.md](FIX-PLAN.md)
 ([PLAN-CLAUDE.md](PLAN-CLAUDE.md)). Branch `seed-search/bedrock-26.70`, worktree
-`/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`. Local commits only.
+`${HOME}/Downloads/minecraft-seed-search-26.70`. Local commits only.
 
 ## Status
 

@@ -14,7 +14,7 @@ future GPU scenarios. Report benefit, cost and adoption triggers; do not replace
 the database or migrate seeds. A custom transactional engine may be evaluated on
 paper; implementation is outside this approval.
 
-Baseline: HEAD `a5374ea3d2a2b21729fc9adbd7309dad8c761ee1`, with the prior audit fixes uncommitted. Preserve those edits. The [prior report](../audit-implementation-2026-10-22/REPORT.md) and `/Users/lucasraicu/Downloads/minecraft-implementation-a5374ea-20261022/` contain reusable fixtures and receipts. New raw evidence belongs in `/Users/lucasraicu/Downloads/minecraft-remaining-audit-20261023/`.
+Baseline: HEAD `a5374ea3d2a2b21729fc9adbd7309dad8c761ee1`, with the prior audit fixes uncommitted. Preserve those edits. The [prior report](../audit-implementation-2026-10-22/REPORT.md) and `${HOME}/Downloads/minecraft-implementation-a5374ea-20261022/` contain reusable fixtures and receipts. New raw evidence belongs in `${HOME}/Downloads/minecraft-remaining-audit-20261023/`.
 
 Read-only preflight: personal PID91321/3000 reports completed run `web-sweep-20261020-143452-e5161c27`; catalog PID22035/3001 reports paused with no jobs/campaigns, serving the treasure-activation catalog; Vite PID17880/5173 is present. Docker daemon 29.8.2 is available. Local nginx, Caddy, nvcc and nvidia-smi executables are absent. Recheck state before any rollout; this observation does not authorize stopping work that starts later.
 

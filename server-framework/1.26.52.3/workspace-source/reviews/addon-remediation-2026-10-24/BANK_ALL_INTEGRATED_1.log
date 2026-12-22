@@ -1,10 +1,10 @@
 [check] Dispatching mode: test
 [core_check] Starting validation...
-[core_check] tsconfig: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
+[core_check] tsconfig: ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
 [core_check] Running strict TypeScript type checking...
 [core_check] TypeScript strict type check PASSED (0 errors).
 [core_check] Compiling with esbuild...
-[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
+[core_check] Compilation succeeded -> ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
 [core_check] Running unit tests...
 [core_check] Found 9 test files:
   - bank_safety_test.js
@@ -877,7 +877,7 @@ ok 47 - canceled earnings confirmation leaves pending untouched and releases its
 not ok 48 - bank card exposes pending separately and has no remote collection action
   ---
   duration_ms: 3.69897
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/earnings_gateway_test.cjs:3859:27'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/earnings_gateway_test.cjs:3859:27'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -890,7 +890,7 @@ not ok 48 - bank card exposes pending separately and has no remote collection ac
   actual: 2
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/earnings_gateway_test.cjs:3867:25)
+    TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/earnings_gateway_test.cjs:3867:25)
     async Test.run (node:internal/test_runner/test:797:9)
     async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
   ...
@@ -1253,12 +1253,12 @@ node:internal/errors:984
   const err = new Error(message);
               ^
 
-Error: Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node --test /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_entry_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_recovery_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/ba_chunks_retry_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/blocked_recovery_review_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/earnings_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/gateway_staleness_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/milestones_review_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/permissions_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/validation_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/vendor_bridges_test.cjs
+Error: Command failed: ${HOME}/.nvm/versions/node/v20.20.2/bin/node --test ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_entry_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_recovery_gateway_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/ba_chunks_retry_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/blocked_recovery_review_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/earnings_gateway_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/gateway_staleness_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/milestones_review_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/permissions_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/validation_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/vendor_bridges_test.cjs
     at genericNodeError (node:internal/errors:984:15)
     at wrappedFn (node:internal/errors:538:14)
     at checkExecSyncError (node:child_process:891:11)
     at execFileSync (node:child_process:927:15)
-    at file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs:25:1
+    at file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs:25:1
     at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
     at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
@@ -1271,4 +1271,4 @@ Error: Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node --
 }
 
 Node.js v20.20.2
-[check] ERROR executing mode 'test': Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs
+[check] ERROR executing mode 'test': Command failed: ${HOME}/.nvm/versions/node/v20.20.2/bin/node ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs

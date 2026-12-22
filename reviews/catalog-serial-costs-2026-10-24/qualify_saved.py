@@ -2,14 +2,14 @@
 import json,sys
 from pathlib import Path
 from functools import partial
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024')
+BASE=(Path.home() / 'Downloads/minecraft-catalog-serial-20261024')
 SOURCE=BASE/'candidate';sys.path.insert(0,str(SOURCE/'src'))
 from seed_search.catalog.store import AutomationStore
 from seed_search.catalog.refinement_queue import RefinementQueue
 from seed_search.catalog.refinement_worker import execute_one as scalar,NativeProvider
 from seed_search.catalog.refinement_worker_fast import execute_one as bulk,BulkNativeProvider,BulkNativeSession
 from seed_search.catalog.registry import digest
-OLD=Path('/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023')
+OLD=(Path.home() / 'Downloads/minecraft-cpu-steps123-20261023')
 if __name__=='__main__':
  rows=[];cases=json.loads((OLD/'cohort.json').read_text())['cases'];assert len(cases)==8
  store=AutomationStore(OLD/'catalog-copy')

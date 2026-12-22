@@ -1218,7 +1218,7 @@
   },
   "reports": [
     {
-      "path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-all-predictions-audit-20261020/direct-7864106d5732/report.json",
+      "path": "${HOME}/.local/share/antigravity-worker-mcp/catalog-all-predictions-audit-20261020/direct-7864106d5732/report.json",
       "sha256": "ecc8a388d70b54593b7f1ccad430fbf6ca7c26678423ecf4c9d72c9aa03fb147",
       "seed": "-9103892851552028103",
       "wall_seconds": 294.5572537459666,
@@ -1226,7 +1226,7 @@
       "removed": true
     },
     {
-      "path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-all-predictions-audit-20261020/direct-af0d21387ea3/report.json",
+      "path": "${HOME}/.local/share/antigravity-worker-mcp/catalog-all-predictions-audit-20261020/direct-af0d21387ea3/report.json",
       "sha256": "4fe6b53cc23813272fd87d4ff737d88e8451c8c27994bd2bd55cefbab5eaf46c",
       "seed": "-4565879772552070118",
       "wall_seconds": 289.658017957001,
@@ -1234,7 +1234,7 @@
       "removed": true
     },
     {
-      "path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-all-predictions-audit-20261020/direct-f9a3dff6c7d1/report.json",
+      "path": "${HOME}/.local/share/antigravity-worker-mcp/catalog-all-predictions-audit-20261020/direct-f9a3dff6c7d1/report.json",
       "sha256": "5c8edb06f2cc6498e101309e624bdb59abf2bcce392472555c66ff1cf3a86501",
       "seed": "3477702448211353566",
       "wall_seconds": 278.78698339906987,

@@ -31,5 +31,5 @@
   "qualificationScriptSha256": "1f8c6eaa01400e176816d39c26c243a192ce43bdb402cf6d8f84368e4e6a0746",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "liveWorldModified": false,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/persistence-1"
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/persistence-1"
 }

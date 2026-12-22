@@ -16,6 +16,6 @@
 {"trial": 1, "refine_centers": false, "count": 65536, "seconds": 0.5770894240122288, "seeds_per_second": 113562.98915401932, "retained": 0}
 {"trial": 2, "refine_centers": false, "count": 65536, "seconds": 0.598715687985532, "seeds_per_second": 109460.97006494956, "retained": 0}
 {"trial": 2, "refine_centers": true, "count": 65536, "seconds": 0.5720309299940709, "seeds_per_second": 114567.23153183216, "retained": 0}
-{"wall_seconds": 0.6505175780039281, "input_seeds_per_second": 100744.3952569169, "newly_committed": 65536, "run": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792207988637360000-0"}
-{"wall_seconds": 0.6165682089922484, "input_seeds_per_second": 106291.56522214386, "newly_committed": 65536, "run": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792207989304843000-1"}
-{"wall_seconds": 0.6281448189984076, "input_seeds_per_second": 104332.62842874159, "newly_committed": 65536, "run": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792207989922402000-2"}
+{"wall_seconds": 0.6505175780039281, "input_seeds_per_second": 100744.3952569169, "newly_committed": 65536, "run": "${HOME}/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792207988637360000-0"}
+{"wall_seconds": 0.6165682089922484, "input_seeds_per_second": 106291.56522214386, "newly_committed": 65536, "run": "${HOME}/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792207989304843000-1"}
+{"wall_seconds": 0.6281448189984076, "input_seeds_per_second": 104332.62842874159, "newly_committed": 65536, "run": "${HOME}/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792207989922402000-2"}

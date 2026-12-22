@@ -3,7 +3,7 @@ Confirmed baseline (2026-10-27): survey the **final launch world after the opera
 
 
 Prepared 2026-10-26, America/Los_Angeles.
-Workspace: `/Users/lucasraicu/Downloads/minecraft-seed-searcher`.
+Workspace: `${HOME}/Downloads/minecraft-seed-searcher`.
 
 This combines BOTH Codex chats' remaining assignments: bank/economy, player
 storage/progression, Special Requests, restocking, milestones, map/gazebo,
@@ -237,7 +237,7 @@ The run then failed while setting a dynamic property on an ordinary stackable co
 
 User explicitly approved300additional seconds on the same existing ledger for this prepared capability assignment. Baseline4357.79seconds; absolute cap **4657.79**. First run charged15.93; current used **4373.72**, remaining **284.07** at handoff. Verify live ledger before reserving/executing. Ledger:
 
-`/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json`
+`${HOME}/Downloads/minecraft-all-systems-qualification-20261025/budget.json`
 
 Campaign`combat-finance-capabilities-2026-10-26`; pinned image`bedrock-verification-poc:1.26.52.3`, IDprefix`cf479afd0ab8`. Runs are isolated, marked outside-Git scratch worlds,60secondmaximum per current wrapper, global BDS lock, CPU/memory bounds, same cumulative ledger. Do not reset usage, silently borrow storage-study allowance, create a fresh budget, change accounts or expand the cap. If more is required, prepare the exact next probe and request approval.
 

@@ -30,7 +30,7 @@
           "command_index": 0,
           "exit_status": 0,
           "stdout_tail": "{\"node\":\"v20.20.2\",\"typescript\":\"5.9.3\",\"esbuild\":\"0.25.12\",\"SDK\":\"declarations readable\",\"nativeEsbuild\":\"executed\"}\n",
-          "stderr_tail": "git: error: couldn't create cache file '/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/xcrun_db-1fJ6ESPR' (errno=Operation not permitted)\n"
+          "stderr_tail": "git: error: couldn't create cache file '${TMPDIR}/xcrun_db-1fJ6ESPR' (errno=Operation not permitted)\n"
         }
       ],
       "started": 1792953747.446265,
@@ -40,7 +40,7 @@
       "qualification": {
         "fingerprint": "6e22e4d7ad04207dc0c7654a09d4c4c543e4cf5e857ece936421e237fa001fb9",
         "cache_hit": true,
-        "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/probes/headless-preflight-bc64360fc525"
+        "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/probes/headless-preflight-bc64360fc525"
       }
     },
     "timeout_seconds": 1800,
@@ -98,7 +98,7 @@
       "peak_process_tree_rss_bytes": 464773120
     }
   },
-  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/a04f36806ace",
+  "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/a04f36806ace",
   "needs_codex_review": true,
   "integration_status": "not_integrated"
 }

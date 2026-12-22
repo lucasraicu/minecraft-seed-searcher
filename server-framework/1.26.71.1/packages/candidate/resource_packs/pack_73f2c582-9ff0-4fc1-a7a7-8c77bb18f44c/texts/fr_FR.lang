@@ -1,0 +1,11 @@
+vcmc.book.intro=§lDÉMARRAGE RAPIDE VCMC§r\nCopiez la commande de vérification donnée par l’app et collez-la dans le chat.\n\nVotre nom doit être identique dans VCMC et Minecraft.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nOuvre le menu vocal.\n\n§1/vcmc:verify <code>§r\nRelie Minecraft à l’app.\n\n§1/vcmc:book [user|admin]§r\nRedonne ce guide.
+vcmc.book.user.audio=§lAUDIO PERSONNEL§r\n§1/vcmc:m§r coupe votre micro.\n\n§1/vcmc:d§r coupe ou rétablit l’écoute.
+vcmc.book.user.groups=§lGROUPES VOCAUX§r\n§1/vcmc:groups§r gère les groupes.\n\n§1/vcmc:groups-settings§r modifie votre groupe.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nMenu vocal.\n\n§l§1/vcmc:admin§r\nRéglages du serveur.\n\n§1/vcmc:verify§r relie l’app.\n§1/vcmc:book§r redonne le guide.
+vcmc.book.admin.user=§lCOMMANDES JOUEUR§r\n§1/vcmc:m§r couper le micro\n§1/vcmc:d§r couper l’écoute\n§1/vcmc:groups§r gérer le groupe\n§1/vcmc:groups-settings§r régler le groupe.
+vcmc.book.admin.moderation=§lMODÉRATION§r\n§1/vcmc:mute§r impose le silence.\n§1/vcmc:deafen§r impose la surdité.\n§1/vcmc:groups-admin§r gère tous les groupes.
+vcmc.book.admin.voice=§lVOIX DU SERVEUR§r\n§1/vcmc:stt§r contrôle la transcription.\n\n§1/vcmc:megaphone§r contrôle le mégaphone.
+vcmc.book.admin.effects=§lEFFETS VOCAUX§r\n§1/vcmc:sfx§r gère les effets.\n\n§1/vcmc:sfx-player§r attribue ou retire un effet.
+vcmc.book.admin.policy=§lRÈGLES VOCALES§r\n§1/vcmc:force-volume§r impose le volume.\n\n§1/vcmc:force-distance§r impose la portée.
+vcmc.book.footer=§lPLUS D’INFORMATIONS§r\nConsultez la documentation VCMC pour la syntaxe et les exemples.\n\nN’omettez §1vcmc:§r que si aucun autre module n’utilise cette commande.

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ct:outlaw_head",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "ct_outlaw_head"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.ct:outlaw_head.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.head",
+        "protection": 0
+      },
+      "minecraft:block_placer": {
+        "block": "ct:outlaw_head",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -880,7 +880,7 @@
           "path": "reviews/biome-expansion-plan-2026-10-22/GEMINI_CORE_ATTEMPT.json",
           "line": 1,
           "kind": "mention",
-          "text": "{\"conversation_id\":\"faf7ed7b-d827-471a-8d23-c0c3de3512c1\",\"status\":\"SUCCESS\",\"response\":\"### Outcome\\nImplemented the approved v3 biome core in exact accordance with [`docs/catalog/v3/INTERFACES.md`](file:///Users/lucasr"
+          "text": "{\"conversation_id\":\"faf7ed7b-d827-471a-8d23-c0c3de3512c1\",\"status\":\"SUCCESS\",\"response\":\"### Outcome\\nImplemented the approved v3 biome core in exact accordance with [`docs/catalog/v3/INTERFACES.md`](file://${HOME}"
         },
         {
           "path": "reviews/biome-expansion-plan-2026-10-22/GEMINI_METHOD_REVIEW.json",
@@ -1221,7 +1221,7 @@
           "path": "docs/historical_reports/NATIVE_THROUGHPUT_HANDOFF.md",
           "line": 7,
           "kind": "mention",
-          "text": "Implement [NATIVE_THROUGHPUT_IMPLEMENTATION_PLAN.md](NATIVE_THROUGHPUT_IMPLEMENTATION_PLAN.md) in `/Users/lucasraicu/Downloads/minecraft-seed-searcher`. I want a substantial improvement in **complete, durably persisted i"
+          "text": "Implement [NATIVE_THROUGHPUT_IMPLEMENTATION_PLAN.md](NATIVE_THROUGHPUT_IMPLEMENTATION_PLAN.md) in `${HOME}/Downloads/minecraft-seed-searcher`. I want a substantial improvement in **complete, durably persisted i"
         },
         {
           "path": "docs/historical_reports/NATIVE_THROUGHPUT_HANDOFF.md",
@@ -1469,12 +1469,12 @@
       "outgoing_links": [
         "PUBLIC_CATALOG_SYSTEM_SPEC.md",
         "docs/catalog/v1/README.md",
-        "file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-3a83220/REPORT.md",
-        "file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/capabilities.py#L19-L35",
-        "file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/CENTER_WEIGHT_RESEARCH.md",
+        "file://${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-3a83220/REPORT.md",
+        "file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/capabilities.py#L19-L35",
+        "file://${HOME}/Downloads/minecraft-seed-searcher/CENTER_WEIGHT_RESEARCH.md",
         "reviews/native-refinement-2026-10-16/IMPLEMENTATION.md",
-        "file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-3a83220/REPORT.md#L65-L81",
-        "file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/refine_candidate_centers.py",
+        "file://${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-3a83220/REPORT.md#L65-L81",
+        "file://${HOME}/Downloads/minecraft-seed-searcher/scripts/refine_candidate_centers.py",
         "PUBLIC_CATALOG_IMPLEMENTATION_PLAN.md"
       ],
       "frozen_links": [],
@@ -1508,7 +1508,7 @@
           "path": "MASTER_SEED_BLUEPRINT.md",
           "line": 5,
           "kind": "mention",
-          "text": "> **Historical Archive Notice:** The previous $1664 \\times 1664$ Overworld / $832 \\times 832$ Nether specification is preserved as historical reference at [`MASTER_SEED_BLUEPRINT_1664_V2.md`](file:///Users/lucasraicu/Dow"
+          "text": "> **Historical Archive Notice:** The previous $1664 \\times 1664$ Overworld / $832 \\times 832$ Nether specification is preserved as historical reference at [`MASTER_SEED_BLUEPRINT_1664_V2.md`](file://${HOME}/Dow"
         },
         {
           "path": "REPO_ORGANIZATION_PLAN.md",
@@ -1558,7 +1558,7 @@
           "path": "IMPLEMENTATION_PLAN.md",
           "line": 113,
           "kind": "mention",
-          "text": "While [CENTER_WEIGHT_RESEARCH.md](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/CENTER_WEIGHT_RESEARCH.md) established that these weights are a coherent provisional policy, it revealed critical empirical dis"
+          "text": "While [CENTER_WEIGHT_RESEARCH.md](file://${HOME}/Downloads/minecraft-seed-searcher/CENTER_WEIGHT_RESEARCH.md) established that these weights are a coherent provisional policy, it revealed critical empirical dis"
         },
         {
           "path": "README.md",
@@ -1667,10 +1667,10 @@
       "bytes": 30599,
       "destination_exists": false,
       "outgoing_links": [
-        "file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py#L382-L408",
-        "file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L316-L525",
-        "file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L588-L695",
-        "file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/top_tracker.py#L61-L220"
+        "file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py#L382-L408",
+        "file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L316-L525",
+        "file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L588-L695",
+        "file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/top_tracker.py#L61-L220"
       ],
       "frozen_links": [],
       "source_references": [],

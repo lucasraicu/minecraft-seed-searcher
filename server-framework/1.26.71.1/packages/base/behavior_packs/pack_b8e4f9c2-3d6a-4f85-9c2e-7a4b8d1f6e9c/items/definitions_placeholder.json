@@ -1,0 +1,17 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ba:definitions_placeholder",
+      "menu_category": {
+        "category": "none",
+        "is_hidden_in_commands": true
+      }
+    },
+    "components": {
+      "ba:tab": {},
+      "ba:advancement": {},
+      "ba:criterion": {}
+    }
+  }
+}

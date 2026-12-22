@@ -1,0 +1,38 @@
+{
+  "phase": "grave",
+  "variant": "safety",
+  "serverSha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "logSha256": "f47f9b3fde608625e414ad3688272155115c06b1a0e67e4b937168f5b942deff",
+  "bundleSha256": "d4b23f5a27d590a381a17c41b87403403f7776de9e88da3d0e084660af3adeb9",
+  "receipt": {
+    "probe": "native-grave-round-trip-v1",
+    "status": "PASS",
+    "checks": {
+      "nativeGravePackAcknowledgesAdmission": true,
+      "nativeActualDeathPreservesXpAndGraveItems": true,
+      "nativeActualRespawnRestoresHome": true,
+      "nativeOriginalGraveContentsRecovered": true,
+      "nativeSurvivorAndUnsetSpawnRestore": true
+    },
+    "errors": [],
+    "liveWorldModified": false,
+    "clientFormsQualified": false,
+    "respawn": {
+      "location": {
+        "z": 120.5,
+        "y": 80,
+        "x": 120.5
+      },
+      "spawn": {
+        "z": 120,
+        "y": 80,
+        "x": 132,
+        "dimension": {
+          "id": "minecraft:overworld"
+        }
+      },
+      "xpBefore": 137,
+      "xpAfter": 137
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # Track C notes (Claude)
 
 Progress log for track C of [PLAN.md](PLAN.md), per [CLAUDE-PROMPT.md](CLAUDE-PROMPT.md). Branch
-`seed-search/bedrock-26.70`, worktree `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`. Local commits only.
+`seed-search/bedrock-26.70`, worktree `${HOME}/Downloads/minecraft-seed-search-26.70`. Local commits only.
 Run output: `runs/bedrock-26.70/mansion-track-c/` (ignored by Git).
 
 ## Status
@@ -296,4 +296,4 @@ per world. At the two hillside sites it read Lush Caves at Y=63 and Dark Forest 
 sites read Pale Garden at Y=63 and above. The block probes give spot evidence of built materials in three
 worlds and are insufficient to assert the complete Mansion layout. The raw case and verdict files are
 `mansion-worlds/cases.json` and `mansion-worlds/world-verdicts.json`. The separate attempt ledger is
-`/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/mansion-budget-ledger.json`.
+`${HOME}/Downloads/minecraft-bedrock-26.70-seedcheck/mansion-budget-ledger.json`.

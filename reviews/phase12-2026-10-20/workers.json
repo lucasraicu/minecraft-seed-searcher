@@ -24,7 +24,7 @@
           "argv": [
             "python3",
             "-c",
-            "import sys,os;sys.path.insert(0,'/Users/lucasraicu/.local/share/antigravity-worker-mcp/.venv/prepared-project-deps');import seed_search;seed_search.__path__.append('/Users/lucasraicu/.local/share/antigravity-worker-mcp/.venv/prepared-project-native');os.environ['PYTEST_DISABLE_PLUGIN_AUTOLOAD']='1';import pytest;raise SystemExit(pytest.main(['tests/test_evidence_calibration_contracts.py','-q','-p','no:cacheprovider','--basetemp',os.environ['TMPDIR']+'/checks']))"
+            "import sys,os;sys.path.insert(0,'${HOME}/.local/share/antigravity-worker-mcp/.venv/prepared-project-deps');import seed_search;seed_search.__path__.append('${HOME}/.local/share/antigravity-worker-mcp/.venv/prepared-project-native');os.environ['PYTEST_DISABLE_PLUGIN_AUTOLOAD']='1';import pytest;raise SystemExit(pytest.main(['tests/test_evidence_calibration_contracts.py','-q','-p','no:cacheprovider','--basetemp',os.environ['TMPDIR']+'/checks']))"
           ],
           "exit_status": 0,
           "stdout_tail": ".....................                                                    [100%]\n21 passed in 1.47s\n",
@@ -59,7 +59,7 @@
           "argv": [
             "python3",
             "-c",
-            "import sys,os;sys.path.insert(0,'/Users/lucasraicu/.local/share/antigravity-worker-mcp/.venv/prepared-project-deps');import seed_search;seed_search.__path__.append('/Users/lucasraicu/.local/share/antigravity-worker-mcp/.venv/prepared-project-native');os.environ['PYTEST_DISABLE_PLUGIN_AUTOLOAD']='1';import pytest;raise SystemExit(pytest.main(['tests/test_telemetry_contracts.py','-q','-p','no:cacheprovider','--basetemp',os.environ['TMPDIR']+'/checks']))"
+            "import sys,os;sys.path.insert(0,'${HOME}/.local/share/antigravity-worker-mcp/.venv/prepared-project-deps');import seed_search;seed_search.__path__.append('${HOME}/.local/share/antigravity-worker-mcp/.venv/prepared-project-native');os.environ['PYTEST_DISABLE_PLUGIN_AUTOLOAD']='1';import pytest;raise SystemExit(pytest.main(['tests/test_telemetry_contracts.py','-q','-p','no:cacheprovider','--basetemp',os.environ['TMPDIR']+'/checks']))"
           ],
           "exit_status": 0,
           "stdout_tail": ".......                                                                  [100%]\n7 passed in 0.26s\n",
@@ -98,7 +98,7 @@
           "argv": [
             "node",
             "-e",
-            "process.env.SEED_SEARCH_TYPESCRIPT_PATH='/Users/lucasraicu/.local/share/antigravity-worker-mcp/.venv/prepared-web-node_modules/typescript';require('./tests/test_network_contracts.cjs')"
+            "process.env.SEED_SEARCH_TYPESCRIPT_PATH='${HOME}/.local/share/antigravity-worker-mcp/.venv/prepared-web-node_modules/typescript';require('./tests/test_network_contracts.cjs')"
           ],
           "exit_status": 0,
           "stdout_tail": "Running test suite for network contracts...\n\u2713 Test 1: Successful GET request passed\n\u2713 Test 2: Successful POST request passed\n\u2713 Test 3: Hung fetch timeout passed\n\u2713 Test 4: External signal abort passed\n\u2713 Test 5: Explicit HTTP 503 error handling passed\n\u2713 Test 6: Malformed response error handling passed\n\u2713 Test 7: Bounded polling backoff passed\n\u2713 Test 8: Connection status determination & recovery passed\n\u2713 Test 9: Generation and runId stale response guards passed\n\u2713 Test 10: Last contact timestamp formatting passed\n\u2713 Test 11: End-to-end failure and recovery cycle passed\n\u2713 Test 12: Scoped syntax/transpile verification of all owned files passed\n\nAll 12 network contract and frontend contract tests passed successfully!\n",

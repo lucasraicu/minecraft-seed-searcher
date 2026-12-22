@@ -3,7 +3,7 @@ TAP version 13
 not ok 1 - persistent quota regression scenarios
   ---
   duration_ms: 3.868064
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/stalker_persistence.test.js:137:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/stalker_persistence.test.js:137:1'
   failureType: 'testCodeFailure'
   error: |-
     Retry succeeds once persistence is restored
@@ -16,7 +16,7 @@ not ok 1 - persistent quota regression scenarios
   actual: false
   operator: 'strictEqual'
   stack: |-
-    TestContext.runStalkerPersistenceTests (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/stalker_persistence.test.js:107:10)
+    TestContext.runStalkerPersistenceTests (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/stalker_persistence.test.js:107:10)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)

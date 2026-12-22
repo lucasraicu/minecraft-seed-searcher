@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess, json, hashlib, shutil, zipfile, datetime, time
 ROOT=Path(__file__).resolve().parents[2]
 REPORT=Path(__file__).resolve().parent
-SERVER=Path('/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027/server')
+SERVER=(Path.home() / 'Downloads/minecraft-framework-flat-test-20261027/server')
 BACKUP=SERVER.parent/'backup-before-setup-coordinate-fix-1.0.3'
 CONTAINER='minecraft-framework-flat-test-20261027'
 PACKS={'behavior_packs':'8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d','resource_packs':'1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a'}

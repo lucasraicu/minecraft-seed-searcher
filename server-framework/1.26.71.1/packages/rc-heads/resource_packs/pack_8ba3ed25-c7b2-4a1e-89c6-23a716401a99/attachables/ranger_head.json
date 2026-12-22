@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "ct:ranger_head",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/portraits/ranger_head"
+      },
+      "geometry": {
+        "default": "geometry.ct.worn"
+      },
+      "render_controllers": [
+        "controller.render.ct.portrait"
+      ]
+    }
+  }
+}

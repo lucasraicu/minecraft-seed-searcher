@@ -464,7 +464,7 @@
   "qualificationScriptSha256": "b057c841e1187db27e70d9c98da3936a43d6410e6dc99d17e9bb95f639de687c",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "liveWorldModified": false,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/cow16-1",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/cow16-1",
   "seriesId": "split-prefix-root-20261025-d",
   "configVersion": "1.0.0",
   "bundleSha256": "b057c841e1187db27e70d9c98da3936a43d6410e6dc99d17e9bb95f639de687c",

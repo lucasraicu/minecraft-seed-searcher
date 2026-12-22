@@ -51,7 +51,7 @@
     "error": "max_misses must be an integer in 0\u20130"
   },
   "new_server_v3_explicit_zero": true,
-  "web_native_build": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/native",
+  "web_native_build": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/native",
   "web_profiles": [
     "dynamic1664",
     "marine2048",
@@ -79,8 +79,8 @@
       "-flto",
       "-Xpreprocessor",
       "-fopenmp",
-      "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\"",
-      "-fprofile-instr-use=/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/prof/trained.profdata"
+      "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\"",
+      "-fprofile-instr-use=${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/prof/trained.profdata"
     ],
     "pgo": "5734f0d810c39202b9df8d096dbd19a25fd8327747ead385489fd9977006275f",
     "binary_sha": "0d6ff3955d1f18416ade447398288946ae0541c43988fbc0f32358ad492d5ee8",
@@ -105,7 +105,7 @@
       "-flto",
       "-Xpreprocessor",
       "-fopenmp",
-      "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+      "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
     ],
     "pgo": null,
     "binary_sha": "a400c9727f1788a642cd705fa5f8a6e1798eb839672154fec97a372b0f6e392c",

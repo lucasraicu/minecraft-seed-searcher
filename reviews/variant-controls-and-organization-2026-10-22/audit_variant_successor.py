@@ -14,8 +14,8 @@ from seed_search.catalog.store import AutomationStore
 from seed_search.catalog.registry import digest
 from seed_search.catalog import automation
 
-SOURCE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected')
-TARGET=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
+SOURCE=(Path.home() / '.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected')
+TARGET=(Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
 FIDS=('structure.igloo_with_basement','structure.bastion_treasure')
 
 def check_world(args):

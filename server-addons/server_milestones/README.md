@@ -1,6 +1,6 @@
 # Server Milestones Pack (`Server_Milestones.mcpack`)
 
-Custom companion advancement pack for the 20-Player Bedrock Dedicated Server. Implements the **Signature 7** custom milestones specified in [`SERVER_SETUP_GUIDE.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/SERVER_SETUP_GUIDE.md).
+Custom companion advancement pack for the 20-Player Bedrock Dedicated Server. Implements the **Signature 7** custom milestones specified in [`SERVER_SETUP_GUIDE.md`](file://${HOME}/Downloads/minecraft-seed-searcher/SERVER_SETUP_GUIDE.md).
 
 ---
 
@@ -21,7 +21,7 @@ Custom companion advancement pack for the 20-Player Bedrock Dedicated Server. Im
 ## Installation
 
 ### For Local Testing (Minecraft Bedrock Client)
-Double-click [`Server_Milestones.mcpack`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/server_milestones/Server_Milestones.mcpack). Minecraft Bedrock will open and import it automatically into your behavior packs list.
+Double-click [`Server_Milestones.mcpack`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/server_milestones/Server_Milestones.mcpack). Minecraft Bedrock will open and import it automatically into your behavior packs list.
 
 ### For Bedrock Dedicated Server (BDS)
 Copy the folder `server_milestones_bp/` directly into your BDS directory:

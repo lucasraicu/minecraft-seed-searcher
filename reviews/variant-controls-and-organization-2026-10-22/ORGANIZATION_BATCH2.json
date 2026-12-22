@@ -280,17 +280,17 @@
     },
     {
       "file": "docs/historical_reports/REALM_BASELINE_IMPLEMENTATION_PLAN.md",
-      "before": "/Users/lucasraicu/Downloads/bedrock-verification-setup/investigation/INVESTIGATION_RESULTS.md",
+      "before": "${HOME}/Downloads/bedrock-verification-setup/investigation/INVESTIGATION_RESULTS.md",
       "after": "../../../bedrock-verification-setup/investigation/INVESTIGATION_RESULTS.md"
     },
     {
       "file": "docs/historical_reports/REALM_GENERATOR_COMPATIBILITY.md",
-      "before": "/Users/lucasraicu/Downloads/bedrock-verification-setup/SETUP_RESULTS.md",
+      "before": "${HOME}/Downloads/bedrock-verification-setup/SETUP_RESULTS.md",
       "after": "../../../bedrock-verification-setup/SETUP_RESULTS.md"
     },
     {
       "file": "docs/historical_reports/REALM_GENERATOR_COMPATIBILITY.md",
-      "before": "/Users/lucasraicu/Downloads/bedrock-verification-setup/investigation/INVESTIGATION_RESULTS.md",
+      "before": "${HOME}/Downloads/bedrock-verification-setup/investigation/INVESTIGATION_RESULTS.md",
       "after": "../../../bedrock-verification-setup/investigation/INVESTIGATION_RESULTS.md"
     },
     {
@@ -309,8 +309,8 @@
       "after": "../proposals/Public_Catalog_Master_Plan.md"
     }
   ],
-  "staging": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-stage",
-  "backup": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-originals.tar.gz",
+  "staging": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-stage",
+  "backup": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-originals.tar.gz",
   "backup_sha256": "6a519005520a6c7eed79185010786166c4a445bc2c13162e0fccfd982289f16b",
   "backup_extraction_verified": true,
   "scope": "Four active documents move; prose unchanged, relative links rebase; active inbound links updated. No code/scripts/tests/contracts/frozen evidence/deletions/commits.",

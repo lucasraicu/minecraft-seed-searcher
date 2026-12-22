@@ -13,7 +13,7 @@ import uuid
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
-OUTPUT=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/variant-controls-approved-20261022')
+OUTPUT=(Path.home() / '.local/share/antigravity-worker-mcp/variant-controls-approved-20261022')
 IMAGE='sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8'
 LIMIT=2<<30
 

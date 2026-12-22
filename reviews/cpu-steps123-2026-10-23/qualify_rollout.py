@@ -3,10 +3,10 @@ import hashlib,json,os,signal,socket,sqlite3,subprocess,time
 from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.parse import urlencode
-ROOT=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023')
-CAT=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
-PYTHON='/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
+ROOT=(Path.home() / 'Downloads/minecraft-seed-searcher')
+BASE=(Path.home() / 'Downloads/minecraft-cpu-steps123-20261023')
+CAT=(Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
+PYTHON='${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
 SID='cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d'
 HERE=Path(__file__).resolve().parent
 

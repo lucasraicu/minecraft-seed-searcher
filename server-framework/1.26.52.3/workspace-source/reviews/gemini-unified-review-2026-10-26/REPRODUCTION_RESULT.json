@@ -6,7 +6,7 @@ AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 
 false !== true
 
-    at Object.<anonymous> (/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/gemini-review-deps-n6fhns_7/repro.cjs:11102:23)
+    at Object.<anonymous> (${TMPDIR}/gemini-review-deps-n6fhns_7/repro.cjs:11102:23)
     at Module._compile (node:internal/modules/cjs/loader:1521:14)
     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
     at Module.load (node:internal/modules/cjs/loader:1266:32)

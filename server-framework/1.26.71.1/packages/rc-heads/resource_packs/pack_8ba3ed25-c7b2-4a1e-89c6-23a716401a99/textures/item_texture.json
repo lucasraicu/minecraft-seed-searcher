@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "ct_portraits",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "ct_outlaw_head": {
+      "textures": "textures/portraits/outlaw_head_icon"
+    },
+    "ct_ranger_head": {
+      "textures": "textures/portraits/ranger_head_icon"
+    }
+  }
+}

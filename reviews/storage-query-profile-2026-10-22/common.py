@@ -1,7 +1,7 @@
 from pathlib import Path
 import json,sys,time
 from decimal import Decimal
-ROOT=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher');sys.path.insert(0,str(ROOT/'src'))
+ROOT=(Path.home() / 'Downloads/minecraft-seed-searcher');sys.path.insert(0,str(ROOT/'src'))
 B=Path(__file__).parent;DATA=B/'catalog-copy';SID='cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d'
 REG=json.loads((B/'source-registry.json').read_text())
 def structure(feature,radius=1024,at_least=1,rule='required'):

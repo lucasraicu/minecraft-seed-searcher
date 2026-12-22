@@ -1,0 +1,35 @@
+{
+  "phase": "bankdeath",
+  "serverSha256": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+  "logSha256": "603586e8b40d87d53cc52a1b0bbd78a58598587d64a8af9d0ffdfad45e0f347d",
+  "bundleSha256": "bfe649b9dbce10eee3fa32d65e3aae2a1e3bae00b3c6902dbefee5b2262d59c0",
+  "receipt": {
+    "status": "FAIL",
+    "ack": {
+      "grave": true,
+      "landclaim": true
+    },
+    "errors": [
+      "Error: no safe bank placement"
+    ],
+    "grave": {
+      "x": 125.5,
+      "y": 80,
+      "z": 120.5,
+      "floor": "minecraft:stone",
+      "marker": "minecraft:air"
+    },
+    "held": [
+      [
+        "minecraft:diamond",
+        7,
+        null
+      ],
+      [
+        "minecraft:diamond_sword",
+        1,
+        3
+      ]
+    ]
+  }
+}

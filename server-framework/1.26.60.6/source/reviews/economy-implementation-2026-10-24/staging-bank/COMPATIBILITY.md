@@ -120,8 +120,8 @@ The 10 third-party addons specified in `SERVER_SETUP_GUIDE.md` were audited agai
 | Tool / Runtime | Discovered Path / Version | Status | Operational Impact |
 | :--- | :--- | :--- | :--- |
 | **Python** | `/Library/Frameworks/Python.framework/Versions/3.13/bin/python3` (3.13.15) | **AVAILABLE** | Primary inspection and verification harness operational |
-| **Node.js** | `/Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node` (v20.20.2) | **AVAILABLE** | JavaScript execution available |
-| **npm** | `/Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/npm` | **RESTRICTED** | Worker sandbox blocks access outside workspace (`EPERM` on `npm-cli.js`) |
+| **Node.js** | `${HOME}/.nvm/versions/node/v20.20.2/bin/node` (v20.20.2) | **AVAILABLE** | JavaScript execution available |
+| **npm** | `${HOME}/.nvm/versions/node/v20.20.2/bin/npm` | **RESTRICTED** | Worker sandbox blocks access outside workspace (`EPERM` on `npm-cli.js`) |
 | **tsc (TypeScript)** | Not in PATH (`which tsc` returned null) | **MISSING** | Addon TS build will require local repo `devDependencies` or bundled JS |
 | **Bedrock Dedicated Server** | `bedrock_server` binary | **MISSING** | Headless BDS qualification requires external test instance |
 

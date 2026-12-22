@@ -11,10 +11,10 @@
   "vite_pid": 17880,
   "temporary_port_closed": true,
   "modules": [
-    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/accelerators.py",
-    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/query_fast.py",
-    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/read_views.py",
-    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/query_workers.py"
+    "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/accelerators.py",
+    "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/query_fast.py",
+    "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/read_views.py",
+    "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/query_workers.py"
   ],
   "metadata_scope": "Current capabilities + pinned snapshot metadata, as used by preview client"
 }

@@ -163,7 +163,7 @@ ok 15 - Back to Teller reloads the menu and releases its session after cancellat
 not ok 16 - leaderboard account details return to the selected page without exposing account IDs
   ---
   duration_ms: 5.100438
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs:4982:27'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs:4982:27'
   failureType: 'testCodeFailure'
   error: |-
     The input did not match the regular expression /Holder 10/. Input:
@@ -199,7 +199,7 @@ not ok 16 - leaderboard account details return to the selected page without expo
     §7Active Market Lots: §f0
   operator: 'match'
   stack: |-
-    TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs:5002:27)
+    TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs:5002:27)
     async Test.run (node:internal/test_runner/test:797:9)
     async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
   ...
@@ -494,15 +494,15 @@ ok 45 - assertopaqueaccountUUID: claim stall passes exact opaque account UUID to
 not ok 46 - swappeditem: rejects listing when item in slot is swapped before confirmation
   ---
   duration_ms: 0.872396
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1003:30'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1003:30'
   failureType: 'testCodeFailure'
   error: 'platform.engine.getConfig is not a function'
   code: 'ERR_TEST_FAILURE'
   name: 'TypeError'
   stack: |-
-    handleOwnerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:347:66)
-    handleStallInteraction (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:285:13)
-    TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1040:9)
+    handleOwnerMenu (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:347:66)
+    handleStallInteraction (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:285:13)
+    TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1040:9)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -514,15 +514,15 @@ not ok 46 - swappeditem: rejects listing when item in slot is swapped before con
 not ok 47 - unchangedlistingactualenginecall: unstackable items (tools/books/maps) are listed with actual opaque stack without rejection
   ---
   duration_ms: 0.403022
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1044:30'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1044:30'
   failureType: 'testCodeFailure'
   error: 'platform.engine.getConfig is not a function'
   code: 'ERR_TEST_FAILURE'
   name: 'TypeError'
   stack: |-
-    handleOwnerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:347:66)
-    handleStallInteraction (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:285:13)
-    TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1082:9)
+    handleOwnerMenu (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:347:66)
+    handleStallInteraction (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:285:13)
+    TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1082:9)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -549,15 +549,15 @@ ok 50 - rejectbalancechanges: rejects purchase when buyer coins drop below lot p
 not ok 51 - guardselfpurchase: rejects buyer purchase if buyer is stall owner
   ---
   duration_ms: 0.501283
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1156:30'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1156:30'
   failureType: 'testCodeFailure'
   error: 'platform.engine.getConfig is not a function'
   code: 'ERR_TEST_FAILURE'
   name: 'TypeError'
   stack: |-
-    handleOwnerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:347:66)
-    handleStallInteraction (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:285:13)
-    TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1176:9)
+    handleOwnerMenu (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:347:66)
+    handleStallInteraction (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:285:13)
+    TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs:1176:9)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -575,14 +575,14 @@ ok 52 - allowreadonlycatalogduringmaintenance: allows buyer catalog browsing dur
     not ok 1 - executes deposit with exactly ONE inventory effect inside core engine, zero direct gateway removal
       ---
       duration_ms: 25.782045
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:887:27'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:887:27'
       failureType: 'testCodeFailure'
       error: "Cannot read properties of undefined (reading 'toLocaleString')"
       code: 'ERR_TEST_FAILURE'
       name: 'TypeError'
       stack: |-
-        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
-        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:909:11)
+        openTellerMenu (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:909:11)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         async Promise.all (index 0)
@@ -593,14 +593,14 @@ ok 52 - allowreadonlycatalogduringmaintenance: allows buyer catalog browsing dur
     not ok 2 - executes withdrawal with exactly ONE inventory effect inside core engine, zero direct gateway addition
       ---
       duration_ms: 0.682052
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:915:27'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:915:27'
       failureType: 'testCodeFailure'
       error: "Cannot read properties of undefined (reading 'toLocaleString')"
       code: 'ERR_TEST_FAILURE'
       name: 'TypeError'
       stack: |-
-        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
-        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:937:11)
+        openTellerMenu (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:937:11)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
@@ -609,14 +609,14 @@ ok 52 - allowreadonlycatalogduringmaintenance: allows buyer catalog browsing dur
     not ok 3 - aborts deposit without engine call when bank proximity/canMutate flips after confirmation await
       ---
       duration_ms: 0.680462
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:943:27'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:943:27'
       failureType: 'testCodeFailure'
       error: "Cannot read properties of undefined (reading 'toLocaleString')"
       code: 'ERR_TEST_FAILURE'
       name: 'TypeError'
       stack: |-
-        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
-        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:976:13)
+        openTellerMenu (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:976:13)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
@@ -625,14 +625,14 @@ ok 52 - allowreadonlycatalogduringmaintenance: allows buyer catalog browsing dur
     not ok 4 - suppresses success dialog and reports operational error when core engine rejects deposit
       ---
       duration_ms: 0.506242
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:987:27'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:987:27'
       failureType: 'testCodeFailure'
       error: "Cannot read properties of undefined (reading 'toLocaleString')"
       code: 'ERR_TEST_FAILURE'
       name: 'TypeError'
       stack: |-
-        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
-        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1009:11)
+        openTellerMenu (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1009:11)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
@@ -641,14 +641,14 @@ ok 52 - allowreadonlycatalogduringmaintenance: allows buyer catalog browsing dur
     not ok 5 - blocks remote bank card request immediately when player is outside active teller bounds
       ---
       duration_ms: 1.586231
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1017:27'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1017:27'
       failureType: 'testCodeFailure'
       error: "Cannot read properties of undefined (reading 'toLocaleString')"
       code: 'ERR_TEST_FAILURE'
       name: 'TypeError'
       stack: |-
-        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
-        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1036:11)
+        openTellerMenu (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1036:11)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
@@ -657,14 +657,14 @@ ok 52 - allowreadonlycatalogduringmaintenance: allows buyer catalog browsing dur
     not ok 6 - handles full inventory during card issuance without leaving orphaned drops or stale cooldown
       ---
       duration_ms: 0.471813
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1043:27'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1043:27'
       failureType: 'testCodeFailure'
       error: "Cannot read properties of undefined (reading 'toLocaleString')"
       code: 'ERR_TEST_FAILURE'
       name: 'TypeError'
       stack: |-
-        openTellerMenu (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
-        TestContext.<anonymous> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1063:11)
+        openTellerMenu (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:382:48)
+        TestContext.<anonymous> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:1063:11)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         async Suite.processPendingSubtests (node:internal/test_runner/test:526:7)
@@ -679,7 +679,7 @@ not ok 53 - Teller UI Gateway & Single Inventory Effect Regression Suite
   ---
   duration_ms: 31.892872
   type: 'suite'
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:883:31'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs:883:31'
   failureType: 'subtestsFailed'
   error: '6 subtests failed'
   code: 'ERR_TEST_FAILURE'
@@ -880,12 +880,12 @@ node:internal/errors:984
   const err = new Error(message);
               ^
 
-Error: Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node --test /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_entry_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_recovery_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/ba_chunks_retry_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/blocked_recovery_review_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/gateway_staleness_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/milestones_review_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/permissions_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/validation_test.cjs /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/vendor_bridges_test.cjs
+Error: Command failed: ${HOME}/.nvm/versions/node/v20.20.2/bin/node --test ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_entry_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/admin_recovery_gateway_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/audit_regressions_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/ba_chunks_retry_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/blocked_recovery_review_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/gateway_staleness_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/milestones_review_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/permissions_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/stall_gateway_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/teller_gateway_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/validation_test.cjs ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/gameplay/.generated/tests/vendor_bridges_test.cjs
     at genericNodeError (node:internal/errors:984:15)
     at wrappedFn (node:internal/errors:538:14)
     at checkExecSyncError (node:child_process:891:11)
     at execFileSync (node:child_process:927:15)
-    at file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs:25:1
+    at file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs:25:1
     at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
     at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {

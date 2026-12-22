@@ -39,7 +39,7 @@
   "timeoutSeconds": 40,
   "maximumAdditionalBudgetSeconds": 1200,
   "usedAutomatedSeconds": 5146.59,
-  "budgetPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "budgetPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
   "bundleSha256": "750ba6d556a4e27f5dd25f50f54d75479d4cfb9d4eb6f99f6569b418995146f7",
   "baseLevelSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "approvalRecorded": true,
@@ -58,7 +58,7 @@
   "gravePublisherArchiveSha256": "ea5bfc500f47c8bf08b75c0e49ff77aba3401d20c62f66e38700614b4ccb1e6f",
   "pairedBackupPath": null,
   "restoredBackupPath": null,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-69f493ca6f",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/combat-capabilities-69f493ca6f",
   "clientRenderingQualified": false,
   "graveLogoutCustodyQualified": false,
   "silentStalkerQualified": false

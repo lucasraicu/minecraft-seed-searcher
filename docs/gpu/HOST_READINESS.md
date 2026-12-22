@@ -8,7 +8,7 @@ implementation approval and independent plan review remain pending.
 No GPU host has been accessed. The profiles below were supplied by the user;
 they are not verified inventory or measured capacity.
 
-| Field | 8Socket | gpubox |
+| Field | 8Socket | compute-host |
 |---|---|---|
 | CPU, as supplied | INTEL SP 8160 | INTEL SP 8160 |
 | Cores / threads | 192 / 384 | 48 / 96 |

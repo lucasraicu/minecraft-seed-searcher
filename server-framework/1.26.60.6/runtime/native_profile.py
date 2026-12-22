@@ -6,7 +6,7 @@ machine. Every native result records which profile and image produced it, and th
 evidence gates accept results from any registered profile whose image is still built
 from its recorded recipe. This replaces one hard-coded image and one machine's paths.
 
-The legacy profile (lucasraicu) keeps its original behaviour: its image comes from
+The legacy profile (legacy-user) keeps its original behaviour: its image comes from
 runtime/IMAGE.json, which past results hash as an input and must not change.
 
 CLI (run from anywhere):

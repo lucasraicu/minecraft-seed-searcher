@@ -1,0 +1,24 @@
+{
+  "resource_pack_name": "economy_rp",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "economy_bank_card": {
+      "textures": "textures/items/bank_card"
+    },
+    "economy_bounty_compass": {
+      "textures": "textures/items/bounty_compass"
+    },
+    "economy_storage_builder": {
+      "textures": "textures/items/minecart_chest"
+    },
+    "economy_admin_tool": {
+      "textures": "textures/items/compass_item"
+    },
+    "economy_hunting_cache": {
+      "textures": "textures/items/hunting_cache"
+    },
+    "economy_rules_guide": {
+      "textures": "textures/items/book_written"
+    }
+  }
+}

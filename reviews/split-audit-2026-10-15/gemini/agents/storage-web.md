@@ -47,7 +47,7 @@ All findings are grounded with dedicated, automated reproduction probes in `revi
 ### G-STORE-01: Stale Candidate Caching via Invariant `(count, max(rowid))` Signature
 
 #### 1. File Anchor
-- **File**: `file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L516-L535`
+- **File**: `file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L516-L535`
 - **Component**: `SweepManager._query_sqlite_candidates`
 
 #### 2. Vulnerability Mechanism
@@ -138,7 +138,7 @@ Track database file modification via WAL mtime/size or use SQLite `PRAGMA data_v
 ### G-STORE-02: TOCTOU Lease Validation & Blind Overwrite in `complete_prepared`
 
 #### 1. File Anchor
-- **File**: `file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L423-L444`
+- **File**: `file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L423-L444`
 - **Component**: `RealmStore.complete_prepared`
 
 #### 2. Vulnerability Mechanism
@@ -245,7 +245,7 @@ Move lease validation inside an immediate transaction and enforce lease conditio
 ### G-STORE-03: Missing Lease Validation in `complete_range`
 
 #### 1. File Anchor
-- **File**: `file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L415-L416`
+- **File**: `file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L415-L416`
 - **Component**: `RealmStore.complete_range`
 
 #### 2. Vulnerability Mechanism
@@ -306,7 +306,7 @@ Accept an optional `lease` parameter in `complete_range` and require `status='in
 ### G-STORE-04: Deferred Transactions in `claim_range` Cause `IntegrityError` Under Concurrency
 
 #### 1. File Anchor
-- **File**: `file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L247-L266`
+- **File**: `file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L247-L266`
 - **Component**: `RealmStore.claim_range`
 
 #### 2. Vulnerability Mechanism
@@ -366,7 +366,7 @@ Use `with self._immediate_transaction():` in `claim_range`:
 ### G-STORE-05: Web Server Global Lock Starvation During Sweep Pause/Stop
 
 #### 1. File Anchor
-- **File**: `file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L366-L384`, `L468-L489`
+- **File**: `file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L366-L384`, `L468-L489`
 - **Component**: `SweepManager.pause_sweep`, `SweepManager.stop_sweep`
 
 #### 2. Vulnerability Mechanism
@@ -462,7 +462,7 @@ Mark state as `stopping` / `pausing`, release `self.lock`, wait on the process i
 ### G-STORE-06: WAL Checkpoint Blockage and File Bloat Under Concurrent Readers
 
 #### 1. File Anchor
-- **File**: `file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L134-L144`
+- **File**: `file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L134-L144`
 - **Component**: `RealmStore.__init__` PRAGMA configuration
 
 #### 2. Vulnerability Mechanism
@@ -514,7 +514,7 @@ Execute explicit `PRAGMA wal_checkpoint(TRUNCATE)` at run boundaries or batch in
 ### G-STORE-07: Fragile Cross-Thread `RealmStore` Sharing Violates Connection Thread Confinement
 
 #### 1. File Anchor
-- **File**: `file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L485`, `src/seed_search/realm/store.py#L310-L315`
+- **File**: `file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L485`, `src/seed_search/realm/store.py#L310-L315`
 - **Component**: `native_batch.persist_pipeline` and `prepare` task
 
 #### 2. Vulnerability Mechanism
@@ -557,7 +557,7 @@ Pass only `policy` to the preparation thread, or use static preparation methods:
 ### G-STORE-08: Unsynchronized `_runs_cache` Mutation Under Concurrent HTTP Requests
 
 #### 1. File Anchor
-- **File**: `file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L315-L325`
+- **File**: `file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L315-L325`
 - **Component**: `SweepManager.list_runs`
 
 #### 2. Vulnerability Mechanism

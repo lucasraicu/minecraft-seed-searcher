@@ -21,7 +21,7 @@
 
 ## 1. Overview & Prerequisites
 
-This deployment guide operationalizes the active [`MASTER_SEED_BLUEPRINT.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md) specification for a 15–20 player Minecraft Bedrock Dedicated Server (BDS).
+This deployment guide operationalizes the active [`MASTER_SEED_BLUEPRINT.md`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md) specification for a 15–20 player Minecraft Bedrock Dedicated Server (BDS).
 
 > [!NOTE]
 > View distance (32 chunks) and 20 concurrent players represent configuration target ceilings rather than certified performance guarantees. Platform support targets all Bedrock editions; phone and iPad touch clients are available for verification pilot testing, but have not been newly tested for this deployment, while console LAN proxies, controller/keyboard input mapping, and external voice apps across diverse platforms remain unverified until tested.

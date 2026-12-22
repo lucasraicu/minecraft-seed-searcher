@@ -1,0 +1,14 @@
+{
+  "boot": {
+    "engine": "old",
+    "label": "drControl22Boot1",
+    "sha256": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+    "after": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+    "ready": true,
+    "exit": 0,
+    "seconds": 13.75
+  },
+  "snapshot": "cebf63883491fb45362c34a5de6a7116aa7c2859badb3d6da3d546e3aa718621",
+  "log": "cd6ae6993097a93863dd9263c82a671831252cbb974199b9dde5c257f4a12bc1",
+  "source": "Build 58 stock on sanitized control after Chicago 22:00"
+}

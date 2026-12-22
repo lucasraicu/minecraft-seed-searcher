@@ -18,9 +18,9 @@
 =================================== FAILURES ===================================
 ________ test_top_k_resume_rebuilds_from_committed_candidates[missing] _________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/test_top_k_resume_rebuilds_fro0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/test_top_k_resume_rebuilds_fro0')
 checkpoint = 'missing'
-native_build = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/mansion-bound-native0')
+native_build = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/mansion-bound-native0')
 
     @pytest.mark.parametrize('checkpoint', ['missing', 'corrupt', 'stale', 'valid'])
     def test_top_k_resume_rebuilds_from_committed_candidates(tmp_path, checkpoint, native_build):
@@ -56,9 +56,9 @@ E             Use -v to get more diff
 tests/test_native_mansion_bound_and_recovery.py:81: AssertionError
 ________ test_top_k_resume_rebuilds_from_committed_candidates[corrupt] _________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/test_top_k_resume_rebuilds_fro1')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/test_top_k_resume_rebuilds_fro1')
 checkpoint = 'corrupt'
-native_build = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/mansion-bound-native0')
+native_build = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/mansion-bound-native0')
 
     @pytest.mark.parametrize('checkpoint', ['missing', 'corrupt', 'stale', 'valid'])
     def test_top_k_resume_rebuilds_from_committed_candidates(tmp_path, checkpoint, native_build):
@@ -94,9 +94,9 @@ E             Use -v to get more diff
 tests/test_native_mansion_bound_and_recovery.py:81: AssertionError
 _________ test_top_k_resume_rebuilds_from_committed_candidates[stale] __________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/test_top_k_resume_rebuilds_fro2')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/test_top_k_resume_rebuilds_fro2')
 checkpoint = 'stale'
-native_build = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/mansion-bound-native0')
+native_build = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/mansion-bound-native0')
 
     @pytest.mark.parametrize('checkpoint', ['missing', 'corrupt', 'stale', 'valid'])
     def test_top_k_resume_rebuilds_from_committed_candidates(tmp_path, checkpoint, native_build):
@@ -132,9 +132,9 @@ E             Use -v to get more diff
 tests/test_native_mansion_bound_and_recovery.py:81: AssertionError
 _________ test_top_k_resume_rebuilds_from_committed_candidates[valid] __________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/test_top_k_resume_rebuilds_fro3')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/test_top_k_resume_rebuilds_fro3')
 checkpoint = 'valid'
-native_build = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/mansion-bound-native0')
+native_build = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/mansion-bound-native0')
 
     @pytest.mark.parametrize('checkpoint', ['missing', 'corrupt', 'stale', 'valid'])
     def test_top_k_resume_rebuilds_from_committed_candidates(tmp_path, checkpoint, native_build):
@@ -170,7 +170,7 @@ E             Use -v to get more diff
 tests/test_native_mansion_bound_and_recovery.py:81: AssertionError
 __________________________ test_top_k_integration_e2e __________________________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/test_top_k_integration_e2e0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/test_top_k_integration_e2e0')
 
     def test_top_k_integration_e2e(tmp_path):
         cfg = dynamic_v3_blueprint_config()
@@ -192,7 +192,7 @@ tests/test_top_k_integration.py:13:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 cfg = {'schema_version': 5, 'game': {'edition': 'bedrock', 'target_version': '26.52', 'backend_model': 'MC_26_50', 'backend_...s': 1024}, 'discovery': {'overworld_bounds': [-2000, -2000, 2000, 2000], 'nether_bounds': [-634, -634, 634, 634]}, ...}
-output = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/test_top_k_integration_e2e0/scan_top_k')
+output = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/test_top_k_integration_e2e0/scan_top_k')
 count = 1000, start_index = 0, resume = False, identity = None
 native_build = None, native_threads = 4, native_batch_size = 250
 stop_after = None, progress = None, allow_prediction_scale = False
@@ -225,7 +225,7 @@ E       ValueError: Native threads above one need an explicitly built OpenMP ext
 src/seed_search/realm/native_batch.py:742: ValueError
 _____________________ test_top_k_resume_preserves_tracker ______________________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/test_top_k_resume_preserves_tr0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/test_top_k_resume_preserves_tr0')
 
     def test_top_k_resume_preserves_tracker(tmp_path):
         cfg = dynamic_v3_blueprint_config()
@@ -248,7 +248,7 @@ tests/test_top_k_integration.py:48:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 cfg = {'schema_version': 5, 'game': {'edition': 'bedrock', 'target_version': '26.52', 'backend_model': 'MC_26_50', 'backend_...s': 1024}, 'discovery': {'overworld_bounds': [-2000, -2000, 2000, 2000], 'nether_bounds': [-634, -634, 634, 634]}, ...}
-output = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/test_top_k_resume_preserves_tr0/scan_resume')
+output = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/test_top_k_resume_preserves_tr0/scan_resume')
 count = 1000, start_index = 0, resume = False, identity = None
 native_build = None, native_threads = 4, native_batch_size = 250
 stop_after = 250, progress = None, allow_prediction_scale = False
@@ -300,7 +300,7 @@ tests/test_top_k_integration.py:94: AssertionError
 ________________ test_ui_values_reach_actual_machine_and_resume ________________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11fc80750>
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-350/test_ui_values_reach_actual_ma0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-350/test_ui_values_reach_actual_ma0')
 native_v2 = <seed_search.realm.native_batch.Prototype object at 0x1238fe710>
 
     def test_ui_values_reach_actual_machine_and_resume(monkeypatch, tmp_path, native_v2):
@@ -372,31 +372,31 @@ clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wun
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:1859:1: warning: unused label 'L_jigsaw' [-Wunused-label]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:1859:1: warning: unused label 'L_jigsaw' [-Wunused-label]
  1859 | L_jigsaw:
       | ^~~~~~~~~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:1764:9: warning: code will never be executed [-Wunreachable-code]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:1764:9: warning: code will never be executed [-Wunreachable-code]
  1764 |         goto L_not_viable;
       |         ^~~~~~~~~~~~~~~~~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:2419:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:2419:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
  2419 |         float largeProb = 0, clusterProb = 0;
       |         ^
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:2519:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:2519:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
  2519 |         uint64_t rng = chunkGenerateRnd(seed, cx, cz);
       |         ^
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:3419:5: warning: unused function 'strongholdPieceBaseRngCount' [-Wunused-function]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:3419:5: warning: unused function 'strongholdPieceBaseRngCount' [-Wunused-function]
  3419 | int strongholdPieceBaseRngCount(const Piece *p, uint8_t data)
       |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:5112:12: warning: unused function 'pv_facing_to_rot' [-Wunused-function]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:5112:12: warning: unused function 'pv_facing_to_rot' [-Wunused-function]
  5112 | static int pv_facing_to_rot(int facing)
       |            ^~~~~~~~~~~~~~~~
 6 warnings generated.
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/layers.c:1736:17: warning: unused variable 'ii' [-Wunused-variable]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/layers.c:1736:17: warning: unused variable 'ii' [-Wunused-variable]
  1736 |             int ii, jj;
       |                 ^~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/layers.c:1736:21: warning: unused variable 'jj' [-Wunused-variable]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/layers.c:1736:21: warning: unused variable 'jj' [-Wunused-variable]
  1736 |             int ii, jj;
       |                     ^~
 2 warnings generated.

@@ -96,9 +96,9 @@
     "staged_diff_empty_initial_and_final": true
   },
   "raw_log_sha256": {
-    "/Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-validation-20261020/validation.log": "8691f4a8ec8acc58e232a2ec8d5339d1862d0ccd9ac4a8adb5cdc109f41a80d9",
-    "/Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-validation-full-tests.log": "3486922046b5dccd12b1fc27cbb58f17f36657bbe3d51e6ffbfac0b052b1a233",
-    "/Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-validation-saved-tests.log": "dcb2cfa1141d68e4047147ad7bc3f952be8a8506ada9ae6a8fa5a685e263df85"
+    "${HOME}/.local/share/antigravity-worker-mcp/catalog-validation-20261020/validation.log": "8691f4a8ec8acc58e232a2ec8d5339d1862d0ccd9ac4a8adb5cdc109f41a80d9",
+    "${HOME}/.local/share/antigravity-worker-mcp/catalog-validation-full-tests.log": "3486922046b5dccd12b1fc27cbb58f17f36657bbe3d51e6ffbfac0b052b1a233",
+    "${HOME}/.local/share/antigravity-worker-mcp/catalog-validation-saved-tests.log": "dcb2cfa1141d68e4047147ad7bc3f952be8a8506ada9ae6a8fa5a685e263df85"
   },
   "saved_verification": {
     "completed_worlds": 100,

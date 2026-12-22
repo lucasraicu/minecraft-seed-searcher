@@ -2,11 +2,11 @@ TAP version 13
 # [Bank claim] Protection remains unverified: SyntaxError: Unexpected token 'N', "NOT_VALID_JSON{" is not valid JSON
 # [Grave] Bank exclusion remains unverified: SyntaxError: Unexpected token 'M', "MALFORMED_"... is not valid JSON
 # [Claims] FAILED to save data snapshot; freezing storage to protect data: Error: Dynamic property write failure for landclaim_data_g1_0
-#     at MockWorld.setDynamicProperty (file:///Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:329:13)
+#     at MockWorld.setDynamicProperty (file://${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:329:13)
 #     at saveAllData (landclaim_bank_module.js:386:19)
 #     at landclaim_bank_module.js:488:9
-#     at MockEventSignal.fire (file:///Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:24:7)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:562:41)
+#     at MockEventSignal.fire (file://${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:24:7)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:562:41)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -27,7 +27,7 @@ ok 2 - Land Claim Bridge rejects malformed payloads and invalid bounds
 not ok 3 - DEMONSTRATED DEFECT: Land Claim Bridge fails to validate origin coordinates
   ---
   duration_ms: 3.014268
-  location: '/Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:168:1'
+  location: '${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:168:1'
   failureType: 'testCodeFailure'
   error: |-
     Vendor bug: Land Claim accepted payload with missing origin and created claim
@@ -40,7 +40,7 @@ not ok 3 - DEMONSTRATED DEFECT: Land Claim Bridge fails to validate origin coord
   actual: 1
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:196:10)
+    TestContext.<anonymous> (file://${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:196:10)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -92,7 +92,7 @@ ok 11 - Land Claim Bridge refuses acknowledgement if existing claim has invalid 
 not ok 12 - DEMONSTRATED DEFECT: Positive acknowledgement on repeated heartbeat after failed save
   ---
   duration_ms: 2.409897
-  location: '/Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:529:1'
+  location: '${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:529:1'
   failureType: 'testCodeFailure'
   error: |-
     Vendor bug: unpersisted claim was retained in memory after save failure
@@ -105,7 +105,7 @@ not ok 12 - DEMONSTRATED DEFECT: Positive acknowledgement on repeated heartbeat 
   actual: 1
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:592:10)
+    TestContext.<anonymous> (file://${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:592:10)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -127,7 +127,7 @@ ok 14 - Grave Bridge persists exclusion zone and retains guard across reloads
 not ok 15 - DEMONSTRATED DEFECT: Grave Bridge uses dimension.runCommand instead of system.sendScriptEvent for ACK
   ---
   duration_ms: 1.694911
-  location: '/Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:670:1'
+  location: '${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:670:1'
   failureType: 'testCodeFailure'
   error: 'Vendor bug: grave.js did not use system.sendScriptEvent to acknowledge bank protection'
   code: 'ERR_ASSERTION'
@@ -136,7 +136,7 @@ not ok 15 - DEMONSTRATED DEFECT: Grave Bridge uses dimension.runCommand instead 
   actual: false
   operator: '=='
   stack: |-
-    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:698:10)
+    TestContext.<anonymous> (file://${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:698:10)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -168,7 +168,7 @@ ok 19 - Interrupted placement preserves real items and pending marker for subseq
 not ok 20 - DEMONSTRATED DEFECT: Retried grave block fails to set block:destructible permutation state
   ---
   duration_ms: 1.404506
-  location: '/Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:977:1'
+  location: '${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:977:1'
   failureType: 'testCodeFailure'
   error: |-
     Vendor bug: retried grave block omitted block:destructible=1 state
@@ -180,7 +180,7 @@ not ok 20 - DEMONSTRATED DEFECT: Retried grave block fails to set block:destruct
   expected: 1
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:1033:10)
+    TestContext.<anonymous> (file://${HOME}/Downloads/bank-compatibility-antigravity-20261024/server-addons/compatibility/tests/bank_protection_test.mjs:1033:10)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)

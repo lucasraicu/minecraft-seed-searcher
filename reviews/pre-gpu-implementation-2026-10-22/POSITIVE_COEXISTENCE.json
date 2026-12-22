@@ -237,7 +237,7 @@
       "records": 1,
       "records_sha256": "d00cedd0284131a888f229576ed8427df9fe41d2f7a22e84e8349614987b2bc9"
     },
-    "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/positive/personal-0-positive-active"
+    "run": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/positive/personal-0-positive-active"
   },
   "same_as_prior_positive_fingerprint": true,
   "retained_personal_records": 1,

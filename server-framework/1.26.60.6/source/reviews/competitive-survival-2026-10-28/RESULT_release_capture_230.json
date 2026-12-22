@@ -4814,7 +4814,7 @@
     "resource_packs/pack_a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154/textures/pntmcstalkers/stalkers/screens/pntmchuntoverlay.png": "9ad5b11c03aaed86ff038ce11616c8db48978e57ed62a4b0989f674a2a23de80"
   },
   "restoredFileHashes": null,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_capture-7d1bbaa8",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_capture-7d1bbaa8",
   "clientTested": false,
   "productionRuntime": {
     "healthy": true,
@@ -4840,6 +4840,6 @@
     "chatAliasesAvailable": true,
     "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
   },
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-721b20f2a7",
+  "pairedBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-721b20f2a7",
   "pairedBackupManifestSha256": "750b6494d7be63f430584494c717cd7cd8d49d78aa5cb0754dce7c50b263ba80"
 }

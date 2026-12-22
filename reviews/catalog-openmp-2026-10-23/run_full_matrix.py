@@ -2,7 +2,7 @@ import json,os,statistics
 from pathlib import Path
 from experiment import BASE,run
 HERE=Path(__file__).resolve().parent
-PYTHON='/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
+PYTHON='${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
 if __name__=='__main__':
  selection=json.loads((BASE/'SELECTION.json').read_text());assert selection['incremental_reduction_percent']>=5
  # Reserve all12 records at worst observed pilot outer duration plus20% variation,

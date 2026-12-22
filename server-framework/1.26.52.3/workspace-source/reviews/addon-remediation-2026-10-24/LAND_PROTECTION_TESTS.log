@@ -8,16 +8,16 @@ ok 1 - actual claim lookup isolates Overworld, Nether and End including legacy c
 not ok 2 - entry cannot mute name, welcome or outline, and dimension change exits claim
   ---
   duration_ms: 1.579375
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:52:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:52:1'
   failureType: 'testCodeFailure'
   error: 'player.removeEffect is not a function'
   code: 'ERR_TEST_FAILURE'
   name: 'TypeError'
   stack: |-
     protection-manager.js:240:24
-    file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:54:35
+    file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:54:35
     Array.forEach (<anonymous>)
-    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:54:15)
+    TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:54:15)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)

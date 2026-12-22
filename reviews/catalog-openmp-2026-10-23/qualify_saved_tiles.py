@@ -3,8 +3,8 @@ import json,sys
 from pathlib import Path
 from functools import partial
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'src'))
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023')
-OLD=Path('/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023')
+BASE=(Path.home() / 'Downloads/minecraft-catalog-openmp-20261023')
+OLD=(Path.home() / 'Downloads/minecraft-cpu-steps123-20261023')
 from seed_search.catalog.store import AutomationStore
 from seed_search.catalog.refinement_queue import RefinementQueue
 from seed_search.catalog.refinement_worker import execute_one as scalar,NativeProvider

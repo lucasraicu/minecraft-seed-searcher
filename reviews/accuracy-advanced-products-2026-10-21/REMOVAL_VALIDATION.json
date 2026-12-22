@@ -24,7 +24,7 @@
     "record.mega_cherry",
     "record.triple_mineshaft"
   ],
-  "runtime_log_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/catalog-product-removal-vaxaub1p",
+  "runtime_log_root": "${HOME}/.local/share/antigravity-worker-mcp/catalog-product-removal-vaxaub1p",
   "tests": {
     "accuracy_baseline": "19 passed",
     "product_api_query": "22 passed",

@@ -2,7 +2,7 @@
   "status": "PASS",
   "exit": 0,
   "seconds": 29.777484342921525,
-  "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+  "source": "${HOME}/Downloads/minecraft-seed-searcher",
   "files": [
     "tests/catalog/test_serial_costs.py",
     "tests/catalog/test_native_execution.py",
@@ -18,7 +18,7 @@
     "tests/catalog/test_biome_expansion_v3.py",
     "tests/test_master_native.py",
     "tests/test_native_runtime_guard.py",
-    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/catalog-openmp-2026-10-23/test_logical_trace.py"
+    "${HOME}/Downloads/minecraft-seed-searcher/reviews/catalog-openmp-2026-10-23/test_logical_trace.py"
   ],
   "passed": 156
 }

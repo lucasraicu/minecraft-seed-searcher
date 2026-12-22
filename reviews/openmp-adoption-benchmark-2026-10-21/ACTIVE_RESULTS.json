@@ -56,7 +56,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-0-active_baseline_retry"
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-0-active_baseline_retry"
     },
     {
       "trial": 0,
@@ -114,12 +114,12 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-0-active_catalog_retry",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-0-active_catalog_retry",
       "handoff": {
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/active-public-retry-0",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/active-public-retry-0",
         "sample_cap": 2,
         "campaign_id": "c99e9cc7377a248fc9dbb5354c0064baa66e4ee75cd6b74ee564cbb0ad3936e1",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-0-active_catalog_retry/catalog-handoff/c99e9cc7377a248fc9dbb5354c0064baa66e4ee75cd6b74ee564cbb0ad3936e1.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-0-active_catalog_retry/catalog-handoff/c99e9cc7377a248fc9dbb5354c0064baa66e4ee75cd6b74ee564cbb0ad3936e1.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -262,12 +262,12 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-1-active_catalog_retry",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-1-active_catalog_retry",
       "handoff": {
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/active-public-retry-1",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/active-public-retry-1",
         "sample_cap": 2,
         "campaign_id": "92ad64f64678daea376256894930e1dc2593e2284588b8af3afd204423df2bd8",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-1-active_catalog_retry/catalog-handoff/92ad64f64678daea376256894930e1dc2593e2284588b8af3afd204423df2bd8.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-1-active_catalog_retry/catalog-handoff/92ad64f64678daea376256894930e1dc2593e2284588b8af3afd204423df2bd8.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -410,7 +410,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-1-active_baseline_retry"
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-1-active_baseline_retry"
     },
     {
       "trial": 2,
@@ -468,7 +468,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-2-active_baseline_retry"
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-2-active_baseline_retry"
     },
     {
       "trial": 2,
@@ -526,12 +526,12 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-2-active_catalog_retry",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-2-active_catalog_retry",
       "handoff": {
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/active-public-retry-2",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/active-public-retry-2",
         "sample_cap": 2,
         "campaign_id": "f37c7a53944174ecc1fde2b0915203023884f5fdcaf0b73f70243a603dfd47c9",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-2-active_catalog_retry/catalog-handoff/f37c7a53944174ecc1fde2b0915203023884f5fdcaf0b73f70243a603dfd47c9.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/openmp-adoption-benchmark-20261021/personal-2-active_catalog_retry/catalog-handoff/f37c7a53944174ecc1fde2b0915203023884f5fdcaf0b73f70243a603dfd47c9.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."

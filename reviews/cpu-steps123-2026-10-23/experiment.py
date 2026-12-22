@@ -6,7 +6,7 @@ import signal
 import subprocess
 import time
 
-BASE = Path('/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023')
+BASE = (Path.home() / 'Downloads/minecraft-cpu-steps123-20261023')
 LIMITS = {'step1': 750, 'step2': 600, 'step3': 900}
 
 

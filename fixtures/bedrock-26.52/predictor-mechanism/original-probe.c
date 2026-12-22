@@ -1,5 +1,5 @@
 #define main unused_original_probe_main
-#include "/Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/biome_sampling_probe.c"
+#include "${HOME}/Downloads/minecraft-seed-searcher/scripts/biome_sampling_probe.c"
 #undef main
 int main(void) {
  Generator *g=calloc(1,sizeof(*g)); if(!g)return 2;

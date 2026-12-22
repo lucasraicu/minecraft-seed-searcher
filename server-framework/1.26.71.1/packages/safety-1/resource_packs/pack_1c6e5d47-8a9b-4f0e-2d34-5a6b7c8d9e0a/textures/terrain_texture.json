@@ -1,0 +1,86 @@
+{
+  "resource_pack_name": "economy_rp",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "economy_stall_side": {
+      "textures": "textures/blocks/barrel_side"
+    },
+    "economy_stall_top": {
+      "textures": "textures/blocks/barrel_top"
+    },
+    "economy_stall_bottom": {
+      "textures": "textures/blocks/barrel_bottom"
+    },
+    "economy_market_board": {
+      "textures": "textures/blocks/market_board"
+    },
+    "economy_wealth_board": {
+      "textures": "textures/blocks/wealth_board"
+    },
+    "economy_job_board": {
+      "textures": "textures/blocks/job_board"
+    },
+    "economy_lottery_terminal_side": {
+      "textures": "textures/blocks/gilded_blackstone"
+    },
+    "economy_lottery_terminal_top": {
+      "textures": "textures/blocks/lodestone_top"
+    },
+    "economy_lottery_terminal_bottom": {
+      "textures": "textures/blocks/crying_obsidian"
+    },
+    "economy_lottery_terminal_front": {
+      "textures": "textures/blocks/respawn_anchor_top_off"
+    },
+    "economy_screen_0": {
+      "textures": "textures/blocks/screen_0"
+    },
+    "economy_screen_1": {
+      "textures": "textures/blocks/screen_1"
+    },
+    "economy_screen_2": {
+      "textures": "textures/blocks/screen_2"
+    },
+    "economy_screen_3": {
+      "textures": "textures/blocks/screen_3"
+    },
+    "economy_screen_4": {
+      "textures": "textures/blocks/screen_4"
+    },
+    "economy_screen_5": {
+      "textures": "textures/blocks/screen_5"
+    },
+    "economy_screen_6": {
+      "textures": "textures/blocks/screen_6"
+    },
+    "economy_screen_7": {
+      "textures": "textures/blocks/screen_7"
+    },
+    "economy_screen_8": {
+      "textures": "textures/blocks/screen_8"
+    },
+    "economy_screen_9": {
+      "textures": "textures/blocks/screen_9"
+    },
+    "economy_screen_10": {
+      "textures": "textures/blocks/screen_10"
+    },
+    "economy_screen_11": {
+      "textures": "textures/blocks/screen_11"
+    },
+    "economy_screen_12": {
+      "textures": "textures/blocks/screen_12"
+    },
+    "economy_screen_13": {
+      "textures": "textures/blocks/screen_13"
+    },
+    "economy_screen_14": {
+      "textures": "textures/blocks/screen_14"
+    },
+    "economy_screen_15": {
+      "textures": "textures/blocks/screen_15"
+    }
+  }
+}

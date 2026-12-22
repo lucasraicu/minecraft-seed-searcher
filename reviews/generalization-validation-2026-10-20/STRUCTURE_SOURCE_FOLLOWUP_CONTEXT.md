@@ -6,7 +6,7 @@ Task: tool-free High source analysis ONLYembeddedassembly, derive defensible arg
 ## ancient-city-check.asm
 ```asm
 
-/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-engine-20261020/bedrock_server:	file format elf64-x86-64
+${HOME}/.local/share/antigravity-worker-mcp/predictor-engine-20261020/bedrock_server:	file format elf64-x86-64
 
 Disassembly of section .text:
 
@@ -203,7 +203,7 @@ Disassembly of section .text:
 ## bastion-check.asm
 ```asm
 
-/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-engine-20261020/bedrock_server:	file format elf64-x86-64
+${HOME}/.local/share/antigravity-worker-mcp/predictor-engine-20261020/bedrock_server:	file format elf64-x86-64
 
 Disassembly of section .text:
 
@@ -329,7 +329,7 @@ Disassembly of section .text:
 ## bastion-helper.asm
 ```asm
 
-/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-engine-20261020/bedrock_server:	file format elf64-x86-64
+${HOME}/.local/share/antigravity-worker-mcp/predictor-engine-20261020/bedrock_server:	file format elf64-x86-64
 
 Disassembly of section .text:
 

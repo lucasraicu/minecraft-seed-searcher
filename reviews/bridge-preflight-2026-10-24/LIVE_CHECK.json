@@ -46,7 +46,7 @@
         "peak_process_tree_rss_bytes": 9371648
       }
     },
-    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/0c91332ac750",
+    "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/0c91332ac750",
     "needs_codex_review": true,
     "integration_status": "not_integrated"
   },
@@ -92,7 +92,7 @@
         "qualification": {
           "fingerprint": "6e22e4d7ad04207dc0c7654a09d4c4c543e4cf5e857ece936421e237fa001fb9",
           "cache_hit": true,
-          "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/probes/headless-preflight-bc64360fc525"
+          "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/probes/headless-preflight-bc64360fc525"
         }
       },
       "timeout_seconds": 1800,
@@ -108,7 +108,7 @@
           "kind": "ok",
           "process_exit": 0,
           "status": "SUCCESS",
-          "response": "### Outcome\nLIVE_PREFLIGHT_OK\n\n### Changed Files\n- [live_fixture.txt](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/workspace/reviews/bridge-preflight-2026-10-24/live_fixture.txt): Updated content from `VALUE = 0\\n` to `VALUE = 1\\n`.\n\n### Acceptance Tests Run\n- Command: `/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/run-command 1`\n- Underlying command: `python3 -I -c \"from pathlib import Path;assert Path('reviews/bridge-preflight-2026-10-24/live_fixture.txt').read_text().strip()==\\\"VALUE = 1\\\"\"`\n- Result: Exit code 0 (clean pass, assertion satisfied).\n\n### Limitations / Disagreements\n- None. Task completed within assigned scope and owned paths.\n",
+          "response": "### Outcome\nLIVE_PREFLIGHT_OK\n\n### Changed Files\n- [live_fixture.txt](file://${HOME}/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/workspace/reviews/bridge-preflight-2026-10-24/live_fixture.txt): Updated content from `VALUE = 0\\n` to `VALUE = 1\\n`.\n\n### Acceptance Tests Run\n- Command: `${HOME}/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/run-command 1`\n- Underlying command: `python3 -I -c \"from pathlib import Path;assert Path('reviews/bridge-preflight-2026-10-24/live_fixture.txt').read_text().strip()==\\\"VALUE = 1\\\"\"`\n- Result: Exit code 0 (clean pass, assertion satisfied).\n\n### Limitations / Disagreements\n- None. Task completed within assigned scope and owned paths.\n",
           "denied_actions": [],
           "usage": {
             "input_tokens": 42806,
@@ -129,7 +129,7 @@
         "cache_read_tokens": 0,
         "total_tokens": 44895
       },
-      "response": "### Outcome\nLIVE_PREFLIGHT_OK\n\n### Changed Files\n- [live_fixture.txt](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/workspace/reviews/bridge-preflight-2026-10-24/live_fixture.txt): Updated content from `VALUE = 0\\n` to `VALUE = 1\\n`.\n\n### Acceptance Tests Run\n- Command: `/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/run-command 1`\n- Underlying command: `python3 -I -c \"from pathlib import Path;assert Path('reviews/bridge-preflight-2026-10-24/live_fixture.txt').read_text().strip()==\\\"VALUE = 1\\\"\"`\n- Result: Exit code 0 (clean pass, assertion satisfied).\n\n### Limitations / Disagreements\n- None. Task completed within assigned scope and owned paths.\n",
+      "response": "### Outcome\nLIVE_PREFLIGHT_OK\n\n### Changed Files\n- [live_fixture.txt](file://${HOME}/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/workspace/reviews/bridge-preflight-2026-10-24/live_fixture.txt): Updated content from `VALUE = 0\\n` to `VALUE = 1\\n`.\n\n### Acceptance Tests Run\n- Command: `${HOME}/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f/run-command 1`\n- Underlying command: `python3 -I -c \"from pathlib import Path;assert Path('reviews/bridge-preflight-2026-10-24/live_fixture.txt').read_text().strip()==\\\"VALUE = 1\\\"\"`\n- Result: Exit code 0 (clean pass, assertion satisfied).\n\n### Limitations / Disagreements\n- None. Task completed within assigned scope and owned paths.\n",
       "denied_actions": [],
       "process_exit": 0,
       "provider_status": "SUCCESS",
@@ -157,7 +157,7 @@
         "peak_process_tree_rss_bytes": 194211840
       }
     },
-    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f",
+    "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/901de8835e5f",
     "needs_codex_review": true,
     "integration_status": "not_integrated"
   }

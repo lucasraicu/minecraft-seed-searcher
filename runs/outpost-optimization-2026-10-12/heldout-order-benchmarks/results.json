@@ -181,21 +181,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-0.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-0.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-0",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-0",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -276,7 +276,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
         "flags": [
           "-O3",
@@ -285,7 +285,7 @@
           "-DNB_WORK_CHUNK=16",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "06a8123c3847a782c34157979a8e612994de35728185030894c8894f8fc16afe",
@@ -399,7 +399,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "422dc36e16702268ad89203de9b180a73140441d707eda179e57b40aa2e2456e"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype",
         "work_chunk": 16
@@ -525,21 +525,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-0.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-0.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-0",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-0",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -620,7 +620,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
         "flags": [
           "-O3",
@@ -629,7 +629,7 @@
           "-DNB_WORK_CHUNK=16",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "06a8123c3847a782c34157979a8e612994de35728185030894c8894f8fc16afe",
@@ -743,7 +743,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "422dc36e16702268ad89203de9b180a73140441d707eda179e57b40aa2e2456e"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype",
         "work_chunk": 16
@@ -869,21 +869,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-0.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-0.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-0",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-0",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -964,7 +964,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
         "flags": [
           "-O3",
@@ -973,7 +973,7 @@
           "-DNB_WORK_CHUNK=16",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "06a8123c3847a782c34157979a8e612994de35728185030894c8894f8fc16afe",
@@ -1087,7 +1087,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "422dc36e16702268ad89203de9b180a73140441d707eda179e57b40aa2e2456e"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype",
         "work_chunk": 16
@@ -1213,21 +1213,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-1.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-1.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-1",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-1",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -1308,7 +1308,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
         "flags": [
           "-O3",
@@ -1317,7 +1317,7 @@
           "-DNB_WORK_CHUNK=16",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "06a8123c3847a782c34157979a8e612994de35728185030894c8894f8fc16afe",
@@ -1431,7 +1431,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "422dc36e16702268ad89203de9b180a73140441d707eda179e57b40aa2e2456e"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype",
         "work_chunk": 16
@@ -1557,21 +1557,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-1.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-1.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-1",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-1",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -1652,7 +1652,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
         "flags": [
           "-O3",
@@ -1661,7 +1661,7 @@
           "-DNB_WORK_CHUNK=16",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "06a8123c3847a782c34157979a8e612994de35728185030894c8894f8fc16afe",
@@ -1775,7 +1775,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "422dc36e16702268ad89203de9b180a73140441d707eda179e57b40aa2e2456e"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype",
         "work_chunk": 16
@@ -1901,21 +1901,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-1.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-1.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-1",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-1",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -1996,7 +1996,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
         "flags": [
           "-O3",
@@ -2005,7 +2005,7 @@
           "-DNB_WORK_CHUNK=16",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "06a8123c3847a782c34157979a8e612994de35728185030894c8894f8fc16afe",
@@ -2119,7 +2119,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "422dc36e16702268ad89203de9b180a73140441d707eda179e57b40aa2e2456e"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype",
         "work_chunk": 16
@@ -2245,21 +2245,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-2.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-2.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-2",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-temple_before_mansion-2",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -2340,7 +2340,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
         "flags": [
           "-O3",
@@ -2349,7 +2349,7 @@
           "-DNB_WORK_CHUNK=16",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "06a8123c3847a782c34157979a8e612994de35728185030894c8894f8fc16afe",
@@ -2463,7 +2463,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "422dc36e16702268ad89203de9b180a73140441d707eda179e57b40aa2e2456e"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype",
         "work_chunk": 16
@@ -2589,21 +2589,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-2.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-2.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-2",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-portal_outpost-2",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -2684,7 +2684,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
         "flags": [
           "-O3",
@@ -2693,7 +2693,7 @@
           "-DNB_WORK_CHUNK=16",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "06a8123c3847a782c34157979a8e612994de35728185030894c8894f8fc16afe",
@@ -2807,7 +2807,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "422dc36e16702268ad89203de9b180a73140441d707eda179e57b40aa2e2456e"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype",
         "work_chunk": 16
@@ -2933,21 +2933,21 @@
         }
       },
       "command": [
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+        "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
         "-m",
         "seed_search",
         "--config",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-2.yaml",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-2.yaml",
         "baseline",
         "--count",
         "50000",
         "--output",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-2",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/heldout-order-benchmarks/compact_cli-pyramid_before_mansion-2",
         "--prediction-scale",
         "--executor",
         "native",
         "--native-build",
-        "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
+        "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native",
         "--native-threads",
         "32",
         "--native-batch-size",
@@ -3028,7 +3028,7 @@
         }
       },
       "native_identity": {
-        "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+        "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
         "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
         "flags": [
           "-O3",
@@ -3037,7 +3037,7 @@
           "-DNB_WORK_CHUNK=16",
           "-Xpreprocessor",
           "-fopenmp",
-          "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+          "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
         ],
         "inputs": {
           "native/blueprint_batch.h": "06a8123c3847a782c34157979a8e612994de35728185030894c8894f8fc16afe",
@@ -3151,7 +3151,7 @@
           "native_encoding.py": "e21e748e0a451c2c1a7985d7005a98d1ca9821211b30572fd3aa664c1ddee224",
           "native_records.py": "422dc36e16702268ad89203de9b180a73140441d707eda179e57b40aa2e2456e"
         },
-        "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+        "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
         "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
         "scope": "private complete blueprint baseline prototype",
         "work_chunk": 16

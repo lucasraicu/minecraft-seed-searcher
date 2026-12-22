@@ -5,12 +5,12 @@
 **Audit Date**: October 2026
 **Subject**: BDS 1.26.52.3 / Script API 2.10.0 Verification Scope
 **Reference Files**:
-- [`src/seed_search/realm/verification.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py)
-- [`src/seed_search/realm/surface.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/surface.py)
-- [`src/seed_search/realm/spawn.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/spawn.py)
-- [`src/seed_search/realm/bds_tools/main.js`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/main.js)
-- [`src/seed_search/realm/bds_tools/column_policy.js`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/column_policy.js)
-- [`src/seed_search/realm/bds_tools/COLUMN_POLICY.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/COLUMN_POLICY.md)
+- [`src/seed_search/realm/verification.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py)
+- [`src/seed_search/realm/surface.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/surface.py)
+- [`src/seed_search/realm/spawn.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/spawn.py)
+- [`src/seed_search/realm/bds_tools/main.js`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/main.js)
+- [`src/seed_search/realm/bds_tools/column_policy.js`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/column_policy.js)
+- [`src/seed_search/realm/bds_tools/COLUMN_POLICY.md`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/COLUMN_POLICY.md)
 
 ---
 
@@ -40,7 +40,7 @@ However, there is a fundamental disparity between what this provider **can actua
 ## 3. Deep-Dive on Specific Subsystems
 
 ### 3.1 Biome Sampling
-* **Implementation**: [`src/seed_search/realm/bds_tools/main.js`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/main.js#L169), [`column_policy.js`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/column_policy.js#L110-L135).
+* **Implementation**: [`src/seed_search/realm/bds_tools/main.js`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/main.js#L169), [`column_policy.js`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/column_policy.js#L110-L135).
 * **Mechanism**:
   ```javascript
   const surfaceBiome = observeSurfaceBiome(result, x, z, pos => dim.getBiome(pos));
@@ -72,7 +72,7 @@ However, there is a fundamental disparity between what this provider **can actua
   - The web server's injection of `"mansionGroundTruth": "CONFIRMED"` and `"portalRoomStatus": "INTACT"` has zero backing in the provider.
 
 ### 3.3 Initial-Player Spawn
-* **Implementation**: [`src/seed_search/realm/spawn.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/spawn.py#L26-L50).
+* **Implementation**: [`src/seed_search/realm/spawn.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/spawn.py#L26-L50).
 * **Mechanism**:
   - `classify_spawn` takes an imported evidence dict:
     ```python
@@ -88,7 +88,7 @@ However, there is a fundamental disparity between what this provider **can actua
   - The headless BDS container cannot generate this evidence on its own. Bedrock's initial player spawn algorithm calculates spawn upon the first player joining the world. Without a connected client, no initial player spawn coordinates are written. World spawn in `level.dat` is an approximate compass target, not initial player placement.
 
 ### 3.4 Terrain and Voxel Verification
-* **Implementation**: [`src/seed_search/realm/verification.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py#L513-L644).
+* **Implementation**: [`src/seed_search/realm/verification.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py#L513-L644).
 * **Capabilities**:
   - Allocates a ticking area (`createTickingArea`).
   - Reads non-air blocks in vertical columns.

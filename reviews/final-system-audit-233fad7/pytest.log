@@ -17,7 +17,7 @@
 =================================== FAILURES ===================================
 ____________ test_cli_default_and_all_use_blueprint_active_variants ____________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-120/test_cli_default_and_all_use_b0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-120/test_cli_default_and_all_use_b0')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11efcce20>
 capsys = <_pytest.capture.CaptureFixture object at 0x11ee57230>
 
@@ -34,7 +34,7 @@ E         Use -v to get more diff
 tests/test_blueprint_coastal.py:211: AssertionError
 ____________ test_candidate_canonical_ranking_and_tristate_terrain _____________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-120/test_candidate_canonical_ranki0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-120/test_candidate_canonical_ranki0')
 
     def test_candidate_canonical_ranking_and_tristate_terrain(tmp_path):
         manager = server.SweepManager()

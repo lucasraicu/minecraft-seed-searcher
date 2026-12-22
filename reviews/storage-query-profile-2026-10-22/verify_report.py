@@ -1,7 +1,7 @@
 """Verify the completed profiling evidence, documented exceptions and report links."""
 from pathlib import Path
 import json,re,urllib.parse,subprocess
-R=Path(__file__).resolve().parent;ROOT=R.parents[1];B=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/storage-query-profile-20261022')
+R=Path(__file__).resolve().parent;ROOT=R.parents[1];B=(Path.home() / '.local/share/antigravity-worker-mcp/storage-query-profile-20261022')
 obs=[json.loads(next((B/name/'staging').glob('*/*/observation.json')).read_text())['observation'] for name in ['baseline-world','profiled-world']]
 for key in ['identity','anchors','biome_names','biomes','bounds','coverage','errors','structures','registry_revision','revision']:assert obs[0][key]==obs[1][key],key
 for key in ['inventory','evaluation','config_digest','native_pin']:assert obs[0]['realm'][key]==obs[1]['realm'][key],key

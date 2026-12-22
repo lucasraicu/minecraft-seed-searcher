@@ -1,7 +1,7 @@
 {
-  "node": "/Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node",
-  "npm": "/Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/npm",
-  "docker": "/Users/lucasraicu/.docker/bin/docker",
+  "node": "${HOME}/.nvm/versions/node/v20.20.2/bin/node",
+  "npm": "${HOME}/.nvm/versions/node/v20.20.2/bin/npm",
+  "docker": "${HOME}/.docker/bin/docker",
   "docker_images": [
     "nginx:stable-alpine 47928bf67eb6",
     "python:3.13-bookworm a3799099b64f",
@@ -14,7 +14,7 @@
   ],
   "docker_exit": 0,
   "docker_error": "",
-  "/Users/lucasraicu/Downloads": [
+  "${HOME}/Downloads": [
     "minecraft-catalog-openmp-20261023",
     "minecraft-audit-a5374ea-20261022",
     "minecraft-seeds-1791880651468.json",
@@ -28,5 +28,5 @@
     "bedrock-verification-setup",
     "minecraft-implementation-a5374ea-20261022"
   ],
-  "/Users/lucasraicu/.local/share/minecraft-seed-searcher": []
+  "${HOME}/.local/share/minecraft-seed-searcher": []
 }

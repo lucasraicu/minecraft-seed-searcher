@@ -1,5 +1,5 @@
 {
-  "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/native-algorithm-audit-2026-10-16/tight/_blueprint_batch.cpython-313-darwin.so",
+  "extension": "${HOME}/Downloads/minecraft-seed-searcher/reviews/native-algorithm-audit-2026-10-16/tight/_blueprint_batch.cpython-313-darwin.so",
   "extension_sha256": "6836ac845dd0ed3886c13e8aa483cf36bf9abf25a694ae934f31882947660661",
   "inputs": {
     "scripts/build_blueprint_batch.py": "346f47005434118c6c7c743a2305aa1900d21b6ec04ff901eea50e1944df4082",
@@ -58,14 +58,14 @@
     "-flto",
     "-Xpreprocessor",
     "-fopenmp",
-    "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+    "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
   ],
   "openmp": true,
-  "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+  "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
   "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
   "links": [
     "-flto",
-    "-Wl,-rpath,/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
+    "-Wl,-rpath,${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
   ],
   "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)",
   "configured_cc": "clang",

@@ -70,7 +70,7 @@
       "native/bridge.c": "d584aa4755ed9c20d783d09de1519b3083d782c490ea6a2f9367e7d014ecfaa7",
       "native/bridge.h": "9fe4b47522387cf71133686d2c89c3264da95ba4e06f6d81c8b1a143a1c94818",
       "vendor/backend.json": "d95c3155f8a98dc40b49a2d083fbfdb2ce35bc496b19554f267d445d6eb3d838",
-      "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/_native.abi3.so": "0b01c1f08b46cefc4388834fcedaa4efde7dfa50f343548617a80d7d59d3d6cf",
+      "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/_native.abi3.so": "0b01c1f08b46cefc4388834fcedaa4efde7dfa50f343548617a80d7d59d3d6cf",
       "search.example.yaml": "4a4105e6284b6b6bbc3672e09a465b1d40f351c830502ce8a9a88ec83a106ad7",
       "scripts/prepare_accuracy_audit.py": "0646a6da4c80ca34eb91906fb8853f858554d3873fdb39c74b6ceff383cad831",
       "scripts/compare_accuracy_audit.py": "23d8512d3d64ebed2987c78478a58f0143009a0746283b0ef92d1779dccd7171",

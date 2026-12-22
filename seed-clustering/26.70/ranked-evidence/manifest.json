@@ -25,7 +25,7 @@
   "release": "ranked-v1",
   "release_manifest": "85679b42af4603f9bc1e049a5033e20a69c8356eacd9d992dffe8fe6b6605691",
   "sha256_relative_to_26_70": {
-    "../GPUBOX-PHASE-8-DECISION.md": "c62043b34827b147714aff85bed661c273f20689978481991cdc4561e4229f41",
+    "../COMPUTE-PHASE-8-DECISION.md": "c62043b34827b147714aff85bed661c273f20689978481991cdc4561e4229f41",
     "../RANKED-CONTRACT.md": "f950a2362557b939340d789d2ff202cb4d60bf06383dcc3680287b9f98fbaf2f",
     "operators/README.md": "0296a1860270be255e1e7231f340ffff31bdd58484a453c76826c83e1645d17c",
     "operators/audit_bands.py": "eed9fabeca4ee4c80bb60bf9f89c8c5abf8ca614b599f1a51d9e9be8a5b35413",

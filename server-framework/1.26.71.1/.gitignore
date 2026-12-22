@@ -1,0 +1,29 @@
+# Only the verified offline pack snapshots and overlay ZIPs belong in this checkout.
+/packages/*
+!/packages/base/
+!/packages/candidate/
+!/packages/qualification-only/
+!/packages/safety-1/
+!/packages/safety-2/
+!/packages/rc-plain/
+!/packages/rc-heads/
+!/packages/device-rc/
+**/NATIVE_APPROVAL*.json
+**/.env*
+**/*.pem
+**/*.key
+**/allowlist.json
+**/server.properties
+/source/reviews/
+/source/server-addons/economy/dist/
+node_modules/
+__pycache__/
+.generated/
+*.log
+*.whl
+*.tar.gz
+.DS_Store
+
+# Never stage personal skin assets or private profile overrides.
+/runtime/local_skins/
+/runtime/private-profiles/

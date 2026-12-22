@@ -4,7 +4,7 @@
   "targets": [
     {
       "vendor": "landclaim",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/The land claim Addon[4.0.0].mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/The land claim Addon[4.0.0].mcaddon",
       "archiveSha256": "b27af80dcb9a6b3b5d603a0308731bc5a82537c414a14e293d9e46a6d5ba0119",
       "verifiedOverlayFiles": {
         "scripts/database.js": "b2734d6a42cc9768e593725aeef2c70de585d1ef78173cdfca7e0a65e13e1790",
@@ -20,7 +20,7 @@
     },
     {
       "vendor": "worldborder",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/BedrockWorldBorder_v410.mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/BedrockWorldBorder_v410.mcaddon",
       "archiveSha256": "4ca114170e15ce22427675a56610f6437fe2423e58432df4c569d874b6280f25",
       "verifiedOverlayFiles": {
         "scripts/constants.js": "56e45085cef02cf702ad2890cdf10a67c0841f9e5881ed9460776a6bddd1ea56",
@@ -39,7 +39,7 @@
     },
     {
       "vendor": "stalkers",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
       "archiveSha256": "a972c8e47aeeef0cfbc023bc2b70b20b47f1fed17f758d5569e30400deb59881",
       "verifiedOverlayFiles": {
         "scripts/util.js": "e6683c88e37af741a6d3453ffced361d18ec98901bb5d392ddfd32df4c44bd44",
@@ -50,7 +50,7 @@
     },
     {
       "vendor": "grave",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/Gravestones V2.0.8.mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/Gravestones V2.0.8.mcaddon",
       "archiveSha256": "db206d5c5232efd631c23313892d5ca7aa49f4149f1e7e68c24c57830b350369",
       "verifiedOverlayFiles": {
         "scripts/grave.js": "df9a1f2142b31206f49ef0046863247e40b8013d4bea52414472320a0e3a1c08"
@@ -58,7 +58,7 @@
     },
     {
       "vendor": "advancements",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/BedrockAdvancements-2.0.6.mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-grave-compass-20261027/BedrockAdvancements-2.0.6.mcaddon",
       "archiveSha256": "72492305eee1bad004b7fd5f6abdfa736add88b2af535824a2f87b5052c6ec0a",
       "verifiedOverlayFiles": {
         "scripts/server-profile.js": "6a05d9e82e7dd0ece14ab0219ad98741153fe3f8232ab1b2c5894d6e98931feb",

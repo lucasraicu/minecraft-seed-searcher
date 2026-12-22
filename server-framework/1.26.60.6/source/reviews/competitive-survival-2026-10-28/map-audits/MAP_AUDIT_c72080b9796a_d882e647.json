@@ -1,7 +1,7 @@
 {
   "version": 1,
   "status": "STOPPED_BACKUP_MAP_INVENTORY_ONLY",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-3a17ec6901",
+  "backup": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-3a17ec6901",
   "backupManifestSha256": "c72080b9796a4d72c322e4835f37b2728260d292dc530fb990f5df6bb7ac9ce1",
   "captureReceiptSha256": "2bc8ae91c2688ac6bcaa0ced6c4ed1a7fbd6f860b026b064e69ecb3811f90952",
   "world": "Bedrock level",

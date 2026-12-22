@@ -20,28 +20,28 @@ The user requested:
 ## 2. Architecture & File Ownership
 
 ### Backend (`src/seed_search/catalog/`)
-- [`src/seed_search/catalog/automation_query.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/automation_query.py):
+- [`src/seed_search/catalog/automation_query.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/automation_query.py):
   - In `detail()`: If `lid` does not match any summary layout (or `lid == wid`), gracefully fall back to the world's primary recommended 2048-border summary instead of raising 404.
   - Keep `product_results()` stateless (O(1) pagination without reading CAS bundles).
 
 ### Frontend (`web-ui/src/`)
-- [`web-ui/src/catalog/useCatalogState.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/catalog/useCatalogState.ts):
+- [`web-ui/src/catalog/useCatalogState.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/catalog/useCatalogState.ts):
   - In `inspectCandidate()`: Update line 101 identity check to accept `data.layout?.layout_id` when `layoutId === worldId`, and update URL hash to the canonical `layout_id`.
-- [`web-ui/src/catalog/LaunchProductList.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/catalog/LaunchProductList.tsx):
+- [`web-ui/src/catalog/LaunchProductList.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/catalog/LaunchProductList.tsx):
   - Pass proper candidate identity to inspector.
-- [`web-ui/src/App.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx):
+- [`web-ui/src/App.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx):
   - Remove `<PublicHarvestStatus />` from the `#catalog` tab view so operator harvesting controls do not appear in the catalog interface.
-- [`web-ui/src/catalog/DetailModal.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/catalog/DetailModal.tsx):
+- [`web-ui/src/catalog/DetailModal.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/catalog/DetailModal.tsx):
   - Remove the `<pre>{JSON.stringify(detail, null, 2)}</pre>` block.
   - Replace with structured **"Technical Provenance & Hashes"** cards with 1-click **"Copy Verification Receipt (JSON)"**.
   - Preserve all exact evidence strings (`"28 predicted"`, `"27 BDS exact-location matches"`, etc.) required by regression suites.
   - Fix share URL to use `detail?.layout?.layout_id || layoutId`.
-- [`web-ui/src/catalog/SvgMap.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/catalog/SvgMap.tsx):
+- [`web-ui/src/catalog/SvgMap.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/catalog/SvgMap.tsx):
   - Native implementation of personal search parity (no imports from forbidden `MapCanvas.tsx`):
     1. Real-time cursor coordinate HUD box ($X, Z$, live distance to center and spawn) using direct DOM ref updates for 60fps performance.
     2. Surface vs. Underground structure layer toggle filter.
     3. Interactive 2-point distance measurement ruler tool.
-- [`web-ui/src/catalog/CatalogWorkspace.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/catalog/CatalogWorkspace.tsx):
+- [`web-ui/src/catalog/CatalogWorkspace.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/catalog/CatalogWorkspace.tsx):
   - Persistent UI Tier Switcher:
     - **Owner (Full Access)**: All 36 products, 12 criteria rows, 50 results, unlimited rolls, 5-seed compare, all exports.
     - **Customer (Free Tier)**: 3 filter rows, top 5 results, 5 rolls/day limit, 2-seed compare, upgrade prompt on exports.

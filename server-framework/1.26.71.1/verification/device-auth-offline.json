@@ -1,0 +1,36 @@
+{
+  "launch": {
+    "engine": "endstone",
+    "label": "acceptDeviceplain",
+    "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+    "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+    "ready": false,
+    "exit": 3,
+    "seconds": 69.93
+  },
+  "logSha256": "ee96620b5db5145f2fb11afbd3e9aa8bc68cbe0ee6b2cbcfaea28d70664b2e00",
+  "outcome": "BLOCKED",
+  "reason": "Could not connect to Minecraft services. This is required to accept connections in online mode.",
+  "network": "none",
+  "authenticatedJoinVerified": false,
+  "prepared": {
+    "plain": {
+      "archive": "0e7f9b52516f20846670a9ff639851ae8d0c6da4eb2744cbebcfc12110cec309",
+      "server": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "properties": "177c607de017e35accb59111b76a505cb642b9fe29bd49570dae0d122fdfd544",
+      "endstone": "c29e4a64b99f0c38ee7890ce899a0362c9e68be945bb1d6e545fb4735aa53e88",
+      "level": "9c7e5680c08747b5d09eba307c8717a3814394c7049a4f71576d277daf94f121",
+      "allowlistEmpty": true,
+      "started": false
+    },
+    "heads": {
+      "archive": "1f10c34666a86ae7da29bac25dc12297a4ba6279f80710e96e524f20d732c844",
+      "server": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "properties": "aac75b9abd3c5773154bcf211ad651f17828f5a53771ebda3afa1ad2ce472e09",
+      "endstone": "c29e4a64b99f0c38ee7890ce899a0362c9e68be945bb1d6e545fb4735aa53e88",
+      "level": "9c7e5680c08747b5d09eba307c8717a3814394c7049a4f71576d277daf94f121",
+      "allowlistEmpty": true,
+      "started": false
+    }
+  }
+}

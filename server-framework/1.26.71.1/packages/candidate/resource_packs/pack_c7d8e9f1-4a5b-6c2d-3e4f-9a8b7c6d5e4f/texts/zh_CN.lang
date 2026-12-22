@@ -1,0 +1,979 @@
+## ============================================================================
+## BedrockAdvancements: English (en_US) Language File
+## ============================================================================
+##
+## TRANSLATORS: To create a translation, copy this file and rename it to your
+## locale code (e.g. fr_FR.lang, de_DE.lang, es_ES.lang, ja_JP.lang).
+##
+## Translate ONLY the values (text after the = sign). Do NOT change key names.
+##
+## Do NOT translate any of the following:
+##   - Formatting codes: §e §r §c §l §6 §7 §8 §a §b §d §5 §f etc.
+##   - Newlines: \n
+##   - Parameters: %1 %2 %3 %1$s (these are replaced at runtime)
+##   - The word CONFIRM in the global reset dialog: it must stay as CONFIRM
+##
+## Save this file as UTF-8 (no BOM).
+##
+## Translated by: Rob 'myGen' Hall
+## URL: https://bedrockadvancements.com
+## ============================================================================
+
+## Accessibility / About
+accessibility.screenName.achievements=成就
+accessibility.tabName.about=关于
+accessibility.about.creator=创建者：myGen
+accessibility.about.discord=加入我的Discord！@ discord.mygen.co.uk
+
+## Achievements (Bedrock Edition)
+## These are legacy Bedrock Edition achievements, listed alphabetically.
+## Keys use achievement.<id> for the name and achievement.<id>.desc for the description.
+achievement.ahoy=船长你好！
+achievement.ahoy.desc=找到一个沉船
+achievement.alternativeFuel=替代性燃料
+achievement.alternativeFuel.desc=用一个海带方块给熔炉供能
+achievement.acquireIron=来硬的
+achievement.acquireIron.desc=冶炼出一块铁锭
+achievement.archer=弓箭手
+achievement.archer.desc=用箭杀死一只苦力怕。
+achievement.artificialSelection=人工选择
+achievement.artificialSelection.desc=用马和驴繁殖出一头骡。
+achievement.atlantis=亚特兰蒂斯？
+achievement.atlantis.desc=找到一个水下废墟
+achievement.bakeCake=蛋糕是个谎言
+achievement.bakeCake.desc=用小麦、糖、牛奶和鸡蛋烤一个蛋糕。
+achievement.beamMeUp=传送我吧
+achievement.beamMeUp.desc=通过投掷末影珍珠传送超过100米。
+achievement.beeOurGuest=与蜂共舞
+achievement.beeOurGuest.desc=使用营火从蜂巢中用瓶子收集蜂蜜，且不激怒蜜蜂。
+achievement.birthdaySong=生日快乐歌
+achievement.birthdaySong.desc=让悦灵在音符盒处丢下一个蛋糕
+achievement.blaze_rod=与火共舞
+achievement.blaze_rod.desc=夺取烈焰人的棒子
+achievement.bodyGuard=保镖
+achievement.bodyGuard.desc=制造一个铁傀儡
+achievement.bookcase=图书管理员
+achievement.bookcase.desc=建造一些书架来强化你的附魔台
+achievement.breedCow=繁衍生息
+achievement.breedCow.desc=用小麦饲养两头牛使其繁殖。
+achievement.buildBetterPickaxe=获得升级
+achievement.buildBetterPickaxe.desc=制作一把更好的镐
+achievement.buildFurnace=“热”门话题
+achievement.buildFurnace.desc=用八个圆石建造一个熔炉。
+achievement.buildHoe=耕种时间到！
+achievement.buildHoe.desc=制作一把锄。
+achievement.buildPickaxe=采矿时间到！
+achievement.buildPickaxe.desc=使用木板和木棍制作木镐
+achievement.buildSword=出击时间到！
+achievement.buildSword.desc=使用木板和木棍制作木剑
+achievement.buildWorkBench=工作台
+achievement.buildWorkBench.desc=用四个木板制作一个工作台。
+achievement.bullseye=正中靶心
+achievement.bullseye.desc=击中标靶的靶心
+achievement.buyLowSellHigh=低买高卖
+achievement.buyLowSellHigh.desc=以最优惠的价格交易。
+achievement.camouflage=伪装
+achievement.camouflage.desc=戴着与生物相同类型的头颅杀死该生物。
+achievement.carefulRestoration=精修细补
+achievement.carefulRestoration.desc=用4个陶片制作饰纹陶罐
+achievement.castaway=荒岛余生
+achievement.castaway.desc=连续三个游戏日只吃干海带
+achievement.cavesAndCliffs=洞穴与山崖
+achievement.cavesAndCliffs.desc=从世界顶部（建筑限制）自由落体到世界底部并存活。
+achievement.cheatingDeath=逃离死神
+achievement.cheatingDeath.desc=使用不死图腾逃离死亡
+achievement.chestfulOfCobblestone=满箱圆石
+achievement.chestfulOfCobblestone.desc=挖掘1,728个圆石并放入箱子中。
+achievement.cookFish=美味的鱼儿
+achievement.cookFish.desc=钓一条鱼并烤熟它！
+achievement.coverMeInDebris=残骸裹身
+achievement.coverMeInDebris.desc=穿上全套下界合金盔甲
+achievement.craftersCraftingCrafters=合成器合成合成器
+achievement.craftersCraftingCrafters.desc=靠近一个正在合成合成器的合成器
+achievement.diamonds=钻石！
+achievement.diamonds.desc=用铁镐挖一些钻石吧
+achievement.diamondsToYou=给你钻石！
+achievement.diamondsToYou.desc=将钻石扔给其他玩家。
+achievement.disenchanted=祛魔
+achievement.disenchanted.desc=使用砂轮从附魔物品中获取经验。
+achievement.dispenseWithThis=发射器
+achievement.dispenseWithThis.desc=建造一个发射器。
+achievement.doABarrelRoll=来个翻滚！
+achievement.doABarrelRoll.desc=使用激流给自己加速
+achievement.drySpell=干燥期
+achievement.drySpell.desc=在熔炉中烘干海绵
+achievement.echolocation=回声定位
+achievement.echolocation.desc=喂海豚鱼让它带你找到宝藏
+achievement.enchantments=附魔师
+achievement.enchantments.desc=建造一个附魔台。
+achievement.exploreAllBiomes=探索的时光
+achievement.exploreAllBiomes.desc=发现17个生物群系。
+achievement.feelingIll=感觉不适
+achievement.feelingIll.desc=击败一个唤魔者
+achievement.feelsLikeHome=温暖如家
+achievement.feelsLikeHome.desc=带炽足兽在主世界的熔岩湖上来一场长——途旅行
+achievement.flyPig=当猪飞的时候
+achievement.flyPig.desc=用鞍骑猪，然后让猪在骑行时受到摔落伤害。
+achievement.freeDiver=自由潜水员
+achievement.freeDiver.desc=在水下待2分钟
+achievement.freightStation=货运站
+achievement.freightStation.desc=用漏斗将物品从运输矿车移动到箱子。
+achievement.fruitOnTheLoom=织布机上的水果
+achievement.fruitOnTheLoom.desc=使用附魔金苹果图案制作旗帜
+achievement.fullBeacon=信标工程师
+achievement.fullBeacon.desc=创建并完全激活一个信标
+achievement.ghast=还治彼身
+achievement.ghast.desc=使用火球摧毁一个恶魂
+achievement.greatViewFromUpHere=这上面的风景不错
+achievement.greatViewFromUpHere.desc=利用潜影贝的攻击向上飘浮50个方块
+achievement.haveAShearfulDay=美好的剪羊毛日
+achievement.haveAShearfulDay.desc=使用剪刀从羊身上获取羊毛。
+achievement.heartTransplanter=移心接木
+achievement.heartTransplanter.desc=将嘎枝之心以正确朝向放在两个苍白橡木原木方块中间
+achievement.hotTouristDestination=热门旅游目的地
+achievement.hotTouristDestination.desc=热门旅游目的地
+achievement.imAMarineBiologist=我是海洋生物学家
+achievement.imAMarineBiologist.desc=用桶收集一条鱼
+achievement.inception=盗梦空间
+achievement.inception.desc=用活塞推动活塞，然后用那个活塞拉回原来的活塞。
+achievement.ironBelly=铁肚皮
+achievement.ironBelly.desc=用腐肉阻止饥饿。
+achievement.ironMan=钢铁侠
+achievement.ironMan.desc=穿上全套铁盔甲。
+achievement.itsASign=这是告示牌！
+achievement.itsASign.desc=制作并放置一个橡木告示牌。
+achievement.itSpreads=它蔓延了
+achievement.itSpreads.desc=在幽匿催发体旁边杀死一个生物
+achievement.iveGotABadFeeling=我有种不祥的预感
+achievement.iveGotABadFeeling.desc=杀死一个掠夺者队长。
+achievement.killCow=斗牛士
+achievement.killCow.desc=获得一些皮革
+achievement.killEnemy=怪物猎人
+achievement.killEnemy.desc=攻击并消灭一只怪物
+achievement.killTheBeast=杀死野兽！
+achievement.killTheBeast.desc=击败一个劫掠兽。
+achievement.killWither=开始了。
+achievement.killWither.desc=杀死凋灵
+achievement.leaderOfThePack=狼群领袖
+achievement.leaderOfThePack.desc=驯服五只狼。
+achievement.letItGo=随它吧！
+achievement.letItGo.desc=穿着冰霜行者靴子，在深海的冰冻水面上至少走1个方块
+achievement.lionHunter=狮子猎人
+achievement.lionHunter.desc=获得豹猫的信任。
+achievement.makeBread=烤面包
+achievement.makeBread.desc=用小麦来做面包
+achievement.mapRoom=地图室
+achievement.mapRoom.desc=将9个完全探索过的相邻地图物品放入3×3的9个物品展示框中。
+achievement.masterTrader=贸易大师
+achievement.masterTrader.desc=交易1,000个绿宝石。
+achievement.meGold=我的金子！
+achievement.meGold.desc=挖出一个埋藏的宝藏
+achievement.mineWood=获得木块
+achievement.mineWood.desc=击打树木直到木头掉出来。
+achievement.moarTools=更多工具
+achievement.moarTools.desc=制作每种类型的工具各一个。
+achievement.mobKabob=生物串串香
+achievement.mobKabob.desc=用矛在一次冲锋攻击内命中五只生物
+achievement.uhOh=坏了
+achievement.uhOh.desc=让硫方怪吸收TNT方块
+achievement.moskstraumen=大漩涡
+achievement.moskstraumen.desc=激活一个潮涌核心
+achievement.onARail=在铁路上
+achievement.onARail.desc=乘坐矿车从起点沿单一方向行驶至少500米。
+achievement.onePickleTwoPickle=一个海泡菜，两个海泡菜，三个海泡菜，四个
+achievement.onePickleTwoPickle.desc=将四个海泡菜放在一组
+achievement.ooohShiny=哇，闪闪发光！
+achievement.ooohShiny.desc=用金制品分散猪灵的注意力
+achievement.openInventory=打开物品栏
+achievement.openInventory.desc=打开你的物品栏。
+achievement.organizationalWizard=收纳专家
+achievement.organizationalWizard.desc=用铁砧为潜影盒命名
+achievement.overkill=赶尽杀绝
+achievement.overkill.desc=制造一击 9 颗心的伤害
+achievement.overOverkill=天赐良击
+achievement.overOverkill.desc=使用重锤一击造成50颗心的伤害
+achievement.overpowered=君临天下
+achievement.overpowered.desc=吃一个附魔金苹果
+achievement.passingTheTime=消磨时光
+achievement.passingTheTime.desc=游玩100天。
+achievement.plantingThePast=播种往事
+achievement.plantingThePast.desc=种植任意嗅探兽种子
+achievement.plethoraOfCats=猫咪成群
+achievement.plethoraOfCats.desc=驯服二十只流浪猫。
+achievement.porkChop=猪排
+achievement.porkChop.desc=烹饪并吃掉一块猪排。
+achievement.portal=进入下界
+achievement.portal.desc=建造一个下界传送门。
+achievement.potion=本地酿造厂
+achievement.potion.desc=酿造一瓶药水
+achievement.potPlanter=花盆种植者
+achievement.potPlanter.desc=合成并放置一个花盆。
+achievement.rabbitSeason=兔子季节
+achievement.rabbitSeason.desc=烹饪并吃掉兔肉
+achievement.rainbowCollection=彩虹收藏
+achievement.rainbowCollection.desc=收集全部16种颜色的羊毛。
+achievement.renewableEnergy=可再生能源
+achievement.renewableEnergy.desc=用木炭熔炼木头来制作更多木炭。
+achievement.revaulting=宝经磨炼
+achievement.revaulting.desc=用不祥试炼钥匙解锁不祥宝库
+achievement.saddleUp=上马！
+achievement.saddleUp.desc=驯服一匹马。
+achievement.sailTheSevenSeas=航行七海
+achievement.sailTheSevenSeas.desc=访问所有海洋生物群系
+achievement.sleepWithTheFishes=与鱼同眠
+achievement.sleepWithTheFishes.desc=在水下度过一天。
+achievement.smeltEverything=熔炼一切！
+achievement.smeltEverything.desc=用3个漏斗将3个箱子连接到一个熔炉。
+achievement.smithingWithStyle=匠心独具
+achievement.smithingWithStyle.desc=将下列锻造模板都至少使用一次：尖塔、猪鼻、肋骨、监守、幽静、恼鬼、潮汐、向导
+achievement.sneak100=潜行100级
+achievement.sneak100.desc=在幽匿感测体旁边潜行而不触发它
+achievement.snipeSkeleton=狙击手的对决
+achievement.snipeSkeleton.desc=从超过 50 米远的地方用箭杀死一个骷髅。
+achievement.soIGotThatGoingForMe=这还算不错
+achievement.soIGotThatGoingForMe.desc=带领一支至少有5只羊驼的商队
+achievement.soundOfMusic=音乐之声
+achievement.soundOfMusic.desc=用唱片机的音乐声为草甸增添生机
+achievement.soundTheAlarm=拉响警报！
+achievement.soundTheAlarm.desc=在村民受伤后敲响村庄的钟。
+achievement.spawnWither=开始了？
+achievement.spawnWither.desc=生成凋灵
+achievement.starTrader=星际商人
+achievement.starTrader.desc=在建筑高度限制处与村民交易
+achievement.stayHydrated=补水保湿！
+achievement.stayHydrated.desc=将失水恶魂方块放在水中
+achievement.stayinFrosty=保持冷静
+achievement.stayinFrosty.desc=在拥有抗火效果时在熔岩中游泳。
+achievement.stickySituation=胶着状态
+achievement.stickySituation.desc=沿着蜂蜜块滑下以减缓坠落。
+achievement.superFuel=超级燃料
+achievement.superFuel.desc=用熔岩为熔炉提供动力
+achievement.tasteOfYourOwnMedicine=以其人之道还治其人之身
+achievement.tasteOfYourOwnMedicine.desc=用喷溅型药水毒死一只女巫。
+achievement.theDeepEnd=深渊
+achievement.theDeepEnd.desc=击败一只远古守卫者
+achievement.theEnd=结束了？
+achievement.theEnd.desc=进入末地传送门
+achievement.theEnd2=末地
+achievement.theEnd2.desc=击败末影龙
+achievement.theEnd3=结束了…再一次…
+achievement.theEnd3.desc=复活末影龙
+achievement.theHaggler=讨价还价
+achievement.theHaggler.desc=通过与村民或流浪商人交易来获得或花费30个绿宝石。
+achievement.theHealingPowerOfFriendship=友谊的治愈力！
+achievement.theHealingPowerOfFriendship.desc=与美西螈并肩作战并赢得胜利
+achievement.tieDyeOutfit=扎染套装
+achievement.tieDyeOutfit.desc=使用炼药锅染色全部4件不同的皮革盔甲。
+achievement.timeForStew=炖菜时间
+achievement.timeForStew.desc=给某人一份迷之炖菜。
+achievement.topOfTheWorld=世界之巅
+achievement.topOfTheWorld.desc=将脚手架放置到世界高度限制。
+achievement.totalBeelocation=举巢搬迁
+achievement.totalBeelocation.desc=用精准采集移动一个内有3只蜜蜂的蜂巢。
+achievement.trampoline=蹦床
+achievement.trampoline.desc=从黏液块上弹跳30个方块高。
+achievement.treasureHunter=寻宝者
+achievement.treasureHunter.desc=从制图师村民处获得地图，然后进入揭示的结构
+achievement.waxOnWaxOff=涂蜡，脱蜡
+achievement.waxOnWaxOff.desc=为所有铜块涂蜡和脱蜡！！！
+achievement.wereBeingAttacked=我们被袭击了！
+achievement.wereBeingAttacked.desc=触发一次掠夺者袭击。
+achievement.whateverFloatsYourGoat=羊帆起航！
+achievement.whateverFloatsYourGoat.desc=与山羊同船共渡
+achievement.whereHaveYouBeen=你去哪儿了？
+achievement.whereHaveYouBeen.desc=在早晨从驯服的猫那里收到礼物。
+achievement.whoNeedsRockets=还要啥火箭啊？
+achievement.whoNeedsRockets.desc=使用风弹将自己向上弹射8格
+achievement.withOurPowersCombined=相映生辉！
+achievement.withOurPowersCombined.desc=在物品栏中拥有全部3种蛙明灯
+achievement.youNeedAMint=你需要来点薄荷糖
+achievement.youNeedAMint.desc=用玻璃瓶收集龙息
+achievement.zombieDoctor=僵尸科医生
+achievement.zombieDoctor.desc=治愈一只僵尸村民。
+achievement.zoologist=动物学家
+achievement.zoologist.desc=用竹子繁殖两只熊猫。
+achievement.unknown=???
+achievement.uninitScore=--
+
+## Biomes
+## Bedrock does not expose biome translations to addons, so we must define our own.
+biome.minecraft.ice_plains=雪原
+biome.minecraft.ice_plains_spikes=冰刺之地
+biome.minecraft.cold_taiga=积雪针叶林
+biome.minecraft.grove=雪林
+biome.minecraft.snowy_slopes=积雪山坡
+biome.minecraft.jagged_peaks=尖峭山峰
+biome.minecraft.frozen_peaks=冰封山峰
+biome.minecraft.extreme_hills=风袭丘陵
+biome.minecraft.extreme_hills_plus_trees=风袭森林
+biome.minecraft.extreme_hills_mutated=风袭沙砾丘陵
+biome.minecraft.taiga=针叶林
+biome.minecraft.mega_taiga=原始松木针叶林
+biome.minecraft.redwood_taiga_mutated=原始云杉针叶林
+biome.minecraft.stone_beach=石岸
+biome.minecraft.plains=平原
+biome.minecraft.sunflower_plains=向日葵平原
+biome.minecraft.forest=森林
+biome.minecraft.flower_forest=繁花森林
+biome.minecraft.birch_forest=桦木森林
+biome.minecraft.birch_forest_mutated=原始桦木森林
+biome.minecraft.roofed_forest=黑森林
+biome.minecraft.swampland=沼泽
+biome.minecraft.mangrove_swamp=红树林沼泽
+biome.minecraft.jungle=丛林
+biome.minecraft.jungle_edge=稀疏丛林
+biome.minecraft.bamboo_jungle=竹林
+biome.minecraft.pale_garden=苍白之园
+biome.minecraft.beach=沙滩
+biome.minecraft.mushroom_island=蘑菇岛
+biome.minecraft.meadow=草甸
+biome.minecraft.cherry_grove=樱花树林
+biome.minecraft.stony_peaks=裸岩山峰
+biome.minecraft.desert=沙漠
+biome.minecraft.savanna=热带草原
+biome.minecraft.savanna_plateau=热带高原
+biome.minecraft.savanna_mutated=风袭热带草原
+biome.minecraft.mesa=恶地
+biome.minecraft.mesa_plateau_stone=疏林恶地
+biome.minecraft.mesa_bryce=风蚀恶地
+biome.minecraft.river=河流
+biome.minecraft.frozen_river=冻河
+biome.minecraft.cold_beach=积雪沙滩
+biome.minecraft.ocean=海洋
+biome.minecraft.deep_ocean=深海
+biome.minecraft.frozen_ocean=冻洋
+biome.minecraft.deep_frozen_ocean=冰冻深海
+biome.minecraft.cold_ocean=冷水海洋
+biome.minecraft.deep_cold_ocean=冷水深海
+biome.minecraft.lukewarm_ocean=温水海洋
+biome.minecraft.deep_lukewarm_ocean=温水深海
+biome.minecraft.warm_ocean=暖水海洋
+biome.minecraft.deep_dark=深暗之域
+biome.minecraft.dripstone_caves=溶洞
+biome.minecraft.lush_caves=繁茂洞穴
+biome.minecraft.sulfur_caves=硫黄洞穴
+biome.minecraft.nether_wastes=下界荒地
+biome.minecraft.soulsand_valley=灵魂沙峡谷
+biome.minecraft.crimson_forest=绯红森林
+biome.minecraft.warped_forest=诡异森林
+biome.minecraft.basalt_deltas=玄武岩三角洲
+biome.minecraft.the_end=末地
+
+## Vanilla Advancements - Minecraft
+advancement.minecraft.root.title=Minecraft
+advancement.minecraft.root.desc=游戏的核心与故事
+advancement.minecraft.stone_age.title=石器时代
+advancement.minecraft.stone_age.desc=用你的新镐挖掘石头
+advancement.minecraft.getting_an_upgrade.title=获得升级
+advancement.minecraft.getting_an_upgrade.desc=制作一把更好的镐
+advancement.minecraft.acquire_hardware.title=来硬的
+advancement.minecraft.acquire_hardware.desc=冶炼出一块铁锭
+advancement.minecraft.isnt_it_iron_pick.title=这不是铁镐么？
+advancement.minecraft.isnt_it_iron_pick.desc=升级你的镐
+advancement.minecraft.hot_stuff.title=热腾腾的
+advancement.minecraft.hot_stuff.desc=用铁桶装点熔岩
+advancement.minecraft.suit_up.title=整装上阵
+advancement.minecraft.suit_up.desc=用铁盔甲来保护你自己
+advancement.minecraft.diamonds.title=钻石！
+advancement.minecraft.diamonds.desc=获得钻石
+advancement.minecraft.ice_bucket_challenge.title=冰桶挑战
+advancement.minecraft.ice_bucket_challenge.desc=获得一块黑曜石
+advancement.minecraft.not_today_thank_you.title=不吃这套，谢谢
+advancement.minecraft.not_today_thank_you.desc=用盾牌反弹一个弹射物
+advancement.minecraft.enchanter.title=附魔师
+advancement.minecraft.enchanter.desc=用附魔台附魔一样物品
+advancement.minecraft.cover_me_with_diamonds.title=钻石护体
+advancement.minecraft.cover_me_with_diamonds.desc=钻石盔甲能救人
+advancement.minecraft.we_need_to_go_deeper.title=勇往直下
+advancement.minecraft.we_need_to_go_deeper.desc=建造、点燃并进入下界传送门
+advancement.minecraft.eye_spy.title=隔墙有眼
+advancement.minecraft.eye_spy.desc=跟随末影之眼
+advancement.minecraft.zombie_doctor.title=僵尸科医生
+advancement.minecraft.zombie_doctor.desc=弱化并治疗一名僵尸村民
+advancement.minecraft.the_end.title=结束了？
+advancement.minecraft.the_end.desc=进入末地传送门
+
+## Vanilla Advancements - Nether
+advancement.nether.root.title=下界
+advancement.nether.root.desc=记得带夏装
+advancement.nether.this_boat_has_legs.title=画船添足
+advancement.nether.this_boat_has_legs.desc=手持诡异菌钓竿骑乘炽足兽
+advancement.nether.oh_shiny.title=金光闪闪
+advancement.nether.oh_shiny.desc=用金质物品让猪灵分神
+advancement.nether.who_is_cutting_onions.title=谁在切洋葱？
+advancement.nether.who_is_cutting_onions.desc=获得哭泣的黑曜石
+advancement.nether.a_terrible_fortress.title=阴森的要塞
+advancement.nether.a_terrible_fortress.desc=闯入下界要塞
+advancement.nether.subspace_bubble.title=曲速泡
+advancement.nether.subspace_bubble.desc=利用下界移动对应主世界7千米的距离
+advancement.nether.hidden_in_the_depths.title=深藏不露
+advancement.nether.hidden_in_the_depths.desc=获得远古残骸
+advancement.nether.those_were_the_days.title=光辉岁月
+advancement.nether.those_were_the_days.desc=进入堡垒遗迹
+advancement.nether.return_to_sender.title=见鬼去吧
+advancement.nether.return_to_sender.desc=用一团火球干掉一只恶魂
+advancement.nether.hot_tourist_destinations.title=热门景点
+advancement.nether.hot_tourist_destinations.desc=探索所有下界生物群系
+advancement.nether.feels_like_home.title=温暖如家
+advancement.nether.feels_like_home.desc=带炽足兽在主世界的熔岩湖上来一场长——途旅行
+advancement.nether.not_quite_nine_lives.title=锚没有九条命
+advancement.nether.not_quite_nine_lives.desc=为重生锚充满能量
+advancement.nether.into_fire.title=与火共舞
+advancement.nether.into_fire.desc=让烈焰人从烈焰棒中解放吧
+advancement.nether.spooky_scary_skeleton.title=惊悚恐怖骷髅头
+advancement.nether.spooky_scary_skeleton.desc=获得凋灵骷髅的头颅
+advancement.nether.cover_me_in_debris.title=残骸裹身
+advancement.nether.cover_me_in_debris.desc=获得一整套下界合金盔甲
+advancement.nether.war_pigs.title=战猪
+advancement.nether.war_pigs.desc=掠夺堡垒遗迹里的箱子
+advancement.nether.uneasy_alliance.title=脆弱的同盟
+advancement.nether.uneasy_alliance.desc=从下界救出一只恶魂，将其安全地带到主世界……然后干掉它
+advancement.nether.local_brewery.title=本地酿造厂
+advancement.nether.local_brewery.desc=酿造一瓶药水
+advancement.nether.withering_heights.title=凋零山庄
+advancement.nether.withering_heights.desc=召唤凋灵
+advancement.nether.a_furious_cocktail.title=狂乱的鸡尾酒
+advancement.nether.a_furious_cocktail.desc=同时拥有所有药水效果
+advancement.nether.bring_home_the_beacon.title=带信标回家
+advancement.nether.bring_home_the_beacon.desc=建造并放置一个信标
+advancement.nether.how_did_we_get_here.title=为什么会变成这样呢？
+advancement.nether.how_did_we_get_here.desc=同时拥有所有状态效果
+advancement.nether.beaconator.title=信标工程师
+advancement.nether.beaconator.desc=让一座信标发挥最大功效
+
+## Vanilla Advancements - The End
+advancement.the_end.root.title=末地
+advancement.the_end.root.desc=抑或是起点？
+advancement.the_end.free_the_end.title=解放末地
+advancement.the_end.free_the_end.desc=祝君好运
+advancement.the_end.you_need_a_mint.title=你需要来点薄荷糖
+advancement.the_end.you_need_a_mint.desc=用玻璃瓶收集一些龙息
+advancement.the_end.the_end_again.title=结束了…再一次…
+advancement.the_end.the_end_again.desc=复活末影龙
+advancement.the_end.remote_getaway.title=远程折跃
+advancement.the_end.remote_getaway.desc=逃离这座岛屿
+advancement.the_end.the_next_generation.title=下一世代
+advancement.the_end.the_next_generation.desc=获得龙蛋
+advancement.the_end.the_city_at_the_end_of_the_game.title=在游戏尽头的城市
+advancement.the_end.the_city_at_the_end_of_the_game.desc=进去吧，又能发生什么呢？
+advancement.the_end.great_view_from_up_here.title=这上面的风景不错
+advancement.the_end.great_view_from_up_here.desc=利用潜影贝的攻击向上飘浮50个方块
+advancement.the_end.skys_the_limit.title=天空即为极限
+advancement.the_end.skys_the_limit.desc=找到鞘翅
+
+## Vanilla Advancements - Husbandry
+advancement.husbandry.root.title=农牧业
+advancement.husbandry.root.desc=这个世界充满朋友与美食
+advancement.husbandry.fishy_business.title=腥味十足的生意
+advancement.husbandry.fishy_business.desc=钓到一条鱼
+advancement.husbandry.the_parrots_and_the_bats.title=我从哪儿来？
+advancement.husbandry.the_parrots_and_the_bats.desc=繁殖一对动物
+advancement.husbandry.total_beelocation.title=举巢搬迁
+advancement.husbandry.total_beelocation.desc=用精准采集移动一个内有3只蜜蜂的蜂巢
+advancement.husbandry.best_friends_forever.title=永恒的伙伴
+advancement.husbandry.best_friends_forever.desc=驯服一只动物
+advancement.husbandry.whatever_floats_your_goat.title=羊帆起航！
+advancement.husbandry.whatever_floats_your_goat.desc=与山羊同船共渡
+advancement.husbandry.bee_our_guest.title=与蜂共舞
+advancement.husbandry.bee_our_guest.desc=利用营火在不惊动蜜蜂的情况下从蜂巢收集蜂蜜
+advancement.husbandry.glow_and_behold.title=眼前一亮！
+advancement.husbandry.glow_and_behold.desc=让任意种类告示牌上的文本发光
+advancement.husbandry.youve_got_a_friend_in_me.title=找到一个好朋友
+advancement.husbandry.youve_got_a_friend_in_me.desc=让悦灵向你投掷物品
+advancement.husbandry.bukkit_bukkit.title=蚪到桶里来
+advancement.husbandry.bukkit_bukkit.desc=用铁桶捕获一只蝌蚪
+advancement.husbandry.stay_hydrated.title=补水保湿！
+advancement.husbandry.stay_hydrated.desc=将失水恶魂方块放在水中
+advancement.husbandry.a_seedy_place.title=开荒垦地
+advancement.husbandry.a_seedy_place.desc=种下种子，见证它的成长
+advancement.husbandry.smells_interesting.title=怪味蛋
+advancement.husbandry.smells_interesting.desc=获得嗅探兽蛋
+advancement.husbandry.tactical_fishing.title=战术性钓鱼
+advancement.husbandry.tactical_fishing.desc=不用钓鱼竿抓住一条鱼！
+advancement.husbandry.two_by_two.title=成双成对
+advancement.husbandry.two_by_two.desc=繁殖每种动物！
+advancement.husbandry.shear_brilliance.title=华丽一剪
+advancement.husbandry.shear_brilliance.desc=用剪刀移除狼身上的狼铠
+advancement.husbandry.uh_oh.title=坏了
+advancement.husbandry.uh_oh.desc=让硫方怪吸收TNT方块
+advancement.husbandry.good_as_new.title=完好如初
+advancement.husbandry.good_as_new.desc=用犰狳鳞甲修复受损的狼铠
+advancement.husbandry.a_complete_catalogue.title=百猫全书
+advancement.husbandry.a_complete_catalogue.desc=驯服所有种类的猫！
+advancement.husbandry.the_whole_pack.title=群狼聚首
+advancement.husbandry.the_whole_pack.desc=驯服所有种类的狼
+advancement.husbandry.wax_on.title=涂蜡
+advancement.husbandry.wax_on.desc=将蜜脾涂到铜质方块上！
+advancement.husbandry.serious_dedication.title=终极奉献
+advancement.husbandry.serious_dedication.desc=用下界合金锭升级一把锄，然后重新考虑你的人生抉择
+advancement.husbandry.birthday_song.title=生日快乐歌
+advancement.husbandry.birthday_song.desc=让悦灵向音符盒投掷一块蛋糕
+advancement.husbandry.little_sniffs.title=小小嗅探兽
+advancement.husbandry.little_sniffs.desc=喂食一只小嗅探兽
+advancement.husbandry.when_the_squad_hops_into_town.title=呱呱队出动
+advancement.husbandry.when_the_squad_hops_into_town.desc=用拴绳拴住所有种类的青蛙
+advancement.husbandry.a_balanced_diet.title=均衡饮食
+advancement.husbandry.a_balanced_diet.desc=尝遍天下食材，即便是对身体不好的
+advancement.husbandry.the_cutest_predator.title=最萌捕食者
+advancement.husbandry.the_cutest_predator.desc=用铁桶捕获一只美西螈
+advancement.husbandry.the_healing_power_of_friendship.title=友谊的治愈力！
+advancement.husbandry.the_healing_power_of_friendship.desc=与美西螈并肩作战并赢得胜利
+advancement.husbandry.wax_off.title=脱蜡
+advancement.husbandry.wax_off.desc=给铜质方块脱蜡！
+advancement.husbandry.with_our_powers_combined.title=相映生辉！
+advancement.husbandry.with_our_powers_combined.desc=在你的物品栏中集齐所有种类的蛙明灯
+advancement.husbandry.planting_the_past.title=播种往事
+advancement.husbandry.planting_the_past.desc=种植任意嗅探兽种子
+
+## Vanilla Advancements - Adventure
+advancement.adventure.root.title=冒险
+advancement.adventure.root.desc=冒险、探索与战斗
+advancement.adventure.surge_protector.title=电涌保护器
+advancement.adventure.surge_protector.desc=在不引发火灾的前提下保护村民免受雷击
+advancement.adventure.minecraft_trials_edition.title=Minecraft：试炼版
+advancement.adventure.minecraft_trials_edition.desc=踏入试炼密室
+advancement.adventure.heart_transplanter.title=移心接木
+advancement.adventure.heart_transplanter.desc=将嘎枝之心以正确朝向放在两个苍白橡木原木方块中间
+advancement.adventure.sneak_100.title=潜行100级
+advancement.adventure.sneak_100.desc=在幽匿感测体或监守者周围潜行以防被它们探测到
+advancement.adventure.isnt_it_scute.title=这不是鳞甲么？
+advancement.adventure.isnt_it_scute.desc=用刷子从犰狳身上获得犰狳鳞甲
+advancement.adventure.monster_hunter.title=怪物猎人
+advancement.adventure.monster_hunter.desc=杀死任意敌对性怪物
+advancement.adventure.is_it_a_bird.title=那是鸟吗？
+advancement.adventure.is_it_a_bird.desc=透过望远镜观察鹦鹉
+advancement.adventure.respecting_the_remnants.title=探古寻源
+advancement.adventure.respecting_the_remnants.desc=刷扫可疑的方块来获得陶片
+advancement.adventure.caves_and_cliffs.title=上天入地
+advancement.adventure.caves_and_cliffs.desc=从世界顶部（建筑高度限制处）自由落体，坠至世界底部并存活下来
+advancement.adventure.country_lode_take_me_home.title=天涯共此石
+advancement.adventure.country_lode_take_me_home.desc=对着磁石使用指南针
+advancement.adventure.voluntary_exile.title=自我放逐
+advancement.adventure.voluntary_exile.desc=杀死一名袭击队长。\n或许该考虑暂时远离村庄……
+advancement.adventure.sweet_dreams.title=甜蜜的梦
+advancement.adventure.sweet_dreams.desc=在床上睡觉以改变你的重生点
+advancement.adventure.crafting_a_new_look.title=旧貌锻新颜
+advancement.adventure.crafting_a_new_look.desc=在锻造台上制作一件镶边盔甲
+advancement.adventure.what_a_deal.title=成交！
+advancement.adventure.what_a_deal.desc=成功与一名村民进行交易
+advancement.adventure.sticky_situation.title=胶着状态
+advancement.adventure.sticky_situation.desc=跳入蜂蜜块以缓冲摔落
+advancement.adventure.crafters_crafting_crafters.title=合成器合成合成器
+advancement.adventure.crafters_crafting_crafters.desc=靠近一个正在合成合成器的合成器
+advancement.adventure.ol_betsy.title=扣下悬刀
+advancement.adventure.ol_betsy.desc=用弩进行一次射击
+advancement.adventure.the_power_of_books.title=知识就是力量
+advancement.adventure.the_power_of_books.desc=使用红石比较器获取雕纹书架的信号强度
+advancement.adventure.who_needs_rockets.title=还要啥火箭啊？
+advancement.adventure.who_needs_rockets.desc=使用风弹将自己向上发射8个方块
+advancement.adventure.over_overkill.title=天赐良击
+advancement.adventure.over_overkill.desc=使用重锤一击造成50颗心的伤害
+advancement.adventure.blowback.title=逆风翻盘
+advancement.adventure.blowback.desc=反弹旋风人的风弹来击杀旋风人
+advancement.adventure.lighten_up.title=铜光焕发
+advancement.adventure.lighten_up.desc=用斧刮削铜灯来让它变得更亮
+advancement.adventure.under_lock_and_key.title=珍藏密敛
+advancement.adventure.under_lock_and_key.desc=用试炼钥匙解锁宝库
+advancement.adventure.postmortal.title=超越生死
+advancement.adventure.postmortal.desc=利用不死图腾逃离死神
+advancement.adventure.a_throwaway_joke.title=抖包袱
+advancement.adventure.a_throwaway_joke.desc=往什么东西扔出三叉戟。\n注：别把你唯一的武器也抖掉了。
+advancement.adventure.take_aim.title=瞄准目标
+advancement.adventure.take_aim.desc=用弓箭射点什么
+advancement.adventure.it_spreads.title=它蔓延了
+advancement.adventure.it_spreads.desc=在幽匿催发体附近杀死生物
+advancement.adventure.monsters_hunted.title=资深怪物猎人
+advancement.adventure.monsters_hunted.desc=杀死每一种敌对性怪物
+advancement.adventure.mob_kabob.title=生物串串香
+advancement.adventure.mob_kabob.desc=用矛在一次冲锋攻击内命中五只生物
+advancement.adventure.is_it_a_balloon.title=那是气球吗？
+advancement.adventure.is_it_a_balloon.desc=透过望远镜观察恶魂
+advancement.adventure.careful_restoration.title=精修细补
+advancement.adventure.careful_restoration.desc=用4个陶片制作饰纹陶罐
+advancement.adventure.hero_of_the_village.title=村庄英雄
+advancement.adventure.hero_of_the_village.desc=成功在袭击中保卫村庄
+advancement.adventure.light_as_a_rabbit.title=轻功雪上飘
+advancement.adventure.light_as_a_rabbit.desc=在细雪上行走……并且不陷进去
+advancement.adventure.adventuring_time.title=探索的时光
+advancement.adventure.adventuring_time.desc=发现所有的生物群系
+advancement.adventure.sound_of_music.title=音乐之声
+advancement.adventure.sound_of_music.desc=用唱片机的音乐声为草甸增添生机
+advancement.adventure.smithing_with_style.title=匠心独具
+advancement.adventure.smithing_with_style.desc=将下列锻造模板都至少使用一次：尖塔、猪鼻、肋骨、监守、幽静、恼鬼、潮汐、向导
+advancement.adventure.hired_help.title=招募援兵
+advancement.adventure.hired_help.desc=召唤一只铁傀儡来帮忙守卫村庄
+advancement.adventure.star_trader.title=星际商人
+advancement.adventure.star_trader.desc=在建筑高度限制处与村民交易
+advancement.adventure.two_birds_one_arrow.title=一箭双雕
+advancement.adventure.two_birds_one_arrow.desc=用一支穿透箭射杀两只幻翼
+advancement.adventure.whos_the_pillager_now.title=现在谁才是掠夺者？
+advancement.adventure.whos_the_pillager_now.desc=让掠夺者也尝尝弩的滋味
+advancement.adventure.arbalistic.title=劲弩手
+advancement.adventure.arbalistic.desc=用弩一发击杀五种生物
+advancement.adventure.revaulting.title=宝经磨炼
+advancement.adventure.revaulting.desc=用不祥试炼钥匙解锁不祥宝库
+advancement.adventure.very_very_frightening.title=魔女审判
+advancement.adventure.very_very_frightening.desc=雷击一名村民
+advancement.adventure.sniper_duel.title=狙击手的对决
+advancement.adventure.sniper_duel.desc=从至少50米外射杀一只骷髅
+advancement.adventure.bullseye.title=正中靶心
+advancement.adventure.bullseye.desc=从至少30米外射中标靶的靶心
+advancement.adventure.is_it_a_plane.title=那是飞机吗？
+advancement.adventure.is_it_a_plane.desc=透过望远镜观察末影龙
+
+## Variant Names (wolf, cat, frog variants for progress messages)
+ba.variant.wolf.pale=苍白
+ba.variant.wolf.ashen=灰白
+ba.variant.wolf.black=黑色
+ba.variant.wolf.chestnut=栗色
+ba.variant.wolf.rusty=锈色
+ba.variant.wolf.snowy=雪白
+ba.variant.wolf.spotted=斑点
+ba.variant.wolf.striped=条纹
+ba.variant.wolf.woods=丛林
+ba.variant.cat.white=白色
+ba.variant.cat.tuxedo=燕尾服
+ba.variant.cat.red=红色
+ba.variant.cat.siamese=暹罗
+ba.variant.cat.british_shorthair=英国短毛
+ba.variant.cat.calico=三花
+ba.variant.cat.persian=波斯
+ba.variant.cat.ragdoll=布偶
+ba.variant.cat.tabby=虎斑
+ba.variant.cat.black=黑色
+ba.variant.cat.jellie=果冻
+ba.variant.frog.temperate=温带
+ba.variant.frog.cold=寒带
+ba.variant.frog.warm=暖带
+ba.variant.unknown=未知变种
+
+## Custom Items & Blocks
+item.ba:advancements_book.name=进度之书
+tile.ba:advancement_lectern.name=进度讲台
+
+## Tab Titles (shown on the advancement UI frame)
+ba.tab.minecraft=Minecraft
+ba.tab.nether=下界
+ba.tab.the_end=末地
+ba.tab.adventure=冒险
+ba.tab.husbandry=农牧业
+ba.tab.achievements=成就
+ba.tab.about=关于
+
+## Category Info
+ba.category.minecraft.title=Minecraft
+ba.category.minecraft.desc=游戏的核心
+ba.category.nether.title=下界
+ba.category.nether.desc=记得带夏装
+ba.category.the_end.title=末地
+ba.category.the_end.desc=抑或是起点？
+ba.category.adventure.title=冒险
+ba.category.adventure.desc=冒险、探索与战斗
+ba.category.husbandry.title=农牧业
+ba.category.husbandry.desc=这个世界充满朋友与美食
+ba.category.achievements.title=成就
+ba.category.achievements.desc=基岩版成就
+
+## Achievement Subcategories
+ba.achievements.subcategory.getting_started=入门
+ba.achievements.subcategory.exploring=探索世界
+ba.achievements.subcategory.mining=采矿
+ba.achievements.subcategory.farming=农牧业
+ba.achievements.subcategory.culinary=烹饪
+ba.achievements.subcategory.building=建筑与装饰
+ba.achievements.subcategory.village=村庄与掠夺
+ba.achievements.subcategory.magic=魔法般的感觉
+ba.achievements.subcategory.redstone=红石
+ba.achievements.subcategory.aquatic=水域
+ba.achievements.subcategory.zoology=动物学
+ba.achievements.subcategory.gear=装备
+ba.achievements.subcategory.combat=战斗
+ba.achievements.subcategory.nether=下界
+ba.achievements.subcategory.the_end=末地
+ba.achievements.subcategory.other=其他
+
+## Toast Notifications
+ba.toast.goal=§e目标已达成！
+ba.toast.challenge=§d挑战已完成！
+ba.toast.achievement=§b成就已解锁
+ba.toast.advancement=§e进度已达成！
+
+## Broadcast & Progress Messages
+## %1 = player name, %2 = advancement name (in brackets)
+## ba.progress: %1 = category, %2 = current count, %3 = total count, %4 = percentage
+ba.broadcast.goal=§f%1 已达成目标 §a[%2]
+ba.broadcast.challenge=§f%1 已完成挑战 §5[%2]
+ba.broadcast.achievement=§f%1 已解锁成就 §b[%2]
+ba.broadcast.advancement=§f%1 已达成进度 §a[%2]
+ba.progress=§7[§e%1§7] §f进度：§a%2§7/§a%3 §7(§f%4§7)
+
+## Progress Detail View
+ba.progress.title=§l§e进度追踪
+ba.progress.select=§7选择一个进度以查看剩余要求：
+ba.progress.close=关闭
+ba.progress.back_to_list=§e< 返回列表
+ba.progress.summary=已完成 %1/%2
+ba.progress.completed=已完成
+ba.progress.remaining=剩余
+ba.progress.no_progress=§7你还没有开始任何多步骤进度。\n\n§8探索生物群系、食用食物、驯服动物和狩猎生物来开始追踪！
+
+## Admin UI - Main Menu
+ba.admin.menu.title=§l§6管理员菜单
+ba.admin.menu.body=§7BedrockAdvancements 管理控制
+ba.admin.menu.view_advancements=§e查看进度\n§r§8查看玩家进度数据
+ba.admin.menu.grant_advancement=§a授予进度\n§r§8手动授予玩家
+ba.admin.menu.statistics=§b进度统计\n§r§8查看全局进度统计
+ba.admin.menu.debug_enable=§a启用调试\n§r§8切换调试模式
+ba.admin.menu.debug_disable=§c禁用调试\n§r§8切换调试模式
+ba.admin.menu.achievements_enable=§a启用成就\n§r§8切换基岩版成就
+ba.admin.menu.achievements_disable=§c禁用成就\n§r§8切换基岩版成就
+ba.admin.menu.creative_enable=§a启用创造模式授予\n§r§8阻止创造模式授予
+ba.admin.menu.creative_disable=§c禁用创造模式授予\n§r§8阻止创造模式授予
+ba.admin.menu.floating_text=§d浮动文本选项\n§r§8讲台显示设置
+ba.admin.menu.reset=§c重置所有进度\n§r§8清除所有进度数据
+
+## Admin UI - View Advancements
+## %1 = player name, %2 = category name, %3 = count
+ba.admin.view.title=§l§e查看玩家进度
+ba.admin.view.no_data_title=§l§e无可用数据
+ba.admin.view.no_data_body=§c当前没有玩家拥有任何进度数据。\n\n§7玩家必须至少获得一个进度才会出现在此列表中。
+ba.admin.view.select_player=§7选择一个玩家以查看其进度：
+ba.admin.view.invalid_player=§c无效的玩家选择。
+ba.admin.view.player_title=§l§e%1 的进度
+ba.admin.view.no_data=§c未找到该玩家的进度数据。
+ba.admin.view.total=§7总进度数：§e%1\n\n
+ba.admin.view.select_category=§7选择一个类别以查看进度：\n\n
+ba.admin.view.category_button=§e%1\n§r§8已解锁 %2/%3
+ba.admin.view.reset_player_button=§c⚠ 重置所有进度\n§r§8移除该玩家的所有进度
+ba.admin.view.category_title=§l§e%1 - %2
+ba.admin.view.category_desc=§7%1\n\n
+ba.admin.view.unlocked_count=§7已解锁：§e%1§7/§e%2\n\n
+ba.admin.view.no_unlocked=§c该类别中尚未解锁任何进度。\n
+ba.admin.view.click_to_revoke=§7点击一个进度以撤销它：\n\n
+ba.admin.view.unknown_date=未知日期
+ba.admin.view.adv_button=§f%1\n§r§8%2
+
+## Admin UI - Grant Advancement
+## %1 = player name, %2 = advancement description, %3 = player name (confirm dialog)
+ba.admin.grant.title=§l§a授予进度
+ba.admin.grant.no_players=§c当前没有在线玩家。
+ba.admin.grant.select_player=§7选择要授予进度的玩家：
+ba.admin.grant.invalid_player=§c无效的玩家选择。
+ba.admin.grant.category_title=§l§a授予 %1
+ba.admin.grant.category_body=§7选择一个类别：\n\n
+ba.admin.grant.category_button=§e%1\n§r§8剩余 %2
+ba.admin.grant.list_title=§l§a授予 - %1
+ba.admin.grant.all_unlocked=§a%1 已经解锁该类别中的所有进度！
+ba.admin.grant.select_adv=§7选择要授予 §e%1§7 的进度：\n\n§8%2 个未解锁进度\n
+ba.admin.grant.adv_button=§f%1\n§r§8%2
+ba.admin.grant.confirm_title=§l§a确认授予
+ba.admin.grant.confirm_body=§7授予进度：\n\n§e%1\n§8%2\n\n§7给 §e%3§7？\n\n§7这将触发完整的进度流程\n§7（弹窗、广播、Discord、经验奖励）。
+ba.admin.grant.confirm_button=§a授予进度
+ba.admin.grant.success=§a成功将 §e%1§a 授予 §e%2
+ba.admin.grant.failed=§c无法将 §e%1§c 授予 §e%2§c — 他们可能已经拥有它。
+
+## Admin UI - Revoke
+## %1 = advancement name, %2 = player name
+ba.admin.revoke.title=§l§c撤销进度
+ba.admin.revoke.body=§7确定要撤销进度：\n\n§e%1\n\n§7来自 §e%2§7？\n\n§c此操作无法撤销。
+ba.admin.revoke.button=§c撤销进度
+ba.admin.revoke.success=§a成功从 §e%2§a 撤销进度 §e%1
+
+## Admin UI - Reset Player
+## %1 = player name
+ba.admin.reset_player.title=§l§c⚠ 重置所有进度
+ba.admin.reset_player.body=§7确定要重置以下玩家的§e所有§7进度：\n\n§e%1\n\n§c这将移除该玩家的所有进度数据！\n§c此操作无法撤销。
+ba.admin.reset_player.button=重置所有进度
+ba.admin.reset_player.success=§a已成功重置§e%1§a的所有进度
+
+## Admin UI - Statistics
+## %1 = category/advancement name, %2 = stat value
+ba.admin.stats.title=§l§b进度统计
+ba.admin.stats.body=§7选择一个类别以查看进度统计：\n\n
+ba.admin.stats.category_button=§e%1\n§r§8%2
+ba.admin.stats.category_title=§l§b%1 统计
+ba.admin.stats.category_body=§7选择一个进度以查看详细统计：\n\n
+ba.admin.stats.adv_button=§f%1\n§r§8%2
+ba.admin.stats.detail_title=§l§b%1
+ba.admin.stats.detail_desc=§7%1\n\n
+ba.admin.stats.detail_separator=§7━━━━━━━━━━━━━━━━━━━━\n\n
+ba.admin.stats.total_players=§7总玩家数：§e%1\n
+ba.admin.stats.players_unlocked=§7已解锁玩家数：§e%1\n
+ba.admin.stats.unlock_rate=§7解锁率：§e%1%\n\n
+ba.admin.stats.first_player=§7首位玩家：§e%1\n
+ba.admin.stats.first_unlock=§7首次解锁：§e%1\n\n
+ba.admin.stats.players_list=§7已解锁此进度的玩家：\n
+ba.admin.stats.player_entry=§e%1. §f%2\n
+ba.admin.stats.and_more=§7...以及其他%1位\n
+ba.admin.stats.no_players=§7尚无玩家解锁此进度。\n
+
+## Admin UI - Global Reset
+## The user must type CONFIRM exactly to proceed. Do NOT translate "CONFIRM".
+## %1 = user input (failed dialog) or deleted count (result)
+ba.admin.global_reset.title=§l§c⚠ 重置所有进度
+ba.admin.global_reset.body=§7这将§c永久删除§7此世界中§c所有玩家§7的全部进度数据！\n\n§c此操作无法撤销！\n\n§7要确认，请在下方输入框中输入§eCONFIRM§7：
+ba.admin.global_reset.placeholder=在此输入CONFIRM
+ba.admin.global_reset.complete_title=§l§a重置完成
+ba.admin.global_reset.complete_body=§a所有进度数据已从世界中永久删除。\n\n§7所有玩家的进度已被重置。
+ba.admin.global_reset.failed_title=§l§c确认失败
+ba.admin.global_reset.failed_body=§c你输入了：§e%1\n\n§7你必须准确输入§eCONFIRM§7才能继续。\n\n§7重置已取消。
+ba.admin.global_reset.result=§a重置完成：已删除§e%1§a条数据条目（进度+追踪）。
+
+## Admin UI - Floating Text
+## %1 = display mode or position value
+ba.admin.ft.title=§l§d浮动文本选项
+ba.admin.ft.body=§7配置进度讲台上方显示的浮动文本。\n\n
+ba.admin.ft.toggle_enable=§a启用浮动文本\n§r§8在讲台上方显示文本
+ba.admin.ft.toggle_disable=§c禁用浮动文本\n§r§8在讲台上方显示文本
+ba.admin.ft.ray_enable=§a启用墙体遮挡\n§r§8隐藏墙后的文本
+ba.admin.ft.ray_disable=§c禁用墙体遮挡\n§r§8隐藏墙后的文本
+ba.admin.ft.mode_button=§e显示模式：§f%1\n§r§8切换：精简/普通
+ba.admin.ft.position_button=§e位置：§f%1\n§r§8切换：讲台上方/下方
+ba.admin.ft.status_enabled=§7浮动文本已§a启用
+ba.admin.ft.status_disabled=§7浮动文本已§c禁用
+ba.admin.ft.ray_enabled=§7墙体遮挡已§a启用
+ba.admin.ft.ray_disabled=§7墙体遮挡已§c禁用
+ba.admin.ft.mode_set=§7显示模式已设为§e%1
+ba.admin.ft.position_set=§7文本位置已设为§e%1
+
+## Admin UI - Toggles
+ba.admin.toggle.debug_enabled=§7调试已启用
+ba.admin.toggle.debug_disabled=§7调试已禁用
+ba.admin.toggle.ach_enabled=§7基岩版成就已启用
+ba.admin.toggle.ach_disabled=§7基岩版成就已禁用
+ba.admin.toggle.ach_stop=§8成就触发器将在下次重载世界时停止以获得最佳性能
+ba.admin.toggle.ach_start=§8重载世界以启动成就触发器
+ba.admin.toggle.creative_enabled=§7创造模式授予已§a启用
+ba.admin.toggle.creative_enabled_desc=§8创造模式玩家现在可以获得进度
+ba.admin.toggle.creative_disabled=§7创造模式授予已§c禁用
+ba.admin.toggle.creative_disabled_desc=§8创造模式玩家无法获得进度
+
+## Common Navigation
+ba.admin.back=返回
+ba.admin.back_menu=返回管理菜单
+ba.admin.back_players=返回玩家选择
+ba.admin.back_categories=返回分类
+ba.admin.back_advancements=返回进度
+ba.admin.cancel=取消
+
+## BedrockAdvancements 2.0
+ba.gui.advancements=进度
+ba.toast.task=§e进度达成！
+ba.gui.empty=§7这里还没有什么可看的。去探索吧！
+ba.details.tab=标签页：%1
+ba.details.frame.task=进度
+ba.details.frame.goal=目标
+ba.details.frame.challenge=挑战
+ba.details.completed=完成于 %1
+ba.details.progress=进度：%1/%2
+ba.details.not_completed=尚未完成
+ba.details.reward_xp=奖励：%1 经验
+ba.details.back=返回
+ba.details.close=关闭
+ba.book.menu.title=§l进度之书
+ba.book.dd.advancements=进度
+ba.book.dd.advancements.tip=打开进度界面
+ba.book.dd.in_progress=进行中
+ba.book.dd.in_progress.tip=你仍需完成的内容
+ba.book.dd.admin=管理菜单
+ba.book.dd.admin.tip=玩家、统计和设置
+ba.lectern.placed=§7你将你的§5进度之书§7放在了讲台上。
+ba.admin.menu.settings=§b设置\n§r§8进度的世界选项
+ba.settings.title=§l进度设置
+ba.settings.builtinTabs=内置标签（Java 进度和成就）
+ba.settings.builtinTabs.auto_shown=自动：显示
+ba.settings.builtinTabs.auto_hidden=自动：被 %1 隐藏
+ba.settings.builtinTabs.show=始终显示
+ba.settings.builtinTabs.hide=始终隐藏
+ba.settings.javaAdvancements=Java 进度标签页
+ba.settings.achievements=基岩版成就标签页
+ba.settings.creativeProgress=创造模式玩家可获得进度
+ba.settings.announce=在聊天中公告进度
+ba.settings.toasts=显示进度弹窗
+ba.settings.xpRewards=给予经验奖励
+ba.settings.revealAll=显示所有进度（无隐藏或锁定）
+ba.settings.discord=将进度发布到 Discord（BedrockRelay）
+ba.settings.floatingText=进度讲台上方的浮动文本
+ba.settings.floatingTextRaycast=隐藏墙后的讲台文本
+ba.settings.debug=调试日志
+ba.settings.floatingTextMode=讲台文本
+ba.settings.floatingTextPosition=讲台文本位置
+ba.settings.mode.normal=名称和进度
+ba.settings.mode.minimal=仅名称
+ba.settings.position.above=讲台上方
+ba.settings.position.below=讲台下方
+ba.settings.save=保存
+ba.settings.saved=§7进度设置已保存
+
+## BedrockAdvancements 2.0
+ba.lectern.not_yours=§c这个进度讲台属于%1
+
+## BedrockAdvancements 2.0
+ba.details.frame.achievement=成就
+
+## From Minecraft's own translations
+ba.admin.dd.player=玩家
+
+## BedrockAdvancements 2.0
+ba.admin.dd.summary=§7%1位玩家 · %3个标签中的%2个进度
+ba.admin.dd.players=玩家
+ba.admin.dd.players.tip=查看、授予和撤销玩家的进度
+ba.admin.dd.statistics=统计
+ba.admin.dd.statistics.tip=谁解锁了什么
+ba.admin.dd.settings=设置
+ba.admin.dd.settings.tip=世界设置，更改时自动保存
+ba.admin.dd.reset=重置所有内容
+ba.admin.dd.reset.tip=删除所有玩家的进度
+ba.admin.dd.back=返回
+ba.admin.dd.player_status=§e%1 §r(%2§r)：§e%3 §r个进度
+ba.admin.dd.online=§a在线
+ba.admin.dd.offline=§7离线
+ba.admin.dd.tab_button=%1 (%2/%3)
+ba.admin.dd.tab_off=%1（已关闭）
+ba.admin.dd.reset_player=重置此玩家
+ba.admin.dd.player_tab_title=%1：%2
+ba.admin.dd.player_tab_help=§7开启或关闭进度，然后应用更改。
+ba.admin.dd.done_on=已于%1解锁
+ba.admin.dd.apply=应用%1项更改
+ba.admin.dd.apply_none=尚无更改
+ba.admin.dd.apply_title=应用更改
+ba.admin.dd.apply_body=为§e%3§r授予§e%1§r个进度并撤销§e%2§r个进度？\n\n§7授予将执行完整流程：弹窗、聊天、Discord和奖励。
+ba.admin.dd.apply_yes=应用
+ba.admin.dd.applied=§a已为§e%3§a授予§e%1§a个进度并撤销§e%2§a个进度。
+ba.admin.dd.tab=标签
+ba.admin.dd.stats_pick=§7在下方选择一个进度以查看详情。
+ba.admin.dd.stats_button=%1 (%2/%3)
+ba.admin.dd.stats_detail_title=§l§b%1§r\n
+ba.admin.dd.settings_help=§7更改会在你做出时立即保存。
+ba.admin.dd.reset_all_button=重置所有内容
+ba.admin.dd.page=§7第%1页，共%2页
+ba.admin.dd.prev=上一页
+ba.admin.dd.next=下一页
+
+## BedrockAdvancements 2.0
+ba.admin.dd.about=关于
+ba.admin.dd.about.tip=版本、版次、制作人员和链接
+ba.admin.dd.about_title=关于BedrockAdvancements
+ba.admin.dd.about_version=§7版本 §f%1
+ba.admin.dd.about_edition=§7版次 §f%1
+ba.admin.dd.about_standard=标准版
+ba.admin.dd.about_beta=测试版
+ba.admin.dd.about_exact_structures=§a精确结构检测已开启（测试性玩法）
+ba.admin.dd.about_exact_crafting=§a精确合成检测已开启（测试性玩法）
+ba.admin.dd.about_credits=制作人员
+ba.admin.dd.about_website=§7网站 §fbedrockadvancements.com
+ba.admin.dd.about_translate=§7在§fbedrockadvancements.com/translate§7帮助翻译成您的语言
+
+## From Minecraft's own translations
+biome.minecraft.dappled_forest=斑驳森林
+
+## BedrockAdvancements 2.0
+ba.book.dd.summary=§7已完成 %1/%2 个进度
+ba.book.dd.toasts=显示我的进度弹窗
+ba.book.dd.toasts.tip=仅对你生效：其他人保持各自设置
+
+## BedrockAdvancements 2.0
+ba.settings.debugOutput=调试输出
+ba.settings.debugOutput.console=内容日志
+ba.settings.debugOutput.chat=管理员聊天
+ba.settings.debugOutput.both=内容日志和管理员聊天

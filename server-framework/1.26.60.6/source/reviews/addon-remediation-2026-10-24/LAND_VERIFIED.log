@@ -47,7 +47,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
 # [Claims] Storage head corrupted; freezing storage: SyntaxError: Unexpected token 'i', "invalid" is not valid JSON
 #     at JSON.parse (<anonymous>)
 #     at Object.loadAllData (database.js:205:29)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)

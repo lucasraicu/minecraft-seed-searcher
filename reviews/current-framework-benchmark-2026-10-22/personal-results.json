@@ -1,6 +1,6 @@
 {
   "identity": {
-    "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21/_blueprint_batch.cpython-313-darwin.so",
+    "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21/_blueprint_batch.cpython-313-darwin.so",
     "extension_sha256": "3fbb286e4f06a4726e3c1e7216a5aad4d30f2abc6b0bf7b97532bf085b372687",
     "inputs": {
       "scripts/build_blueprint_batch.py": "8d90adc6509ea44dc5f71b7dece65cbf6dbb0db27a5b1764d65eeafdfdba762e",
@@ -56,13 +56,13 @@
       "-DSS_SOURCE_FINGERPRINT=\"72694b1420170b4582358eef577cc252c11e138daec817bbf97d4af68e645c1a\"",
       "-Xpreprocessor",
       "-fopenmp",
-      "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+      "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
     ],
     "openmp": true,
-    "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+    "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
     "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
     "links": [
-      "-Wl,-rpath,/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
+      "-Wl,-rpath,${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
     ],
     "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)",
     "configured_cc": "clang",
@@ -308,7 +308,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-0-personal_only"
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-0-personal_only"
     },
     {
       "trial": 0,
@@ -432,13 +432,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-0-catalog_handoff",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-0-catalog_handoff",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/queue-only-0",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/queue-only-0",
         "sample_cap": 2,
         "campaign_id": "e594aca45e1114e018b30e9a8d0684c86c58063e0defc7e6d8f16ce5625adf69",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-0-catalog_handoff/catalog-handoff/e594aca45e1114e018b30e9a8d0684c86c58063e0defc7e6d8f16ce5625adf69.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-0-catalog_handoff/catalog-handoff/e594aca45e1114e018b30e9a8d0684c86c58063e0defc7e6d8f16ce5625adf69.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -573,13 +573,13 @@
         "records": 1,
         "records_sha256": "d00cedd0284131a888f229576ed8427df9fe41d2f7a22e84e8349614987b2bc9"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-1-catalog_handoff",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-1-catalog_handoff",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/queue-only-1",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/queue-only-1",
         "sample_cap": 2,
         "campaign_id": "08472a4abfa876398435bc9e59fe9d4f9eda4f97d0edfa06921271b92b920bfd",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-1-catalog_handoff/catalog-handoff/08472a4abfa876398435bc9e59fe9d4f9eda4f97d0edfa06921271b92b920bfd.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-1-catalog_handoff/catalog-handoff/08472a4abfa876398435bc9e59fe9d4f9eda4f97d0edfa06921271b92b920bfd.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."
@@ -714,7 +714,7 @@
         "records": 1,
         "records_sha256": "d00cedd0284131a888f229576ed8427df9fe41d2f7a22e84e8349614987b2bc9"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-1-personal_only"
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-1-personal_only"
     },
     {
       "trial": 2,
@@ -838,7 +838,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-2-personal_only"
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-2-personal_only"
     },
     {
       "trial": 2,
@@ -962,13 +962,13 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-2-catalog_handoff",
+      "run": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-2-catalog_handoff",
       "handoff": {
         "public_worker": null,
-        "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/queue-only-2",
+        "root": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/queue-only-2",
         "sample_cap": 2,
         "campaign_id": "0c3cb1744a465165e5eaa904b7d54d041504e84e54592de4541579941c651aae",
-        "descriptor_path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-2-catalog_handoff/catalog-handoff/0c3cb1744a465165e5eaa904b7d54d041504e84e54592de4541579941c651aae.json",
+        "descriptor_path": "${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022/personal-2-catalog_handoff/catalog-handoff/0c3cb1744a465165e5eaa904b7d54d041504e84e54592de4541579941c651aae.json",
         "state": "registered",
         "reason": null,
         "notice": "Catalog extraction requires an explicit drain command; personal stop does not cancel catalog work."

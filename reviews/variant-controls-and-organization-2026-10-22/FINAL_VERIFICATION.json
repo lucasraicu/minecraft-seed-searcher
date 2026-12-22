@@ -3,11 +3,11 @@
   "adoption": {
     "ok": true,
     "pid": 22035,
-    "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
+    "root": "${HOME}/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
     "port": 3001,
     "personal_pid": 91321,
     "vite_pid": 17880,
-    "rollback_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected",
+    "rollback_root": "${HOME}/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected",
     "startup_note": "Initial 30-second readiness wait expired while warming; process remained healthy, subsequent readiness passed."
   },
   "catalog_audit": {
@@ -171,7 +171,7 @@
         "seconds": 0.0038770140381529927
       }
     ],
-    "processes": "17880 node /Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/node_modules/.bin/vite --host 127.0.0.1 --port 5173\n22035 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -u -m seed_search.catalog.http_server --root /Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog --port 3001 --query-processes 2\n91321 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -u -m seed_search.web.server 3000\n"
+    "processes": "17880 node ${HOME}/Downloads/minecraft-seed-searcher/web-ui/node_modules/.bin/vite --host 127.0.0.1 --port 5173\n22035 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -u -m seed_search.catalog.http_server --root ${HOME}/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog --port 3001 --query-processes 2\n91321 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -u -m seed_search.web.server 3000\n"
   },
   "legacy_json_contracts": 11,
   "gemini_running": 0,

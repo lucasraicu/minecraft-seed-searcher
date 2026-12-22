@@ -133,7 +133,7 @@ ok 13 - wrong identity, code, expired pending request or failed result cannot em
 # [Claims] Storage head corrupted; freezing storage: SyntaxError: Unexpected token 'i', "invalid" is not valid JSON
 #     at JSON.parse (<anonymous>)
 #     at Object.loadAllData (database.js:205:29)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -329,9 +329,9 @@ ok 50 - main border cannot be disabled, enlarged or bypassed by a named area
 # [WorldBorder] Player player-1 still mounted; deferring teleport.
 # [WorldBorder] Player player-1 still mounted; deferring teleport.
 # [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
-#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
+#     at Object.createTickingArea (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
 #     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:166:34)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:35)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:35)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.start (node:internal/test_runner/test:702:17)
@@ -340,9 +340,9 @@ ok 50 - main border cannot be disabled, enlarged or bypassed by a named area
 #     at new Promise (<anonymous>)
 #     at new SafePromise (node:internal/per_context/primordials:450:29)
 # [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
-#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
+#     at Object.createTickingArea (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
 #     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:166:34)
-#     at async TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:25)
+#     at async TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:25)
 #     at async Test.run (node:internal/test_runner/test:797:9)
 #     at async Promise.all (index 0)
 #     at async Suite.run (node:internal/test_runner/test:1135:7)
@@ -379,7 +379,7 @@ ok 52 - queue coalescing and capacity cap
     not ok 1 - blocks immediate safe return and sets failure cooldown when resolveRiding returns false
       ---
       duration_ms: 4.852997
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:222:5'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:222:5'
       failureType: 'testCodeFailure'
       error: |-
         Expected values to be strictly equal:
@@ -391,7 +391,7 @@ ok 52 - queue coalescing and capacity cap
       expected: 20
       operator: 'strictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:233:16)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:233:16)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
@@ -412,7 +412,7 @@ not ok 53 - riding check prevents teleportation
   ---
   duration_ms: 6.479155
   type: 'suite'
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:221:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:221:1'
   failureType: 'subtestsFailed'
   error: '1 subtest failed'
   code: 'ERR_TEST_FAILURE'

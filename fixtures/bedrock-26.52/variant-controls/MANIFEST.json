@@ -1,8 +1,8 @@
 {
   "revision": "variant-control-fixture-v1",
-  "archive_sha256": "ab4d7a9cbf53781db8d8d51f9f5a8877dcb329d3a39c484690905dccc985aaea",
-  "archive_bytes": 3522180,
-  "total_uncompressed_bytes": 23213969,
+  "archive_sha256": "cdd476d6d8b8e18f0dcbc8d7254899f82252b4aeacd1f8340000f7cb0088464b",
+  "archive_bytes": 3459916,
+  "total_uncompressed_bytes": 23213913,
   "members": {
     "budget/BDS_BUDGET.json": {
       "sha256": "3bb6588def19a36b471908f5f332072090665ec8fcee00853bb92fdeb42430da",
@@ -253,8 +253,8 @@
       "bytes": 847
     },
     "followups/0/report.json": {
-      "sha256": "3cdfcb964a70e48c04fd4decd8c748950ddd4d915c97688dba1bdd7effddce2e",
-      "bytes": 723363
+      "sha256": "9c5d034036da8d504d38a40a5d7d0cd9556f204e358deb5a8c8bed63e1b6c0d7",
+      "bytes": 723353
     },
     "followups/3/console.log": {
       "sha256": "11860b15e1b7dae163695b6dbdbf08dee189d1941f337f3754acbb92f8161cd3",
@@ -269,8 +269,8 @@
       "bytes": 334
     },
     "followups/3/report.json": {
-      "sha256": "36a777285f3e06b1766494538cd29d910d831e2ce915e75ddd0e45414f5b13b0",
-      "bytes": 10038
+      "sha256": "857c5b4e41aaa8738c32049e7e301d0c28f9acbb97471a101fe64a226dccbabe",
+      "bytes": 10028
     },
     "followups/4/console.log": {
       "sha256": "ae9400dd22477f86c293b188cd76852c9355bbdf3d058cd60d4f811f93014adb",
@@ -285,8 +285,8 @@
       "bytes": 336
     },
     "followups/4/report.json": {
-      "sha256": "ee5357ea92aa65691797d61c6f307e4bc57da1ad10647503ee679871994c6cb2",
-      "bytes": 10210
+      "sha256": "4383ba8f3b7ef86350272dd4641683cb6fc85bec4532bf8a4c8603abbf2288f4",
+      "bytes": 10200
     },
     "observations/0.json": {
       "sha256": "06ed690fa60fb20488b1c0cade6bf011b57f2dfd7d9ab8a73912ee7270128135",
@@ -341,7 +341,7 @@
       "bytes": 5438
     },
     "protocols/IGLOO_CONTROL_RESULTS.json": {
-      "sha256": "d5843e408f04c777167a08ddcd633a1e62efa8265380ead7c5cad1a8772d36ea",
+      "sha256": "0313b2faed0264a512003cd67099c3681128ecb11edfe41db173b8f064ba9076",
       "bytes": 8864
     },
     "protocols/IGLOO_FOLLOWUP_PROTOCOL.json": {
@@ -365,8 +365,8 @@
       "bytes": 918
     },
     "saved-basement-proof/report.json": {
-      "sha256": "ae01a8b95d20dc42223f8c83bdb923ad3fbd976e740a6425317dc5cd7a4c537e",
-      "bytes": 2032
+      "sha256": "635206ad16131d523b951b7c492aa782fb6c60a1e45335ebb9de2c172aadaebe",
+      "bytes": 2022
     },
     "source/igloo_followup_observer.js": {
       "sha256": "8544f884eac3878cf592c7d461d12a6501cbe057a0d484dc5c65d41cd2067413",
@@ -377,16 +377,16 @@
       "bytes": 2877
     },
     "source/recognize_variants.py": {
-      "sha256": "acfb6ce512fba087f41ad39a17e6bfa5d4e4dc5c2a51480dc1baeb4e5365a289",
-      "bytes": 9104
+      "sha256": "12d66dc704f9e49b5e0bd26533b930e1af50a9a7a877e111e9b7bb2cd5b363f4",
+      "bytes": 9096
     },
     "source/run_igloo_followup.py": {
       "sha256": "107c2a57bbab22ca90f1475672fd300b395c8985501e51a4f38a861c9ee23493",
       "bytes": 4768
     },
     "source/run_variant_controls.py": {
-      "sha256": "33713b7ea82069c6fd6006d068ff0f8998475999c0c4345fed29bee554671da1",
-      "bytes": 10771
+      "sha256": "bda24ed246a6e959cfa59a00ca40dd16ea04e4b66d0b8ddbfcb4da48a1457273",
+      "bytes": 10763
     },
     "source/variant_observer.js": {
       "sha256": "0794f4287d011a6270897f6503092c5c83db714f0ede905e16be397ed25d6b96",

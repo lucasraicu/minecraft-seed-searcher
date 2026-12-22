@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "exit": 0,
-  "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+  "source": "${HOME}/Downloads/minecraft-seed-searcher",
   "test_files": [
     "test_cpu_accelerators",
     "test_summaries_v3_spatial",

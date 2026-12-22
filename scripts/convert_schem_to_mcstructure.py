@@ -405,13 +405,4 @@ if __name__ == "__main__":
         dst = Path(sys.argv[2])
         convert_schem_file(src, dst)
     else:
-        lamp_src = Path("/Users/lucasraicu/.gemini/antigravity/brain/7c47bce4-2c0d-43b1-8d19-954a76a23a6d/.user_uploaded/media_1792955249877_6e6f8acc.schem")
-        lamp_dst = REPO_ROOT / "structures" / "lamp_post_medieval.mcstructure"
-        if lamp_src.exists():
-            convert_schem_file(lamp_src, lamp_dst)
-
-        fountain_src = Path("/Users/lucasraicu/.gemini/antigravity/brain/7c47bce4-2c0d-43b1-8d19-954a76a23a6d/.user_uploaded/media_1792955263289_67eacbb1.schem")
-        fountain_dst = REPO_ROOT / "structures" / "city_fountain.mcstructure"
-        if fountain_src.exists():
-            convert_schem_file(fountain_src, fountain_dst)
-
+        raise SystemExit("Usage: convert_schem_to_mcstructure.py INPUT.schem OUTPUT.mcstructure")

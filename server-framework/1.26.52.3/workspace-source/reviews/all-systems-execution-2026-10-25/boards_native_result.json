@@ -217,5 +217,5 @@
   "qualificationScriptSha256": "cffc27ee98afdcb23f5b3a4418ff4a77d39d819d141d1e01a9d32a74d0e0d501",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "liveWorldModified": false,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/boards-1"
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/boards-1"
 }

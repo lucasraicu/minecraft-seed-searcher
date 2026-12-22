@@ -15,67 +15,67 @@
       "phase": "auction_capture",
       "status": "PASS",
       "chargedSeconds": 18.75,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-auction_capture-0b47fc6f"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-auction_capture-0b47fc6f"
     },
     {
       "phase": "auction_restore",
       "status": "PASS",
       "chargedSeconds": 16.7,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-auction_restore-e2ad8519"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-auction_restore-e2ad8519"
     },
     {
       "phase": "civic",
       "status": "PASS",
       "chargedSeconds": 13.77,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-civic-de898a53"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-civic-de898a53"
     },
     {
       "phase": "rotations",
       "status": "PASS",
       "chargedSeconds": 12.73,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-rotations-b30700ea"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-rotations-b30700ea"
     },
     {
       "phase": "storage",
       "status": "PASS",
       "chargedSeconds": 14.86,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-storage-ae524914"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-storage-ae524914"
     },
     {
       "phase": "remaining_powers",
       "status": "PASS",
       "chargedSeconds": 18.15,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-remaining_powers-868d085d"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-remaining_powers-868d085d"
     },
     {
       "phase": "absorption",
       "status": "PASS",
       "chargedSeconds": 16.09,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-absorption-0f7cc146"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-absorption-0f7cc146"
     },
     {
       "phase": "grave",
       "status": "PASS",
       "chargedSeconds": 13.87,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-grave-87ac3a76"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-grave-87ac3a76"
     },
     {
       "phase": "arena",
       "status": "PASS",
       "chargedSeconds": 22.6,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-arena-c532ebe5"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-arena-c532ebe5"
     },
     {
       "phase": "fullstack",
       "status": "PASS",
       "chargedSeconds": 19.59,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-fullstack-28bf9178"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-fullstack-28bf9178"
     },
     {
       "phase": "fullstack_restore",
       "status": "PASS",
       "chargedSeconds": 19.92,
-      "scratch": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-fullstack_restore-22179159"
+      "scratch": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-fullstack_restore-22179159"
     }
   ]
 }

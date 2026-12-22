@@ -1,0 +1,20 @@
+{
+  "release_status": "candidate",
+  "qualification_scope": "Local 1.26.71.1 qualification only. Build 58 on 1.26.60.6 remains the fallback. No live-world approval.",
+  "passed_checks": [
+    "Target SDK compilation and JavaScript, TypeScript and Python regression tests.",
+    "Disposable bank commissioning, protected storage and partial setup recovery.",
+    "All 24 auction deliveries and stopped-save replay protection.",
+    "Two cold boots each for fresh and converted test saves on stock and Endstone using the Build 58 feature comparison stack.",
+    "All nine competitive scopes have fresh paired native evidence, including the five arena formats, Practice return, catalog, member-only Hunting Cache and staff reserve.",
+    "Stock and Endstone disposable bank recovery verified owner-only access, full inventory refusal, duplicate rejection, exact diamonds, enchantment and key.",
+    "Both engines verified claim confirmation, oversized refusal, saved ownership and advancement identity isolation.",
+    "Unloaded chunk retained key coordinates on both engines. Reload found one matching grave with intact inventory."
+  ],
+  "remaining_checks": [
+    "Validate real signed-in rejoins, claim and advancement continuity, client downloads and rendering on phone and iPad, VCMC and two-way audio.",
+    "Review the frozen Advancements immediate-disconnect listener error observed in GameTest.",
+    "Keep this build local. No approval for live migration or deployment."
+  ],
+  "live_deployment_approved": false
+}

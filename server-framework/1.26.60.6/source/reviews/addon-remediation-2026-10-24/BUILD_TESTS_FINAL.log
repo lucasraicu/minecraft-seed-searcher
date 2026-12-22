@@ -53,4 +53,4 @@ Ran 27 tests in 0.128s
 
 OK
 Overlay build complete. 1 target(s) built.
-Provenance manifest: /var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/agy_build_test_08um8kiw/output/delta-provenance-manifest.json
+Provenance manifest: ${TMPDIR}/agy_build_test_08um8kiw/output/delta-provenance-manifest.json

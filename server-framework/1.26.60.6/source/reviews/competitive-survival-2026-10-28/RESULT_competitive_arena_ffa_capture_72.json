@@ -23,7 +23,7 @@
     "log_fatal_pattern: [2026-10-29 16:03:21:845 ERROR] [Scripting] [Watchdog] 10105 ms hang detected in 'Economy Bedrock Probe Pack'",
     "log_fatal_pattern: [2026-10-29 16:03:21:845 ERROR] [Scripting] [Watchdog] Unhandled critical exception of type 'Hang' in behavior pack 'Economy Bedrock Probe Pack'",
     "log_fatal_pattern: [2026-10-29 16:03:21:846 ERROR] [Watchdog] Unhandled critical exception of type 'Hang' in behavior pack 'Economy Bedrock Probe Pack'",
-    "[Errno 2] No such file or directory: '/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-3543c80d01/paired_backup.json'"
+    "[Errno 2] No such file or directory: '${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-3543c80d01/paired_backup.json'"
   ],
   "headless_limitations": [
     "No client attached: UI forms cannot be displayed or interactively validated.",
@@ -356,7 +356,7 @@
     "downloadLock": "DOWNLOAD_LOCK.json",
     "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
   },
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-0005af7a",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_arena_ffa_capture-0005af7a",
   "stagedPackHashes": {
     "behavior_packs/vanilla_1.17.10/loot_tables/chests/bastion_other.json": "a7add36b1e5170d278e91e7cc06ec1896383742a3c7729fa9792dffe1427904b",
     "behavior_packs/vanilla_1.17.10/loot_tables/chests/bastion_treasure.json": "99e8d7e57bbb3fe9acd8a7c2505ed4450a14e45f25f209c38602e9db17dc722e",

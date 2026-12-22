@@ -1,9 +1,9 @@
 {
   "packaged": {
-    "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/_blueprint_batch.abi3.so",
+    "extension": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/_blueprint_batch.abi3.so",
     "extension_sha256": "07eea0db2c013b804e0882ccc64228a1ad93a4385cdf6a064bb727cb742892eb",
     "openmp": true,
-    "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+    "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
     "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
     "scope": "packaged complete native blueprint baseline",
     "production_extension_replaced": false,

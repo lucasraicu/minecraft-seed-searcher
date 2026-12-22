@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,os,subprocess,sys,time
 import psutil
-B=Path(__file__).parent;ROOT=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher');name=sys.argv[1];assert name in ['world-pair','storage','queries','readmodels','query-counters','fixed-replay']
+B=Path(__file__).parent;ROOT=(Path.home() / 'Downloads/minecraft-seed-searcher');name=sys.argv[1];assert name in ['world-pair','storage','queries','readmodels','query-counters','fixed-replay']
 ledger=B/'RESOURCES.json';state=json.loads(ledger.read_text()) if ledger.exists() else dict(phases=[],limits=dict(wall_seconds=900,rss_bytes=4<<30,output_bytes=3<<30));assert name not in [x['phase'] for x in state['phases']]
 start=time.monotonic();charged=sum(x['wall_seconds'] for x in state['phases']);peak=0;failure=None;last=[]
 script=B/('run_world_pair.py' if name=='world-pair' else 'run_fixed_replay.py' if name=='fixed-replay' else 'measure_query_counters.py' if name=='query-counters' else 'measure_'+name+'.py')

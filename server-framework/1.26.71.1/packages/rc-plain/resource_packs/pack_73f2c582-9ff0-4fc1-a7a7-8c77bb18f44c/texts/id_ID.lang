@@ -1,0 +1,11 @@
+vcmc.book.intro=§lMULAI CEPAT VCMC§r\nSalin perintah verifikasi dari aplikasi lalu tempel di chat.\n\nNama di VCMC dan Minecraft harus sama persis.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nMembuka menu suara.\n\n§1/vcmc:verify <kode>§r\nMenghubungkan Minecraft ke aplikasi.\n\n§1/vcmc:book [user|admin]§r\nMengambil panduan lagi.
+vcmc.book.user.audio=§lAUDIO PRIBADI§r\n§1/vcmc:m§r membisukan mikrofon.\n\n§1/vcmc:d§r menulikan atau mengaktifkan suara.
+vcmc.book.user.groups=§lGRUP SUARA§r\n§1/vcmc:groups§r mengelola grup.\n\n§1/vcmc:groups-settings§r mengubah grup milikmu.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nMenu suara pemain.\n\n§l§1/vcmc:admin§r\nPengaturan server.\n\n§1/vcmc:verify§r menghubungkan aplikasi.\n§1/vcmc:book§r mengambil panduan.
+vcmc.book.admin.user=§lPERINTAH PEMAIN§r\n§1/vcmc:m§r bisukan diri\n§1/vcmc:d§r tulikan diri\n§1/vcmc:groups§r kelola grup\n§1/vcmc:groups-settings§r ubah grup.
+vcmc.book.admin.moderation=§lMODERASI§r\n§1/vcmc:mute§r memaksa bisu.\n§1/vcmc:deafen§r memaksa tuli.\n§1/vcmc:groups-admin§r mengelola semua grup.
+vcmc.book.admin.voice=§lSUARA SERVER§r\n§1/vcmc:stt§r mengatur transkripsi.\n\n§1/vcmc:megaphone§r mengatur megafon.
+vcmc.book.admin.effects=§lEFEK SUARA§r\n§1/vcmc:sfx§r mengelola efek.\n\n§1/vcmc:sfx-player§r menetapkan atau menghapus efek.
+vcmc.book.admin.policy=§lKEBIJAKAN SUARA§r\n§1/vcmc:force-volume§r memaksa volume.\n\n§1/vcmc:force-distance§r memaksa jarak dengar.
+vcmc.book.footer=§lINFORMASI LANJUT§r\nLihat dokumentasi VCMC untuk sintaks dan contoh lengkap.\n\nHapus awalan §1vcmc:§r hanya jika tidak ada add-on lain memakai perintah yang sama.

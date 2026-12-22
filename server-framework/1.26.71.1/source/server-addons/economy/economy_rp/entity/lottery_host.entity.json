@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "economy:lottery_host",
+      "materials": {
+        "default": "npc"
+      },
+      "textures": {
+        "default": "textures/entity/npc/npc_1"
+      },
+      "geometry": {
+        "default": "geometry.npc"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

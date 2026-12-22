@@ -13,7 +13,7 @@ from seed_search.catalog.summaries_v3_spatial import summarize_v3_spatial
 
 
 OUT = Path(__file__).resolve().parent
-CATALOG = Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/'
+CATALOG = Path('${HOME}/.local/share/antigravity-worker-mcp/'
                'treasure-activation-approved-20261022/catalog')
 
 

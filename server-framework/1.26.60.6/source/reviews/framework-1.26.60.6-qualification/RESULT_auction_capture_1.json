@@ -756,9 +756,9 @@
     "server-addons/economy/tools/bedrock/native_isolated_auction_probe.js": "fee4c6d16e63890c57a7b1fe029ace8b6ecc2f4b58a5fbb04d378203ca9f1101"
   },
   "phase": "auction_capture",
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-migration-1216949986",
+  "pairedBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-migration-1216949986",
   "restoredBackupPath": null,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-auction_capture-0b47fc6f",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-auction_capture-0b47fc6f",
   "clientTested": false,
   "coordinatorSha256": "5d69d503a8180df5509fc8081147369d2247787ab144d4cbdcc456ec16dcfdfa",
   "harnessSha256": "10ec7becaa4b3c991e163487d77279a0166401738a89d8e7ad43111b71d0353d",

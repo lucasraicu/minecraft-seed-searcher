@@ -10,7 +10,7 @@ HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[1];sys.path.insert(0,str(
 from seed_search.catalog.store import AutomationStore
 from seed_search.catalog.registry import canonical_json
 
-BASE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/variant-controls-approved-20261022')
+BASE=(Path.home() / '.local/share/antigravity-worker-mcp/variant-controls-approved-20261022')
 OUT=ROOT/'fixtures/bedrock-26.52/variant-controls'
 
 def main():
@@ -43,7 +43,7 @@ def main():
     files['templates/IGLOO_TEMPLATES.json']=canonical_json(templates)
     for row in templates:
         path=BASE/row['path'];assert hashlib.sha256(path.read_bytes()).hexdigest()==row['sha256'];add(path,'templates/'+row['path'])
-    protocol=json.loads((HERE/'FROZEN_PROTOCOL.json').read_text());store=AutomationStore('/Users/lucasraicu/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected');entries={e['world_id']:e for e in store.snapshot()['worlds']}
+    protocol=json.loads((HERE/'FROZEN_PROTOCOL.json').read_text());store=AutomationStore('${HOME}/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected');entries={e['world_id']:e for e in store.snapshot()['worlds']}
     for case in protocol['cases']:
         observation=store.artifacts.get_json(entries[case['world_id']]['artifact'])['observation'];raw=canonical_json(observation)
         assert hashlib.sha256(raw).hexdigest()==case['observation_id'];files['observations/'+str(case['id'])+'.json']=raw

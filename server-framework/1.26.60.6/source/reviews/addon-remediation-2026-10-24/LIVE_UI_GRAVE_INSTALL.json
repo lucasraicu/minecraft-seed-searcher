@@ -1,7 +1,7 @@
 {
   "scope": "Disposable mobile BDS only",
   "installed_at": "20261024T225418Z",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-live-ui-grave-20261024T225418Z",
+  "backup": "${HOME}/Downloads/minecraft-economy-mobile-test-20261024/backup-before-live-ui-grave-20261024T225418Z",
   "user_approved_cheats": true,
   "files": [
     {

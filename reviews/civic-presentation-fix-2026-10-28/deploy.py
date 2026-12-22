@@ -3,7 +3,7 @@ from pathlib import Path
 import json,hashlib,subprocess,time,shutil,zipfile
 
 REPORT=Path(__file__).resolve().parent;ROOT=REPORT.parents[1]
-SERVER=Path('/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028/server')
+SERVER=(Path.home() / 'Downloads/minecraft-civic-flat-test-20261028/server')
 VERSION=json.loads((ROOT/'server-addons/economy/economy_bp/manifest.json').read_text())['header']['version']
 BACKUP=SERVER.parent/('backup-before-civic-presentation-'+'.'.join(map(str,VERSION)))
 NAME='minecraft-civic-flat-test-20261028'

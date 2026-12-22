@@ -1,7 +1,7 @@
 {
   "task_id": "09b7b53eeadc",
   "state": "succeeded",
-  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/09b7b53eeadc",
+  "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/09b7b53eeadc",
   "model": "gemini-3.8-flash-high",
   "reasoning_effort": "high",
   "process_exit": 0,

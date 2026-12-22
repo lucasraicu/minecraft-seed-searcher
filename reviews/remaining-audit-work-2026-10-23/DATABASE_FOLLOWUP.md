@@ -26,7 +26,7 @@ do not account for deduplication, live write amplification, filesystem allocatio
 or retention growth. Do not divide them by 222 and extrapolate fleet capacity.
 
 Evidence is retained under
-`/Users/lucasraicu/Downloads/minecraft-remaining-audit-20261023/`:
+`${HOME}/Downloads/minecraft-remaining-audit-20261023/`:
 `CATALOG_COPY_RECEIPT.json`, `CURRENT_WORLD_STORAGE.json`,
 `typed-codec-qualification/receipt.json`, `TYPED_SERVING_PREPARATION.json` and
 `typed-store-corrected.log`. Partial and failed timing attempts are retained too.

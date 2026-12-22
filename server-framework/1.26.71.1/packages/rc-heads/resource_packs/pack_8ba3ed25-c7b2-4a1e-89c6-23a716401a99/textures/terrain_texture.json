@@ -1,0 +1,14 @@
+{
+  "resource_pack_name": "ct_portraits",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "ct_outlaw_head": {
+      "textures": "textures/portraits/outlaw_head"
+    },
+    "ct_ranger_head": {
+      "textures": "textures/portraits/ranger_head"
+    }
+  }
+}

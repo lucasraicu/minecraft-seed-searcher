@@ -56,15 +56,15 @@
     "-flto",
     "-Xpreprocessor",
     "-fopenmp",
-    "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\"",
+    "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\"",
     "-fprofile-instr-use=/private/tmp/minecraft-sol-audit-20261015/lazy-no-surface-init/chunk-64/trained.profdata"
   ],
   "openmp": true,
-  "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+  "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
   "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
   "links": [
     "-flto",
-    "-Wl,-rpath,/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib",
+    "-Wl,-rpath,${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib",
     "-fprofile-instr-use=/private/tmp/minecraft-sol-audit-20261015/lazy-no-surface-init/chunk-64/trained.profdata"
   ],
   "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)",

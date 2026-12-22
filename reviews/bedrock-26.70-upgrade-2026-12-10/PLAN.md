@@ -1,7 +1,7 @@
 # Personal seed search: Bedrock 26.52 → 26.70.3 check and upgrade
 
 December 10, 2026. Branch `seed-search/bedrock-26.70` (worktree
-`/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`), branched from `main` at `c219719`.
+`${HOME}/Downloads/minecraft-seed-search-26.70`), branched from `main` at `c219719`.
 
 ## Goal and scope
 
@@ -25,7 +25,7 @@ to 14 test worlds in Docker on the iMac; update the personal search if the check
 | Config | existing `game` block, MC_26_50 | new separate 26.70 profile, added only after the check passes |
 | Fixtures/evidence | `fixtures/bedrock-26.52/` | `fixtures/bedrock-26.70/` |
 | Scripts | existing BDS tools | `scripts/bedrock_26_70/` |
-| Server binaries, test worlds | `bedrock-verification-setup/` | `/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/` (outside Git) |
+| Server binaries, test worlds | `bedrock-verification-setup/` | `${HOME}/Downloads/minecraft-bedrock-26.70-seedcheck/` (outside Git) |
 | Search runs | existing run roots | a new run root; never resumes a 26.52 run |
 
 Old results keep their 26.52 meaning. Nothing is relabeled as 26.70-verified.

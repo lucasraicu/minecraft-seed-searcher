@@ -197,4 +197,4 @@ not repinned and no new harvesting campaign was started.
 Artifacts: `BASELINE_RESULTS.json`, `SERVING_RESULTS.json`, production/serving
 harnesses in this directory. Large pinned source copies, raw traces, complete
 output receipts and persistent experiment ledgers are under
-`/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/`.
+`${HOME}/Downloads/minecraft-cpu-steps123-20261023/`.

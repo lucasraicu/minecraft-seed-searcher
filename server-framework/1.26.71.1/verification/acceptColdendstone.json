@@ -1,0 +1,20 @@
+{
+  "phase": "trophy_restart",
+  "material": null,
+  "variant": "heads",
+  "engine": "endstone",
+  "sha256": "698e77a4aa1d395a9d42abe2b2bade83065d893a424440a2aacabd737e5ca649",
+  "log": "bf2a0a03ee53409bab5c65473b9826326f4a432b19dc96c3437d69cfdb7d6978",
+  "bundle": "cbc6c7582ae1f81facd5a3d458ccfc443997ef81be6c83e026f881173e72cb17",
+  "receipt": {
+    "status": "PASS",
+    "errors": [],
+    "checks": {
+      "lostReplyHeld": true,
+      "conservation": true
+    },
+    "cold": false,
+    "receipt": "T-1"
+  },
+  "errors": 0
+}

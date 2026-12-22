@@ -1,0 +1,4978 @@
+{
+  "package": {
+    "modules": 18,
+    "dependencies": 11,
+    "packFilesChanged": 14,
+    "manifest": "0fdeeb346422757492b225a6648d723d083334a3f00ee52084b6dd787d3fe0cd"
+  },
+  "boots": {
+    "fresh-candidate-stock-1": {
+      "engine": "stock",
+      "label": "fresh-candidate-stock-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 16.16,
+      "logSha256": "566eafac49aa5c813e8f723870894d616d17e8dbb115b36eafd7967c58339bed",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": false,
+        "registered": false,
+        "maintenance": true,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "activeStalls": 0,
+        "activeLots": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ],
+      "customBlocks": [
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_cross_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_cross_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                11,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/old_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_cross_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_cross_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_slab_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_slab_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/wooden_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:wooden_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/job_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:job_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/lottery_terminal.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:lottery_terminal",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_stall.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_stall",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/wealth_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:wealth_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+            "name": "BedrockAdvancements"
+          },
+          "relative_file": "blocks/advancement_lectern.json",
+          "format_version": "1.21.40",
+          "identifier": "ba:advancement_lectern",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 2.5
+            },
+            "seconds_to_destroy": 2.5
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        }
+      ]
+    },
+    "fresh-candidate-stock-2": {
+      "engine": "stock",
+      "label": "fresh-candidate-stock-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 16.78,
+      "logSha256": "1a315185ed9abff3f5230392121acd57396aa7039add85067521ccd9c8d8bb58",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": false,
+        "registered": false,
+        "maintenance": true,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "activeStalls": 0,
+        "activeLots": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ],
+      "customBlocks": [
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_cross_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_cross_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                11,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/old_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_cross_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_cross_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_slab_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_slab_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/wooden_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:wooden_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/job_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:job_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/lottery_terminal.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:lottery_terminal",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_stall.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_stall",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/wealth_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:wealth_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+            "name": "BedrockAdvancements"
+          },
+          "relative_file": "blocks/advancement_lectern.json",
+          "format_version": "1.21.40",
+          "identifier": "ba:advancement_lectern",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 2.5
+            },
+            "seconds_to_destroy": 2.5
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        }
+      ]
+    },
+    "converted-candidate-stock-1": {
+      "engine": "stock",
+      "label": "converted-candidate-stock-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 16.98,
+      "logSha256": "31ca892a08b0a05d5c4bbc912dc58fd0b4d2efadcb041bd1d31a3337d518214c",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 451,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ],
+      "customBlocks": [
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_cross_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_cross_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                11,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/old_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_cross_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_cross_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_slab_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_slab_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/wooden_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:wooden_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/job_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:job_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/lottery_terminal.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:lottery_terminal",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_stall.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_stall",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/wealth_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:wealth_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+            "name": "BedrockAdvancements"
+          },
+          "relative_file": "blocks/advancement_lectern.json",
+          "format_version": "1.21.40",
+          "identifier": "ba:advancement_lectern",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 2.5
+            },
+            "seconds_to_destroy": 2.5
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        }
+      ],
+      "matchesStoppedControl": true
+    },
+    "converted-candidate-stock-2": {
+      "engine": "stock",
+      "label": "converted-candidate-stock-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 15.86,
+      "logSha256": "ebbfd0886d4fecab6b18aa1483dc73c9ff0f99eff12830ec9898f43d89335bc0",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 501,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ],
+      "customBlocks": [
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_cross_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_cross_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                11,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/old_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_cross_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_cross_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_slab_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_slab_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/wooden_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:wooden_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/job_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:job_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/lottery_terminal.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:lottery_terminal",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_stall.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_stall",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/wealth_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:wealth_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+            "name": "BedrockAdvancements"
+          },
+          "relative_file": "blocks/advancement_lectern.json",
+          "format_version": "1.21.40",
+          "identifier": "ba:advancement_lectern",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 2.5
+            },
+            "seconds_to_destroy": 2.5
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        }
+      ],
+      "matchesStoppedControl": true
+    },
+    "fresh-candidate-endstone-1": {
+      "engine": "endstone",
+      "label": "fresh-candidate-endstone-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 17.53,
+      "logSha256": "1ca318abb7e8b81634fe29416ad52cb0e414f3ba1ab16aba5204bd6afcdfe3d2",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": false,
+        "registered": false,
+        "maintenance": true,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "activeStalls": 0,
+        "activeLots": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ],
+      "customBlocks": [
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_cross_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_cross_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                11,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/old_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_cross_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_cross_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_slab_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_slab_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/wooden_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:wooden_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/job_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:job_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/lottery_terminal.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:lottery_terminal",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_stall.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_stall",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/wealth_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:wealth_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+            "name": "BedrockAdvancements"
+          },
+          "relative_file": "blocks/advancement_lectern.json",
+          "format_version": "1.21.40",
+          "identifier": "ba:advancement_lectern",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 2.5
+            },
+            "seconds_to_destroy": 2.5
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        }
+      ]
+    },
+    "fresh-candidate-endstone-2": {
+      "engine": "endstone",
+      "label": "fresh-candidate-endstone-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 16.34,
+      "logSha256": "1541334dfc484f77cdbde678efa205a99c88121b4a3279442c4634091c7567ae",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": false,
+        "registered": false,
+        "maintenance": true,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "activeStalls": 0,
+        "activeLots": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ],
+      "customBlocks": [
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_cross_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_cross_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                11,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/old_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_cross_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_cross_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_slab_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_slab_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/wooden_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:wooden_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/job_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:job_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/lottery_terminal.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:lottery_terminal",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_stall.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_stall",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/wealth_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:wealth_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+            "name": "BedrockAdvancements"
+          },
+          "relative_file": "blocks/advancement_lectern.json",
+          "format_version": "1.21.40",
+          "identifier": "ba:advancement_lectern",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 2.5
+            },
+            "seconds_to_destroy": 2.5
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        }
+      ]
+    },
+    "converted-candidate-endstone-1": {
+      "engine": "endstone",
+      "label": "converted-candidate-endstone-1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 18.09,
+      "logSha256": "f0fefe4d28c2fefe738d18f3424b95f5137270ca662d0b27f7907bf810888bc7",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 451,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ],
+      "customBlocks": [
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_cross_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_cross_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                11,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/old_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_cross_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_cross_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_slab_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_slab_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/wooden_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:wooden_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/job_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:job_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/lottery_terminal.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:lottery_terminal",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_stall.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_stall",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/wealth_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:wealth_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+            "name": "BedrockAdvancements"
+          },
+          "relative_file": "blocks/advancement_lectern.json",
+          "format_version": "1.21.40",
+          "identifier": "ba:advancement_lectern",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 2.5
+            },
+            "seconds_to_destroy": 2.5
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        }
+      ],
+      "matchesStoppedControl": true
+    },
+    "converted-candidate-endstone-2": {
+      "engine": "endstone",
+      "label": "converted-candidate-endstone-2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 17.08,
+      "logSha256": "e7dea684bb25b6932843fa130d2e1af1e45b7460884a3c8311d80484098e9b11",
+      "economy": {
+        "healthy": true,
+        "invariantHolds": true,
+        "discrepancyCoins": 0,
+        "commissioned": true,
+        "registered": true,
+        "maintenance": false,
+        "totalAccounts": 5,
+        "totalCoins": 501,
+        "reserveDiamonds": 134,
+        "activeStalls": 2,
+        "activeLots": 4,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      },
+      "aliases": [
+        "ba:admin",
+        "vcmc:menu",
+        "vcmc:admin"
+      ],
+      "customBlocks": [
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_blackstone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_blackstone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_cross_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_cross_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                11,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/golden_netherite_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:golden_netherite_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/old_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_cross_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_cross_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/stone_slab_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:stone_slab_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
+            "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8"
+          },
+          "relative_file": "blocks/wooden_grave.json",
+          "format_version": "1.21.0",
+          "identifier": "effect99:wooden_grave",
+          "mining": null,
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                2
+              ]
+            }
+          },
+          "permutations": [
+            {
+              "index": 0,
+              "condition": "!q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": {
+                  "seconds_to_destroy": 1
+                },
+                "seconds_to_destroy": 1
+              },
+              "collision": null
+            },
+            {
+              "index": 1,
+              "condition": "q.block_state('block:destructible')",
+              "mining": {
+                "destructible_by_mining": false
+              },
+              "collision": null
+            }
+          ],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/job_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:job_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/lottery_terminal.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:lottery_terminal",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/market_stall.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:market_stall",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": null,
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+            "name": "pack.name"
+          },
+          "relative_file": "blocks/wealth_board.json",
+          "format_version": "1.21.0",
+          "identifier": "economy:wealth_board",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 3
+            },
+            "seconds_to_destroy": 3
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                7
+              ],
+              "size": [
+                16,
+                16,
+                1
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        },
+        {
+          "pack": {
+            "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+            "name": "BedrockAdvancements"
+          },
+          "relative_file": "blocks/advancement_lectern.json",
+          "format_version": "1.21.40",
+          "identifier": "ba:advancement_lectern",
+          "mining": {
+            "destructible_by_mining": {
+              "seconds_to_destroy": 2.5
+            },
+            "seconds_to_destroy": 2.5
+          },
+          "collision": {
+            "form": "object",
+            "value": {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ]
+            }
+          },
+          "permutations": [],
+          "log_lines": []
+        }
+      ],
+      "matchesStoppedControl": true
+    }
+  },
+  "releaseApproved": false,
+  "nativeChecks": {
+    "teamLand": true,
+    "selfServe": true,
+    "arenaHeight": true,
+    "shelf": true,
+    "catalog": true,
+    "cache": true,
+    "staffReserve": true,
+    "practice": true,
+    "policy": true
+  }
+}

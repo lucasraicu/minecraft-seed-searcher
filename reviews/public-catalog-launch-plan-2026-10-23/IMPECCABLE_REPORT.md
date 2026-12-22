@@ -1,6 +1,6 @@
 # Impeccable catalog polish — delivered October 23, 2026
 
-The approved frontend polish is complete in `/Users/lucasraicu/Downloads/minecraft-public-ui-20261023`. It is ready for coordinated integration; the primary frontend and its live services were not replaced.
+The approved frontend polish is complete in `${HOME}/Downloads/minecraft-public-ui-20261023`. It is ready for coordinated integration; the primary frontend and its live services were not replaced.
 
 ## What changed
 
@@ -38,7 +38,7 @@ The first submission `74d6b68e65c4` failed before model execution because downlo
 
 ## Files and handoff
 
-Evidence: `/Users/lucasraicu/Downloads/minecraft-public-ui-evidence-20261023/impeccable-polish/`.
+Evidence: `${HOME}/Downloads/minecraft-public-ui-evidence-20261023/impeccable-polish/`.
 
 - `frontend-polished-20261023.tar.gz`: before/after source, both builds, patches, manifest and verification/report receipts. Earlier archives remain intact.
 - `frontend-polished.patch`: complete **frontend-only** successor patch against the checked primary state.

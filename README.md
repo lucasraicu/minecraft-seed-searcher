@@ -1,6 +1,7 @@
 # Bedrock seed search and Central Town server packs
 
 - **Bedrock 26.70 seed search.** Use Python 3.13 and build the 26.70 native extensions on each search machine. The [release build and launch instructions](reviews/bedrock-26.70-upgrade-2026-12-10/RESULTS.md) include the host-local OpenMP setup. The [seed-search handoff](CODEX_HANDOFF_SEED_SEARCH.md) records the latest Mansion and shortlist checks.
+- **Central Town 1.26.71.1 RC1.** [Server framework and add-ons](server-framework/1.26.71.1/README.md) · [Public checkpoint and verification](docs/PUBLIC-CHECKPOINT.md) · [Seed operator setup](seed-clustering/26.70/operators/README.md#local-configuration-for-the-december-2122-operators)
 - **Central Town Build 58.** The [server framework](server-framework/1.26.60.6/README.md) contains the pack sources for Bedrock 1.26.60.6. Start the port from the [26.70 pack upgrade plan](docs/central-town-device-findings/BUILD58-BEDROCK-26.70-PACK-AUDIT.md) and [pack inventory](docs/central-town-device-findings/BUILD58-PACK-INVENTORY.json). The [reproduction guide](docs/central-town-device-findings/BUILD58-REPRODUCTION.md) lists the private files needed for an exact server restore.
 
 ## Coastal Continent seed search

@@ -42,7 +42,7 @@
     "campaign_id": "combat-finance-capabilities-2026-10-26"
   },
   "scope": "civic-bank-template-v1",
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/civic-bank-template-ddefcadca5",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/civic-bank-template-ddefcadca5",
   "bundleSha256": "a42d38bdcbeda92eca3678e0b8f51d67e1be20722a8b65611616a64078737050",
   "frozenInputs": {
     "server-addons/economy/src/core/financial_state.ts": "dbceae00997d4ac3eaad6376143c6224386a689197341b93621b8cc5ec0db451",

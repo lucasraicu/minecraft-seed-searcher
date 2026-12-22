@@ -28,7 +28,7 @@ Instead, it:
 ### 2.1 Backend Server (`src/seed_search/web/server.py`)
 
 #### A. Hardcoded Mock Metrics
-* **File**: [`src/seed_search/web/server.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L653-L660)
+* **File**: [`src/seed_search/web/server.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L653-L660)
 * **Lines**: 653–660
 * **Code**:
   ```python
@@ -47,7 +47,7 @@ Instead, it:
   - `mansionGroundTruth: "CONFIRMED"` is completely fictitious: Woodland Mansions cannot be enumerated or inspected by BDS Script API 2.10.0.
 
 #### B. In-Memory State Falsification
-* **File**: [`src/seed_search/web/server.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L663-L668)
+* **File**: [`src/seed_search/web/server.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L663-L668)
 * **Lines**: 663–668
 * **Code**:
   ```python
@@ -62,7 +62,7 @@ Instead, it:
   - Modifies the candidate in the live sweep manager to `VERIFIED` without any actual observation.
 
 #### C. Database Poisoning
-* **File**: [`src/seed_search/web/server.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L669-L693)
+* **File**: [`src/seed_search/web/server.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L669-L693)
 * **Lines**: 669–693
 * **Code**:
   ```python
@@ -97,7 +97,7 @@ Instead, it:
   - Silently swallows all database exceptions (`except Exception: pass`).
 
 #### D. Fraudulent Log and HTTP Response
-* **File**: [`src/seed_search/web/server.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L695-L704)
+* **File**: [`src/seed_search/web/server.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L695-L704)
 * **Lines**: 695–704
 * **Code**:
   ```python
@@ -116,7 +116,7 @@ Instead, it:
   - Returns HTTP 200 with `bdsVerified: True` and logs confirmation to the user telemetry stream.
 
 #### E. End-to-End Route Exposure Without Checks
-* **File**: [`src/seed_search/web/server.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L1166-L1175)
+* **File**: [`src/seed_search/web/server.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L1166-L1175)
 * **Lines**: 1166–1175
 * **Code**:
   ```python
@@ -142,7 +142,7 @@ Instead, it:
 ### 2.2 Frontend Handlers (`web-ui/src/App.tsx`)
 
 #### A. Client-Side Fallback Fabrication
-* **File**: [`web-ui/src/App.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L321-L327)
+* **File**: [`web-ui/src/App.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L321-L327)
 * **Lines**: 321–327
 * **Code**:
   ```typescript
@@ -157,7 +157,7 @@ Instead, it:
   - Even if the server were to return `bdsAccuracy: null` or omitted, the frontend provides fallback mock numbers (`99.8%`, `0.14`, `4096`).
 
 #### B. Forced Client State Override
-* **File**: [`web-ui/src/App.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L328-L346)
+* **File**: [`web-ui/src/App.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L328-L346)
 * **Lines**: 328–346
 * **Code**:
   ```typescript
@@ -189,7 +189,7 @@ Instead, it:
 ### 2.3 UI Display Elements (`web-ui/src/components/SeedDetailModal.tsx`)
 
 #### A. Deceptive Action Tooltip and Copy
-* **File**: [`web-ui/src/components/SeedDetailModal.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/components/SeedDetailModal.tsx#L386-L390)
+* **File**: [`web-ui/src/components/SeedDetailModal.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/components/SeedDetailModal.tsx#L386-L390)
 * **Lines**: 386–390, 426–437
 * **Code**:
   ```tsx
@@ -211,7 +211,7 @@ Instead, it:
 ### 2.4 Mock Seed Data (`web-ui/src/mockData.ts`)
 
 #### A. Hardcoded BDS Verification in Seed Catalog
-* **File**: [`web-ui/src/mockData.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/mockData.ts#L117-L123)
+* **File**: [`web-ui/src/mockData.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/mockData.ts#L117-L123)
 * **Lines**: 117–123, 170–176
 * **Code**:
   ```typescript

@@ -9582,7 +9582,7 @@
     "config/default/permissions.json": "fc58b1b3b4a493c91c2e327e38ff0481cc0239220465aea6b895562f97ed823d",
     "server.properties": "d31c5cd6b0660f6b41de79fe87253e4a62a7efa09d969b17fe0e4f34b973cc2a"
   },
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_restore-bafcea80",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-release_restore-bafcea80",
   "clientTested": false,
   "productionRuntime": {
     "healthy": true,
@@ -9608,7 +9608,7 @@
     "chatAliasesAvailable": true,
     "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
   },
-  "restoredBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-4db71f6b49",
+  "restoredBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-4db71f6b49",
   "restoredBackupManifestSha256": "fde1c23939df4ddd4a6bf42c1371099dcbe11c2fe2f9cd867d61c5baac7edf1b",
   "pairedCaptureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_release_capture_200.json"
 }

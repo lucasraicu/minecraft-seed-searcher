@@ -1,6 +1,6 @@
 {
   "phase": "before",
-  "source": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/query-optimization-20261021/baseline-source",
+  "source": "${HOME}/.local/share/antigravity-worker-mcp/query-optimization-20261021/baseline-source",
   "cold_definition": "fresh service/result/index caches; OS file cache not flushed",
   "cases": [
     {

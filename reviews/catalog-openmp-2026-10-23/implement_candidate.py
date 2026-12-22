@@ -1,5 +1,5 @@
 from pathlib import Path
-B=Path('/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/candidate/src/seed_search')
+B=(Path.home() / 'Downloads/minecraft-catalog-openmp-20261023/candidate/src/seed_search')
 p=B/'backend.py';s=p.read_text().replace('def __init__(self, seed: str | int, raw_cache_entries: int = 0):','def __init__(self, seed: str | int, raw_cache_entries: int = 0, *, threads: int | None = None):')
 s=s.replace('        self.native_work={}\n        self.seed',"        if threads is not None and (type(threads) is not int or not 1 <= threads <= 36):\n            raise ValueError('Native threads must be 1–36')\n        self.native_work={}\n        self.seed",1)
 s=s.replace('            ptr = lib.ss_create(self.seed & MASK64)\n            if ptr != ffi.NULL and _NATIVE_THREADS>1:\n                if lib.ss_set_threads(ptr,_NATIVE_THREADS)!=0:',"            selected = _NATIVE_THREADS if threads is None else threads\n            if selected > 1 and not lib.ss_openmp_enabled():\n                raise ValueError('Native threading requires an explicitly built OpenMP runtime')\n            self.native_threads = selected\n            ptr = lib.ss_create(self.seed & MASK64)\n            if ptr != ffi.NULL and selected>1:\n                if lib.ss_set_threads(ptr,selected)!=0:")

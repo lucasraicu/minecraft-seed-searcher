@@ -7,7 +7,7 @@
   "captureResultSha256": "d268fbf92d323898373a1cef0adb34e3e0b9bdc6f64a2ca191b9939c0e4af4b8",
   "restoreResult": "RESULT_release_restore_91.json",
   "restoreResultSha256": "bcce452c5fa22dbdbbe753a80680edfb6a1b34241ab79d29249e000575b6cf5b",
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-80a3fb8e0d",
+  "pairedBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-80a3fb8e0d",
   "pairedBackupManifestSha256": "1ee7ce20b120ca8ef397839ed72864ed813d4241ff3942c1691feaee156094a3",
   "clientQualified": false
 }

@@ -1,0 +1,60 @@
+BedrockAdvancements
+Copyright (c) 2026 Rob "myGen" Hall. All rights reserved.
+
+BedrockAdvancements (its behaviour packs, resource pack, scripts, user interface,
+textures, translations and the bedrockadvancements.com website and creator) is
+not open source. No licence to copy, modify or distribute it is granted except
+as set out below.
+
+You may, free of charge:
+
+- download it from an official source (bedrockadvancements.com, CurseForge, or
+  another page run by myGen) and use it in your own worlds, Realms and servers;
+- include it in a world, map or server you share, as long as the add-on itself
+  is not sold or put behind a paywall;
+- show it in videos, streams, screenshots and reviews;
+- make add-ons that work with it through its plugin API (data-only packs,
+  external packs and script plugins), and share and sell those, as long as they
+  don't include BedrockAdvancements' own files;
+- use the files in the examples/ folder as a starting point for your own add-ons.
+
+You may not, without written permission from myGen:
+
+- reupload or redistribute BedrockAdvancements, changed or unchanged, on any
+  other website, launcher or marketplace;
+- sell it, or charge for access to it;
+- publish modified versions of it, or reuse its code, textures or user interface
+  in other projects;
+- remove or change this notice.
+
+Advancement packs published to the community at bedrockadvancements.com are
+not covered by this notice: each one is released by its author under the MIT
+License, which comes with its download.
+
+Minecraft's own textures and translations included with BedrockAdvancements are
+used with Mojang's permission and remain theirs. Not an official Minecraft
+product. Not approved by or associated with Mojang or Microsoft.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+For permission or questions: https://discord.mygen.co.uk
+
+---
+
+## Contributors
+
+Thank you to:
+
+### PPTribalize
+- Improved taming detection triggers (The Whole Pack, A Complete Catalogue, Where Have You Been?)
+- Fixed tamed cat detection using tameable component
+- Improved Stay Hydrated and Who Needs Rockets? triggers
+
+### Zin Sinra
+- Initial multilingual system design and Japanese (ja_JP) translation

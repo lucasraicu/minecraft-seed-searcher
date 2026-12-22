@@ -4,7 +4,7 @@
   "cause": "Installed authoring pack baseline structures/bank.mcstructure instead of packaged runtime economy:bank_empty asset",
   "artifact": "economy_bp.mcpack",
   "asset_sha256": "2c5f18278afa3ecd7c02190899827fa480239550ae0532ba2dfd22b13023e2b7",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-bank-asset-20261025T084424Z",
+  "backup": "${HOME}/Downloads/minecraft-economy-mobile-test-20261024/backup-before-bank-asset-20261025T084424Z",
   "verification": {
     "native_bank_asset": {
       "identifier": "economy:bank_empty",

@@ -2,7 +2,7 @@ Review the Bedrock 26.70 conversion of the personal seed search, read-only, and 
 
 ## Where the work is
 
-- Worktree: `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`, branch `seed-search/bedrock-26.70`, based on `main` at `c219719`.
+- Worktree: `${HOME}/Downloads/minecraft-seed-search-26.70`, branch `seed-search/bedrock-26.70`, based on `main` at `c219719`.
 - Everything is uncommitted: 29 modified files plus the untracked `fixtures/bedrock-26.70/`, `reviews/bedrock-26.70-upgrade-2026-12-10/`, `scripts/bedrock_26_70/`, `src/seed_search/profile.py` and `tests/test_bedrock_profiles.py`.
 - Run `git status` and `git diff` there to see the full change.
 - Start with these:
@@ -47,7 +47,7 @@ the tests, the evidence, the speed and rehearsal results, and the run instructio
    the budget and provenance (section 8). Does each number in RESULTS.md trace to a fixture, script or test? Look for overclaims, rules fitted and then tested on the same data, or gaps in what the holdout and physical checks actually show. Shipwrecks are only partly confirmed; RESULTS.md says so. Judge whether that is acceptable.
 3. **Tests.** Is anything weakened? Check the 26.70 skips in `tests/conftest.py` (170 tests of 26.52-only tools), the per-profile golden score, and the changed test fixtures. Is the skip list justified?
 4. **Run path.** Does the CLI command in RESULTS.md section 10 really run the 26.70 code and build? Does `shard_campaign.py` produce correct per-machine scripts? Can anything silently fall back to `main`'s 26.52 code (the shared venv imports `main` unless `PYTHONPATH=src`)?
-5. **Isolation.** Confirm that nothing touched `main` (`/Users/lucasraicu/Downloads/minecraft-seed-searcher`, at `c219719`) or the Central Town repository.
+5. **Isolation.** Confirm that nothing touched `main` (`${HOME}/Downloads/minecraft-seed-searcher`, at `c219719`) or the Central Town repository.
 6. **Anything that should block starting the search on Dec 19.**
 
 ## Rules
@@ -56,7 +56,7 @@ the tests, the evidence, the speed and rehearsal results, and the run instructio
 - **Do not rebuild in the worktree.** Rebuilding there would replace the verified build. If you need a rebuild, copy the worktree to a scratch directory and build there.
 - **Do not start any BDS server or world.** The approved world budget is used up; a new world run needs the user's approval.
 - **Do this review yourself.** Do not dispatch Antigravity/Gemini workers; they are paused for quota.
-- **Run the code the right way.** Use `PYTHONPATH=src` with `/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python`, `SEED_SEARCH_BEDROCK_PROFILE=26.70`, and the commands in RESULTS.md section 10.
+- **Run the code the right way.** Use `PYTHONPATH=src` with `${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python`, `SEED_SEARCH_BEDROCK_PROFILE=26.70`, and the commands in RESULTS.md section 10.
 - **Tests you may run:**
   - `tests/test_bedrock_profiles.py` and other targeted tests.
   - Small searches (≤1M seeds) writing to a scratch directory.

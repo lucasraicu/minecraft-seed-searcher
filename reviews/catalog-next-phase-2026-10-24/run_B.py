@@ -2,7 +2,7 @@ import json,os
 from pathlib import Path
 from experiment import BASE,run
 HERE=Path(__file__).resolve().parent
-PYTHON='/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
+PYTHON='${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
 if __name__=='__main__':
  selected=json.loads((BASE/'SELECTED_SOURCE.json').read_text())
  env=dict(os.environ,CPU_SOURCE=selected['selected_source'],CATALOG_THREADS='4',KMP_BLOCKTIME='0',OMP_MAX_ACTIVE_LEVELS='1',CATALOG_CHECKPOINT=selected['checkpoint'],CATALOG_ARCHIVE='0')

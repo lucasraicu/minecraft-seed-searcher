@@ -1,9 +1,9 @@
 {
   "status": "PASS",
-  "catalog_module": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/reference/src/seed_search/catalog/store.py",
-  "native_module": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/relocated-native-build/_blueprint_batch.cpython-313-darwin.so",
+  "catalog_module": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/reference/src/seed_search/catalog/store.py",
+  "native_module": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/relocated-native-build/_blueprint_batch.cpython-313-darwin.so",
   "native_identity": {
-    "extension": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/relocated-native-build/_blueprint_batch.cpython-313-darwin.so",
+    "extension": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/relocated-native-build/_blueprint_batch.cpython-313-darwin.so",
     "extension_sha256": "3fbb286e4f06a4726e3c1e7216a5aad4d30f2abc6b0bf7b97532bf085b372687",
     "inputs": {
       "scripts/build_blueprint_batch.py": "8d90adc6509ea44dc5f71b7dece65cbf6dbb0db27a5b1764d65eeafdfdba762e",
@@ -59,13 +59,13 @@
       "-DSS_SOURCE_FINGERPRINT=\"72694b1420170b4582358eef577cc252c11e138daec817bbf97d4af68e645c1a\"",
       "-Xpreprocessor",
       "-fopenmp",
-      "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+      "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
     ],
     "openmp": true,
-    "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+    "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
     "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
     "links": [
-      "-Wl,-rpath,/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
+      "-Wl,-rpath,${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
     ],
     "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)",
     "configured_cc": "clang",

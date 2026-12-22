@@ -1,0 +1,11 @@
+vcmc.book.intro=§lINÍCIO RÁPIDO DO VCMC§r\nPara usar o VCMC, copie o comando de verificação mostrado pelo app e cole no chat.\n\nSeu nome deve ser exatamente igual no VCMC e no Minecraft.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nAbre o menu de voz.\n\n§1/vcmc:verify <código>§r\nVincula o Minecraft ao app.\n\n§1/vcmc:book [user|admin]§r\nObtém este guia novamente.
+vcmc.book.user.audio=§lÁUDIO PESSOAL§r\n§1/vcmc:m [true|false]§r\nSilencia seu microfone.\n\n§1/vcmc:d [true|false]§r\nAtiva ou desativa sua audição.
+vcmc.book.user.groups=§lGRUPOS DE VOZ§r\n§1/vcmc:groups§r abre os grupos. Use create, join, leave, list ou delete.\n\n§1/vcmc:groups-settings§r altera seu grupo.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nMenu de voz do jogador.\n\n§l§1/vcmc:admin§r\nConfigurações de voz do servidor.\n\n§1/vcmc:verify§r vincula o app.\n§1/vcmc:book§r recupera um guia.
+vcmc.book.admin.user=§lCOMANDOS DE USUÁRIO§r\n§1/vcmc:m§r silenciar\n§1/vcmc:d§r ensurdecer\n§1/vcmc:groups§r gerenciar seu grupo\n§1/vcmc:groups-settings§r editar o áudio do grupo.
+vcmc.book.admin.moderation=§lMODERAÇÃO§r\n§1/vcmc:mute§r força o mudo.\n§1/vcmc:deafen§r força o ensurdecimento.\n§1/vcmc:groups-admin§r gerencia todos os grupos e membros.
+vcmc.book.admin.voice=§lVOZ DO SERVIDOR§r\n§1/vcmc:stt <modo>§r controla a transcrição.\n\n§1/vcmc:megaphone§r controla o megafone global.
+vcmc.book.admin.effects=§lEFEITOS DE VOZ§r\n§1/vcmc:sfx§r cria, exclui ou lista efeitos.\n\n§1/vcmc:sfx-player§r atribui ou remove um efeito.
+vcmc.book.admin.policy=§lPOLÍTICAS DE VOZ§r\n§1/vcmc:force-volume§r força o volume.\n\n§1/vcmc:force-distance§r força a distância de audição.
+vcmc.book.footer=§lMAIS INFORMAÇÕES§r\nConsulte a documentação do VCMC para sintaxe e exemplos completos.\n\nOmita o prefixo §1vcmc:§r somente se nenhum outro complemento usar o mesmo comando.

@@ -78,7 +78,7 @@ Updated 2026-10-25 (America/Los_Angeles). Facts do not authorize new campaigns.
 - Never completion-notify while any requested feature, required qualification or review remains unfinished. No automatic account change, live operation, commit/push or world wipe.
 
 ## J. Environment and Recovery
-- Workspace: `/Users/lucasraicu/Downloads/minecraft-seed-searcher`.
+- Workspace: `${HOME}/Downloads/minecraft-seed-searcher`.
 - Pinned Node runtime: `/private/tmp/minecraft-economy-node-afea68f4c6280aa3/node` (Node 20.20.2, read-only).
 - Bridge command execution via exact wrappers in `reviews/all-systems-execution-2026-10-25/worker_check.py`.
 - Temporary dependencies archive: `reviews/all-systems-execution-2026-10-25/worker-runtime.tar.xz` (temporary, do not commit; remove only after all workers finish).

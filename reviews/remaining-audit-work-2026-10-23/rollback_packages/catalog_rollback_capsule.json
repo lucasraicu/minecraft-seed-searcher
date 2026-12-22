@@ -9,16 +9,16 @@
     "-m",
     "seed_search.catalog.http_server",
     "--root",
-    "/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
+    "${HOME}/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
     "--port",
     "3001",
     "--query-processes",
     "2"
   ],
   "exe": "/Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python",
-  "cwd": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+  "cwd": "${HOME}/Downloads/minecraft-seed-searcher",
   "runtime_environment": {
-    "PYTHONPATH": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src"
+    "PYTHONPATH": "${HOME}/Downloads/minecraft-seed-searcher/src"
   },
   "environment_keys": [
     "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS",
@@ -77,12 +77,12 @@
     "__PYVENV_LAUNCHER__"
   ],
   "environment_digest": "428895c0fb7a132b398afea11c5191d7964e56a1478f9c221d779f93eada9687",
-  "catalog_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
+  "catalog_root": "${HOME}/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
   "snapshot_id": "cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d",
   "policy_revision": "1b3ff7b9cd1897444ff3747825c7f1ac6eba4ccbcc544b2a0f6ff23a39835e9b",
   "sqlite_backup": {
-    "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/catalog/source_harvest.sqlite",
-    "destination": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/catalog/harvest.sqlite",
+    "source": "${HOME}/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/catalog/source_harvest.sqlite",
+    "destination": "${HOME}/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/catalog/harvest.sqlite",
     "runtime_sqlite_version": "3.50.4",
     "logical_sha256": "c14f29a3ebe673bb1d57b92feb8ab513033f840701009144cd82d320d5535357",
     "tables": {

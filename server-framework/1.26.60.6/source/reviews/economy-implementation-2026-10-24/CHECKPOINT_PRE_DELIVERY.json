@@ -22,7 +22,7 @@
       "state": "succeeded",
       "model": "gemini-3.8-flash-high",
       "effort": "high",
-      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/c504a0a31eb2",
+      "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/c504a0a31eb2",
       "usage": {
         "input_tokens": 738758,
         "output_tokens": 127869,
@@ -36,7 +36,7 @@
       "state": "succeeded",
       "model": "gemini-3.8-flash-high",
       "effort": "high",
-      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/576be47cdbd3",
+      "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/576be47cdbd3",
       "usage": {
         "input_tokens": 310161,
         "output_tokens": 67459,
@@ -50,7 +50,7 @@
       "state": "succeeded",
       "model": "gemini-3.8-flash-high",
       "effort": "high",
-      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/420eb6ad2a7a",
+      "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/420eb6ad2a7a",
       "usage": {
         "input_tokens": 202887,
         "output_tokens": 82847,
@@ -64,7 +64,7 @@
       "state": "failed",
       "model": "gemini-3.8-flash-high",
       "effort": "high",
-      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/4359054c5c97",
+      "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/4359054c5c97",
       "error": "Antigravity result rejected: permission_denied",
       "usage": {
         "input_tokens": 24379,
@@ -79,7 +79,7 @@
       "state": "failed",
       "model": "gemini-3.8-flash-high",
       "effort": "high",
-      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/7749b6dafdab",
+      "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/7749b6dafdab",
       "error": "Required response evidence is missing",
       "usage": {
         "input_tokens": 12431,
@@ -94,21 +94,21 @@
       "state": "succeeded",
       "model": "gemini-3.8-flash-high",
       "effort": "high",
-      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2eacd046344c"
+      "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/2eacd046344c"
     },
     {
       "id": "c9d149525116",
       "state": "succeeded",
       "model": "gemini-3.8-flash-high",
       "effort": "high",
-      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/c9d149525116"
+      "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/c9d149525116"
     },
     {
       "id": "86648a0090c8",
       "state": "failed",
       "model": "gemini-3.8-flash-high",
       "effort": "high",
-      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/86648a0090c8",
+      "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/86648a0090c8",
       "error": "Antigravity result rejected: permission_denied"
     },
     {
@@ -116,7 +116,7 @@
       "state": "succeeded",
       "model": "gemini-3.8-flash-high",
       "effort": "high",
-      "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/791b24b8ad7f"
+      "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/791b24b8ad7f"
     },
     {
       "id": "a724d6fa2819",

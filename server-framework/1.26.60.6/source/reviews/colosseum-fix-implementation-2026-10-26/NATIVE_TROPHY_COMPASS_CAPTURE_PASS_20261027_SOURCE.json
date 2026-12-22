@@ -117,6 +117,6 @@
     "Exact native reward stacks held in fixture chest for offline inspection; no old owner impersonation",
     "No authenticated return, forms, final combined release or live deployment proof"
   ],
-  "backupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-4b161e4832",
+  "backupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-4b161e4832",
   "backupManifestSha256": "055d9d161d6ce77bf0dc928763036406a5cc678e53d90ab5ddd3813a16ab0131"
 }

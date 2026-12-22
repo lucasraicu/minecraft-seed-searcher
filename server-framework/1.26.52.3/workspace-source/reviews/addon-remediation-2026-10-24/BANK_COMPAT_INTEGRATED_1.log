@@ -2,11 +2,11 @@ TAP version 13
 # [Bank claim] Protection remains unverified: SyntaxError: Unexpected token 'N', "NOT_VALID_JSON{" is not valid JSON
 # [Grave] Bank exclusion remains unverified: SyntaxError: Unexpected token 'M', "MALFORMED_"... is not valid JSON
 # [Claims] FAILED to save data snapshot; freezing storage to protect data: Error: Dynamic property write failure for landclaim_data_g1_0
-#     at MockWorld.setDynamicProperty (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:329:13)
+#     at MockWorld.setDynamicProperty (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:329:13)
 #     at saveAllData (landclaim_bank_module.js:386:19)
 #     at landclaim_bank_module.js:503:15
-#     at MockEventSignal.fire (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:24:7)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_protection_test.mjs:562:41)
+#     at MockEventSignal.fire (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_test_helpers/bank_harness.mjs:24:7)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_protection_test.mjs:562:41)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -77,7 +77,7 @@ ok 12 - DEMONSTRATED DEFECT: Positive acknowledgement on repeated heartbeat afte
 not ok 13 - Grave Bridge refuses acknowledgement if dynamic property persistence fails
   ---
   duration_ms: 1.976224
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_protection_test.mjs:599:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_protection_test.mjs:599:1'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -90,7 +90,7 @@ not ok 13 - Grave Bridge refuses acknowledgement if dynamic property persistence
   actual: 1
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_protection_test.mjs:623:10)
+    TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/bank_protection_test.mjs:623:10)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)

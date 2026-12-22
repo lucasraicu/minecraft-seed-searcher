@@ -7,7 +7,7 @@ Implementation and bounded verification are complete; the production sweep is un
 From the project directory:
 
 ```sh
-cd /Users/lucasraicu/Downloads/minecraft-seed-searcher
+cd ${HOME}/Downloads/minecraft-seed-searcher
 ```
 
 ## Bounded lower32 / upper32 search

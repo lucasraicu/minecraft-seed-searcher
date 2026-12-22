@@ -1,7 +1,7 @@
 """Independently verify paired results and calculate reported statistics."""
 from pathlib import Path
 import json,statistics,hashlib
-B=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022');R=Path(__file__).resolve().parent
+B=(Path.home() / '.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022');R=Path(__file__).resolve().parent
 read=lambda n:json.loads((B/n).read_text())
 a=read('active-results.json');p=read('personal-results.json');rows=[x for x in a['rows'] if x['arm']=='active_catalog'];qs=[q for x in rows for q in x['queries']]
 assert all(q['stats']['result_cache_hit'] is False for q in qs)

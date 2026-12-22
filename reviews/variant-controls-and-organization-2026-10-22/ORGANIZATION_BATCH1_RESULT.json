@@ -1,7 +1,7 @@
 {
   "status": "executed_verified_payloads",
   "approval": "Approve the four-document batch",
-  "backup": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch1-originals.tar.gz",
+  "backup": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch1-originals.tar.gz",
   "backup_sha256": "79df182f248ac2ab1f2586211dcfdf9af678916820bbf6d591bbdfc36cbbc755",
   "moves": [
     {

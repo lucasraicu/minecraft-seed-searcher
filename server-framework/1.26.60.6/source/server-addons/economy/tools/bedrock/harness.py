@@ -313,7 +313,7 @@ def validate_run_timeout(timeout_sec: int, campaign_id: str = None, approved_tim
     # Legacy/default callers keep the120second ceiling. A larger bounded run
     # requires the same explicitly approved campaign and a caller-supplied cap.
     if map_phase == 'full_wall':
-        grant_file = pathlib.Path(__file__).resolve().parents[4] / 'reviews/client-polish-2026-11-30/native/NATIVE_APPROVAL.lraicu.json'
+        grant_file = pathlib.Path(__file__).resolve().parents[4] / 'reviews/client-polish-2026-11-30/native/NATIVE_APPROVAL.operator-local.json'
         grant = json.loads(grant_file.read_text())
         extra = grant['mapCreationCoverageCampaign']
         if (grant['approved'] is not True or campaign_id != grant['campaignId'] or campaign_id != APPROVED_CAMPAIGN_ID

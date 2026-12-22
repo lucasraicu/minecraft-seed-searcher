@@ -1,6 +1,6 @@
 {
   "container": "minecraft-framework-1.26.60.6-test-20261028",
-  "root": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028",
+  "root": "${HOME}/Downloads/minecraft-framework-1.26.60.6-test-20261028",
   "world": "Civic Creative Day Test",
   "engineVersion": "1.26.60.6",
   "image": {
@@ -16,11 +16,11 @@
     0
   ],
   "oldContainer": "minecraft-civic-creative-test-20261028",
-  "oldRoot": "/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028",
+  "oldRoot": "${HOME}/Downloads/minecraft-civic-creative-test-20261028",
   "oldRestartPolicy": "unless-stopped",
   "oldCleanExit": 0,
   "oldStoppedRestartDisabled": true,
-  "rollbackBackup": "/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028/backup-before-1.26.60.6-upgrade",
+  "rollbackBackup": "${HOME}/Downloads/minecraft-civic-creative-test-20261028/backup-before-1.26.60.6-upgrade",
   "rollbackBackupFiles": 4390,
   "worldCopyMatchesStoppedOriginalBeforeNewEngine": true,
   "selectedPacks": [
@@ -2158,7 +2158,7 @@
   "noPreplacedStructures": true,
   "status": "COMPLETE_SCOPED_MIGRATION_VERIFIED",
   "connection": {
-    "address": "ioans-imac-pro.tailf1f04e.ts.net",
+    "address": "endpoint-4.example.invalid",
     "port": 443,
     "requiresTailscale": true
   },

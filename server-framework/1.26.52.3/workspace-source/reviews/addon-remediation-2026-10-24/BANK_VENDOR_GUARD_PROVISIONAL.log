@@ -1,4 +1,4 @@
-PROVISIONAL: actual current vendor sources; copied existing harness adds only missing world dynamic-property get/set API mocks. Primary tests reserved for Antigravity were not edited. Scratch: /var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/bank-vendor-harness-rure0_11
+PROVISIONAL: actual current vendor sources; copied existing harness adds only missing world dynamic-property get/set API mocks. Primary tests reserved for Antigravity were not edited. Scratch: ${TMPDIR}/bank-vendor-harness-rure0_11
 TAP version 13
 # Subtest: VM module initialization: imports stripped and actual handlers captured without production changes
 ok 1 - VM module initialization: imports stripped and actual handlers captured without production changes

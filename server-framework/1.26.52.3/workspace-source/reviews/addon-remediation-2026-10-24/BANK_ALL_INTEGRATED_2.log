@@ -1,10 +1,10 @@
 [check] Dispatching mode: test
 [core_check] Starting validation...
-[core_check] tsconfig: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
+[core_check] tsconfig: ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
 [core_check] Running strict TypeScript type checking...
 [core_check] TypeScript strict type check PASSED (0 errors).
 [core_check] Compiling with esbuild...
-[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
+[core_check] Compilation succeeded -> ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
 [core_check] Running unit tests...
 [core_check] Found 9 test files:
   - bank_safety_test.js
@@ -513,14 +513,14 @@ src/gameplay/portable_items.ts:1:9: ERROR: No matching export in "tests/gameplay
 src/gameplay/portable_items.ts:1:24: ERROR: No matching export in "tests/gameplay/mock_minecraft.ts" for import "ItemLockMode"
 src/gameplay/portable_items.ts:1:24: ERROR: No matching export in "tests/gameplay/mock_minecraft.ts" for import "ItemLockMode"
 ...
-    at failureErrorWithLog (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:1467:15)
-    at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:926:25
-    at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:878:52
-    at buildResponseToResult (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:924:7)
-    at /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:951:16
-    at responseCallbacks.<computed> (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:603:9)
-    at handleIncomingPacket (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:658:12)
-    at Socket.readFromStdout (/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:581:7)
+    at failureErrorWithLog (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:1467:15)
+    at ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:926:25
+    at ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:878:52
+    at buildResponseToResult (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:924:7)
+    at ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:951:16
+    at responseCallbacks.<computed> (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:603:9)
+    at handleIncomingPacket (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:658:12)
+    at Socket.readFromStdout (${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/node_modules/esbuild/lib/main.js:581:7)
     at Socket.emit (node:events:524:28)
     at addChunk (node:internal/streams/readable:561:12) {
   errors: [
@@ -625,4 +625,4 @@ src/gameplay/portable_items.ts:1:24: ERROR: No matching export in "tests/gamepla
 }
 
 Node.js v20.20.2
-[check] ERROR executing mode 'test': Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs
+[check] ERROR executing mode 'test': Command failed: ${HOME}/.nvm/versions/node/v20.20.2/bin/node ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tools/gameplay_check.mjs

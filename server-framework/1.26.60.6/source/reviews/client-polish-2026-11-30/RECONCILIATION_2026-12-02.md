@@ -1,6 +1,6 @@
 # C1–C9 reconciliation (review agent B, 2026-12-02)
 
-Report-only. Candidate source checked: `/Users/lraicu/minecraft-native/1.26.60.6/claude-agent-B/server-framework/1.26.60.6/source`, shortened below to `econ/` = `server-addons/economy`, `compat/` = `server-addons/compatibility`, `lc/` = `compat/vendor/landclaim/scripts`.
+Report-only. Candidate source checked: `${HOME}/minecraft-native/1.26.60.6/claude-agent-B/server-framework/1.26.60.6/source`, shortened below to `econ/` = `server-addons/economy`, `compat/` = `server-addons/compatibility`, `lc/` = `compat/vendor/landclaim/scripts`.
 Specs: `reviews/client-polish-2026-11-30/{PLAN,AFTER_DEVICE_TESTING_TODO,CLIENT_CHECKLIST,MENU_COVERAGE,TEAMS_CLAIMS_REWARDS}.md` and `CLAUDE_POST_DEVICE_HANDOFF.md` §"Gameplay, claims and menus".
 No source edits in the clone and no Docker, native or BDS scripts. The only files written are under `out/`.
 

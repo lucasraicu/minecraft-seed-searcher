@@ -3,7 +3,7 @@ import hashlib,json,sqlite3,subprocess,urllib.request,re,time,signal
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).resolve().parent
 BASE=ROOT.parent/'minecraft-catalog-serial-20261024'
-LIVE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
+LIVE=(Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
 if __name__=='__main__':
  start=time.perf_counter();signal.alarm(120)
  manifest=json.loads((HERE/'DELIVERY_MANIFEST.json').read_text());owned={r['path'] for r in manifest['files']}

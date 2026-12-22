@@ -187,7 +187,7 @@ Potential later incremental checkpoint design/source-bound recovery study, defer
 writer/capacity study, then real GPU parity/end-to-end proof. No GPU bound claimed.
 
 ## J. Environment and Recovery
-Evidence: /Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/
+Evidence: ${HOME}/Downloads/minecraft-catalog-serial-20261024/
 (reference,candidate,source hashes,known-world traces,full receipts/budgets/profiles).
 Report/scripts: reviews/catalog-serial-costs-2026-10-24/.
 Fixed Python: ~/.local/share/minecraft-seed-searcher/runtime/
@@ -198,6 +198,6 @@ CATALOG_TEST_SOURCE; launcher now protects pytest entry for multiprocessing spaw
 Live personal8918:3000 completed, catalog36961:3001 paused/zerojobs/twoqueryworkers,
 Vite17880:5173 unchanged. Live root ~/.local/share/antigravity-worker-mcp/
 treasure-activation-approved-20261022/catalog. Snapshotcd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d.
-Fresh paused root: /Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/profiles/native-4.
+Fresh paused root: ${HOME}/Downloads/minecraft-catalog-serial-20261024/profiles/native-4.
 KMP_BLOCKTIME=0/OMP_MAX_ACTIVE_LEVELS=1 before native import; numericlibs1thread.
 Prior OpenMP/CPUsteps1–3 evidence and older handoff archives remain preserved.

@@ -1,6 +1,6 @@
 # Gemini handoff: complete and qualify the combined implementation
 
-Prepared 2026-10-26. Workspace: `/Users/lucasraicu/Downloads/minecraft-seed-searcher`.
+Prepared 2026-10-26. Workspace: `${HOME}/Downloads/minecraft-seed-searcher`.
 
 ## Assignment and completion standard
 

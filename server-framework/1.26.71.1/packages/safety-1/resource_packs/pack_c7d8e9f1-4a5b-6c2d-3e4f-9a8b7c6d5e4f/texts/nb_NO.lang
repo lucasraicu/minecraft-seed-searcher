@@ -1,0 +1,979 @@
+## ============================================================================
+## BedrockAdvancements: English (en_US) Language File
+## ============================================================================
+##
+## TRANSLATORS: To create a translation, copy this file and rename it to your
+## locale code (e.g. fr_FR.lang, de_DE.lang, es_ES.lang, ja_JP.lang).
+##
+## Translate ONLY the values (text after the = sign). Do NOT change key names.
+##
+## Do NOT translate any of the following:
+##   - Formatting codes: §e §r §c §l §6 §7 §8 §a §b §d §5 §f etc.
+##   - Newlines: \n
+##   - Parameters: %1 %2 %3 %1$s (these are replaced at runtime)
+##   - The word CONFIRM in the global reset dialog: it must stay as CONFIRM
+##
+## Save this file as UTF-8 (no BOM).
+##
+## Translated by: Rob 'myGen' Hall
+## URL: https://bedrockadvancements.com
+## ============================================================================
+
+## Accessibility / About
+accessibility.screenName.achievements=Prestasjoner
+accessibility.tabName.about=Om
+accessibility.about.creator=Laget av: myGen
+accessibility.about.discord=Bli med på Discord! @ discord.mygen.co.uk
+
+## Achievements (Bedrock Edition)
+## These are legacy Bedrock Edition achievements, listed alphabetically.
+## Keys use achievement.<id> for the name and achievement.<id>.desc for the description.
+achievement.ahoy=Ahoy!
+achievement.ahoy.desc=Finn et skipsvrak
+achievement.alternativeFuel=Alternativ brensel
+achievement.alternativeFuel.desc=Bruk en tareblokk som brensel i en smelteovn
+achievement.acquireIron=Smelt jern
+achievement.acquireIron.desc=Smelt en jernbarre
+achievement.archer=Bueskytter
+achievement.archer.desc=Drep en creeper med piler.
+achievement.artificialSelection=Kunstig utvalg
+achievement.artificialSelection.desc=Avl et muldyr fra en hest og et esel.
+achievement.atlantis=Atlantis?
+achievement.atlantis.desc=Finn en undervannsruin
+achievement.bakeCake=Løgnen
+achievement.bakeCake.desc=Bak en kake med: hvete, sukker, melk og egg.
+achievement.beamMeUp=Beam Me Up
+achievement.beamMeUp.desc=Teleporter over 100 meter fra et enkelt kast med en Enderperle.
+achievement.beeOurGuest=Bi vår gjest
+achievement.beeOurGuest.desc=Bruk et bål til å samle honning fra en bikube med en flaske uten å provosere biene.
+achievement.birthdaySong=Bursdagssang
+achievement.birthdaySong.desc=Få en Allay til å slippe en kake ved en noteblokk
+achievement.blaze_rod=Inn i flammene
+achievement.blaze_rod.desc=Ta staven fra en flammeskrømt
+achievement.bodyGuard=Livvakt
+achievement.bodyGuard.desc=Lag en jerngolem
+achievement.bookcase=Bibliotekar
+achievement.bookcase.desc=Lag noen bokhyller for å forbedre fortryllelsesbordet ditt
+achievement.breedCow=Repopulasjon
+achievement.breedCow.desc=Avle to kuer ved hjelp av hvete
+achievement.buildBetterPickaxe=Oppgradering
+achievement.buildBetterPickaxe.desc=Lag en bedre hakke
+achievement.buildFurnace=Glødende emne
+achievement.buildFurnace.desc=Lag en ovn av åtte blokker med brostein.
+achievement.buildHoe=På tide å dyrke jorden!
+achievement.buildHoe.desc=Lag en hakke.
+achievement.buildPickaxe=På tide å utvinne!
+achievement.buildPickaxe.desc=Lag en hakke av planker og pinner
+achievement.buildSword=På tide å slå til!
+achievement.buildSword.desc=Lag et sverd av planker og pinner
+achievement.buildWorkBench=Benkebygging
+achievement.buildWorkBench.desc=Lag en arbeidsbenk med fire plankeblokker.
+achievement.bullseye=Blinkskudd
+achievement.bullseye.desc=Treff blinken på en målskive
+achievement.buyLowSellHigh=Kjøp lavt, selg høyt
+achievement.buyLowSellHigh.desc=Bytt til best mulig pris.
+achievement.camouflage=Kamuflasje
+achievement.camouflage.desc=Drep en mob mens du har på deg samme type mobhode.
+achievement.carefulRestoration=Varsom restaurasjon
+achievement.carefulRestoration.desc=Lag en dekorert potte ut fra 4 potteskår
+achievement.castaway=Skipbrudden
+achievement.castaway.desc=Spis bare tørket tang i tre dager i spillet
+achievement.cavesAndCliffs=Huler og klipper
+achievement.cavesAndCliffs.desc=Fall fritt fra toppen av verden (byggegrensen) til bunnen av verden og overlev.
+achievement.cheatingDeath=Jukse døden
+achievement.cheatingDeath.desc=Bruk Udødelighetstotemen til å jukse døden
+achievement.chestfulOfCobblestone=Kistefull av brostein
+achievement.chestfulOfCobblestone.desc=Bryt 1 728 brostein og plasser det i en kiste.
+achievement.cookFish=Deilig fisk
+achievement.cookFish.desc=Fang og stek en fisk!
+achievement.coverMeInDebris=Dekk meg med skrap
+achievement.coverMeInDebris.desc=Ha på deg et fullt sett med Netherite-rustning
+achievement.craftersCraftingCrafters=Tilvirker tilvirker tilvirker
+achievement.craftersCraftingCrafters.desc=Vær nær en tilvirker når den tilvirker en tilvirker
+achievement.diamonds=DIAMANTER!
+achievement.diamonds.desc=Utvinn diamanter med jernredskapene dine
+achievement.diamondsToYou=Diamanter til deg!
+achievement.diamondsToYou.desc=Kast diamanter på en annen spiller.
+achievement.disenchanted=Avfortryllet
+achievement.disenchanted.desc=Bruk en slipestein til å få erfaring fra en fortryllet gjenstand.
+achievement.dispenseWithThis=Dispenser med dette
+achievement.dispenseWithThis.desc=Lag en dispenser.
+achievement.doABarrelRoll=Gjør en tønnerull!
+achievement.doABarrelRoll.desc=Bruk Riptide til å gi deg selv et løft
+achievement.drySpell=Tørrperiode
+achievement.drySpell.desc=Tørk en svamp i en ovn
+achievement.echolocation=Ekkolokalisering
+achievement.echolocation.desc=Fôr en delfin med fisk for å få den til å lede deg til skatt
+achievement.enchantments=Trollmann
+achievement.enchantments.desc=Lag et fortryllelsebord.
+achievement.exploreAllBiomes=Tid for eventyr!
+achievement.exploreAllBiomes.desc=Oppdag 17 biomer.
+achievement.feelingIll=Føler meg dårlig
+achievement.feelingIll.desc=Beseir en Evoker
+achievement.feelsLikeHome=Akkurat som hjemme
+achievement.feelsLikeHome.desc=Ta en laaaang ridetur på en lavavandrer på en lavasjø i Oververdenen
+achievement.flyPig=Når griser flyr
+achievement.flyPig.desc=Bruk en sal til å ri på en gris, og la deretter grisen ta fallskade mens du rir på den.
+achievement.freeDiver=Fridykker
+achievement.freeDiver.desc=Vær under vann i 2 minutter
+achievement.freightStation=Fraktstasjon
+achievement.freightStation.desc=Bruk en trakt til å flytte en gjenstand fra en kistevogn til en kiste.
+achievement.fruitOnTheLoom=Frukt på veven
+achievement.fruitOnTheLoom.desc=Lag et banner med en fortryllet eple-sjablong
+achievement.fullBeacon=Fyrtårnatoren
+achievement.fullBeacon.desc=Lag og gi full kraft til et fyrtårn
+achievement.ghast=Returner til avsender
+achievement.ghast.desc=Ta knekken på en geist med en ildkule
+achievement.greatViewFromUpHere=Flott utsikt her oppefra
+achievement.greatViewFromUpHere.desc=Svev over 50 blokker fra et shulkerangrep
+achievement.haveAShearfulDay=Ha en saксfull dag
+achievement.haveAShearfulDay.desc=Bruk saks til å få ull fra en sau.
+achievement.heartTransplanter=Med hjerte på rett sted
+achievement.heartTransplanter.desc=Sett et knirkningshjerte mellom to blokker blekeiketømmer med riktig vridning
+achievement.hotTouristDestination=Populært turistmål
+achievement.hotTouristDestination.desc=Populært turistmål
+achievement.imAMarineBiologist=Jeg er marinbiolog
+achievement.imAMarineBiologist.desc=Samle en fisk i en bøtte
+achievement.inception=Inception
+achievement.inception.desc=Skyv et stempel med et stempel, og dra deretter det opprinnelige stempelet med det stempelet.
+achievement.ironBelly=Jernmage
+achievement.ironBelly.desc=Stopp sult ved å bruke råttent kjøtt.
+achievement.ironMan=Jernmann
+achievement.ironMan.desc=Ha på deg en full jernrustning.
+achievement.itsASign=Det er et skilt!
+achievement.itsASign.desc=Lag og plasser et eikeskilt.
+achievement.itSpreads=Det sprer seg
+achievement.itSpreads.desc=Drep en mob ved siden av en katalysator
+achievement.iveGotABadFeeling=Jeg har en dårlig følelse om dette
+achievement.iveGotABadFeeling.desc=Drep en Pillager-kaptein.
+achievement.killCow=Kuvelter
+achievement.killCow.desc=Skaff deg litt skinn
+achievement.killEnemy=Monsterjeger
+achievement.killEnemy.desc=Angrip og ta knekken på et monster
+achievement.killTheBeast=Drep udyret!
+achievement.killTheBeast.desc=Beseir en Ravager.
+achievement.killWither=Begynnelsen.
+achievement.killWither.desc=Drep Wither
+achievement.leaderOfThePack=Leder av flokken
+achievement.leaderOfThePack.desc=Bli venn med fem ulver.
+achievement.letItGo=La det gå!
+achievement.letItGo.desc=Bruk Frost Walker-støvler til å gå på minst 1 blokk på frossen vann i et dypt hav
+achievement.lionHunter=Løvejeger
+achievement.lionHunter.desc=Få tilliten til en ozelot.
+achievement.makeBread=Bak brød
+achievement.makeBread.desc=Lag brød av hvete
+achievement.mapRoom=Kartrom
+achievement.mapRoom.desc=Plasser 9 fullstendig utforskede, tilstøtende kart i 9 gjenstandsrammer i en 3x3 firkant.
+achievement.masterTrader=Mesterhandler
+achievement.masterTrader.desc=Bytt for 1 000 smaragder.
+achievement.meGold=Mitt gull!
+achievement.meGold.desc=Grav opp en begravd skatt
+achievement.mineWood=Tømmerhogger
+achievement.mineWood.desc=Slå på et tre til en treblokk spretter ut.
+achievement.moarTools=FLERE verktøy
+achievement.moarTools.desc=Lag én type av hvert verktøy.
+achievement.mobKabob=Grillspyd
+achievement.mobKabob.desc=Treff fem skapninger i ett og samme fremstøt med et spyd
+achievement.uhOh=Fare på ferde
+achievement.uhOh.desc=Få en svovelkube til å ta opp en TNT-blokk
+achievement.moskstraumen=Moskstraumen
+achievement.moskstraumen.desc=Aktiver en Conduit
+achievement.onARail=På skinner
+achievement.onARail.desc=Reis med gruvevogn til et punkt minst 500 m i én retning fra der du startet.
+achievement.onePickleTwoPickle=En agurk, to agurk, sjøagurk, fire
+achievement.onePickleTwoPickle.desc=Plasser fire sjøagurker i en gruppe
+achievement.ooohShiny=Oooh, skinnende!
+achievement.ooohShiny.desc=Distrahér en Piglin med gull
+achievement.openInventory=Ta varetelling
+achievement.openInventory.desc=Åpne beholdningen din.
+achievement.organizationalWizard=Organisasjonsveiviser
+achievement.organizationalWizard.desc=Gi en Shulker-boks navn med en ambolt
+achievement.overkill=Hardhendt
+achievement.overkill.desc=Påfør ni skadehjerter med ett enkelt treff
+achievement.overOverkill=Over-overdrevent
+achievement.overOverkill.desc=Gjør 50 hjerter skade i et eneste slag med en stridsklubbe
+achievement.overpowered=Overmektig
+achievement.overpowered.desc=Spis et fortryllet gyllenteple
+achievement.passingTheTime=Tiden går
+achievement.passingTheTime.desc=Spill i 100 dager.
+achievement.plantingThePast=Dyrking av fortiden
+achievement.plantingThePast.desc=Plant et hvilket som helst snufset fram frø
+achievement.plethoraOfCats=Mengder av katter
+achievement.plethoraOfCats.desc=Bli venn med tjue herreløse katter.
+achievement.porkChop=Svinekotelett
+achievement.porkChop.desc=Stek og spis en svinekotelett.
+achievement.portal=Inn i Nether
+achievement.portal.desc=Bygg en Nether-portal.
+achievement.potion=Lokalt bryggeri
+achievement.potion.desc=Brygg en eliksir
+achievement.potPlanter=Potteplanter
+achievement.potPlanter.desc=Lag og plasser en blomsterpotte.
+achievement.rabbitSeason=Kaninsesong
+achievement.rabbitSeason.desc=Stek og spis kaninkjøtt
+achievement.rainbowCollection=Regnbuesamling
+achievement.rainbowCollection.desc=Samle alle 16 farger ull.
+achievement.renewableEnergy=Fornybar energi
+achievement.renewableEnergy.desc=Smelt trestammer med trekull for å lage mer trekull.
+achievement.revaulting=Ikke så hvelvment
+achievement.revaulting.desc=Lås opp et illevarslende hvelv ved å bruke en illevarslende prøvelsesnøkkel
+achievement.saddleUp=Sal på
+achievement.saddleUp.desc=Tem en hest.
+achievement.sailTheSevenSeas=Seile de syv hav
+achievement.sailTheSevenSeas.desc=Besøk alle havbiomer
+achievement.sleepWithTheFishes=Sov med fiskene
+achievement.sleepWithTheFishes.desc=Tilbring en dag under vann.
+achievement.smeltEverything=Smelt alt!
+achievement.smeltEverything.desc=Koble 3 kister til en enkelt ovn med 3 traktar.
+achievement.smithingWithStyle=Smi med stil
+achievement.smithingWithStyle.desc=Smi med følgende maler minst én gang hver: spirens, snuteaktig, ribbeinsaktig, forvart, stillhetens, plagåndens, fjærens og veiviserens
+achievement.sneak100=Snik 100
+achievement.sneak100.desc=Snik deg ved siden av en Sculk-sensor uten å utløse den
+achievement.snipeSkeleton=Snikskytterduell
+achievement.snipeSkeleton.desc=Drep et skjelett med en pil fra mer enn 50 meter
+achievement.soIGotThatGoingForMe=Så det har jeg i hvert fall
+achievement.soIGotThatGoingForMe.desc=Led en karavane med minst 5 lamaer
+achievement.soundOfMusic=Musikkens klang
+achievement.soundOfMusic.desc=Gi liv til sætrene med musikkens klang fra en platespiller
+achievement.soundTheAlarm=Slå alarm!
+achievement.soundTheAlarm.desc=Ring bjella i en landsby etter at en landsbyboer er blitt skadet.
+achievement.spawnWither=Begynnelsen?
+achievement.spawnWither.desc=Få Wither til å dukke opp
+achievement.starTrader=Høye priser
+achievement.starTrader.desc=Handl med en bygding ved den øvre byggegrensen
+achievement.stayHydrated=Slukk tørsten!
+achievement.stayHydrated.desc=Sett ut en blokk uttørket ghast i vann
+achievement.stayinFrosty=Hold deg kjølig
+achievement.stayinFrosty.desc=Svøm i lava mens du har ildmotstandseffekten.
+achievement.stickySituation=I klisteret
+achievement.stickySituation.desc=Gli ned en honningblokk for å bremse fallet.
+achievement.superFuel=Superdrivstoff
+achievement.superFuel.desc=Driv en ovn med lava
+achievement.tasteOfYourOwnMedicine=Smak på din egen medisin
+achievement.tasteOfYourOwnMedicine.desc=Forgifte en heks med en kasteeliksir.
+achievement.theDeepEnd=Det dype
+achievement.theDeepEnd.desc=Beseir en eldste guardian
+achievement.theEnd=Enden?
+achievement.theEnd.desc=Gå inn i en End-portal
+achievement.theEnd2=Enden.
+achievement.theEnd2.desc=Drep Ender-dragen
+achievement.theEnd3=Enden... igjen...
+achievement.theEnd3.desc=Fremkall Enderdragen på nytt
+achievement.theHaggler=Pruter
+achievement.theHaggler.desc=Skaff eller bruk 30 smaragder ved å handle med landsbyboere eller omreisende handelsmann.
+achievement.theHealingPowerOfFriendship=Vennskapets helbredende kraft!
+achievement.theHealingPowerOfFriendship.desc=Slå deg sammen med en axolotl og vinn en kamp
+achievement.tieDyeOutfit=Batikkantrekk
+achievement.tieDyeOutfit.desc=Bruk en gryte til å farge alle 4 unike deler av lærrustning.
+achievement.timeForStew=Tid for gryterett
+achievement.timeForStew.desc=Gi noen en mistenkelig gryterett.
+achievement.topOfTheWorld=Toppen av verden
+achievement.topOfTheWorld.desc=Plasser stillas til verdensgrensen.
+achievement.totalBeelocation=Ingen bivirkning
+achievement.totalBeelocation.desc=Flytt og plasser et bireiret med 3 bier inni ved hjelp av Silkeberøring.
+achievement.trampoline=Trampoline
+achievement.trampoline.desc=Sprette 30 blokker oppover fra en slimblokk.
+achievement.treasureHunter=Skattejeger
+achievement.treasureHunter.desc=Skaff et kart fra en kartograf-landsbyboer, og gå inn i den avslørte strukturen
+achievement.waxOnWaxOff=Voks på, voks av
+achievement.waxOnWaxOff.desc=Påfør og fjern voks fra alle kobberblokker!!!
+achievement.wereBeingAttacked=Vi blir angrepet!
+achievement.wereBeingAttacked.desc=Utløs et plyndrertokts-raid.
+achievement.whateverFloatsYourGoat=Ridende havbukk
+achievement.whateverFloatsYourGoat.desc=Seil sammen med en geit
+achievement.whereHaveYouBeen=Hvor har du vært?
+achievement.whereHaveYouBeen.desc=Motta en gave fra en temmet katt om morgenen.
+achievement.whoNeedsRockets=Hvem sa raketter?
+achievement.whoNeedsRockets.desc=Bruk en vindladning til å skyte deg selv opp 8 blokker
+achievement.withOurPowersCombined=Med våre krefter i hop!
+achievement.withOurPowersCombined.desc=Ha alle 3 froskely i beholdningen din
+achievement.youNeedAMint=Du trenger munnvann
+achievement.youNeedAMint.desc=Samle drakepust i en glassflaske
+achievement.zombieDoctor=Zombiedoktor
+achievement.zombieDoctor.desc=Kurér en zombielandsbyboer.
+achievement.zoologist=Zoolog
+achievement.zoologist.desc=Avl to pandaer med bambus.
+achievement.unknown=???
+achievement.uninitScore=--
+
+## Biomes
+## Bedrock does not expose biome translations to addons, so we must define our own.
+biome.minecraft.ice_plains=Snødekte vidder
+biome.minecraft.ice_plains_spikes=Ispigger
+biome.minecraft.cold_taiga=Snøtaiga
+biome.minecraft.grove=Holt
+biome.minecraft.snowy_slopes=Snødekte fjellsider
+biome.minecraft.jagged_peaks=Fjelltinder
+biome.minecraft.frozen_peaks=Frosne tinder
+biome.minecraft.extreme_hills=Vindslitte åser
+biome.minecraft.extreme_hills_plus_trees=Vindslitt skog
+biome.minecraft.extreme_hills_mutated=Vindslitte grusåser
+biome.minecraft.taiga=Taiga
+biome.minecraft.mega_taiga=Urgammel furutaiga
+biome.minecraft.redwood_taiga_mutated=Urgammel grantaiga
+biome.minecraft.stone_beach=Svaberg
+biome.minecraft.plains=Sletter
+biome.minecraft.sunflower_plains=Solsikkeeng
+biome.minecraft.forest=Skog
+biome.minecraft.flower_forest=Blomsterskog
+biome.minecraft.birch_forest=Bjørkeskog
+biome.minecraft.birch_forest_mutated=Urgammel bjørkeskog
+biome.minecraft.roofed_forest=Mørk skog
+biome.minecraft.swampland=Sump
+biome.minecraft.mangrove_swamp=Mangrovesump
+biome.minecraft.jungle=Jungel
+biome.minecraft.jungle_edge=Grissen jungel
+biome.minecraft.bamboo_jungle=Bambusjungel
+biome.minecraft.pale_garden=Blek hage
+biome.minecraft.beach=Strand
+biome.minecraft.mushroom_island=Soppsletter
+biome.minecraft.meadow=Eng
+biome.minecraft.cherry_grove=Kirsebærlund
+biome.minecraft.stony_peaks=Steinete fjelltinder
+biome.minecraft.desert=Ørken
+biome.minecraft.savanna=Savanne
+biome.minecraft.savanna_plateau=Savannehøyslette
+biome.minecraft.savanna_mutated=Vindslitt savanne
+biome.minecraft.mesa=Steinøde
+biome.minecraft.mesa_plateau_stone=Skogdekt steinøde
+biome.minecraft.mesa_bryce=Erodert steinøde
+biome.minecraft.river=Elv
+biome.minecraft.frozen_river=Frossen elv
+biome.minecraft.cold_beach=Snødekt strand
+biome.minecraft.ocean=Hav
+biome.minecraft.deep_ocean=Dypt hav
+biome.minecraft.frozen_ocean=Frossent hav
+biome.minecraft.deep_frozen_ocean=Dypt frossent hav
+biome.minecraft.cold_ocean=Kaldt hav
+biome.minecraft.deep_cold_ocean=Dypt kaldt hav
+biome.minecraft.lukewarm_ocean=Lunkent hav
+biome.minecraft.deep_lukewarm_ocean=Dypt lunkent hav
+biome.minecraft.warm_ocean=Varmt hav
+biome.minecraft.deep_dark=Dypmørker
+biome.minecraft.dripstone_caves=Dryppsteinsgrotter
+biome.minecraft.lush_caves=Frodige grotter
+biome.minecraft.sulfur_caves=Svovelgrotter
+biome.minecraft.nether_wastes=Netherødemark
+biome.minecraft.soulsand_valley=Sjelesanddal
+biome.minecraft.crimson_forest=Karmosinskog
+biome.minecraft.warped_forest=Forvridd skog
+biome.minecraft.basalt_deltas=Basaltdeltaer
+biome.minecraft.the_end=Enden
+
+## Vanilla Advancements - Minecraft
+advancement.minecraft.root.title=Minecraft
+advancement.minecraft.root.desc=Hjertet og fortellingen til spillet
+advancement.minecraft.stone_age.title=Steinalder
+advancement.minecraft.stone_age.desc=Hugg stein med din nye hakke
+advancement.minecraft.getting_an_upgrade.title=En liten forbedring
+advancement.minecraft.getting_an_upgrade.desc=Lag en bedre hakke
+advancement.minecraft.acquire_hardware.title=Jernvare
+advancement.minecraft.acquire_hardware.desc=Smelt fram en jernbarre
+advancement.minecraft.isnt_it_iron_pick.title=Jernhakkende gal
+advancement.minecraft.isnt_it_iron_pick.desc=Forbedr hakken din
+advancement.minecraft.hot_stuff.title=Hete saker
+advancement.minecraft.hot_stuff.desc=Fyll en bøtte med lava
+advancement.minecraft.suit_up.title=Opprustning
+advancement.minecraft.suit_up.desc=Utrust deg med jern
+advancement.minecraft.diamonds.title=Diamanter!
+advancement.minecraft.diamonds.desc=Skaff diamanter
+advancement.minecraft.ice_bucket_challenge.title=Isbøtteutfordringen
+advancement.minecraft.ice_bucket_challenge.desc=Få tak i en blokk av obsidian
+advancement.minecraft.not_today_thank_you.title=Ikke i dag, takk
+advancement.minecraft.not_today_thank_you.desc=Avbøy et prosjektil med et skjold
+advancement.minecraft.enchanter.title=Trollmann
+advancement.minecraft.enchanter.desc=Fortryll en gjenstand med et trolldomsbord
+advancement.minecraft.cover_me_with_diamonds.title=Dekk meg med diamanter
+advancement.minecraft.cover_me_with_diamonds.desc=Diamantrustning redder liv
+advancement.minecraft.we_need_to_go_deeper.title=Vi må dypere
+advancement.minecraft.we_need_to_go_deeper.desc=Bygg, tenn og gå inn i en Nether-portal
+advancement.minecraft.eye_spy.title=Øyesikt
+advancement.minecraft.eye_spy.desc=Følg et enderøye
+advancement.minecraft.zombie_doctor.title=Zombiedoktor
+advancement.minecraft.zombie_doctor.desc=Svekk og så kurer en zombiebygding
+advancement.minecraft.the_end.title=Enden?
+advancement.minecraft.the_end.desc=Gå inn i Enderportalen
+
+## Vanilla Advancements - Nether
+advancement.nether.root.title=Nether
+advancement.nether.root.desc=Ta med sommerklær
+advancement.nether.this_boat_has_legs.title=Denne båten har bein
+advancement.nether.this_boat_has_legs.desc=Ri på en lavavandrer med en forvridd sopp på stang
+advancement.nether.oh_shiny.title=Å glimmer
+advancement.nether.oh_shiny.desc=Avled en piglin med gull
+advancement.nether.who_is_cutting_onions.title=Hvem hakker løk?
+advancement.nether.who_is_cutting_onions.desc=Få tak i gråtende obsidian
+advancement.nether.a_terrible_fortress.title=En fryktelig festning
+advancement.nether.a_terrible_fortress.desc=Bryt deg inn i en netherfestning
+advancement.nether.subspace_bubble.title=En boble mellom dimensjonene
+advancement.nether.subspace_bubble.desc=Bruk Nether til å reise 7 km i Oververdenen
+advancement.nether.hidden_in_the_depths.title=Skjult i dypet
+advancement.nether.hidden_in_the_depths.desc=Få tak i eldgammelt skrap
+advancement.nether.those_were_the_days.title=Gode gamle dager
+advancement.nether.those_were_the_days.desc=Utforsk en bastionruin
+advancement.nether.return_to_sender.title=Send i retur
+advancement.nether.return_to_sender.desc=Drep en ghast med ei ildkule
+advancement.nether.hot_tourist_destinations.title=Hete reisemål
+advancement.nether.hot_tourist_destinations.desc=Oppdag alle nethermarkslag
+advancement.nether.feels_like_home.title=Akkurat som hjemme
+advancement.nether.feels_like_home.desc=Ta en laaaang ridetur på en lavavandrer på en lavasjø i Oververdenen
+advancement.nether.not_quite_nine_lives.title=Ikke akkurat "ni" liv
+advancement.nether.not_quite_nine_lives.desc=Lad et livsanker helt opp
+advancement.nether.into_fire.title=Inn i ilden
+advancement.nether.into_fire.desc=Skill en stang fra et flammeskrømt
+advancement.nether.spooky_scary_skeleton.title=Skremmende skummelt skjelett
+advancement.nether.spooky_scary_skeleton.desc=Få tak i skallen til et witherskjelett
+advancement.nether.cover_me_in_debris.title=Dekk meg med skrap
+advancement.nether.cover_me_in_debris.desc=Tilegn deg alle plaggene til en netherittrustning
+advancement.nether.war_pigs.title=Stridsgriser
+advancement.nether.war_pigs.desc=Plyndr fra en kiste i en bastionruin
+advancement.nether.uneasy_alliance.title=Skjør pakt
+advancement.nether.uneasy_alliance.desc=Redd en ghast fra Nether, ta den trygt med hjem til oververdenen... og drep den
+advancement.nether.local_brewery.title=Lokalt bryggeri
+advancement.nether.local_brewery.desc=Brygg en brygg
+advancement.nether.withering_heights.title=På visning
+advancement.nether.withering_heights.desc=Fremkall Wither
+advancement.nether.a_furious_cocktail.title=En rasende cocktail
+advancement.nether.a_furious_cocktail.desc=Ha alle bryggeffektene samtidig
+advancement.nether.bring_home_the_beacon.title=Hjemveiens varde
+advancement.nether.bring_home_the_beacon.desc=Lag og sett ut en varde
+advancement.nether.how_did_we_get_here.title=Hvordan kom vi hit?
+advancement.nether.how_did_we_get_here.desc=Ha alle effektene samtidig
+advancement.nether.beaconator.title=Vardebygger
+advancement.nether.beaconator.desc=Bygg en varde med full styrke
+
+## Vanilla Advancements - The End
+advancement.the_end.root.title=Enden
+advancement.the_end.root.desc=Eller begynnelsen?
+advancement.the_end.free_the_end.title=Frigjør Enden
+advancement.the_end.free_the_end.desc=Lykke til
+advancement.the_end.you_need_a_mint.title=Du trenger munnvann
+advancement.the_end.you_need_a_mint.desc=Saml dragens ånde i en glassflaske
+advancement.the_end.the_end_again.title=Enden... igjen...
+advancement.the_end.the_end_again.desc=Fremkall Enderdragen på nytt
+advancement.the_end.remote_getaway.title=Øde rømningsvei
+advancement.the_end.remote_getaway.desc=Unslipp øyen
+advancement.the_end.the_next_generation.title=Den neste generasjonen
+advancement.the_end.the_next_generation.desc=Hold drageegget
+advancement.the_end.the_city_at_the_end_of_the_game.title=Byen ved enden av spillet
+advancement.the_end.the_city_at_the_end_of_the_game.desc=Stig på, ingen fare!
+advancement.the_end.great_view_from_up_here.title=Flott utsikt her oppefra
+advancement.the_end.great_view_from_up_here.desc=Svev over 50 blokker fra et shulkerangrep
+advancement.the_end.skys_the_limit.title=Ut i det blå
+advancement.the_end.skys_the_limit.desc=Finn en elytra
+
+## Vanilla Advancements - Husbandry
+advancement.husbandry.root.title=Landbruk
+advancement.husbandry.root.desc=Verden er full av venner og mat
+advancement.husbandry.fishy_business.title=Skitt fiske!
+advancement.husbandry.fishy_business.desc=Fang en fisk
+advancement.husbandry.the_parrots_and_the_bats.title=Papegøyene og flaggermusene
+advancement.husbandry.the_parrots_and_the_bats.desc=Avle to dyr med hverandre
+advancement.husbandry.total_beelocation.title=Ingen bivirkning
+advancement.husbandry.total_beelocation.desc=Flytt et bireiret med 3 bier inni ved hjelp av Silkeberøring
+advancement.husbandry.best_friends_forever.title=Bestevenner for alltid
+advancement.husbandry.best_friends_forever.desc=Tem et dyr
+advancement.husbandry.whatever_floats_your_goat.title=Ridende havbukk
+advancement.husbandry.whatever_floats_your_goat.desc=Seil sammen med en geit
+advancement.husbandry.bee_our_guest.title=Bi vår gjest
+advancement.husbandry.bee_our_guest.desc=Bruk et bål til å samle honning fra en bikube på glassflaske uten å hisse opp biene
+advancement.husbandry.glow_and_behold.title=En ramme av skinn
+advancement.husbandry.glow_and_behold.desc=Få teksten på et hvilket som helst slags skilt til å gløde
+advancement.husbandry.youve_got_a_friend_in_me.title=Du har en venn i meg
+advancement.husbandry.youve_got_a_friend_in_me.desc=Få en hjelpeånd til å levere ting til deg
+advancement.husbandry.bukkit_bukkit.title=Bøttedyr
+advancement.husbandry.bukkit_bukkit.desc=Fang et rumpetroll i en bøtte
+advancement.husbandry.stay_hydrated.title=Slukk tørsten!
+advancement.husbandry.stay_hydrated.desc=Sett ut en blokk uttørket ghast i vann
+advancement.husbandry.a_seedy_place.title=Et overgrodd sted
+advancement.husbandry.a_seedy_place.desc=Plant et frø og se det gro
+advancement.husbandry.smells_interesting.title=Lukter merkelig
+advancement.husbandry.smells_interesting.desc=Få tak i et snufseregg
+advancement.husbandry.tactical_fishing.title=Taktisk fiske
+advancement.husbandry.tactical_fishing.desc=Fang en fisk... uten fiskestang!
+advancement.husbandry.two_by_two.title=To og to
+advancement.husbandry.two_by_two.desc=Avle alle dyrene!
+advancement.husbandry.shear_brilliance.title=Avskalling
+advancement.husbandry.shear_brilliance.desc=Klipp ulverustning av en ulv med en saks
+advancement.husbandry.uh_oh.title=Fare på ferde
+advancement.husbandry.uh_oh.desc=Få en svovelkube til å ta opp en TNT-blokk
+advancement.husbandry.good_as_new.title=Så god som ny
+advancement.husbandry.good_as_new.desc=Reparer en skadet ulverustning med beltedyrskjell
+advancement.husbandry.a_complete_catalogue.title=En komplett kat(t)alog
+advancement.husbandry.a_complete_catalogue.desc=Tem en katt av hvert slag!
+advancement.husbandry.the_whole_pack.title=Hele flokken
+advancement.husbandry.the_whole_pack.desc=Tem en av hver ulvevariant
+advancement.husbandry.wax_on.title=Voks på
+advancement.husbandry.wax_on.desc=Voks inn en kobberblokk
+advancement.husbandry.serious_dedication.title=Alvorlig engasjement
+advancement.husbandry.serious_dedication.desc=Forbedr et grev med en netherittbarre, for så å tenke over dine livsvalg
+advancement.husbandry.birthday_song.title=Bursdagssang
+advancement.husbandry.birthday_song.desc=Få en hjelpeånd til å kaste en kake på en noteblokk
+advancement.husbandry.little_sniffs.title=Små snufs
+advancement.husbandry.little_sniffs.desc=Mat en snufsling
+advancement.husbandry.when_the_squad_hops_into_town.title=Når gjengen spretter gjennom byen
+advancement.husbandry.when_the_squad_hops_into_town.desc=Ha en frosk av hvert slag i bånd
+advancement.husbandry.a_balanced_diet.title=Et balansert kosthold
+advancement.husbandry.a_balanced_diet.desc=Spis alt som er spiselig, selv om det ikke er bra for deg
+advancement.husbandry.the_cutest_predator.title=Det søteste rovdyret
+advancement.husbandry.the_cutest_predator.desc=Fang en axolotl i en bøtte
+advancement.husbandry.the_healing_power_of_friendship.title=Vennskapets helbredende kraft!
+advancement.husbandry.the_healing_power_of_friendship.desc=Slå deg sammen med en axolotl og vinn en kamp
+advancement.husbandry.wax_off.title=Voks av
+advancement.husbandry.wax_off.desc=Skrap bort voksen fra en kobberblokk
+advancement.husbandry.with_our_powers_combined.title=Med våre krefter i hop!
+advancement.husbandry.with_our_powers_combined.desc=Ha et av hvert froskelys i forråd
+advancement.husbandry.planting_the_past.title=Dyrking av fortiden
+advancement.husbandry.planting_the_past.desc=Plant et hvilket som helst snufset fram frø
+
+## Vanilla Advancements - Adventure
+advancement.adventure.root.title=Eventyr
+advancement.adventure.root.desc=Eventyr, utforskning og kamp
+advancement.adventure.surge_protector.title=Overspenningsvern
+advancement.adventure.surge_protector.desc=Beskytt en bygding mot et uønsket støt uten å forårsake en brann
+advancement.adventure.minecraft_trials_edition.title=Minecraft: Prøveutgave
+advancement.adventure.minecraft_trials_edition.desc=Tre inn i et prøvelseskammer
+advancement.adventure.heart_transplanter.title=Med hjerte på rett sted
+advancement.adventure.heart_transplanter.desc=Sett et knirkningshjerte mellom to blokker blekeiketømmer med riktig vridning
+advancement.adventure.sneak_100.title=Snik 100
+advancement.adventure.sneak_100.desc=Snik ved en sculksensor eller forvarer så du ikke legges merke til
+advancement.adventure.isnt_it_scute.title=Rustningsrens
+advancement.adventure.isnt_it_scute.desc=Få skjoldplater fra et beltedyr med en børste
+advancement.adventure.monster_hunter.title=Monsterjeger
+advancement.adventure.monster_hunter.desc=Drep et fiendtlig monster
+advancement.adventure.is_it_a_bird.title=Er det en fugl?
+advancement.adventure.is_it_a_bird.desc=Se på en papegøye med en kikkert
+advancement.adventure.respecting_the_remnants.title=Hensyn til restene
+advancement.adventure.respecting_the_remnants.desc=Få tak i potteskår ved å børste en mistenkelig blokk
+advancement.adventure.caves_and_cliffs.title=Huler & høyder
+advancement.adventure.caves_and_cliffs.desc=Overlev et fritt fall fra toppen av verdenen (den øvre byggegrensen) til bunnen av verdenen
+advancement.adventure.country_lode_take_me_home.title=Leidarstein, led meg hjem
+advancement.adventure.country_lode_take_me_home.desc=Tilknytt et kompass til en leidarstein
+advancement.adventure.voluntary_exile.title=Frivillig eksil
+advancement.adventure.voluntary_exile.desc=Drep en herjingskaptein.\nVurder kanskje å holde deg unna landsbyer en stund...
+advancement.adventure.sweet_dreams.title=Drøm søtt
+advancement.adventure.sweet_dreams.desc=Sov i en seng for å stille ditt startpunkt
+advancement.adventure.crafting_a_new_look.title=Et nytt fremtreden
+advancement.adventure.crafting_a_new_look.desc=Lag en trimmet rustning ved et smibord
+advancement.adventure.what_a_deal.title=Et kupp!
+advancement.adventure.what_a_deal.desc=Handl med en bygding
+advancement.adventure.sticky_situation.title=I klisteret
+advancement.adventure.sticky_situation.desc=Hopp på en honningblokk for å dempe fallet
+advancement.adventure.crafters_crafting_crafters.title=Tilvirker tilvirker tilvirker
+advancement.adventure.crafters_crafting_crafters.desc=Vær nær en tilvirker når den tilvirker en tilvirker
+advancement.adventure.ol_betsy.title=Skytar'n
+advancement.adventure.ol_betsy.desc=Skyt med en armbrøst
+advancement.adventure.the_power_of_books.title=Bøkenes makt
+advancement.adventure.the_power_of_books.desc=Mål signalstyrken til en utskåret bokhylle ved å bruke en sammenligner
+advancement.adventure.who_needs_rockets.title=Hvem sa raketter?
+advancement.adventure.who_needs_rockets.desc=Bruk en vindladning til å skyte deg selv 8 blokker oppover
+advancement.adventure.over_overkill.title=Over-overdrevent
+advancement.adventure.over_overkill.desc=Gjør 50 hjerter skade i et eneste slag med en stridsklubbe
+advancement.adventure.blowback.title=Motvind
+advancement.adventure.blowback.desc=Drep et vindskrømt ved å avbøye en vindkule skutt av et vindskrømt
+advancement.adventure.lighten_up.title=Lysnet opp
+advancement.adventure.lighten_up.desc=Skrap av en kobberpære med en øks for å gjøre den lysere
+advancement.adventure.under_lock_and_key.title=Bak lås og slå
+advancement.adventure.under_lock_and_key.desc=Lås opp et hvelv med en prøvelsesnøkkel
+advancement.adventure.postmortal.title=Etter døden
+advancement.adventure.postmortal.desc=Bruk et udødelighetstotem til å lure døden
+advancement.adventure.a_throwaway_joke.title=En bortkastet vits
+advancement.adventure.a_throwaway_joke.desc=Kast en trefork på noe.\nMerk: Å kaste bort ditt eneste våpen er kanskje ikke så lurt.
+advancement.adventure.take_aim.title=Ta sikte
+advancement.adventure.take_aim.desc=Skyt noe med en pil
+advancement.adventure.it_spreads.title=Det sprer seg
+advancement.adventure.it_spreads.desc=Drep en skapning nær en sculkkatalysator
+advancement.adventure.monsters_hunted.title=Monstre jaktet
+advancement.adventure.monsters_hunted.desc=Drep et av hvert fiendtlig monster
+advancement.adventure.mob_kabob.title=Grillspyd
+advancement.adventure.mob_kabob.desc=Treff fem skapninger i ett og samme fremstøt med et spyd
+advancement.adventure.is_it_a_balloon.title=Er det en ballong?
+advancement.adventure.is_it_a_balloon.desc=Se på en ghast med en kikkert
+advancement.adventure.careful_restoration.title=Varsom restaurasjon
+advancement.adventure.careful_restoration.desc=Lag en dekorert potte ut fra 4 potteskår
+advancement.adventure.hero_of_the_village.title=Bygdens helt
+advancement.adventure.hero_of_the_village.desc=Beskytt en landsby mot en herjing
+advancement.adventure.light_as_a_rabbit.title=Lett som en kanin
+advancement.adventure.light_as_a_rabbit.desc=Gå på puddersnø... uten å synke ned i den
+advancement.adventure.adventuring_time.title=Eventyrtid
+advancement.adventure.adventuring_time.desc=Oppdag hvert markslag
+advancement.adventure.sound_of_music.title=Musikkens klang
+advancement.adventure.sound_of_music.desc=Gi liv til sætrene med musikkens klang fra en platespiller
+advancement.adventure.smithing_with_style.title=Smi med stil
+advancement.adventure.smithing_with_style.desc=Smi med følgende maler minst én gang hver: spirens, snuteaktig, ribbeinsaktig, forvart, stillhetens, plagåndens, fjærens og veiviserens
+advancement.adventure.hired_help.title=Innleid hjelp
+advancement.adventure.hired_help.desc=Fremkall en jernkjempe for å forsvare en landsby
+advancement.adventure.star_trader.title=Høye priser
+advancement.adventure.star_trader.desc=Handl med en bygding ved den øvre byggegrensen
+advancement.adventure.two_birds_one_arrow.title=To fugler, én pil
+advancement.adventure.two_birds_one_arrow.desc=Drep to fantomer med én spiddende pil
+advancement.adventure.whos_the_pillager_now.title=Hvem er plyndreren nå?
+advancement.adventure.whos_the_pillager_now.desc=Gi en plyndrer en smak av sin egen medisin
+advancement.adventure.arbalistic.title=Armbrøstskyter
+advancement.adventure.arbalistic.desc=Drep fem ulike skapninger med ett armbrøstskudd
+advancement.adventure.revaulting.title=Ikke så hvelvment
+advancement.adventure.revaulting.desc=Lås opp et illevarslende hvelv ved å bruke en illevarslende prøvelsesnøkkel
+advancement.adventure.very_very_frightening.title=Veldig veldig skremmende
+advancement.adventure.very_very_frightening.desc=Treff en bygding med lyn
+advancement.adventure.sniper_duel.title=Snikskytterduell
+advancement.adventure.sniper_duel.desc=Drep et skjelett fra minst 50 meters avstand
+advancement.adventure.bullseye.title=Blinkskudd
+advancement.adventure.bullseye.desc=Treff innerringen på en blink fra minst 30 meters hold
+advancement.adventure.is_it_a_plane.title=Er det et fly?
+advancement.adventure.is_it_a_plane.desc=Se på Enderdragen med en kikkert
+
+## Variant Names (wolf, cat, frog variants for progress messages)
+ba.variant.wolf.pale=Blek
+ba.variant.wolf.ashen=Askegrå
+ba.variant.wolf.black=Svart
+ba.variant.wolf.chestnut=Kastanje
+ba.variant.wolf.rusty=Rusten
+ba.variant.wolf.snowy=Snøete
+ba.variant.wolf.spotted=Flekkete
+ba.variant.wolf.striped=Stripete
+ba.variant.wolf.woods=Skog
+ba.variant.cat.white=Hvit
+ba.variant.cat.tuxedo=Smoking
+ba.variant.cat.red=Rød
+ba.variant.cat.siamese=Siamesisk
+ba.variant.cat.british_shorthair=Britisk korthår
+ba.variant.cat.calico=Kaliko
+ba.variant.cat.persian=Perser
+ba.variant.cat.ragdoll=Ragdoll
+ba.variant.cat.tabby=Tigerstripet
+ba.variant.cat.black=Svart
+ba.variant.cat.jellie=Jellie
+ba.variant.frog.temperate=Temperert
+ba.variant.frog.cold=Kald
+ba.variant.frog.warm=Varm
+ba.variant.unknown=Ukjent variant
+
+## Custom Items & Blocks
+item.ba:advancements_book.name=Fremskrittsbok
+tile.ba:advancement_lectern.name=Fremskrittlesepult
+
+## Tab Titles (shown on the advancement UI frame)
+ba.tab.minecraft=Minecraft
+ba.tab.nether=Nether
+ba.tab.the_end=Enden
+ba.tab.adventure=Eventyr
+ba.tab.husbandry=Landbruk
+ba.tab.achievements=Prestasjoner
+ba.tab.about=Om
+
+## Category Info
+ba.category.minecraft.title=Minecraft
+ba.category.minecraft.desc=Hjertet av spillet
+ba.category.nether.title=Nether
+ba.category.nether.desc=Ta med sommerklær
+ba.category.the_end.title=Enden
+ba.category.the_end.desc=Eller begynnelsen?
+ba.category.adventure.title=Eventyr
+ba.category.adventure.desc=Eventyr, utforskning og kamp
+ba.category.husbandry.title=Landbruk
+ba.category.husbandry.desc=Verden er full av venner og mat
+ba.category.achievements.title=Prestasjoner
+ba.category.achievements.desc=Bedrock Edition-prestasjoner
+
+## Achievement Subcategories
+ba.achievements.subcategory.getting_started=Komme i gang
+ba.achievements.subcategory.exploring=Utforske verden din
+ba.achievements.subcategory.mining=Gruvedrift
+ba.achievements.subcategory.farming=Jordbruk og landbruk
+ba.achievements.subcategory.culinary=Kulinariske bedrifter
+ba.achievements.subcategory.building=Bygging og dekorering
+ba.achievements.subcategory.village=Landsby og plyndring
+ba.achievements.subcategory.magic=Føles som magi
+ba.achievements.subcategory.redstone=Rødstein
+ba.achievements.subcategory.aquatic=Akvatisk
+ba.achievements.subcategory.zoology=Zoologi
+ba.achievements.subcategory.gear=Utstyr deg
+ba.achievements.subcategory.combat=Kamp
+ba.achievements.subcategory.nether=Nether
+ba.achievements.subcategory.the_end=Enden
+ba.achievements.subcategory.other=Annet
+
+## Toast Notifications
+ba.toast.goal=§eMål nådd!
+ba.toast.challenge=§dUtfordring fullført!
+ba.toast.achievement=§bPrestasjon låst opp
+ba.toast.advancement=§eFremskritt!
+
+## Broadcast & Progress Messages
+## %1 = player name, %2 = advancement name (in brackets)
+## ba.progress: %1 = category, %2 = current count, %3 = total count, %4 = percentage
+ba.broadcast.goal=§f%1 har nådd målet §a[%2]
+ba.broadcast.challenge=§f%1 har fullført utfordringen §5[%2]
+ba.broadcast.achievement=§f%1 har låst opp prestasjonen §b[%2]
+ba.broadcast.advancement=§f%1 har oppnådd fremskrittet §a[%2]
+ba.progress=§7[§e%1§7] §fFremdrift: §a%2§7/§a%3 §7(§f%4§7)
+
+## Progress Detail View
+ba.progress.title=§l§eFremdrift på fremskritt
+ba.progress.select=§7Velg et fremskritt for å se hva du fortsatt trenger:
+ba.progress.close=Lukk
+ba.progress.back_to_list=§e< Tilbake til liste
+ba.progress.summary=%1 av %2 fullført
+ba.progress.completed=Fullført
+ba.progress.remaining=Gjenstående
+ba.progress.no_progress=§7Du har ikke startet noen flertrinnsfremskritt ennå.\n\n§8Utforsk biomer, spis mat, tem dyr og jakt monstre for å begynne å spore!
+
+## Admin UI - Main Menu
+ba.admin.menu.title=§l§6Adminmeny
+ba.admin.menu.body=§7Adminkontroller for BedrockAdvancements
+ba.admin.menu.view_advancements=§eVis fremskritt\n§r§8Vis spillerens fremskrittsdata
+ba.admin.menu.grant_advancement=§aGi fremskritt\n§r§8Gi manuelt til en spiller
+ba.admin.menu.statistics=§bFremskrittsstatistikk\n§r§8Vis global fremskrittsstatistikk
+ba.admin.menu.debug_enable=§aAktiver feilsøking\n§r§8Slå på feilsøkingsmodus
+ba.admin.menu.debug_disable=§cDeaktiver feilsøking\n§r§8Slå av feilsøkingsmodus
+ba.admin.menu.achievements_enable=§aAktiver prestasjoner\n§r§8Slå på Bedrock-prestasjoner
+ba.admin.menu.achievements_disable=§cDeaktiver prestasjoner\n§r§8Slå av Bedrock-prestasjoner
+ba.admin.menu.creative_enable=§aAktiver kreativ-tildeling\n§r§8Blokker tildeling i kreativ modus
+ba.admin.menu.creative_disable=§cDeaktiver kreativ-tildeling\n§r§8Blokker tildeling i kreativ modus
+ba.admin.menu.floating_text=§dFlytende tekst-alternativer\n§r§8Lesepultvisningsinnstillinger
+ba.admin.menu.reset=§cTilbakestill alle fremskritt\n§r§8Slett alle fremskrittsdata
+
+## Admin UI - View Advancements
+## %1 = player name, %2 = category name, %3 = count
+ba.admin.view.title=§l§eVis spillerens fremskritt
+ba.admin.view.no_data_title=§l§eIngen data tilgjengelig
+ba.admin.view.no_data_body=§cIngen spillere har fremskrittsdata for øyeblikket.\n\n§7Spillere må oppnå minst ett fremskritt før de vises i denne listen.
+ba.admin.view.select_player=§7Velg en spiller for å se deres fremskritt:
+ba.admin.view.invalid_player=§cUgyldig spillervalg.
+ba.admin.view.player_title=§l§e%1s fremskritt
+ba.admin.view.no_data=§cIngen fremskrittsdata funnet for denne spilleren.
+ba.admin.view.total=§7Totalt fremskritt: §e%1\n\n
+ba.admin.view.select_category=§7Velg en kategori for å se fremskritt:\n\n
+ba.admin.view.category_button=§e%1\n§r§8%2/%3 låst opp
+ba.admin.view.reset_player_button=§c⚠ Tilbakestill alle fremskritt\n§r§8Fjern alle fremskritt fra denne spilleren
+ba.admin.view.category_title=§l§e%1 - %2
+ba.admin.view.category_desc=§7%1\n\n
+ba.admin.view.unlocked_count=§7Låst opp: §e%1§7/§e%2\n\n
+ba.admin.view.no_unlocked=§cIngen fremskritt låst opp i denne kategorien ennå.\n
+ba.admin.view.click_to_revoke=§7Klikk på et fremskritt for å tilbakekalle det:\n\n
+ba.admin.view.unknown_date=Ukjent dato
+ba.admin.view.adv_button=§f%1\n§r§8%2
+
+## Admin UI - Grant Advancement
+## %1 = player name, %2 = advancement description, %3 = player name (confirm dialog)
+ba.admin.grant.title=§l§aGi fremskritt
+ba.admin.grant.no_players=§cIngen spillere er pålogget for øyeblikket.
+ba.admin.grant.select_player=§7Velg en spiller å gi et fremskritt til:
+ba.admin.grant.invalid_player=§cUgyldig spillervalg.
+ba.admin.grant.category_title=§l§aGi til %1
+ba.admin.grant.category_body=§7Velg en kategori:\n\n
+ba.admin.grant.category_button=§e%1\n§r§8%2 gjenstående
+ba.admin.grant.list_title=§l§aGi - %1
+ba.admin.grant.all_unlocked=§a%1 har allerede låst opp alle fremskritt i denne kategorien!
+ba.admin.grant.select_adv=§7Velg et fremskritt å gi til §e%1§7:\n\n§8%2 låste fremskritt\n
+ba.admin.grant.adv_button=§f%1\n§r§8%2
+ba.admin.grant.confirm_title=§l§aBekreft tildeling
+ba.admin.grant.confirm_body=§7Gi fremskrittet:\n\n§e%1\n§8%2\n\n§7til §e%3§7?\n\n§7Dette vil utløse hele fremskrittsforløpet\n§7(varsel, kringkasting, Discord, XP-belønning).
+ba.admin.grant.confirm_button=§aGi fremskritt
+ba.admin.grant.success=§aVellykket tildeling av §e%1§a til §e%2
+ba.admin.grant.failed=§cKunne ikke gi §e%1§c til §e%2§c — de kan allerede ha det.
+
+## Admin UI - Revoke
+## %1 = advancement name, %2 = player name
+ba.admin.revoke.title=§l§cTilbakekall fremskritt
+ba.admin.revoke.body=§7Er du sikker på at du vil tilbakekalle fremskrittet:\n\n§e%1\n\n§7fra §e%2§7?\n\n§cDenne handlingen kan ikke angres.
+ba.admin.revoke.button=§cTilbakekall fremskritt
+ba.admin.revoke.success=§aVellykket tilbakekalling av fremskritt §e%1§a fra §e%2
+
+## Admin UI - Reset Player
+## %1 = player name
+ba.admin.reset_player.title=§l§c⚠ Tilbakestill alle fremskritt
+ba.admin.reset_player.body=§7Er du sikker på at du vil tilbakestille §eALLE §7fremskritt for:\n\n§e%1\n\n§cDette vil fjerne alle fremskrittsdata for denne spilleren!\n§cDenne handlingen kan ikke angres.
+ba.admin.reset_player.button=Tilbakestill alle fremskritt
+ba.admin.reset_player.success=§aVellykket tilbakestilling av alle fremskritt for §e%1
+
+## Admin UI - Statistics
+## %1 = category/advancement name, %2 = stat value
+ba.admin.stats.title=§l§bFremskrittsstatistikk
+ba.admin.stats.body=§7Velg en kategori for å se fremskrittsstatistikk:\n\n
+ba.admin.stats.category_button=§e%1\n§r§8%2
+ba.admin.stats.category_title=§l§b%1-statistikk
+ba.admin.stats.category_body=§7Velg et fremskritt for å se detaljert statistikk:\n\n
+ba.admin.stats.adv_button=§f%1\n§r§8%2
+ba.admin.stats.detail_title=§l§b%1
+ba.admin.stats.detail_desc=§7%1\n\n
+ba.admin.stats.detail_separator=§7━━━━━━━━━━━━━━━━━━━━\n\n
+ba.admin.stats.total_players=§7Totalt antall spillere: §e%1\n
+ba.admin.stats.players_unlocked=§7Spillere låst opp: §e%1\n
+ba.admin.stats.unlock_rate=§7Opplåsingsrate: §e%1%\n\n
+ba.admin.stats.first_player=§7Første spiller: §e%1\n
+ba.admin.stats.first_unlock=§7Første opplåsing: §e%1\n\n
+ba.admin.stats.players_list=§7Spillere som låste opp dette:\n
+ba.admin.stats.player_entry=§e%1. §f%2\n
+ba.admin.stats.and_more=§7...og %1 til\n
+ba.admin.stats.no_players=§7Ingen spillere har låst opp dette fremskrittet ennå.\n
+
+## Admin UI - Global Reset
+## The user must type CONFIRM exactly to proceed. Do NOT translate "CONFIRM".
+## %1 = user input (failed dialog) or deleted count (result)
+ba.admin.global_reset.title=§l§c⚠ TILBAKESTILL ALLE FREMSKRITT
+ba.admin.global_reset.body=§7Dette vil §cPERMANENT SLETTE §7alle fremskrittsdata for §cALLE SPILLERE §7i denne verdenen!\n\n§cDenne handlingen kan ikke angres!\n\n§7For å bekrefte, skriv §eCONFIRM §7i boksen nedenfor:
+ba.admin.global_reset.placeholder=Skriv CONFIRM her
+ba.admin.global_reset.complete_title=§l§aTilbakestilling fullført
+ba.admin.global_reset.complete_body=§aAlle fremskrittsdata har blitt permanent slettet fra verdenen.\n\n§7Alle spilleres fremskritt har blitt tilbakestilt.
+ba.admin.global_reset.failed_title=§l§cBekreftelse mislyktes
+ba.admin.global_reset.failed_body=§cDu skrev inn: §e%1\n\n§7Du må skrive §eCONFIRM§7 nøyaktig for å fortsette.\n\n§7Tilbakestilling avbrutt.
+ba.admin.global_reset.result=§aTilbakestilling fullført: §e%1§a dataoppføringer slettet (fremskritt + sporing).
+
+## Admin UI - Floating Text
+## %1 = display mode or position value
+ba.admin.ft.title=§l§dFlytende tekst-alternativer
+ba.admin.ft.body=§7Konfigurer flytende tekst vist over fremskrittslesepulter.\n\n
+ba.admin.ft.toggle_enable=§aAktiver flytende tekst\n§r§8Vis tekst over lesepulter
+ba.admin.ft.toggle_disable=§cDeaktiver flytende tekst\n§r§8Vis tekst over lesepulter
+ba.admin.ft.ray_enable=§aAktiver veggokklusjon\n§r§8Skjul tekst bak vegger
+ba.admin.ft.ray_disable=§cDeaktiver veggokklusjon\n§r§8Skjul tekst bak vegger
+ba.admin.ft.mode_button=§eVisningsmodus: §f%1\n§r§8Veksle: Minimal / Normal
+ba.admin.ft.position_button=§ePosisjon: §f%1\n§r§8Veksle: Over / Under lesepult
+ba.admin.ft.status_enabled=§7Flytende tekst §aaktivert
+ba.admin.ft.status_disabled=§7Flytende tekst §cdeaktivert
+ba.admin.ft.ray_enabled=§7Veggokklusjon §aaktivert
+ba.admin.ft.ray_disabled=§7Veggokklusjon §cdeaktivert
+ba.admin.ft.mode_set=§7Visningsmodus satt til §e%1
+ba.admin.ft.position_set=§7Tekstposisjon satt til §e%1
+
+## Admin UI - Toggles
+ba.admin.toggle.debug_enabled=§7Feilsøking aktivert
+ba.admin.toggle.debug_disabled=§7Feilsøking deaktivert
+ba.admin.toggle.ach_enabled=§7Bedrock-prestasjoner aktivert
+ba.admin.toggle.ach_disabled=§7Bedrock-prestasjoner deaktivert
+ba.admin.toggle.ach_stop=§8Prestasjonsutløsere vil stoppe ved neste verdenslasting for best ytelse
+ba.admin.toggle.ach_start=§8Last inn verdenen på nytt for å starte prestasjonsutløsere
+ba.admin.toggle.creative_enabled=§7Kreativ modus-tildeling §aaktivert
+ba.admin.toggle.creative_enabled_desc=§8Spillere i Kreativ kan nå oppnå fremskritt
+ba.admin.toggle.creative_disabled=§7Kreativ modus-tildeling §cdeaktivert
+ba.admin.toggle.creative_disabled_desc=§8Spillere i Kreativ kan ikke oppnå fremskritt
+
+## Common Navigation
+ba.admin.back=Tilbake
+ba.admin.back_menu=Tilbake til Admin-meny
+ba.admin.back_players=Tilbake til spillervalg
+ba.admin.back_categories=Tilbake til kategorier
+ba.admin.back_advancements=Tilbake til fremskritt
+ba.admin.cancel=Avbryt
+
+## BedrockAdvancements 2.0
+ba.gui.advancements=Fremskritt
+ba.toast.task=§eFremskritt oppnådd!
+ba.gui.empty=§7Ingenting å se her ennå. Gå ut og utforsk!
+ba.details.tab=Fane: %1
+ba.details.frame.task=Fremskritt
+ba.details.frame.goal=Mål
+ba.details.frame.challenge=Utfordring
+ba.details.completed=Fullført %1
+ba.details.progress=Fremdrift: %1/%2
+ba.details.not_completed=Ikke fullført ennå
+ba.details.reward_xp=Belønning: %1 erfaring
+ba.details.back=Tilbake
+ba.details.close=Lukk
+ba.book.menu.title=§lBok over fremskritt
+ba.book.dd.advancements=Fremskritt
+ba.book.dd.advancements.tip=Åpne fremskritt-skjermen
+ba.book.dd.in_progress=Pågående
+ba.book.dd.in_progress.tip=Det du fortsatt må gjøre
+ba.book.dd.admin=Administrasjonsmeny
+ba.book.dd.admin.tip=Spillere, statistikk og innstillinger
+ba.lectern.placed=§7Du plasserte din §5Bok over fremskritt§7 på lesepulten.
+ba.admin.menu.settings=§bInnstillinger\n§r§8Verdensalternativer for fremskritt
+ba.settings.title=§lFremskritt-innstillinger
+ba.settings.builtinTabs=Innebygde faner (Java-fremskritt og prestasjoner)
+ba.settings.builtinTabs.auto_shown=Automatisk: vist
+ba.settings.builtinTabs.auto_hidden=Automatisk: skjult av %1
+ba.settings.builtinTabs.show=Vis alltid
+ba.settings.builtinTabs.hide=Skjul alltid
+ba.settings.javaAdvancements=Java-fremskritt-faner
+ba.settings.achievements=Bedrock-prestasjoner-fane
+ba.settings.creativeProgress=Spillere i Kreativ-modus oppnår fremskritt
+ba.settings.announce=Kunngjør fremskritt i chatten
+ba.settings.toasts=Vis fremskritt-varsler
+ba.settings.xpRewards=Gi erfaringsbelønninger
+ba.settings.revealAll=Vis alle fremskritt (ingen skjulte eller låste)
+ba.settings.discord=Publiser fremskritt til Discord (BedrockRelay)
+ba.settings.floatingText=Flytende tekst over fremskritt-lesepulter
+ba.settings.floatingTextRaycast=Skjul lesepult-tekst bak vegger
+ba.settings.debug=Feilsøkingslogging
+ba.settings.floatingTextMode=Lesepult-tekst
+ba.settings.floatingTextPosition=Lesepult-tekstposisjon
+ba.settings.mode.normal=Navn og fremdrift
+ba.settings.mode.minimal=Kun navn
+ba.settings.position.above=Over lesepulten
+ba.settings.position.below=Under lesepulten
+ba.settings.save=Lagre
+ba.settings.saved=§7Fremskritt-innstillinger lagret
+
+## BedrockAdvancements 2.0
+ba.lectern.not_yours=§cDenne fremgangslesestativen tilhører %1
+
+## BedrockAdvancements 2.0
+ba.details.frame.achievement=Prestasjon
+
+## From Minecraft's own translations
+ba.admin.dd.player=Spiller
+
+## BedrockAdvancements 2.0
+ba.admin.dd.summary=§7%1 spillere · %2 fremskritt i %3 faner
+ba.admin.dd.players=Spillere
+ba.admin.dd.players.tip=Se, gi og tilbakekall en spillers fremskritt
+ba.admin.dd.statistics=Statistikk
+ba.admin.dd.statistics.tip=Hvem har låst opp hva
+ba.admin.dd.settings=Innstillinger
+ba.admin.dd.settings.tip=Verdensinnstillinger, lagret når du endrer dem
+ba.admin.dd.reset=Tilbakestill alt
+ba.admin.dd.reset.tip=Slett alle spilleres fremskritt
+ba.admin.dd.back=Tilbake
+ba.admin.dd.player_status=§e%1 §r(%2§r): §e%3 §rfremskritt
+ba.admin.dd.online=§apålogget
+ba.admin.dd.offline=§7frakoblet
+ba.admin.dd.tab_button=%1 (%2/%3)
+ba.admin.dd.tab_off=%1 (av)
+ba.admin.dd.reset_player=Tilbakestill denne spilleren
+ba.admin.dd.player_tab_title=%1: %2
+ba.admin.dd.player_tab_help=§7Slå fremskritt på eller av, og bruk deretter endringene.
+ba.admin.dd.done_on=Låst opp %1
+ba.admin.dd.apply=Bruk %1 endringer
+ba.admin.dd.apply_none=Ingen endringer ennå
+ba.admin.dd.apply_title=Bruk endringer
+ba.admin.dd.apply_body=Gi §e%1 §rog tilbakekall §e%2 §rfremskritt for §e%3§r?\n\n§7Tildeling kjører hele flyten: varsel, chat, Discord og belønninger.
+ba.admin.dd.apply_yes=Bruk
+ba.admin.dd.applied=§aGav §e%1 §aog tilbakekalte §e%2 §afremskritt for §e%3§a.
+ba.admin.dd.tab=Fane
+ba.admin.dd.stats_pick=§7Velg et fremskritt nedenfor for detaljer.
+ba.admin.dd.stats_button=%1 (%2/%3)
+ba.admin.dd.stats_detail_title=§l§b%1§r\n
+ba.admin.dd.settings_help=§7Endringer lagres så snart du gjør dem.
+ba.admin.dd.reset_all_button=Tilbakestill alt
+ba.admin.dd.page=§7Side %1 av %2
+ba.admin.dd.prev=Forrige side
+ba.admin.dd.next=Neste side
+
+## BedrockAdvancements 2.0
+ba.admin.dd.about=Om
+ba.admin.dd.about.tip=Versjon, utgave, bidragsytere og lenker
+ba.admin.dd.about_title=Om BedrockAdvancements
+ba.admin.dd.about_version=§7Versjon §f%1
+ba.admin.dd.about_edition=§7Utgave §f%1
+ba.admin.dd.about_standard=Standard
+ba.admin.dd.about_beta=Beta
+ba.admin.dd.about_exact_structures=§aNøyaktig strukturgjenkjenning er på (Betafunksjoner)
+ba.admin.dd.about_exact_crafting=§aNøyaktig håndverksgjenkjenning er på (Betafunksjoner)
+ba.admin.dd.about_credits=Bidragsytere
+ba.admin.dd.about_website=§7Nettside §fbedrockadvancements.com
+ba.admin.dd.about_translate=§7Hjelp til med å oversette til ditt språk på §fbedrockadvancements.com/translate
+
+## From Minecraft's own translations
+biome.minecraft.dappled_forest=Plettete skog
+
+## BedrockAdvancements 2.0
+ba.book.dd.summary=§7%1 av %2 fremskritt fullført
+ba.book.dd.toasts=Vis mine fremskritt-varsler
+ba.book.dd.toasts.tip=Bare for deg: alle andre beholder sine
+
+## BedrockAdvancements 2.0
+ba.settings.debugOutput=Feilsøkingsutdata
+ba.settings.debugOutput.console=Innholdslogg
+ba.settings.debugOutput.chat=Administratorers chat
+ba.settings.debugOutput.both=Innholdslogg og administratorers chat

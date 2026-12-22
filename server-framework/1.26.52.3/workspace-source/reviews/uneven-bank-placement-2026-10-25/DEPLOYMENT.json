@@ -7,7 +7,7 @@
     "src/runtime/bank.ts",
     "tests/bank/bank_v2_test.ts"
   ],
-  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-uneven-bank-20261025T082350Z",
+  "backup": "${HOME}/Downloads/minecraft-economy-mobile-test-20261024/backup-before-uneven-bank-20261025T082350Z",
   "verification": {
     "bank_tests": 40,
     "typecheck_build_validate_package_verify": "PASS",

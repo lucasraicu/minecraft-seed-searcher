@@ -35,5 +35,5 @@ then, and are never edited afterwards.
 frozen holdout and verification predictions.
 
 Raw world reports, console logs and the budget ledger live outside Git in
-`/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/`.
+`${HOME}/Downloads/minecraft-bedrock-26.70-seedcheck/`.
 Summary and decisions: `reviews/bedrock-26.70-upgrade-2026-12-10/RESULTS.md`.

@@ -233,7 +233,7 @@ int sampleBiomeNoise(const BiomeNoise *bn, int64_t *np, int x, int y, int z,
 ## BDS fallback assembly
 ```
 
-/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-engine-20261020/bedrock_server:	file format elf64-x86-64
+${HOME}/.local/share/antigravity-worker-mcp/predictor-engine-20261020/bedrock_server:	file format elf64-x86-64
 
 Disassembly of section .text:
 

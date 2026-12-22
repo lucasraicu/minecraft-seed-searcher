@@ -38,7 +38,7 @@ already inspected source, no additional unsafe permissions introduced.
 """Execute only frozen source-diagnostic controls; default dry run, no predictor edits."""
 import argparse,fcntl,hashlib,json,re,subprocess,sys,time
 from pathlib import Path
-P=Path(__file__).parent;ROOT=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')
+P=Path(__file__).parent;ROOT=Path('${HOME}/Downloads/minecraft-seed-searcher')
 sys.path[:0]=[str(P),str(ROOT/'scripts')]
 from b_targeted_runner import run_world,IMAGE,owned_size
 

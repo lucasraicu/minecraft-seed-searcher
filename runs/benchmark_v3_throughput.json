@@ -3,7 +3,7 @@
   "count": 65536,
   "batch_size": 16384,
   "run_key": 2026101501,
-  "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+  "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
   "openmp": true,
   "results": [
     {

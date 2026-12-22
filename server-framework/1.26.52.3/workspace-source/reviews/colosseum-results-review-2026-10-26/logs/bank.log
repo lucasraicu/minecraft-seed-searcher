@@ -1,4 +1,4 @@
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/bank/bank_runtime_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/bank/bank_runtime_test.ts
 [bank_check] Running test runner for: bank_runtime_test
 TAP version 13
 # Subtest: Bank v2 native storage construction
@@ -231,7 +231,7 @@ ok 3 - Bank Runtime Commissioning & Safety Regressions
 # skipped 0
 # todo 0
 # duration_ms 948.830293
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/bank/bank_access_guard_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/bank/bank_access_guard_test.ts
 [bank_check] Running test runner for: bank_access_guard_test
 TAP version 13
 # Subtest: Bank Access Guard - 1-Tick Movement Enforcement
@@ -438,7 +438,7 @@ ok 5 - Bank Protection Bridge - Fixture Protocol & Hash Safety
 # skipped 0
 # todo 0
 # duration_ms 140.913916
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/runtime/bank_access_policy_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/runtime/bank_access_policy_test.ts
 [bank_check] Running test runner for: bank_access_policy_test
 TAP version 13
 # Subtest: Bank Access Policy - Zone Classification & Boundaries
@@ -561,7 +561,7 @@ ok 3 - Bank Access Policy - Explosion Filtering & Item Interception
 # skipped 0
 # todo 0
 # duration_ms 119.595125
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/runtime/tracker_compass_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/runtime/tracker_compass_test.ts
 [bank_check] Running test runner for: tracker_compass_test
 TAP version 13
 # Subtest: Tracker Compass & Target Abilities Runtime Suite

@@ -8,7 +8,7 @@
   "workers": [
     {
       "taskId": "5ddb3b680de5",
-      "workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/5ddb3b680de5/workspace",
+      "workspace": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/5ddb3b680de5/workspace",
       "ownedFiles": [
         {
           "path": "server-addons/economy/src/runtime/combat_runtime.ts",
@@ -29,7 +29,7 @@
     },
     {
       "taskId": "405ad48bbff1",
-      "workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/405ad48bbff1/workspace",
+      "workspace": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/405ad48bbff1/workspace",
       "ownedFiles": [
         {
           "path": "server-addons/economy/src/gameplay/combat_ui.ts",

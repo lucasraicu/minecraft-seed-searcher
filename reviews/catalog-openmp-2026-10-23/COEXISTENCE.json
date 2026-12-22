@@ -125,7 +125,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-0-0",
+      "run": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-0-0",
       "interval": [
         843153.577371497,
         843157.191994506
@@ -255,7 +255,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-0-1",
+      "run": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-0-1",
       "interval": [
         843165.084800937,
         843169.201782453
@@ -412,7 +412,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-0-4",
+      "run": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-0-4",
       "interval": [
         843192.776134485,
         843196.716771339
@@ -576,7 +576,7 @@
         "records": 1,
         "records_sha256": "fa3fd1921fe33dfb4a86e75aa2e90e6649eb3c339dfb847044ed100fe352cefa"
       },
-      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-1-4",
+      "run": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-1-4",
       "interval": [
         843219.274419088,
         843223.293213375
@@ -740,7 +740,7 @@
         "records": 1,
         "records_sha256": "fa3fd1921fe33dfb4a86e75aa2e90e6649eb3c339dfb847044ed100fe352cefa"
       },
-      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-1-1",
+      "run": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-1-1",
       "interval": [
         843246.097561317,
         843250.10933168
@@ -904,7 +904,7 @@
         "records": 1,
         "records_sha256": "fa3fd1921fe33dfb4a86e75aa2e90e6649eb3c339dfb847044ed100fe352cefa"
       },
-      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-1-0",
+      "run": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-1-0",
       "interval": [
         843266.589045918,
         843270.445966516
@@ -1034,7 +1034,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-2-1",
+      "run": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-2-1",
       "interval": [
         843278.343801477,
         843282.398980301
@@ -1191,7 +1191,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-2-0",
+      "run": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-2-0",
       "interval": [
         843299.711746921,
         843303.446643315
@@ -1321,7 +1321,7 @@
         "records": 0,
         "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
       },
-      "run": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-2-4",
+      "run": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/personal-controls/personal-2-4",
       "interval": [
         843310.763790472,
         843314.847372826

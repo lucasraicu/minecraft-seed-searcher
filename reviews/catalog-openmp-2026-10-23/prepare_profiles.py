@@ -3,8 +3,8 @@ import json,subprocess,sys,hashlib
 from pathlib import Path
 from experiment import BASE
 ROOT=Path(__file__).resolve().parents[2]
-LIVE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
-PYTHON='/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
+LIVE=(Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
+PYTHON='${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
 if __name__=='__main__':
  old=hashlib.sha256((LIVE/'automation/configuration.json').read_bytes()).hexdigest();rows=[]
  for threads in (1,4):

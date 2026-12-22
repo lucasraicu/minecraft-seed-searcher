@@ -142,7 +142,7 @@
     }
   ],
   "copied_world": {
-    "source": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-resolution-20261020/lifecycle/dirty_restore-1/worlds/world/worlds/spawn_audit",
+    "source": "${HOME}/.local/share/antigravity-worker-mcp/predictor-resolution-20261020/lifecycle/dirty_restore-1/worlds/world/worlds/spawn_audit",
     "source_hashes": {
       "db/000003.log": "872f844c9083bc8f908ed902a5635efb12afbaddc3e0b27fddccd1ae68f603c1",
       "db/CURRENT": "1005a525006f148c86efcbfb36c6eac091b311532448010f70f7de9a68007167",

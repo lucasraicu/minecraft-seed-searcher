@@ -145,7 +145,7 @@
   "cutoff_312_retained": 0,
   "stale_builds": [
     {
-      "directory": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-mansion-bound-2026-10-16",
+      "directory": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-mansion-bound-2026-10-16",
       "stale_inputs": [
         "native/blueprint_batch.inc",
         "native/blueprint_dynamic.inc",

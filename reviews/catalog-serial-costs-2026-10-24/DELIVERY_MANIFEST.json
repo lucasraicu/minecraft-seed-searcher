@@ -22,5 +22,5 @@
       "after_sha256": "3d86fb08a4dcdfdb43eabba66699b9dd9cc20ab3435e37a576ec4c4614382088"
     }
   ],
-  "reference": "/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/reference"
+  "reference": "${HOME}/Downloads/minecraft-catalog-serial-20261024/reference"
 }

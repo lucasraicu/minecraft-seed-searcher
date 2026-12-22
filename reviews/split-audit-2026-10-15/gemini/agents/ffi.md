@@ -27,11 +27,11 @@ This independent audit evaluated the CFFI boundary, native memory lifecycle mana
 
 | Finding ID | Severity | File & Verbatim Line Anchor | Brief Title |
 |---|---|---|---|
-| **G-FFI-01** | **P1** | [`src/seed_search/realm/blueprint.py:483-485, 520-528`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L485) | Circular Replay Verification in `evaluate_dynamic_seed`: Replay Provider Bypasses Candidate Center Selection |
-| **G-FFI-02** | **P2** | [`native/blueprint_batch.inc:586`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L586) | Discovered Anchors Count Discrepancy in Dynamic Retention Receipts (`v->anchors` Records Retained Centers) |
-| **G-FFI-03** | **P2** | [`native/blueprint_dynamic.inc:219-222`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L219-L222) | Synthetic Fixtures Truncate Optional Structure Inventories in Dynamic Survivor Evaluation |
-| **G-FFI-04** | **P2** | [`src/seed_search/realm/native_batch.py:177-187`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L177-L187) | Absence of Destructor / Finalizer in `Batch` Causes Native Memory Leak on Unhandled Drop |
-| **G-FFI-05** | **P3** | [`native/blueprint_batch.h:8-21`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.h#L8-L21) | Asymmetric Nether Biome Witness Representation in `NBAnchor` (Missing Bitmask & Witness Table) |
+| **G-FFI-01** | **P1** | [`src/seed_search/realm/blueprint.py:483-485, 520-528`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L485) | Circular Replay Verification in `evaluate_dynamic_seed`: Replay Provider Bypasses Candidate Center Selection |
+| **G-FFI-02** | **P2** | [`native/blueprint_batch.inc:586`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L586) | Discovered Anchors Count Discrepancy in Dynamic Retention Receipts (`v->anchors` Records Retained Centers) |
+| **G-FFI-03** | **P2** | [`native/blueprint_dynamic.inc:219-222`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L219-L222) | Synthetic Fixtures Truncate Optional Structure Inventories in Dynamic Survivor Evaluation |
+| **G-FFI-04** | **P2** | [`src/seed_search/realm/native_batch.py:177-187`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L177-L187) | Absence of Destructor / Finalizer in `Batch` Causes Native Memory Leak on Unhandled Drop |
+| **G-FFI-05** | **P3** | [`native/blueprint_batch.h:8-21`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.h#L8-L21) | Asymmetric Nether Biome Witness Representation in `NBAnchor` (Missing Bitmask & Witness Table) |
 
 ---
 
@@ -41,9 +41,9 @@ This independent audit evaluated the CFFI boundary, native memory lifecycle mana
 - **Severity:** P1 (High)
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **File Anchors:**
-  - [`src/seed_search/realm/blueprint.py:483-485, 520-528`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L485)
-  - [`src/seed_search/realm/native_batch.py:215-224, 280-284, 326`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L215-L224)
-  - [`src/seed_search/realm/native_records.py:101-113`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_records.py#L101-L113)
+  - [`src/seed_search/realm/blueprint.py:483-485, 520-528`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L485)
+  - [`src/seed_search/realm/native_batch.py:215-224, 280-284, 326`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L215-L224)
+  - [`src/seed_search/realm/native_records.py:101-113`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_records.py#L101-L113)
 - **Verbatim Anchor:**
   ```python
   # blueprint.py:483-485
@@ -98,7 +98,7 @@ This independent audit evaluated the CFFI boundary, native memory lifecycle mana
 - **Severity:** P2 (Medium)
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **File Anchor:**
-  [`native/blueprint_batch.inc:586`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L586)
+  [`native/blueprint_batch.inc:586`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L586)
 - **Verbatim Anchor:**
   ```c
   if(p->retention && !r->error) {
@@ -144,8 +144,8 @@ This independent audit evaluated the CFFI boundary, native memory lifecycle mana
 - **Severity:** P2 (Medium)
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **File Anchors:**
-  - [`native/blueprint_dynamic.inc:219-222`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L219-L222)
-  - [`native/blueprint_batch.h:54`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.h#L54)
+  - [`native/blueprint_dynamic.inc:219-222`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L219-L222)
+  - [`native/blueprint_batch.h:54`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.h#L54)
 - **Verbatim Anchor:**
   ```c
   // blueprint_dynamic.inc:219-222
@@ -186,7 +186,7 @@ This independent audit evaluated the CFFI boundary, native memory lifecycle mana
 - **Severity:** P2 (Medium)
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **File Anchor:**
-  [`src/seed_search/realm/native_batch.py:177-187`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L177-L187)
+  [`src/seed_search/realm/native_batch.py:177-187`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L177-L187)
 - **Verbatim Anchor:**
   ```python
   class Batch:
@@ -232,8 +232,8 @@ This independent audit evaluated the CFFI boundary, native memory lifecycle mana
 - **Severity:** P3 (Low)
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **File Anchors:**
-  - [`native/blueprint_batch.h:8-21`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.h#L8-L21)
-  - [`src/seed_search/realm/native_batch.py:295`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L295)
+  - [`native/blueprint_batch.h:8-21`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.h#L8-L21)
+  - [`src/seed_search/realm/native_batch.py:295`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L295)
 - **Verbatim Anchor:**
   ```c
   // blueprint_batch.h:13,16-17
@@ -279,13 +279,13 @@ This independent audit evaluated the CFFI boundary, native memory lifecycle mana
 
 All five audit probes have been implemented, verified, and preserved in `reviews/split-audit-2026-10-15/gemini/probes/ffi/`:
 
-1. [`probe_retained_records.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_retained_records.py):
+1. [`probe_retained_records.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_retained_records.py):
    Validates survivor record schema completeness, receipt hashing, optional structure truncation, qualification, deficit tracking (`['village']`), scoring (422), and parity against full retention.
-2. [`probe_concurrency.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_concurrency.py):
+2. [`probe_concurrency.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_concurrency.py):
    Executes 8 concurrent threads across full and survivor retention on a shared `Prototype` instance without data races or cross-thread policy corruption.
-3. [`probe_encoder_concurrency.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_encoder_concurrency.py):
+3. [`probe_encoder_concurrency.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_encoder_concurrency.py):
    Tests template compilation and encoder caching under concurrent synthetic and natural sweeps.
-4. [`probe_replay_verification.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py):
+4. [`probe_replay_verification.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py):
    Proves that `evaluate_dynamic_seed` with `ReplayProvider` short-circuits candidate selection, skips `candidate_centers` and `center_key`, and blindly adopts the supplied C decision.
-5. [`probe_batch_lifetime_receipt.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py):
+5. [`probe_batch_lifetime_receipt.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py):
    Confirms context manager closing, verifies the absence of `__del__`, and reproduces the `discovered_anchors` count discrepancy in `NBVerdict`.

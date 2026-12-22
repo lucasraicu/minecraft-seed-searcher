@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "baseline_dir": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022",
+  "baseline_dir": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022",
   "source_files": 978,
   "source_manifest": {
     "AGENTS.md": "cf0dd10e68ccdfd128782d1cbd1f39bee34117cb87c5e02441e8686ca0f4fba9",
@@ -987,7 +987,7 @@
   "restore_import_native_smoke": true,
   "python": "3.13.15 (v3.13.15:4061bc4c35f, Aug  5 2026, 09:08:51) [Clang 21.0.0 (clang-2100.1.1.101)]",
   "packages": "-e git+ssh://git@github.com/lucasraicu/minecraft-seed-searcher.git@fd36d4dc3b86581858ff75e91df187eac088862c#egg=bedrock_island_preflight\ncffi==2.1.1\ncontourpy==1.4.0\ncycler==0.12.1\nfonttools==4.66.1\niniconfig==2.3.1\nkiwisolver==1.5.1\nmatplotlib==3.11.2\nnumpy==2.5.3\npackaging==26.3\npillow==12.3.0\npluggy==1.6.0\npycparser==3.0\nPygments==2.21.0\npyparsing==3.3.3\npytest==9.1.1\npython-dateutil==2.9.0.post0\nPyYAML==6.0.3\nscipy==1.18.1\nsetuptools==84.0.0\nsix==1.17.0\nwheel==0.48.0\n",
-  "native_dependencies": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/_native.abi3.so:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n\t@rpath/libomp.dylib (compatibility version 5.0.0, current version 5.0.0)\n",
+  "native_dependencies": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/_native.abi3.so:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n\t@rpath/libomp.dylib (compatibility version 5.0.0, current version 5.0.0)\n",
   "libomp_sha256": null,
   "config": {
     "identity": {
@@ -1002,7 +1002,7 @@
       "world_settings_id": "default"
     },
     "options": {
-      "native_build": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
+      "native_build": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
       "native_pin": {
         "extension_sha256": "3fbb286e4f06a4726e3c1e7216a5aad4d30f2abc6b0bf7b97532bf085b372687",
         "policy_sha256": "4472d9225853df396bb8fb236516f46c1fbcf555547882df5913d19401eadb02",
@@ -1015,7 +1015,7 @@
       },
       "spawn": {
         "binary_sha256": "7763211a78bf626caaa645a19b9293af6d9cd4eec14f9a88c2039728f8a27704",
-        "executable": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/spawn-correction-approved-20261021/world-spawn-reference",
+        "executable": "${HOME}/.local/share/antigravity-worker-mcp/spawn-correction-approved-20261021/world-spawn-reference",
         "source_sha256": "72694b1420170b4582358eef577cc252c11e138daec817bbf97d4af68e645c1a"
       }
     },
@@ -1036,6 +1036,6 @@
     "READMODELS.json": "b537c8dc8ae5b6942e2866fd9c2903e56eee0121e0c54b73538b212fd4441a95",
     "FIXED_REPLAY_PARITY.json": "228bda8d58f5059a9aa46e7f3c6f421f15a961edfc722f5f311156e66620048a"
   },
-  "live_pre_state": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/storage-query-profile-20261022/PRE_STATE.json",
+  "live_pre_state": "${HOME}/.local/share/antigravity-worker-mcp/storage-query-profile-20261022/PRE_STATE.json",
   "scope": "Dirty/untracked source/build/tests/contracts/fixtures archive; complete private catalog copy with SQLite backup; existing exact-query oracles; no live writes/restart"
 }

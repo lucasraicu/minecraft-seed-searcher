@@ -26,8 +26,8 @@ from seed_search.catalog.harvest import HarvestQueue,_validate_rank
 from scripts.reanchor_catalog import copy_history
 from scripts.reindex_catalog_biomes import process_tree_rss
 
-SOURCE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected')
-BASE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022')
+SOURCE=(Path.home() / '.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected')
+BASE=(Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022')
 TARGET=BASE/'catalog';PIN='9637bc21753fa249775f0b11e84ec7a9a92d3872d7982f8e3dfd9a2be4859421'
 FID='structure.bastion_treasure'
 

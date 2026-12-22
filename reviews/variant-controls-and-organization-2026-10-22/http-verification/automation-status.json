@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "catalog_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
+  "catalog_root": "${HOME}/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
   "configured": true,
   "state": "paused",
   "consumed": 0.0,

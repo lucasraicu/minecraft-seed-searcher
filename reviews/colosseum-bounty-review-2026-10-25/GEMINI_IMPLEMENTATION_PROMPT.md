@@ -1,4 +1,4 @@
-You are the primary Gemini implementation coordinator for `/Users/lucasraicu/Downloads/minecraft-seed-searcher`.
+You are the primary Gemini implementation coordinator for `${HOME}/Downloads/minecraft-seed-searcher`.
 
 Implement the full expansion in `reviews/colosseum-bounty-review-2026-10-25/GEMINI_FULL_IMPLEMENTATION_PLAN.md`. Read that entire handoff, AGENTS.md, CODEX_HANDOFF.md and relevant current source first. Older combat snapshots are historical; use the full handoff and latest explicit user decisions. The objective is working, tested integration, not another plan, mock UI or helper-only implementation.
 

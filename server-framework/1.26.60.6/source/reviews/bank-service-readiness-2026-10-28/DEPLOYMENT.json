@@ -1,7 +1,7 @@
 {
   "container": "minecraft-framework-1.26.60.6-test-20261028",
-  "root": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/backup-before-bank-readiness-1.2.1",
+  "root": "${HOME}/Downloads/minecraft-framework-1.26.60.6-test-20261028",
+  "backup": "${HOME}/Downloads/minecraft-framework-1.26.60.6-test-20261028/backup-before-bank-readiness-1.2.1",
   "cleanStopExit": 0,
   "backupHashes": {
     "permissions.json": "b90fc74e72e778081ad50f360f3fa5e505cc1623ec14cd8ab433cee3156a2a10",

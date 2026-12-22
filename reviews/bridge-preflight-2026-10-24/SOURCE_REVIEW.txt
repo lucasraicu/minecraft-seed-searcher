@@ -240,8 +240,8 @@ from __future__ import annotations
 import hashlib,json,os,re,shlex,shutil,stat,subprocess,sys,time
 from pathlib import Path,PurePosixPath
 
-REPO=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')
-REAL_HOME=Path('/Users/lucasraicu')
+REPO=Path('${HOME}/Downloads/minecraft-seed-searcher')
+REAL_HOME=Path('${HOME}')
 ROOT=Path(__file__).resolve().parent
 AGY=REAL_HOME/'.local/bin/agy'
 MAX_SNAPSHOT_BYTES=256*1024*1024
@@ -749,7 +749,7 @@ class Manager:
             prof=profile(taskroot,spec.owned_paths,auth);text=prompt_for(row['role'],spec,work,baseline,worker,cfg)
             (taskroot/'prompt.txt').write_text(text)
             env={k:v for k,v in os.environ.items() if k in {'PATH','LANG','LC_ALL','TERM','SYSTEMROOT'}}
-            env.update(HOME=str(home),USER='lucasraicu',LOGNAME='lucasraicu',TMPDIR=str(taskroot/'tmp'),TMP=str(taskroot/'tmp'),TEMP=str(taskroot/'tmp'),PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=str(work/'src'),OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',NUMEXPR_NUM_THREADS='1',GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',CI='1',NO_COLOR='1')
+            env.update(HOME=str(home),USER='legacy-user',LOGNAME='legacy-user',TMPDIR=str(taskroot/'tmp'),TMP=str(taskroot/'tmp'),TEMP=str(taskroot/'tmp'),PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=str(work/'src'),OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',NUMEXPR_NUM_THREADS='1',GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',CI='1',NO_COLOR='1')
             phase='preflight'
             from preflight import run as preflight_run
             report=await preflight_run(self,id,taskroot,spec,row['role'],prof,env,cfg)

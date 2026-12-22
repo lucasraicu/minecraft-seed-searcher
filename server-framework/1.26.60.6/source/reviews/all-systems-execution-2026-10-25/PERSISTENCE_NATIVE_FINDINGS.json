@@ -102,6 +102,6 @@
     "transactionMaxMs": 50
   },
   "noLiveWorldModified": true,
-  "actualLogPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/persistence-1/bds_logs.txt",
+  "actualLogPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/persistence-1/bds_logs.txt",
   "requiresArchitectureReview": true
 }

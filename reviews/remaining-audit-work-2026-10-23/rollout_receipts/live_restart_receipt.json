@@ -12,7 +12,7 @@
     "totalScanned": 1,
     "targetCount": 1,
     "candidatesFound": 1,
-    "runtime": "/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python",
+    "runtime": "${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python",
     "verified": true
   },
   "catalog": {
@@ -24,12 +24,12 @@
     "matched_worlds": 222,
     "results_count": 20,
     "query_processes": 2,
-    "runtime": "/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python",
+    "runtime": "${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python",
     "verified": true
   },
   "rollback_capsules": {
-    "personal": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/personal_rollback_capsule.json",
-    "catalog": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/catalog_rollback_capsule.json"
+    "personal": "${HOME}/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/personal_rollback_capsule.json",
+    "catalog": "${HOME}/Downloads/minecraft-seed-searcher/reviews/remaining-audit-work-2026-10-23/rollback_packages/catalog_rollback_capsule.json"
   }
 }
 

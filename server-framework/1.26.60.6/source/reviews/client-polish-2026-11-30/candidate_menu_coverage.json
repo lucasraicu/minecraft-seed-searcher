@@ -1,5 +1,5 @@
 {
- "scanned": "/Users/lraicu/Documents/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/release-stack",
+ "scanned": "${HOME}/Documents/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/release-stack",
  "rows": [
   {
    "file": "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave-recovery-menu.js",

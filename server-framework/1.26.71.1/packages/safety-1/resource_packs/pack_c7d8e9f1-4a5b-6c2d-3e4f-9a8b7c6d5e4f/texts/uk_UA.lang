@@ -1,0 +1,979 @@
+## ============================================================================
+## BedrockAdvancements: English (en_US) Language File
+## ============================================================================
+##
+## TRANSLATORS: To create a translation, copy this file and rename it to your
+## locale code (e.g. fr_FR.lang, de_DE.lang, es_ES.lang, ja_JP.lang).
+##
+## Translate ONLY the values (text after the = sign). Do NOT change key names.
+##
+## Do NOT translate any of the following:
+##   - Formatting codes: §e §r §c §l §6 §7 §8 §a §b §d §5 §f etc.
+##   - Newlines: \n
+##   - Parameters: %1 %2 %3 %1$s (these are replaced at runtime)
+##   - The word CONFIRM in the global reset dialog: it must stay as CONFIRM
+##
+## Save this file as UTF-8 (no BOM).
+##
+## Translated by: Rob 'myGen' Hall
+## URL: https://bedrockadvancements.com
+## ============================================================================
+
+## Accessibility / About
+accessibility.screenName.achievements=Досягнення
+accessibility.tabName.about=Про
+accessibility.about.creator=Створено: myGen
+accessibility.about.discord=Приєднуйтесь до мого Discord! @ discord.mygen.co.uk
+
+## Achievements (Bedrock Edition)
+## These are legacy Bedrock Edition achievements, listed alphabetically.
+## Keys use achievement.<id> for the name and achievement.<id>.desc for the description.
+achievement.ahoy=Агов!
+achievement.ahoy.desc=Знайдіть затонулий корабель
+achievement.alternativeFuel=Альтернативне паливо
+achievement.alternativeFuel.desc=Розпаліть піч блоком водоростей
+achievement.acquireIron=Сталевар
+achievement.acquireIron.desc=Виплавити залізний злиток
+achievement.archer=Лучник
+achievement.archer.desc=Вбийте кріпера стрілами.
+achievement.artificialSelection=Штучний відбір
+achievement.artificialSelection.desc=Виведіть мула від коня та осла.
+achievement.atlantis=Атлантида?
+achievement.atlantis.desc=Знайдіть підводні руїни
+achievement.bakeCake=Це обман
+achievement.bakeCake.desc=Спечіть торт з пшениці, цукру, молока та яєць.
+achievement.beamMeUp=Телепортуй мене
+achievement.beamMeUp.desc=Телепортуйтеся на понад 100 метрів одним кидком ендер-перлини.
+achievement.beeOurGuest=Бдж-ж-жолиний гість
+achievement.beeOurGuest.desc=Використайте багаття, щоб зібрати мед з вулика пляшкою, не розлютивши бджіл.
+achievement.birthdaySong=Щастя і здоров’я
+achievement.birthdaySong.desc=Змусьте алея скинути торт біля нотного блоку
+achievement.blaze_rod=Крізь вогонь і полум’я
+achievement.blaze_rod.desc=Забрати прут в іфрита
+achievement.bodyGuard=Охоронець
+achievement.bodyGuard.desc=Створіть залізного голема
+achievement.bookcase=Бібліотекар
+achievement.bookcase.desc=Змайструвати кілька книжкових полиць, щоб поліпшити стіл зачарування
+achievement.breedCow=Знову корови
+achievement.breedCow.desc=Викормити дві корови пшеницею
+achievement.buildBetterPickaxe=Обновка
+achievement.buildBetterPickaxe.desc=Змайструвати краще кайло
+achievement.buildFurnace=Гаряча штучка
+achievement.buildFurnace.desc=Збудуйте піч з восьми блоків бруківки.
+achievement.buildHoe=Город не чекає!
+achievement.buildHoe.desc=Створіть мотику.
+achievement.buildPickaxe=Пора в шахту!
+achievement.buildPickaxe.desc=Змайструвати кайло з дощок і палиць
+achievement.buildSword=До бою готовий!
+achievement.buildSword.desc=Змайструвати меч із дощок і палиць
+achievement.buildWorkBench=Верстатник
+achievement.buildWorkBench.desc=Створіть верстак з чотирьох блоків дощок.
+achievement.bullseye=У яблучко!
+achievement.bullseye.desc=Влучте в яблучко мішені
+achievement.buyLowSellHigh=Купуй дешево, продавай дорого
+achievement.buyLowSellHigh.desc=Торгуйте за найкращою ціною.
+achievement.camouflage=Камуфляж
+achievement.camouflage.desc=Вбийте моба, носячи голову такого ж типу моба.
+achievement.carefulRestoration=Трипільська культура
+achievement.carefulRestoration.desc=Зробіть оздоблений горщик із 4 гончарних черепків
+achievement.castaway=Відлюдник
+achievement.castaway.desc=Їжте лише сушену ламінарію протягом трьох ігрових днів
+achievement.cavesAndCliffs=Печери та скелі
+achievement.cavesAndCliffs.desc=Впадіть з вершини світу (ліміт будівництва) до дна світу і виживіть.
+achievement.cheatingDeath=Обдурити смерть
+achievement.cheatingDeath.desc=Використайте тотем безсмертя, щоб обдурити смерть
+achievement.chestfulOfCobblestone=Скриня бруківки
+achievement.chestfulOfCobblestone.desc=Видобудьте 1728 бруківки та покладіть її в скриню.
+achievement.cookFish=Смачненька рибка
+achievement.cookFish.desc=Спіймайте та приготуйте рибу!
+achievement.coverMeInDebris=Укрий мене уламками
+achievement.coverMeInDebris.desc=Одягніть повний комплект незеритової броні
+achievement.craftersCraftingCrafters=Нескінченний цикл
+achievement.craftersCraftingCrafters.desc=Будьте біля майструвача, коли він майструє майструвач
+achievement.diamonds=АЛМАЗИ!
+achievement.diamonds.desc=Добути алмази залізними інструментами
+achievement.diamondsToYou=Алмазна щедрість
+achievement.diamondsToYou.desc=Кинути алмази в іншого гравця
+achievement.disenchanted=Розчарований
+achievement.disenchanted.desc=Використайте точило, щоб отримати досвід із зачарованого предмета.
+achievement.dispenseWithThis=Роздавач
+achievement.dispenseWithThis.desc=Збудуйте роздавач.
+achievement.doABarrelRoll=Зроби бочку!
+achievement.doABarrelRoll.desc=Використайте відплив, щоб прискоритися
+achievement.drySpell=Посуха
+achievement.drySpell.desc=Висушіть губку в печі
+achievement.echolocation=Ехолокація
+achievement.echolocation.desc=Нагодуйте дельфіна рибою, щоб він привів вас до скарбу
+achievement.enchantments=Чарівник
+achievement.enchantments.desc=Збудуйте стіл зачарувань.
+achievement.exploreAllBiomes=Час пригод
+achievement.exploreAllBiomes.desc=Відкрийте 17 біомів.
+achievement.feelingIll=Погане самопочуття
+achievement.feelingIll.desc=Переможіть заклинателя
+achievement.feelsLikeHome=Як удома
+achievement.feelsLikeHome.desc=Здійсніть довжелезну поїздку на блукачі по лавовому озеру у Верхньому світі
+achievement.flyPig=Летючі свині
+achievement.flyPig.desc=Використайте сідло, щоб осідлати свиню, а потім нехай свиня отримає пошкодження від падіння під час їзди.
+achievement.freeDiver=Вільний пірнальник
+achievement.freeDiver.desc=Залишайтеся під водою 2 хвилини
+achievement.freightStation=Вантажна станція
+achievement.freightStation.desc=Використайте бункер, щоб перемістити предмет зі скрині-вагонетки до скрині.
+achievement.fruitOnTheLoom=Фрукт на верстаті
+achievement.fruitOnTheLoom.desc=Створіть прапор за допомогою трафарету зачарованого яблука
+achievement.fullBeacon=Маяконатор
+achievement.fullBeacon.desc=Створіть та повністю активуйте маяк
+achievement.ghast=Зворотна доставка
+achievement.ghast.desc=Знищити ґаста фаєрболом
+achievement.greatViewFromUpHere=Вище за Говерлу
+achievement.greatViewFromUpHere.desc=Підлетіть угору на 50 блоків від атаки шалкера
+achievement.haveAShearfulDay=Гарного дня з ножицями
+achievement.haveAShearfulDay.desc=Використайте ножиці, щоб отримати вовну з вівці.
+achievement.heartTransplanter=Пересадка серця
+achievement.heartTransplanter.desc=Розмістіть серце скрипня в правильному положенні поміж двох блоків блідо-дубових колод
+achievement.hotTouristDestination=Гаряча туристична локація
+achievement.hotTouristDestination.desc=Гаряча туристична локація
+achievement.imAMarineBiologist=Я морський біолог
+achievement.imAMarineBiologist.desc=Зловіть рибу у відро
+achievement.inception=Початок
+achievement.inception.desc=Штовхніть поршень поршнем, а потім потягніть оригінальний поршень тим поршнем.
+achievement.ironBelly=Залізний шлунок
+achievement.ironBelly.desc=Зупиніть голод за допомогою гнилої плоті.
+achievement.ironMan=Залізна людина
+achievement.ironMan.desc=Одягніть повний комплект залізної броні.
+achievement.itsASign=Це табличка!
+achievement.itsASign.desc=Створіть та встановіть дубову табличку.
+achievement.itSpreads=Воно живе
+achievement.itSpreads.desc=Вбийте моба біля каталізатора
+achievement.iveGotABadFeeling=У мене погане передчуття
+achievement.iveGotABadFeeling.desc=Вбийте капітана розбійників.
+achievement.killCow=Кожум’яка
+achievement.killCow.desc=Здерти шкіру
+achievement.killEnemy=Мисливець на монстрів
+achievement.killEnemy.desc=Напасти на монстра та знищити його
+achievement.killTheBeast=Вбийте звіра!
+achievement.killTheBeast.desc=Переможіть руйнівника.
+achievement.killWither=Початок.
+achievement.killWither.desc=Вбити Візера
+achievement.leaderOfThePack=Ватажок зграї
+achievement.leaderOfThePack.desc=Приручіть п'ятьох вовків.
+achievement.letItGo=Відпусти!
+achievement.letItGo.desc=Використовуючи чоботи крижаного мандрівника, пройдіть принаймні 1 блок по замерзлій воді в глибокому океані
+achievement.lionHunter=Мисливець на левів
+achievement.lionHunter.desc=Здобудьте довіру оцелота.
+achievement.makeBread=Файний пекар
+achievement.makeBread.desc=Спекти хліб із пшениці
+achievement.mapRoom=Кімната карт
+achievement.mapRoom.desc=Розмістіть 9 повністю досліджених сусідніх карт у 9 рамках у квадраті 3 на 3.
+achievement.masterTrader=Майстер торгівлі
+achievement.masterTrader.desc=Наторгуйте 1000 смарагдів.
+achievement.meGold=Моє золото!
+achievement.meGold.desc=Викопайте закопаний скарб
+achievement.mineWood=Дроворуб
+achievement.mineWood.desc=Вдаряйте дерево, поки не випаде блок деревини.
+achievement.moarTools=БІЛЬШЕ інструментів
+achievement.moarTools.desc=Створіть по одному інструменту кожного типу.
+achievement.mobKabob=Моб’ячий шашлик
+achievement.mobKabob.desc=Ударте п’ятьох мобів однією атакою списа
+achievement.uhOh=Йой
+achievement.uhOh.desc=Дайте сіркокубу поглинути блок динаміту
+achievement.moskstraumen=Мальстрем
+achievement.moskstraumen.desc=Активуйте провідник
+achievement.onARail=Подорож залізницею
+achievement.onARail.desc=Проїдьте вагонеткою принаймні 500 м в одному напрямку від точки старту.
+achievement.onePickleTwoPickle=Один огірок, два огірки, морський огірок, чотири
+achievement.onePickleTwoPickle.desc=Розмістіть чотири морські огірки в групі
+achievement.ooohShiny=Ооо, блискуче!
+achievement.ooohShiny.desc=Відвернути увагу пігліна за допомогою золота
+achievement.openInventory=Усе моє ношу з собою
+achievement.openInventory.desc=Відкрийте свій інвентар.
+achievement.organizationalWizard=Майстер організації
+achievement.organizationalWizard.desc=Назвіть шалкерову скриню за допомогою ковадла
+achievement.overkill=Суперубивство
+achievement.overkill.desc=За один удар завдати пошкодження на дев’ять сердечок
+achievement.overOverkill=Перебір
+achievement.overOverkill.desc=Завдайте 50 сердець шкоди одним ударом булавою
+achievement.overpowered=Суперсила
+achievement.overpowered.desc=З'їжте зачароване золоте яблуко
+achievement.passingTheTime=Час минає
+achievement.passingTheTime.desc=Грайте протягом 100 днів.
+achievement.plantingThePast=Садимо минуле
+achievement.plantingThePast.desc=Посадіть будь-яке насіння нюхача
+achievement.plethoraOfCats=Безліч котів
+achievement.plethoraOfCats.desc=Приручіть двадцять бродячих котів.
+achievement.porkChop=Свиняча відбивна
+achievement.porkChop.desc=Приготуйте та з'їжте свинячу відбивну.
+achievement.portal=У Незер
+achievement.portal.desc=Збудуйте портал Незеру.
+achievement.potion=Свій розлив
+achievement.potion.desc=Зварити зілля
+achievement.potPlanter=Садівник у горщиках
+achievement.potPlanter.desc=Скрафтіть та поставте квітковий горщик.
+achievement.rabbitSeason=Сезон кроликів
+achievement.rabbitSeason.desc=Приготуйте та з'їжте кроляче м'яso
+achievement.rainbowCollection=Райдужна колекція
+achievement.rainbowCollection.desc=Зберіть усі 16 кольорів вовни.
+achievement.renewableEnergy=Відновлювана енергія
+achievement.renewableEnergy.desc=Переплавте деревину, використовуючи деревне вугілля, щоб отримати більше деревного вугілля.
+achievement.revaulting=Розкриття
+achievement.revaulting.desc=Розблокуйте зловісне сховище зловісним ключем випробувань
+achievement.saddleUp=Осідлати
+achievement.saddleUp.desc=Приручіть коня.
+achievement.sailTheSevenSeas=Пропливти 7 морів
+achievement.sailTheSevenSeas.desc=Відвідайте всі океанічні біоми
+achievement.sleepWithTheFishes=Спати з рибами
+achievement.sleepWithTheFishes.desc=Проведіть день під водою.
+achievement.smeltEverything=Переплавити все!
+achievement.smeltEverything.desc=Під'єднайте 3 скрині до однієї печі за допомогою 3 бункерів.
+achievement.smithingWithStyle=Кування зі стилем
+achievement.smithingWithStyle.desc=Застосуйте ці ковальські шаблони принаймні один раз: «Вежа», «Рило», «Ребра», «Боронитель», «Тиша», «Бісик», «Хвилі» й «Шляхошукач»
+achievement.sneak100=Тишком-нишком
+achievement.sneak100.desc=Підкрадіться біля скалкового сенсора, не активувавши його
+achievement.snipeSkeleton=Снайперська дуель
+achievement.snipeSkeleton.desc=Вбити скелета стрілою з відстані понад 50 метрів
+achievement.soIGotThatGoingForMe=Принаймні це в мене є
+achievement.soIGotThatGoingForMe.desc=Ведіть караван щонайменше з 5 лам
+achievement.soundOfMusic=Звуки музики
+achievement.soundOfMusic.desc=Оживіть луки музикою з програвача
+achievement.soundTheAlarm=Бийте на сполох!
+achievement.soundTheAlarm.desc=Подзвоніть у дзвін у селі після того, як селянина поранено.
+achievement.spawnWither=Початок?
+achievement.spawnWither.desc=Призвати Візера
+achievement.starTrader=Зоряний торговець
+achievement.starTrader.desc=Поторгуйтесь із селянином на межі висоти будування
+achievement.stayHydrated=Час освіжитися!
+achievement.stayHydrated.desc=Розмістіть блок висушеного ґаста у воду
+achievement.stayinFrosty=Залишатися холоднокровним
+achievement.stayinFrosty.desc=Плавайте в лаві, маючи ефект вогнестійкості.
+achievement.stickySituation=Прилип, як муха до меду
+achievement.stickySituation.desc=Сповзіть по медовому блоку, щоб сповільнити падіння.
+achievement.superFuel=Супер паливо
+achievement.superFuel.desc=Живіть піч лавою
+achievement.tasteOfYourOwnMedicine=Власні ліки
+achievement.tasteOfYourOwnMedicine.desc=Отруйте відьму зіллям, що розбризкується.
+achievement.theDeepEnd=Глибока вода
+achievement.theDeepEnd.desc=Переможіть велетенського стража
+achievement.theEnd=Кінець?
+achievement.theEnd.desc=Увійдіть у портал Енду
+achievement.theEnd2=Кінець.
+achievement.theEnd2.desc=Вбийте дракона Енду
+achievement.theEnd3=І знову… Енд…
+achievement.theEnd3.desc=Відродіть дракона Енду
+achievement.theHaggler=Торговець
+achievement.theHaggler.desc=Отримайте або витратьте 30 смарагдів, торгуючи з селянами або мандрівним торговцем.
+achievement.theHealingPowerOfFriendship=Дружба — це диво!
+achievement.theHealingPowerOfFriendship.desc=Об’єднайтеся з аксолотлем і виграйте бій
+achievement.tieDyeOutfit=Барвистий одяг
+achievement.tieDyeOutfit.desc=Використайте казан, щоб пофарбувати всі 4 унікальні частини шкіряної броні.
+achievement.timeForStew=Час для рагу
+achievement.timeForStew.desc=Дайте комусь підозріле рагу.
+achievement.topOfTheWorld=Вершина світу
+achievement.topOfTheWorld.desc=Встановіть риштування до межі світу.
+achievement.totalBeelocation=Дзижчить у кишенях
+achievement.totalBeelocation.desc=Перемістіть та поставте бджолине гніздо з 3 бджолами всередині, використовуючи шовковий дотик.
+achievement.trampoline=Батут
+achievement.trampoline.desc=Підстрибніть на 30 блоків угору від слизового блоку.
+achievement.treasureHunter=Шукач скарбів
+achievement.treasureHunter.desc=Отримайте карту від селянина-картографа, потім увійдіть у виявлену споруду
+achievement.waxOnWaxOff=Віск туди, віск звідти
+achievement.waxOnWaxOff.desc=Нанесіть та видаліть віск з усіх мідних блоків!!!
+achievement.wereBeingAttacked=На нас нападають!
+achievement.wereBeingAttacked.desc=Викличте рейд розбійників.
+achievement.whateverFloatsYourGoat=Вовк, коза і капуста
+achievement.whateverFloatsYourGoat.desc=Сядьте в човен і пливіть із козою
+achievement.whereHaveYouBeen=Де ти був?
+achievement.whereHaveYouBeen.desc=Отримайте подарунок від прирученого кота вранці.
+achievement.whoNeedsRockets=Кому потрібні ракети?
+achievement.whoNeedsRockets.desc=Використайте заряд вітру, щоб запустити себе на 8 блоків угору
+achievement.withOurPowersCombined=Жаб’ячі вогні, дайте сил мені!
+achievement.withOurPowersCombined.desc=Майте всі 3 жаб'ячі ліхтарі у своєму інвентарі
+achievement.youNeedAMint=Несвіжий подих
+achievement.youNeedAMint.desc=Зберіть дихання дракона у скляну пляшку
+achievement.zombieDoctor=Лікар для зомбі
+achievement.zombieDoctor.desc=Вилікуйте селянина-зомбі.
+achievement.zoologist=Зоолог
+achievement.zoologist.desc=Розведіть двох панд за допомогою бамбука.
+achievement.unknown=???
+achievement.uninitScore=--
+
+## Biomes
+## Bedrock does not expose biome translations to addons, so we must define our own.
+biome.minecraft.ice_plains=Засніжені рівнини
+biome.minecraft.ice_plains_spikes=Льодяні шипи
+biome.minecraft.cold_taiga=Засніжена тайга
+biome.minecraft.grove=Гай
+biome.minecraft.snowy_slopes=Засніжені схили
+biome.minecraft.jagged_peaks=Гострі вершини
+biome.minecraft.frozen_peaks=Крижані вершини
+biome.minecraft.extreme_hills=Вітряні пагорби
+biome.minecraft.extreme_hills_plus_trees=Вітряний ліс
+biome.minecraft.extreme_hills_mutated=Вітряні гравійні пагорби
+biome.minecraft.taiga=Тайга
+biome.minecraft.mega_taiga=Одвічна соснова тайга
+biome.minecraft.redwood_taiga_mutated=Одвічна смерекова тайга
+biome.minecraft.stone_beach=Скелястий берег
+biome.minecraft.plains=Рівнини
+biome.minecraft.sunflower_plains=Соняшникові рівнини
+biome.minecraft.forest=Ліс
+biome.minecraft.flower_forest=Квітковий ліс
+biome.minecraft.birch_forest=Березовий ліс
+biome.minecraft.birch_forest_mutated=Одвічний березовий ліс
+biome.minecraft.roofed_forest=Темний ліс
+biome.minecraft.swampland=Болото
+biome.minecraft.mangrove_swamp=Мангрове болото
+biome.minecraft.jungle=Джунглі
+biome.minecraft.jungle_edge=Рідкі джунглі
+biome.minecraft.bamboo_jungle=Бамбукові джунглі
+biome.minecraft.pale_garden=Блідий сад
+biome.minecraft.beach=Пляж
+biome.minecraft.mushroom_island=Грибні поля
+biome.minecraft.meadow=Лука
+biome.minecraft.cherry_grove=Вишневий гай
+biome.minecraft.stony_peaks=Кам’яні вершини
+biome.minecraft.desert=Пустеля
+biome.minecraft.savanna=Савана
+biome.minecraft.savanna_plateau=Саванне плато
+biome.minecraft.savanna_mutated=Вітряна савана
+biome.minecraft.mesa=Безплідні землі
+biome.minecraft.mesa_plateau_stone=Лісисті безплідні землі
+biome.minecraft.mesa_bryce=Вивітрені безплідні землі
+biome.minecraft.river=Річка
+biome.minecraft.frozen_river=Замерзла річка
+biome.minecraft.cold_beach=Засніжений пляж
+biome.minecraft.ocean=Океан
+biome.minecraft.deep_ocean=Глибокий океан
+biome.minecraft.frozen_ocean=Замерзлий океан
+biome.minecraft.deep_frozen_ocean=Глибокий замерзлий океан
+biome.minecraft.cold_ocean=Холодний океан
+biome.minecraft.deep_cold_ocean=Глибокий холодний океан
+biome.minecraft.lukewarm_ocean=Помірний океан
+biome.minecraft.deep_lukewarm_ocean=Глибокий помірний океан
+biome.minecraft.warm_ocean=Теплий океан
+biome.minecraft.deep_dark=Темні глибини
+biome.minecraft.dripstone_caves=Сталактитові печери
+biome.minecraft.lush_caves=Зарослі печери
+biome.minecraft.sulfur_caves=Сірчані печери
+biome.minecraft.nether_wastes=Незерська пустка
+biome.minecraft.soulsand_valley=Долина піску душ
+biome.minecraft.crimson_forest=Багряний ліс
+biome.minecraft.warped_forest=Химерний ліс
+biome.minecraft.basalt_deltas=Базальтові дельти
+biome.minecraft.the_end=Енд
+
+## Vanilla Advancements - Minecraft
+advancement.minecraft.root.title=Minecraft
+advancement.minecraft.root.desc=Серце та історія гри
+advancement.minecraft.stone_age.title=Кам’яна доба
+advancement.minecraft.stone_age.desc=Добудьте камінь своїм новим кайлом
+advancement.minecraft.getting_an_upgrade.title=Покращення обладнання
+advancement.minecraft.getting_an_upgrade.desc=Змайструйте краще кайло
+advancement.minecraft.acquire_hardware.title=Коваль
+advancement.minecraft.acquire_hardware.desc=Витопіть залізний злиток
+advancement.minecraft.isnt_it_iron_pick.title=Металеве кайло?
+advancement.minecraft.isnt_it_iron_pick.desc=Оновіть своє кайло
+advancement.minecraft.hot_stuff.title=Гаряча штучка
+advancement.minecraft.hot_stuff.desc=Наповніть відро лавою
+advancement.minecraft.suit_up.title=Одягнись
+advancement.minecraft.suit_up.desc=Захистіть себе частиною залізних обладунків
+advancement.minecraft.diamonds.title=Діаманти!
+advancement.minecraft.diamonds.desc=Добудьте діаманти
+advancement.minecraft.ice_bucket_challenge.title=Холодно-гаряче
+advancement.minecraft.ice_bucket_challenge.desc=Отримайте блок обсидіану
+advancement.minecraft.not_today_thank_you.title=Не сьогодні, спасибі
+advancement.minecraft.not_today_thank_you.desc=Відбийте снаряд щитом
+advancement.minecraft.enchanter.title=Чародій
+advancement.minecraft.enchanter.desc=Зачаруйте предмет на столі зачарування
+advancement.minecraft.cover_me_with_diamonds.title=Укрий мене діамантами
+advancement.minecraft.cover_me_with_diamonds.desc=Діамантові обладунки рятують життя
+advancement.minecraft.we_need_to_go_deeper.title=Треба йти глибше
+advancement.minecraft.we_need_to_go_deeper.desc=Збудуйте, запаліть та увійдіть у портал Незеру
+advancement.minecraft.eye_spy.title=Око-шпигун
+advancement.minecraft.eye_spy.desc=Слідуйте за оком Енду
+advancement.minecraft.zombie_doctor.title=Лікар для зомбі
+advancement.minecraft.zombie_doctor.desc=Послабте, а потім вилікуйте зомбоселянина
+advancement.minecraft.the_end.title=Кінець?
+advancement.minecraft.the_end.desc=Увійдіть у портал Енду
+
+## Vanilla Advancements - Nether
+advancement.nether.root.title=Незер
+advancement.nether.root.desc=Прихопіть літній одяг
+advancement.nether.this_boat_has_legs.title=Човен, що крокує
+advancement.nether.this_boat_has_legs.desc=Покатайтеся на блукачі за допомогою химерного гриба на паличці
+advancement.nether.oh_shiny.title=Ох, блищить!
+advancement.nether.oh_shiny.desc=Відверніть увагу піґлінів золотом
+advancement.nether.who_is_cutting_onions.title=Хто нарізає цибулю?
+advancement.nether.who_is_cutting_onions.desc=Отримайте плакучий обсидіан
+advancement.nether.a_terrible_fortress.title=Страшна фортеця
+advancement.nether.a_terrible_fortress.desc=Пробийте собі шлях до незерської фортеці
+advancement.nether.subspace_bubble.title=Короткий шлях
+advancement.nether.subspace_bubble.desc=Використайте Незер, щоб промандрувати 7 км у Верхньому світі
+advancement.nether.hidden_in_the_depths.title=Схована в глибинах
+advancement.nether.hidden_in_the_depths.desc=Отримайте стародавні залишки
+advancement.nether.those_were_the_days.title=Таємниче минуле
+advancement.nether.those_were_the_days.desc=Увійдіть у залишки бастіону
+advancement.nether.return_to_sender.title=Повернути до відправника
+advancement.nether.return_to_sender.desc=Знищте ґаста вогняною кулею
+advancement.nether.hot_tourist_destinations.title=Гаряча путівка
+advancement.nether.hot_tourist_destinations.desc=Дослідіть усі біоми Незеру
+advancement.nether.feels_like_home.title=Як удома
+advancement.nether.feels_like_home.desc=Здійсніть довжелезну поїздку на блукачі по лавовому озеру у Верхньому світі
+advancement.nether.not_quite_nine_lives.title=Не зовсім «дев’ять» життів
+advancement.nether.not_quite_nine_lives.desc=Повністю зарядіть якір відродження
+advancement.nether.into_fire.title=У вогонь
+advancement.nether.into_fire.desc=Позбавте пломеня його стрижня
+advancement.nether.spooky_scary_skeleton.title=Гільйотина
+advancement.nether.spooky_scary_skeleton.desc=Здобудьте череп візера-скелета
+advancement.nether.cover_me_in_debris.title=Укрий мене уламками
+advancement.nether.cover_me_in_debris.desc=Отримайте повний комплект незеритових обладунків
+advancement.nether.war_pigs.title=Було ваше — стало наше!
+advancement.nether.war_pigs.desc=Обшукайте скриню в залишках бастіону
+advancement.nether.uneasy_alliance.title=Зрада
+advancement.nether.uneasy_alliance.desc=Урятуйте ґаста з Незеру, приведіть його безпечно додому у Верхній світ… а потім убийте його
+advancement.nether.local_brewery.title=Приватна броварня
+advancement.nether.local_brewery.desc=Зваріть зілля
+advancement.nether.withering_heights.title=Змій Горинич
+advancement.nether.withering_heights.desc=Викличте візера
+advancement.nether.a_furious_cocktail.title=Шалений коктейль
+advancement.nether.a_furious_cocktail.desc=Відчуйте ефекти кожного можливого зілля одночасно
+advancement.nether.bring_home_the_beacon.title=Принеси маяк у домівку
+advancement.nether.bring_home_the_beacon.desc=Зберіть і розмістіть маяк
+advancement.nether.how_did_we_get_here.title=Як це трапилось?
+advancement.nether.how_did_we_get_here.desc=Відчуйте всі можливі ефекти одночасно
+advancement.nether.beaconator.title=Маячня
+advancement.nether.beaconator.desc=Увімкніть маяк на повну потужність
+
+## Vanilla Advancements - The End
+advancement.the_end.root.title=Енд
+advancement.the_end.root.desc=Але чи буде він гепі?
+advancement.the_end.free_the_end.title=Звільніть Енд
+advancement.the_end.free_the_end.desc=Щасти!
+advancement.the_end.you_need_a_mint.title=Несвіжий подих
+advancement.the_end.you_need_a_mint.desc=Зберіть дихання дракона в скляну пляшку
+advancement.the_end.the_end_again.title=І знову… Енд…
+advancement.the_end.the_end_again.desc=Відродіть дракона Енду
+advancement.the_end.remote_getaway.title=Віддалений портал
+advancement.the_end.remote_getaway.desc=Утечіть з острова
+advancement.the_end.the_next_generation.title=Нове покоління
+advancement.the_end.the_next_generation.desc=Отримайте яйце дракона
+advancement.the_end.the_city_at_the_end_of_the_game.title=Віддалене місто
+advancement.the_end.the_city_at_the_end_of_the_game.desc=Зайду, що може трапитись?
+advancement.the_end.great_view_from_up_here.title=Вище за Говерлу
+advancement.the_end.great_view_from_up_here.desc=Підлетіть угору на 50 блоків від атаки шалкера
+advancement.the_end.skys_the_limit.title=Вище неба
+advancement.the_end.skys_the_limit.desc=Знайдіть елітри
+
+## Vanilla Advancements - Husbandry
+advancement.husbandry.root.title=Сільське господарство
+advancement.husbandry.root.desc=Світ повний друзів і їжі
+advancement.husbandry.fishy_business.title=На гачку
+advancement.husbandry.fishy_business.desc=Спіймайте рибу
+advancement.husbandry.the_parrots_and_the_bats.title=Романтичний вечір
+advancement.husbandry.the_parrots_and_the_bats.desc=Розмножте пару тварин
+advancement.husbandry.total_beelocation.title=Дзижчить у кишенях
+advancement.husbandry.total_beelocation.desc=Перемістіть бджолине гніздо з 3 бджолами всередині, використовуючи шовковий дотик
+advancement.husbandry.best_friends_forever.title=Друзі назавжди
+advancement.husbandry.best_friends_forever.desc=Приручіть тварину
+advancement.husbandry.whatever_floats_your_goat.title=Вовк, коза і капуста
+advancement.husbandry.whatever_floats_your_goat.desc=Сядьте в човен і пливіть із козою
+advancement.husbandry.bee_our_guest.title=Бдж-ж-жолиний гість
+advancement.husbandry.bee_our_guest.desc=Поставте багаття, щоб зібрати мед із вулика за допомогою пляшки, не розсердивши бджіл
+advancement.husbandry.glow_and_behold.title=Просвітлення
+advancement.husbandry.glow_and_behold.desc=Зробіть, щоб текст на будь-якій табличці сяяв
+advancement.husbandry.youve_got_a_friend_in_me.title=Я твій навіки друг
+advancement.husbandry.youve_got_a_friend_in_me.desc=Отримайте предмет від збирика
+advancement.husbandry.bukkit_bukkit.title=Чудова кумпанія
+advancement.husbandry.bukkit_bukkit.desc=Спіймайте пуголовка у відро
+advancement.husbandry.stay_hydrated.title=Час освіжитися!
+advancement.husbandry.stay_hydrated.desc=Розмістіть блок висушеного ґаста у воду
+advancement.husbandry.a_seedy_place.title=Магія чорнозему
+advancement.husbandry.a_seedy_place.desc=Посадіть насіння та спостерігайте, як воно росте
+advancement.husbandry.smells_interesting.title=А пахне як
+advancement.husbandry.smells_interesting.desc=Отримайте яйце нюхача
+advancement.husbandry.tactical_fishing.title=Рибальська кмітливість
+advancement.husbandry.tactical_fishing.desc=Спіймайте рибу… без вудки!
+advancement.husbandry.two_by_two.title=Велика сім’я
+advancement.husbandry.two_by_two.desc=Розмножте всіх тварин!
+advancement.husbandry.shear_brilliance.title=Філігранно
+advancement.husbandry.shear_brilliance.desc=Зніміть із вовка вовчі обладунки за допомогою ножиць
+advancement.husbandry.uh_oh.title=Йой
+advancement.husbandry.uh_oh.desc=Дайте сіркокубу поглинути блок динаміту
+advancement.husbandry.good_as_new.title=Як новеньке
+advancement.husbandry.good_as_new.desc=Відремонтуйте пошкоджену вовчу броню за допомогою щитків броненосця
+advancement.husbandry.a_complete_catalogue.title=Повний «коталог»
+advancement.husbandry.a_complete_catalogue.desc=Приручіть усі види котів!
+advancement.husbandry.the_whole_pack.title=Повний гавкет
+advancement.husbandry.the_whole_pack.desc=Приручіть по одному вовку кожного виду
+advancement.husbandry.wax_on.title=Наноси віск
+advancement.husbandry.wax_on.desc=Нанесіть медові стільники на мідний блок!
+advancement.husbandry.serious_dedication.title=Серйозні наміри
+advancement.husbandry.serious_dedication.desc=Використайте незеритовий злиток, щоб покращити мотику, а потім обдумайте свої життєві рішення
+advancement.husbandry.birthday_song.title=Щастя і здоров’я
+advancement.husbandry.birthday_song.desc=Зробіть так, щоб збирик скинув торт на нотний блок
+advancement.husbandry.little_sniffs.title=Перші запахи
+advancement.husbandry.little_sniffs.desc=Нагодуйте малого нюхача
+advancement.husbandry.when_the_squad_hops_into_town.title=Жаб’яча веселка
+advancement.husbandry.when_the_squad_hops_into_town.desc=Прив’яжіть кожен вид жаб на повідець
+advancement.husbandry.a_balanced_diet.title=Як не з’їм, то понадкушую
+advancement.husbandry.a_balanced_diet.desc=З’їжте все, що зможете, навіть якщо це не піде вам на користь
+advancement.husbandry.the_cutest_predator.title=Наймиліший хижак
+advancement.husbandry.the_cutest_predator.desc=Спіймайте аксолотля у відро
+advancement.husbandry.the_healing_power_of_friendship.title=Дружба — це диво!
+advancement.husbandry.the_healing_power_of_friendship.desc=Об’єднайтеся з аксолотлем і виграйте бій
+advancement.husbandry.wax_off.title=Стирай віск
+advancement.husbandry.wax_off.desc=Здеріть віск із мідного блока!
+advancement.husbandry.with_our_powers_combined.title=Жаб’ячі вогні, дайте сил мені!
+advancement.husbandry.with_our_powers_combined.desc=Майте всі види жаб’ячого світла у своєму інвентарі
+advancement.husbandry.planting_the_past.title=Садимо минуле
+advancement.husbandry.planting_the_past.desc=Посадіть будь-яке насіння нюхача
+
+## Vanilla Advancements - Adventure
+advancement.adventure.root.title=Пригоди
+advancement.adventure.root.desc=Пригоди, дослідження і боротьба
+advancement.adventure.surge_protector.title=Запобіжник
+advancement.adventure.surge_protector.desc=Захистіть селянина від удару блискавки, не розпочавши пожежі
+advancement.adventure.minecraft_trials_edition.title=Minecraft: Випробувальне видання
+advancement.adventure.minecraft_trials_edition.desc=Переступіть поріг палацу випробувань
+advancement.adventure.heart_transplanter.title=Пересадка серця
+advancement.adventure.heart_transplanter.desc=Розмістіть серце скрипня в правильному положенні поміж двох блоків блідо-дубових колод
+advancement.adventure.sneak_100.title=Тишком-нишком
+advancement.adventure.sneak_100.desc=Прокрадіться повз скалковий сенсор або боронителя, щоб ви залишилися не виявленими
+advancement.adventure.isnt_it_scute.title=Який щитрий
+advancement.adventure.isnt_it_scute.desc=Отримайте з броненосця його щитки за допомогою щітки
+advancement.adventure.monster_hunter.title=Мисливець на монстрів
+advancement.adventure.monster_hunter.desc=Убийте будь-якого ворожого монстра
+advancement.adventure.is_it_a_bird.title=Це пташка?
+advancement.adventure.is_it_a_bird.desc=Подивіться на папугу через підзорну трубу
+advancement.adventure.respecting_the_remnants.title=Спадщина
+advancement.adventure.respecting_the_remnants.desc=Розчистьте підозрілий блок, щоб отримати гончарний черепок
+advancement.adventure.caves_and_cliffs.title=Печери та скелі
+advancement.adventure.caves_and_cliffs.desc=Упадіть із самого верху світу (межі будування) до самого низу та виживіть
+advancement.adventure.country_lode_take_me_home.title=Поверни мене додому
+advancement.adventure.country_lode_take_me_home.desc=Використайте компас на магнетиті
+advancement.adventure.voluntary_exile.title=Добровільне вигнання
+advancement.adventure.voluntary_exile.desc=Убийте капітана набігу.\nМабуть, поки слід триматись осторонь від сіл…
+advancement.adventure.sweet_dreams.title=Солодких снів
+advancement.adventure.sweet_dreams.desc=Поспіть у ліжку, щоб змінити свою точку відродження
+advancement.adventure.crafting_a_new_look.title=Стиліст
+advancement.adventure.crafting_a_new_look.desc=Скрафтіть оздоблену броню за ковальським столом
+advancement.adventure.what_a_deal.title=Заморський купець
+advancement.adventure.what_a_deal.desc=Успішно поторгуйтесь із селянином
+advancement.adventure.sticky_situation.title=Прилип, як муха до меду
+advancement.adventure.sticky_situation.desc=Стрибніть у медовий блок, щоб пом’якшити своє падіння
+advancement.adventure.crafters_crafting_crafters.title=Нескінченний цикл
+advancement.adventure.crafters_crafting_crafters.desc=Будьте біля майструвача, коли він майструє майструвач
+advancement.adventure.ol_betsy.title=Старенька Бетсі
+advancement.adventure.ol_betsy.desc=Здійсніть постріл з арбалета
+advancement.adventure.the_power_of_books.title=Знання — сила
+advancement.adventure.the_power_of_books.desc=Зчитайте сигнал живлення з різьбленої книжкової полиці за допомогою компаратора
+advancement.adventure.who_needs_rockets.title=Кому потрібні ракети?
+advancement.adventure.who_needs_rockets.desc=Використайте вітровий заряд, щоб підкинути себе вгору на 8 блоків
+advancement.adventure.over_overkill.title=Перебір
+advancement.adventure.over_overkill.desc=Завдайте 50 сердець шкоди одним ударом булавою
+advancement.adventure.blowback.title=Як вітром здуло
+advancement.adventure.blowback.desc=Убийте вітреня його ж зарядом вітру
+advancement.adventure.lighten_up.title=Світло кожному з нас
+advancement.adventure.lighten_up.desc=Зішкребіть сокирою окис із мідної жарівки, щоб зробити її яскравішою
+advancement.adventure.under_lock_and_key.title=Під замком і ключем
+advancement.adventure.under_lock_and_key.desc=Використайте ключ випробувань на сховищі
+advancement.adventure.postmortal.title=Це ще не кінець
+advancement.adventure.postmortal.desc=Використайте тотем безсмертя, щоб перехитрити смерть
+advancement.adventure.a_throwaway_joke.title=Тризубець не горобець…
+advancement.adventure.a_throwaway_joke.desc=Киньте тризубець у щось.\nПримітка: викидати свою останню зброю — не найкраща ідея.
+advancement.adventure.take_aim.title=Цілься
+advancement.adventure.take_aim.desc=Улучте в щось стрілою
+advancement.adventure.it_spreads.title=Воно живе
+advancement.adventure.it_spreads.desc=Убийте моба поблизу скалкового каталізатора
+advancement.adventure.monsters_hunted.title=Полювання на монстрів
+advancement.adventure.monsters_hunted.desc=Убийте по одному ворожому монстру кожного виду
+advancement.adventure.mob_kabob.title=Моб’ячий шашлик
+advancement.adventure.mob_kabob.desc=Ударте п’ятьох мобів однією атакою списа
+advancement.adventure.is_it_a_balloon.title=Це повітряна кулька?
+advancement.adventure.is_it_a_balloon.desc=Подивіться на ґаста через підзорну трубу
+advancement.adventure.careful_restoration.title=Трипільська культура
+advancement.adventure.careful_restoration.desc=Зробіть оздоблений горщик із 4 гончарних черепків
+advancement.adventure.hero_of_the_village.title=Герой селища
+advancement.adventure.hero_of_the_village.desc=Успішно захистіть село від набігу
+advancement.adventure.light_as_a_rabbit.title=Снігохід
+advancement.adventure.light_as_a_rabbit.desc=Пройдіть по сипкому снігу… не звалившись у нього
+advancement.adventure.adventuring_time.title=Час пригод
+advancement.adventure.adventuring_time.desc=Дослідіть кожен біом
+advancement.adventure.sound_of_music.title=Звуки музики
+advancement.adventure.sound_of_music.desc=Оживіть луки музикою з програвача
+advancement.adventure.smithing_with_style.title=Кування зі стилем
+advancement.adventure.smithing_with_style.desc=Застосуйте ці ковальські шаблони принаймні один раз: «Вежа», «Рило», «Ребра», «Боронитель», «Тиша», «Бісик», «Хвилі» й «Шляхошукач»
+advancement.adventure.hired_help.title=Скинулися всім селом
+advancement.adventure.hired_help.desc=Викличте залізного ґолема, щоб допомогти захистити село
+advancement.adventure.star_trader.title=Зоряний торговець
+advancement.adventure.star_trader.desc=Поторгуйтесь із селянином на межі висоти будування
+advancement.adventure.two_birds_one_arrow.title=За двома птахами…
+advancement.adventure.two_birds_one_arrow.desc=Убийте двох фантомів пронизувальною стрілою
+advancement.adventure.whos_the_pillager_now.title=І хто тут тепер розбійник?
+advancement.adventure.whos_the_pillager_now.desc=Заплатіть розбійнику його ж монетою
+advancement.adventure.arbalistic.title=Арбалістика
+advancement.adventure.arbalistic.desc=Убийте п’ять різних мобів одним пострілом з арбалета
+advancement.adventure.revaulting.title=Розкриття
+advancement.adventure.revaulting.desc=Розблокуйте зловісне сховище зловісним ключем випробувань
+advancement.adventure.very_very_frightening.title=Лють Зевса
+advancement.adventure.very_very_frightening.desc=Уразьте селянина блискавкою
+advancement.adventure.sniper_duel.title=Снайперська дуель
+advancement.adventure.sniper_duel.desc=Убийте скелета на відстані не менш як 50 метрів
+advancement.adventure.bullseye.title=У яблучко!
+advancement.adventure.bullseye.desc=Улучте в яблучко мішені на відстані не менш як 30 метрів
+advancement.adventure.is_it_a_plane.title=Це літак?
+advancement.adventure.is_it_a_plane.desc=Подивіться на дракона Енду через підзорну трубу
+
+## Variant Names (wolf, cat, frog variants for progress messages)
+ba.variant.wolf.pale=Блідий
+ba.variant.wolf.ashen=Попелястий
+ba.variant.wolf.black=Чорна
+ba.variant.wolf.chestnut=Каштановий
+ba.variant.wolf.rusty=Іржавий
+ba.variant.wolf.snowy=Сніжний
+ba.variant.wolf.spotted=Плямистий
+ba.variant.wolf.striped=Смугастий
+ba.variant.wolf.woods=Лісовий
+ba.variant.cat.white=Біла
+ba.variant.cat.tuxedo=Смокінг
+ba.variant.cat.red=Червона
+ba.variant.cat.siamese=Сіамський
+ba.variant.cat.british_shorthair=Британська короткошерста
+ba.variant.cat.calico=Каліко
+ba.variant.cat.persian=Перський
+ba.variant.cat.ragdoll=Реґдол
+ba.variant.cat.tabby=Таббі
+ba.variant.cat.black=Чорна
+ba.variant.cat.jellie=Джеллі
+ba.variant.frog.temperate=Помірна
+ba.variant.frog.cold=Холодна
+ba.variant.frog.warm=Тепла
+ba.variant.unknown=Невідомий варіант
+
+## Custom Items & Blocks
+item.ba:advancements_book.name=Книга досягнень
+tile.ba:advancement_lectern.name=Аналой досягнень
+
+## Tab Titles (shown on the advancement UI frame)
+ba.tab.minecraft=Minecraft
+ba.tab.nether=Незер
+ba.tab.the_end=Енд
+ba.tab.adventure=Пригоди
+ba.tab.husbandry=Сільське господарство
+ba.tab.achievements=Досягнення
+ba.tab.about=Про
+
+## Category Info
+ba.category.minecraft.title=Minecraft
+ba.category.minecraft.desc=Серце гри
+ba.category.nether.title=Незер
+ba.category.nether.desc=Прихопіть літній одяг
+ba.category.the_end.title=Енд
+ba.category.the_end.desc=Але чи буде він гепі?
+ba.category.adventure.title=Пригоди
+ba.category.adventure.desc=Пригоди, дослідження і боротьба
+ba.category.husbandry.title=Сільське господарство
+ba.category.husbandry.desc=Світ повний друзів і їжі
+ba.category.achievements.title=Досягнення
+ba.category.achievements.desc=Досягнення Bedrock Edition
+
+## Achievement Subcategories
+ba.achievements.subcategory.getting_started=Початок
+ba.achievements.subcategory.exploring=Дослідження світу
+ba.achievements.subcategory.mining=Видобуток
+ba.achievements.subcategory.farming=Фермерство та тваринництво
+ba.achievements.subcategory.culinary=Кулінарні подвиги
+ba.achievements.subcategory.building=Будівництво та декорування
+ba.achievements.subcategory.village=Село та грабунок
+ba.achievements.subcategory.magic=Схоже на магію
+ba.achievements.subcategory.redstone=Редстоун
+ba.achievements.subcategory.aquatic=Водне
+ba.achievements.subcategory.zoology=Зоологія
+ba.achievements.subcategory.gear=Спорядження
+ba.achievements.subcategory.combat=Бій
+ba.achievements.subcategory.nether=Незер
+ba.achievements.subcategory.the_end=Енд
+ba.achievements.subcategory.other=Інше
+
+## Toast Notifications
+ba.toast.goal=§eЦіль досягнено!
+ba.toast.challenge=§dВипробування виконано!
+ba.toast.achievement=§bДосягнення розблоковано
+ba.toast.advancement=§eДосягнення здобуто!
+
+## Broadcast & Progress Messages
+## %1 = player name, %2 = advancement name (in brackets)
+## ba.progress: %1 = category, %2 = current count, %3 = total count, %4 = percentage
+ba.broadcast.goal=§f%1 досяг цілі §a[%2]
+ba.broadcast.challenge=§f%1 виконав випробування §5[%2]
+ba.broadcast.achievement=§f%1 розблокував досягнення §b[%2]
+ba.broadcast.advancement=§f%1 здобув досягнення §a[%2]
+ba.progress=§7[§e%1§7] §fПрогрес: §a%2§7/§a%3 §7(§f%4§7)
+
+## Progress Detail View
+ba.progress.title=§l§eПрогрес досягнень
+ba.progress.select=§7Виберіть досягнення, щоб побачити, що ще потрібно:
+ba.progress.close=Закрити
+ba.progress.back_to_list=§e< Назад до списку
+ba.progress.summary=%1 з %2 виконано
+ba.progress.completed=Виконано
+ba.progress.remaining=Залишилось
+ba.progress.no_progress=§7Ви ще не почали жодного багатоетапного досягнення.\n\n§8Досліджуйте біоми, їжте їжу, приручайте тварин та полюйте на мобів, щоб почати відстеження!
+
+## Admin UI - Main Menu
+ba.admin.menu.title=§l§6Меню адміністратора
+ba.admin.menu.body=§7Керування BedrockAdvancements для адміністратора
+ba.admin.menu.view_advancements=§eПереглянути досягнення\n§r§8Переглянути дані досягнень гравця
+ba.admin.menu.grant_advancement=§aНадати досягнення\n§r§8Вручну надати гравцю
+ba.admin.menu.statistics=§bСтатистика досягнень\n§r§8Переглянути глобальну статистику досягнень
+ba.admin.menu.debug_enable=§aУвімкнути налагодження\n§r§8Перемкнути режим налагодження
+ba.admin.menu.debug_disable=§cВимкнути налагодження\n§r§8Перемкнути режим налагодження
+ba.admin.menu.achievements_enable=§aУвімкнути досягнення\n§r§8Перемкнути досягнення Bedrock
+ba.admin.menu.achievements_disable=§cВимкнути досягнення\n§r§8Перемкнути досягнення Bedrock
+ba.admin.menu.creative_enable=§aУвімкнути надання в творчому\n§r§8Блокувати надання в творчому режимі
+ba.admin.menu.creative_disable=§cВимкнути надання в творчому\n§r§8Блокувати надання в творчому режимі
+ba.admin.menu.floating_text=§dПараметри плаваючого тексту\n§r§8Налаштування відображення аналоя
+ba.admin.menu.reset=§cСкинути всі досягнення\n§r§8Очистити всі дані досягнень
+
+## Admin UI - View Advancements
+## %1 = player name, %2 = category name, %3 = count
+ba.admin.view.title=§l§eПереглянути досягнення гравця
+ba.admin.view.no_data_title=§l§eНемає доступних даних
+ba.admin.view.no_data_body=§cНаразі жоден гравець не має даних досягнень.\n\n§7Гравці повинні отримати принаймні одне досягнення, щоб з'явитися в цьому списку.
+ba.admin.view.select_player=§7Виберіть гравця для перегляду його досягнень:
+ba.admin.view.invalid_player=§cНеправильний вибір гравця.
+ba.admin.view.player_title=§l§eДосягнення гравця %1
+ba.admin.view.no_data=§cДані досягнень для цього гравця не знайдено.
+ba.admin.view.total=§7Всього досягнень: §e%1\n\n
+ba.admin.view.select_category=§7Виберіть категорію для перегляду досягнень:\n\n
+ba.admin.view.category_button=§e%1\n§r§8%2/%3 розблоковано
+ba.admin.view.reset_player_button=§c⚠ Скинути всі досягнення\n§r§8Видалити всі досягнення цього гравця
+ba.admin.view.category_title=§l§e%1 - %2
+ba.admin.view.category_desc=§7%1\n\n
+ba.admin.view.unlocked_count=§7Розблоковано: §e%1§7/§e%2\n\n
+ba.admin.view.no_unlocked=§cУ цій категорії ще не розблоковано жодного досягнення.\n
+ba.admin.view.click_to_revoke=§7Натисніть на досягнення, щоб відкликати його:\n\n
+ba.admin.view.unknown_date=Невідома дата
+ba.admin.view.adv_button=§f%1\n§r§8%2
+
+## Admin UI - Grant Advancement
+## %1 = player name, %2 = advancement description, %3 = player name (confirm dialog)
+ba.admin.grant.title=§l§aНадати досягнення
+ba.admin.grant.no_players=§cНаразі немає гравців онлайн.
+ba.admin.grant.select_player=§7Виберіть гравця, якому надати досягнення:
+ba.admin.grant.invalid_player=§cНеправильний вибір гравця.
+ba.admin.grant.category_title=§l§aНадати гравцю %1
+ba.admin.grant.category_body=§7Виберіть категорію:\n\n
+ba.admin.grant.category_button=§e%1\n§r§8%2 залишилось
+ba.admin.grant.list_title=§l§aНадати - %1
+ba.admin.grant.all_unlocked=§a%1 вже розблокував усі досягнення в цій категорії!
+ba.admin.grant.select_adv=§7Виберіть досягнення для надання гравцю §e%1§7:\n\n§8%2 заблоковано досягнень\n
+ba.admin.grant.adv_button=§f%1\n§r§8%2
+ba.admin.grant.confirm_title=§l§aПідтвердити надання
+ba.admin.grant.confirm_body=§7Надати досягнення:\n\n§e%1\n§8%2\n\n§7гравцю §e%3§7?\n\n§7Це запустить повний процес досягнення\n§7(сповіщення, оголошення, Discord, винагорода досвіду).
+ba.admin.grant.confirm_button=§aНадати досягнення
+ba.admin.grant.success=§aУспішно надано §e%1§a гравцю §e%2
+ba.admin.grant.failed=§cНе вдалося надати §e%1§c гравцю §e%2§c — можливо, він вже має його.
+
+## Admin UI - Revoke
+## %1 = advancement name, %2 = player name
+ba.admin.revoke.title=§l§cВідкликати досягнення
+ba.admin.revoke.body=§7Ви впевнені, що хочете відкликати досягнення:\n\n§e%1\n\n§7у гравця §e%2§7?\n\n§cЦю дію не можна скасувати.
+ba.admin.revoke.button=§cВідкликати досягнення
+ba.admin.revoke.success=§aУспішно відкликано досягнення §e%1§a у гравця §e%2
+
+## Admin UI - Reset Player
+## %1 = player name
+ba.admin.reset_player.title=§l§c⚠ Скинути всі досягнення
+ba.admin.reset_player.body=§7Ви впевнені, що хочете скинути §eВСІ §7досягнення для:\n\n§e%1\n\n§cЦе видалить усі дані досягнень цього гравця!\n§cЦю дію не можна скасувати.
+ba.admin.reset_player.button=Скинути всі досягнення
+ba.admin.reset_player.success=§aУспішно скинуто всі досягнення для §e%1
+
+## Admin UI - Statistics
+## %1 = category/advancement name, %2 = stat value
+ba.admin.stats.title=§l§bСтатистика досягнень
+ba.admin.stats.body=§7Виберіть категорію для перегляду статистики досягнень:\n\n
+ba.admin.stats.category_button=§e%1\n§r§8%2
+ba.admin.stats.category_title=§l§bСтатистика %1
+ba.admin.stats.category_body=§7Виберіть досягнення для перегляду детальної статистики:\n\n
+ba.admin.stats.adv_button=§f%1\n§r§8%2
+ba.admin.stats.detail_title=§l§b%1
+ba.admin.stats.detail_desc=§7%1\n\n
+ba.admin.stats.detail_separator=§7━━━━━━━━━━━━━━━━━━━━\n\n
+ba.admin.stats.total_players=§7Всього гравців: §e%1\n
+ba.admin.stats.players_unlocked=§7Гравців розблоковано: §e%1\n
+ba.admin.stats.unlock_rate=§7Рівень розблокування: §e%1%\n\n
+ba.admin.stats.first_player=§7Перший гравець: §e%1\n
+ba.admin.stats.first_unlock=§7Перше розблокування: §e%1\n\n
+ba.admin.stats.players_list=§7Гравці, які розблокували:\n
+ba.admin.stats.player_entry=§e%1. §f%2\n
+ba.admin.stats.and_more=§7...та ще %1\n
+ba.admin.stats.no_players=§7Жоден гравець ще не розблокував це досягнення.\n
+
+## Admin UI - Global Reset
+## The user must type CONFIRM exactly to proceed. Do NOT translate "CONFIRM".
+## %1 = user input (failed dialog) or deleted count (result)
+ba.admin.global_reset.title=§l§c⚠ СКИНУТИ ВСІ ДОСЯГНЕННЯ
+ba.admin.global_reset.body=§7Це §cНАЗАВЖДИ ВИДАЛИТЬ §7всі дані досягнень для §cВСІХ ГРАВЦІВ §7у цьому світі!\n\n§cЦю дію неможливо скасувати!\n\n§7Для підтвердження введіть §eCONFIRM §7у поле нижче:
+ba.admin.global_reset.placeholder=Введіть CONFIRM тут
+ba.admin.global_reset.complete_title=§l§aСкидання завершено
+ba.admin.global_reset.complete_body=§aВсі дані досягнень назавжди видалено зі світу.\n\n§7Досягнення всіх гравців скинуто.
+ba.admin.global_reset.failed_title=§l§cПомилка підтвердження
+ba.admin.global_reset.failed_body=§cВи ввели: §e%1\n\n§7Ви маєте ввести §eCONFIRM§7 точно, щоб продовжити.\n\n§7Скидання скасовано.
+ba.admin.global_reset.result=§aСкидання завершено: §e%1§a записів даних видалено (досягнення + відстеження).
+
+## Admin UI - Floating Text
+## %1 = display mode or position value
+ba.admin.ft.title=§l§dНалаштування плаваючого тексту
+ba.admin.ft.body=§7Налаштуйте плаваючий текст над кафедрами досягнень.\n\n
+ba.admin.ft.toggle_enable=§aУвімкнути плаваючий текст\n§r§8Показувати текст над кафедрами
+ba.admin.ft.toggle_disable=§cВимкнути плаваючий текст\n§r§8Показувати текст над кафедрами
+ba.admin.ft.ray_enable=§aУвімкнути приховування стінами\n§r§8Ховати текст за стінами
+ba.admin.ft.ray_disable=§cВимкнути приховування стінами\n§r§8Ховати текст за стінами
+ba.admin.ft.mode_button=§eРежим відображення: §f%1\n§r§8Перемкнути: Мінімальний / Звичайний
+ba.admin.ft.position_button=§eПозиція: §f%1\n§r§8Перемкнути: Над / Під кафедрою
+ba.admin.ft.status_enabled=§7Плаваючий текст §aувімкнено
+ba.admin.ft.status_disabled=§7Плаваючий текст §cвимкнено
+ba.admin.ft.ray_enabled=§7Приховування стінами §aувімкнено
+ba.admin.ft.ray_disabled=§7Приховування стінами §cвимкнено
+ba.admin.ft.mode_set=§7Режим відображення встановлено на §e%1
+ba.admin.ft.position_set=§7Позицію тексту встановлено на §e%1
+
+## Admin UI - Toggles
+ba.admin.toggle.debug_enabled=§7Налагодження увімкнено
+ba.admin.toggle.debug_disabled=§7Налагодження вимкнено
+ba.admin.toggle.ach_enabled=§7Досягнення Bedrock увімкнено
+ba.admin.toggle.ach_disabled=§7Досягнення Bedrock вимкнено
+ba.admin.toggle.ach_stop=§8Тригери досягнень зупиняться при наступному перезавантаженні світу для кращої продуктивності
+ba.admin.toggle.ach_start=§8Перезавантажте світ, щоб запустити тригери досягнень
+ba.admin.toggle.creative_enabled=§7Отримання в творчому режимі §aувімкнено
+ba.admin.toggle.creative_enabled_desc=§8Гравці в творчому режимі тепер можуть отримувати досягнення
+ba.admin.toggle.creative_disabled=§7Отримання в творчому режимі §cвимкнено
+ba.admin.toggle.creative_disabled_desc=§8Гравці в творчому режимі не можуть отримувати досягнення
+
+## Common Navigation
+ba.admin.back=Назад
+ba.admin.back_menu=Назад до меню адміністратора
+ba.admin.back_players=Назад до вибору гравця
+ba.admin.back_categories=Назад до категорій
+ba.admin.back_advancements=Назад до досягнень
+ba.admin.cancel=Скасувати
+
+## BedrockAdvancements 2.0
+ba.gui.advancements=Досягнення
+ba.toast.task=§eДосягнення отримано!
+ba.gui.empty=§7Тут поки що нічого немає. Йди досліджуй!
+ba.details.tab=Вкладка: %1
+ba.details.frame.task=Досягнення
+ba.details.frame.goal=Ціль
+ba.details.frame.challenge=Виклик
+ba.details.completed=Завершено %1
+ba.details.progress=Прогрес: %1/%2
+ba.details.not_completed=Ще не завершено
+ba.details.reward_xp=Нагорода: %1 досвіду
+ba.details.back=Назад
+ba.details.close=Закрити
+ba.book.menu.title=§lКнига досягнень
+ba.book.dd.advancements=Досягнення
+ba.book.dd.advancements.tip=Відкрити екран досягнень
+ba.book.dd.in_progress=В процесі
+ba.book.dd.in_progress.tip=Що вам ще потрібно зробити
+ba.book.dd.admin=Меню адміністратора
+ba.book.dd.admin.tip=Гравці, статистика та налаштування
+ba.lectern.placed=§7Ви поставили свою §5Книгу досягнень§7 на аналой.
+ba.admin.menu.settings=§bНалаштування\n§r§8Параметри світу для досягнень
+ba.settings.title=§lНалаштування досягнень
+ba.settings.builtinTabs=Вбудовані вкладки (Java і Bedrock)
+ba.settings.builtinTabs.auto_shown=Автоматично: показано
+ba.settings.builtinTabs.auto_hidden=Автоматично: приховано пакетом %1
+ba.settings.builtinTabs.show=Завжди показувати
+ba.settings.builtinTabs.hide=Завжди приховувати
+ba.settings.javaAdvancements=Вкладки досягнень Java
+ba.settings.achievements=Вкладка досягнень Bedrock
+ba.settings.creativeProgress=Гравці в творчому режимі отримують досягнення
+ba.settings.announce=Оголошувати досягнення в чаті
+ba.settings.toasts=Показувати спливаючі повідомлення про досягнення
+ba.settings.xpRewards=Видавати досвід як нагороду
+ba.settings.revealAll=Показувати всі досягнення (без прихованих або заблокованих)
+ba.settings.discord=Публікувати досягнення в Discord (BedrockRelay)
+ba.settings.floatingText=Плаваючий текст над аналоями досягнень
+ba.settings.floatingTextRaycast=Ховати текст аналою за стінами
+ba.settings.debug=Журналювання налагодження
+ba.settings.floatingTextMode=Текст аналою
+ba.settings.floatingTextPosition=Позиція тексту аналою
+ba.settings.mode.normal=Назва та прогрес
+ba.settings.mode.minimal=Тільки назва
+ba.settings.position.above=Над аналоєм
+ba.settings.position.below=Під аналоєм
+ba.settings.save=Зберегти
+ba.settings.saved=§7Налаштування досягнень збережено
+
+## BedrockAdvancements 2.0
+ba.lectern.not_yours=§cЦей аналой досягнень належить гравцю %1
+
+## BedrockAdvancements 2.0
+ba.details.frame.achievement=Досягнення
+
+## From Minecraft's own translations
+ba.admin.dd.player=Гравець
+
+## BedrockAdvancements 2.0
+ba.admin.dd.summary=§7%1 гравців · %2 досягнень у %3 вкладках
+ba.admin.dd.players=Гравці
+ba.admin.dd.players.tip=Переглядайте, надавайте та відкликайте досягнення гравців
+ba.admin.dd.statistics=Статистика
+ba.admin.dd.statistics.tip=Хто що розблокував
+ba.admin.dd.settings=Налаштування
+ba.admin.dd.settings.tip=Налаштування світу, зберігаються при зміні
+ba.admin.dd.reset=Скинути все
+ba.admin.dd.reset.tip=Видалити досягнення всіх гравців
+ba.admin.dd.back=Назад
+ba.admin.dd.player_status=§e%1 §r(%2§r): §e%3 §rдосягнень
+ba.admin.dd.online=§aонлайн
+ba.admin.dd.offline=§7офлайн
+ba.admin.dd.tab_button=%1 (%2/%3)
+ba.admin.dd.tab_off=%1 (вимк.)
+ba.admin.dd.reset_player=Скинути цього гравця
+ba.admin.dd.player_tab_title=%1: %2
+ba.admin.dd.player_tab_help=§7Увімкніть або вимкніть досягнення, потім застосуйте зміни.
+ba.admin.dd.done_on=Розблоковано %1
+ba.admin.dd.apply=Застосувати %1 змін
+ba.admin.dd.apply_none=Поки немає змін
+ba.admin.dd.apply_title=Застосувати зміни
+ba.admin.dd.apply_body=Надати §e%1 §rта відкликати §e%2 §rдосягнень для §e%3§r?\n\n§7Надання запускає повний процес: сповіщення, чат, Discord та винагороди.
+ba.admin.dd.apply_yes=Застосувати
+ba.admin.dd.applied=§aНадано §e%1 §aта відкликано §e%2 §aдосягнень для §e%3§a.
+ba.admin.dd.tab=Вкладка
+ba.admin.dd.stats_pick=§7Виберіть досягнення нижче для деталей.
+ba.admin.dd.stats_button=%1 (%2/%3)
+ba.admin.dd.stats_detail_title=§l§b%1§r\n
+ba.admin.dd.settings_help=§7Зміни зберігаються одразу після внесення.
+ba.admin.dd.reset_all_button=Скинути все
+ba.admin.dd.page=§7Сторінка %1 з %2
+ba.admin.dd.prev=Попередня сторінка
+ba.admin.dd.next=Наступна сторінка
+
+## BedrockAdvancements 2.0
+ba.admin.dd.about=Про
+ba.admin.dd.about.tip=Версія, видання, автори та посилання
+ba.admin.dd.about_title=Про BedrockAdvancements
+ba.admin.dd.about_version=§7Версія §f%1
+ba.admin.dd.about_edition=§7Видання §f%1
+ba.admin.dd.about_standard=Стандартне
+ba.admin.dd.about_beta=Бета
+ba.admin.dd.about_exact_structures=§aТочне виявлення структур увімкнено (Бета-функції)
+ba.admin.dd.about_exact_crafting=§aТочне виявлення крафту увімкнено (Бета-функції)
+ba.admin.dd.about_credits=Автори
+ba.admin.dd.about_website=§7Вебсайт §fbedrockadvancements.com
+ba.admin.dd.about_translate=§7Допоможіть перекласти українською на §fbedrockadvancements.com/translate
+
+## From Minecraft's own translations
+biome.minecraft.dappled_forest=Плямистий ліс
+
+## BedrockAdvancements 2.0
+ba.book.dd.summary=§7Виконано %1 з %2 досягнень
+ba.book.dd.toasts=Показувати мої спливаючі повідомлення досягнень
+ba.book.dd.toasts.tip=Тільки для вас: інші зберігають свої
+
+## BedrockAdvancements 2.0
+ba.settings.debugOutput=Вивід налагодження
+ba.settings.debugOutput.console=Журнал вмісту
+ba.settings.debugOutput.chat=Чат адміністраторів
+ba.settings.debugOutput.both=Журнал вмісту та чат адміністраторів

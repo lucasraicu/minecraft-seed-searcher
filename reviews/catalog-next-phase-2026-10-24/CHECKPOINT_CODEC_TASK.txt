@@ -65,7 +65,7 @@ promotion fail-closed, stale writer guard, and full model compatibility. Use val
 empty_observation_v2(identity('1',model_id='MC_26_50',native_sha256='a'*64,
 source_sha256='b'*64)) fixtures; populated sampled points keep coverage partial.
 Keep module compact; no dependency installs. Exact permitted acceptance command:
-/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python -c "import sys;sys.path.insert(0,'src');import pytest;raise SystemExit(pytest.main(['-q','tests/catalog/test_checkpoint_store.py']))"
+${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python -c "import sys;sys.path.insert(0,'src');import pytest;raise SystemExit(pytest.main(['-q','tests/catalog/test_checkpoint_store.py']))"
 At most2acceptance attempts, <=120s wall per command, RSS<2GiB/output<1MiB. Report
 commands/durations and all failures for aggregate correctness budget900s. Repository
 worker model has no timeout; explicit Gemini High required, no lowering effort.

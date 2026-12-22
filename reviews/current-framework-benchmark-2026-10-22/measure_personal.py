@@ -1,7 +1,7 @@
 """Current corrected personal screening and independent catalog handoff costs."""
 from pathlib import Path
 import copy,hashlib,json,os,signal,sqlite3,statistics,sys,time
-ROOT=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher');sys.path.insert(0,str(ROOT/'src'))
+ROOT=(Path.home() / 'Downloads/minecraft-seed-searcher');sys.path.insert(0,str(ROOT/'src'))
 os.environ.setdefault('KMP_BLOCKTIME','0')
 from seed_search.realm.config import dynamic_v3_blueprint_config
 from seed_search.realm.native_batch import Prototype,seeds_np,run_native_scan,semantic_record

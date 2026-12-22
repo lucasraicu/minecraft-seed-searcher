@@ -26,4 +26,4 @@ The default installer command is read-only. Execution requires separate approval
 
 Phone/iPad appearance, forms and actual maps remain separate acceptance checks. See [operator guide](SETUP_USABILITY_OPERATOR_GUIDE.md), [client observations](SETUP_USABILITY_CLIENT_ACCEPTANCE.json) and [board icon preview](BOARD_ICON_PREVIEW.png).
 
-Read-only preflight: `python3 /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/setup_usability_install.py`
+Read-only preflight: `python3 ${HOME}/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/reviews/competitive-survival-2026-10-28/setup_usability_install.py`

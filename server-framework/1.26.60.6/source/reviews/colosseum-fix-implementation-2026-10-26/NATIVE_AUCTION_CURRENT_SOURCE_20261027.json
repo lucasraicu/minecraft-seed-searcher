@@ -116,7 +116,7 @@
     "behavior_packs/economy_probe/scripts/probe.js": "a759561370b2e276a0ffea4ebd77e9f4fa5c2236ed93dc36e0ee1e4d59e7f198",
     "config/default/permissions.json": "0bd3ca5bf813803707768428a432b8637b41664639e68791ee21871079a92c3a"
   },
-  "backupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-436723ece0",
+  "backupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-436723ece0",
   "backupManifestSha256": "7f9c1f307878446525dec69d2be91334d4b37a515487904e3117c81fe282b4e6",
   "qualificationLimits": [
     "Current all24 physical preparation/delivery/full-inventory/cold replay and native partial/post-write faults in a separate test namespace",

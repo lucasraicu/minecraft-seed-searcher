@@ -2,7 +2,7 @@
   "status": "PASS",
   "exit": 0,
   "seconds": 25.152468835003674,
-  "source": "/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/candidate",
+  "source": "${HOME}/Downloads/minecraft-catalog-serial-20261024/candidate",
   "files": [
     "tests/catalog/test_native_execution.py",
     "tests/catalog/test_observation_v2.py",

@@ -1,5 +1,5 @@
 {
-  "docker_cli": "/Users/lucasraicu/.docker/bin/docker",
+  "docker_cli": "${HOME}/.docker/bin/docker",
   "scope": "readiness only; no container/world created",
   "ready": true,
   "daemon_exit": 0,

@@ -4,8 +4,8 @@
 **Baseline Checkout:** `54b7d631b8bdb481894980a31be16aaa02901b18`  
 **Target Specification:** Bedrock 26.52 / BDS 1.26.52.3 / Cubiomes `MC_26_50` (`dynamic-envelope-1664-v1`)  
 **Environment:** macOS Darwin 24.6.0 (x86_64), Apple clang version 17.0.0, Python 3.13.15, pytest 9.1.1  
-**Probe Directory:** [`reviews/split-audit-2026-10-15/gemini/probes/verify/`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/)  
-**Output Report File:** [`reviews/split-audit-2026-10-15/gemini/agents/verification.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/agents/verification.md)  
+**Probe Directory:** [`reviews/split-audit-2026-10-15/gemini/probes/verify/`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/)  
+**Output Report File:** [`reviews/split-audit-2026-10-15/gemini/agents/verification.md`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/agents/verification.md)  
 **Audit Date:** October 15, 2026  
 
 ---
@@ -53,8 +53,8 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 - **Audited Claim:** Snapping the equivalence cell representative center shifts optional structure counts between Python and C.
 - **Assigned Disposition:** `REPRODUCED`
 - **Component & Anchors:**
-  - Python: [`src/seed_search/realm/dynamic.py:82, 92-95, 115`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L82-L115), [`src/seed_search/realm/blueprint.py:526`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526)
-  - Native C: [`native/blueprint_dynamic.inc:221, 440-454`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L221)
+  - Python: [`src/seed_search/realm/dynamic.py:82, 92-95, 115`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L82-L115), [`src/seed_search/realm/blueprint.py:526`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526)
+  - Native C: [`native/blueprint_dynamic.inc:221, 440-454`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L221)
 - **Adversarial Analysis (Oracle vs. C Engine):**
   1. *Reachability in Native Fixtures:* In the production C binary, line 221 states:
      ```c
@@ -71,7 +71,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
      - In `blueprint.py:526`, `dynamic_score(item.counts, ...)` consumes the frozen unsnapped counts.
   3. *Conclusion on Scope:* This is an **ORACLE-ONLY BUG** in the Python reference implementation. The C native engine correctly scores optional structures at `(xx, zz)`.
 - **Empirical Reproduction:**
-  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/verify/verify_geo_optional_drift.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_geo_optional_drift.py)
+  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/verify/verify_geo_optional_drift.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_geo_optional_drift.py)
   Command: `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/verify/verify_geo_optional_drift.py`
   - Synthetic Igloo trigger at `(840, 0)`:
     - Snapped center `(64, 0)`: Python reports `counts['igloo'] = 0`, while C evaluates `count = 1`. Score divergence: 15 points.
@@ -79,7 +79,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
     - Unmodified Python selects `[-784, -816]` with score **422** (hut excluded: eastern bound is 48).
     - C selects `[-752, -816]` with score **434** (hut included: eastern bound is 80).
 - **Minimal Unapplied Fix:**
-  In [`src/seed_search/realm/blueprint.py:526`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526), recompute optional structure counts at `item.center` (snapped) before scoring:
+  In [`src/seed_search/realm/blueprint.py:526`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526), recompute optional structure counts at `item.center` (snapped) before scoring:
   ```python
   opt_counts = {name: sum(contains(p, overworld_bounds(center)) for p in all_points.get(name, ()))
                 for name in OPTIONAL_NAMES}
@@ -94,9 +94,9 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 - **Audited Claim:** Capacity variables are updated before confirming allocation success; subsequent seed evaluations on the reused worker dereference NULL pointers, crashing the process with SIGSEGV.
 - **Assigned Disposition:** `REPRODUCED`
 - **Component & Anchors:**
-  - [`native/blueprint_dynamic.inc:377-383`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L377-L383) (`dyn_ex`, `dyn_ez`, `dyn_ex_cap`)
-  - [`native/blueprint_dynamic.inc:409-414`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L409-L414) (`dyn_cells`, `dyn_cells_cap`)
-  - [`native/blueprint_batch.inc:580-597`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L580-L597) (worker reuse across seeds)
+  - [`native/blueprint_dynamic.inc:377-383`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L377-L383) (`dyn_ex`, `dyn_ez`, `dyn_ex_cap`)
+  - [`native/blueprint_dynamic.inc:409-414`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L409-L414) (`dyn_cells`, `dyn_cells_cap`)
+  - [`native/blueprint_batch.inc:580-597`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L580-L597) (worker reuse across seeds)
 - **Root Cause & Fault Injection Verification:**
   - In `blueprint_dynamic.inc:381`, `w->dyn_ex_cap = ex_need;` executes before verifying `!w->dyn_ex || !w->dyn_ez`.
   - In `blueprint_dynamic.inc:411`, `w->dyn_cells_cap = maxcells + 1024;` executes before `malloc()` is even called.
@@ -104,13 +104,13 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
   - When `malloc` fails on Seed 0, the function aborts with code `-3`. However, the worker retain the poisoned capacity while the buffer pointer is `NULL`.
   - When Seed 1 runs on the same worker, `w->dyn_ex_cap < ex_need` evaluates to `false`. The allocation block is skipped, and the code immediately writes into `NULL`, causing `SIGSEGV` (exit code -11).
 - **Empirical Evidence:**
-  Harness: [`reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py)
+  Harness: [`reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py)
   Command: `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py`
   - Call #31 (`dyn_ex` failure): Seed 0 returns `-3`, `dyn_ex_cap=11504`, `dyn_ex=0x0` $\implies$ Seed 1 crashes with **exit code -11 (SIGSEGV)**.
   - Call #32 (`dyn_ez` failure): Seed 0 returns `-3`, `dyn_ex_cap=11504`, `dyn_ez=0x0` $\implies$ Seed 1 crashes with **exit code -11 (SIGSEGV)**.
   - Call #33 (`dyn_cells` failure): Seed 0 returns `-3`, `dyn_cells_cap=3169`, `dyn_cells=0x0` $\implies$ Seed 1 crashes with **exit code -11 (SIGSEGV)**.
 - **Verification of Proposed Fix:**
-  Harness: [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed)
+  Harness: [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed)
   Allocating into temporary variables (`new_ex`, `new_ez`, `new_cells`) and committing pointer and capacity atomically upon verified success prevented all crashes. Seed 0 returned `-3`, Seed 1 completed with code `0` (Success), and live heap returned cleanly to zero with no leaks.
 
 ---
@@ -120,8 +120,8 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 - **Audited Claim:** Working buffers in `blueprint_dynamic.inc` call raw `malloc()` directly, completely bypassing `nb_alloc()` and the atomic reservation limit `*w->allocated_bytes <= max_buffer_bytes`.
 - **Assigned Disposition:** `REPRODUCED`
 - **Component & Anchors:**
-  - [`native/blueprint_dynamic.inc:78, 82, 123, 127, 380, 412`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L78)
-  - Contrast with [`native/blueprint_batch.inc:66-74`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L66-L74)
+  - [`native/blueprint_dynamic.inc:78, 82, 123, 127, 380, 412`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L78)
+  - Contrast with [`native/blueprint_batch.inc:66-74`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L66-L74)
 - **Quantitative Measurement:**
   - Monitored `nb_alloc` allocations per worker:
     - `scratch` + `flags`: 1,310,720 bytes
@@ -148,7 +148,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 
 - **Audited Claim:** `SweepManager._query_sqlite_candidates` relies on `(count, max(rowid))` signatures, ignoring in-place `UPDATE` operations and serving stale candidate scores/states.
 - **Assigned Disposition:** `REPRODUCED`
-- **Component & Anchors:** [`src/seed_search/web/server.py:516-535`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L516-L535)
+- **Component & Anchors:** [`src/seed_search/web/server.py:516-535`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L516-L535)
 - **Vulnerability Mechanism:**
   ```python
   cur.execute("SELECT count(*), max(rowid) FROM candidates")
@@ -160,7 +160,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
   ```
   SQLite `rowid` and `count(*)` remain strictly unchanged when an existing row is updated in-place via `UPDATE candidates SET qualification='VERIFIED', score=99.0 WHERE id=...`. As a result, `_last_candidates_sig == sig` evaluates to `True`, and the web server continues serving outdated candidate dictionaries.
 - **Empirical Evidence:**
-  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/store/probe_candidate_cache_invalidation.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/store/probe_candidate_cache_invalidation.py)
+  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/store/probe_candidate_cache_invalidation.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/store/probe_candidate_cache_invalidation.py)
   Command: `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/store/probe_candidate_cache_invalidation.py`
   - Initial DB state: Candidate score `55.0`, qualification `PREDICTED`.
   - Database updated in place: Candidate score `99.0`, qualification `VERIFIED`.
@@ -185,7 +185,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 
 - **Audited Claim:** Range lease ownership is validated outside the transaction before disk capacity checks. The transaction update lacks lease preconditions in its WHERE clause, allowing stale workers to overwrite active reassigned leases.
 - **Assigned Disposition:** `REPRODUCED`
-- **Component & Anchors:** [`src/seed_search/realm/store.py:423-444`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L423-L444)
+- **Component & Anchors:** [`src/seed_search/realm/store.py:423-444`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L423-L444)
 - **Vulnerability Mechanism:**
   1. At lines 423-428, `row = self.db.execute('SELECT end,status,digest,worker,attempts FROM ranges WHERE start=?', ...)`.
   2. The lease check `(row[3], row[4]) != tuple(lease)` is evaluated *outside* any transaction.
@@ -198,7 +198,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
      The query has no condition checking `status='in_progress'`, `worker=?`, or `attempts=?`.
   6. If a worker times out and the range is reassigned to Worker B (`attempts=2`), Worker A (`attempts=1`) still executes the update, marking the range complete and hijacking Worker B's active lease.
 - **Empirical Evidence:**
-  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/store/probe_toctou_lease_overwrite.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/store/probe_toctou_lease_overwrite.py)
+  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/store/probe_toctou_lease_overwrite.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/store/probe_toctou_lease_overwrite.py)
   Command: `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/store/probe_toctou_lease_overwrite.py`
   - Range claimed by Worker A (`attempts=1`).
   - Worker A enters `capacity_check`; recovery triggers, reassigning range to Worker B (`worker='worker-B', attempts=2`).
@@ -222,7 +222,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 
 - **Audited Claim:** In `native_batch.persist_pipeline`, queue replenishment occurs immediately after `popleft()`, before the popped batch finishes processing or releasing its memory, causing `inflight + 1` batches to be active concurrently.
 - **Assigned Disposition:** `REPRODUCED`
-- **Component & Anchors:** [`src/seed_search/realm/native_batch.py:501-504, 532`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L501-L504)
+- **Component & Anchors:** [`src/seed_search/realm/native_batch.py:501-504, 532`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L501-L504)
 - **Vulnerability Mechanism:**
   ```python
   while len(pending) < inflight and submit(store): pass
@@ -232,7 +232,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
   ```
   Popping the current batch reduces `len(pending)` to `inflight - 1`, triggering `submit(store)` immediately. The popped batch remains fully active (holding CFFI pointers, futures, and prepared database rows) until line 521 (`del prepared; native_futures.discard(native_future)`).
 - **Empirical Evidence:**
-  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py)
+  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py)
   Command: `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py`
   - Configured `inflight = 2`:
     - `len(pending)`: 2
@@ -261,8 +261,8 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 - **Audited Claim:** `ReplayProvider` injects C's selected center into `evaluate_dynamic_seed`, completely bypassing candidate selection, sorting, and scoring in Python, making the parity test circular.
 - **Assigned Disposition:** `REPRODUCED`
 - **Component & Anchors:**
-  - [`src/seed_search/realm/native_batch.py:326`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L326)
-  - [`src/seed_search/realm/blueprint.py:483-485, 520-528`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L485)
+  - [`src/seed_search/realm/native_batch.py:326`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L326)
+  - [`src/seed_search/realm/blueprint.py:483-485, 520-528`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L485)
 - **Vulnerability Mechanism:**
   1. `native_batch.py:326` assigns `self.dynamic_center = (int(result.anchors[0].x), int(result.anchors[0].z))`.
   2. In `blueprint.py:483-485`:
@@ -281,7 +281,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
   5. The downstream parity check `assert a['evaluation_center'] == [c.x, c.z]` is tautological: it verifies that Python reconstructed records around the center that C supplied, not that Python's independent algorithm selected the same center.
   6. Furthermore, on native rejects (`result.nanchors == 0`), `backend.dynamic_no_anchor = True` forces `eligible = []` without performing any macro structure checks.
 - **Empirical Evidence:**
-  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py)
+  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py)
   Command: `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py`
   - C selected center `(-784, -816)`.
   - `ReplayProvider` sets `dynamic_center = (-784, -816)`.
@@ -295,7 +295,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 
 - **Audited Claim:** In dynamic mode, `v->anchors` records `r->nanchors` instead of `r->discovery.n`, causing `receipt['discovered_anchors']` to always equal `receipt['retained_anchors']`.
 - **Assigned Disposition:** `REPRODUCED`
-- **Component & Anchor:** [`native/blueprint_batch.inc:586`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L586)
+- **Component & Anchor:** [`native/blueprint_batch.inc:586`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L586)
 - **Vulnerability Mechanism:**
   ```c
   NBVerdict *v = batch->verdicts + i;
@@ -310,7 +310,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
   receipt['discovered_anchors'] == receipt['retained_anchors']
   ```
 - **Empirical Evidence:**
-  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py)
+  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py)
   Command: `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py`
   - Native discovery strongholds (`r.discovery.n`): **2**
   - Native `nanchors`: **1**
@@ -334,9 +334,9 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 
 - **Audited Proposal:** Defer generator seeding (`applySeed`) until after raw preflight rejection. Check if lazy initialization preserves receipt fingerprints, full64 seed identity, and survivor evidence parity.
 - **Assigned Disposition:** `REPRODUCED / CONFIRMED SOUND`
-- **Component & Anchor:** [`reviews/codex-audit-2026-10-15/lazy-generator.patch`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/codex-audit-2026-10-15/lazy-generator.patch) targeting [`native/blueprint_dynamic.inc:318, 338, 346, 360`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L318)
+- **Component & Anchor:** [`reviews/codex-audit-2026-10-15/lazy-generator.patch`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/codex-audit-2026-10-15/lazy-generator.patch) targeting [`native/blueprint_dynamic.inc:318, 338, 346, 360`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L318)
 - **Rigorous Adversarial Checks:**
-  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/verify/verify_lazy_generator.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_lazy_generator.py)
+  Probe: [`reviews/split-audit-2026-10-15/gemini/probes/verify/verify_lazy_generator.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_lazy_generator.py)
   1. *Synthetic Fixture Evidence Parity:*
      - 40 synthetic fixture cases tested across full and compact retention modes.
      - Result: **40/40 fixture records match perfectly** (`assert recs_curr == recs_lazy`).
@@ -358,7 +358,7 @@ Every finding was subjected to empirical testing, fault injection, concrete coor
 
 ## 3. Adversarial Verification of Secondary Findings
 
-Harness: [`reviews/split-audit-2026-10-15/gemini/probes/verify/verify_secondary_findings.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_secondary_findings.py)  
+Harness: [`reviews/split-audit-2026-10-15/gemini/probes/verify/verify_secondary_findings.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_secondary_findings.py)  
 Execution: `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/verify/verify_secondary_findings.py`  
 Output: `All Secondary Findings Verified Cleanly!`
 
@@ -428,21 +428,21 @@ Output: `All Secondary Findings Verified Cleanly!`
 
 ## 4. Verification Probe Catalog
 
-All adversarial verification scripts reside in [`reviews/split-audit-2026-10-15/gemini/probes/verify/`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/) and are executable via `./.venv/bin/python`:
+All adversarial verification scripts reside in [`reviews/split-audit-2026-10-15/gemini/probes/verify/`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/) and are executable via `./.venv/bin/python`:
 
 | Probe Script | Target Audit Finding | Execution Command | Result |
 | :--- | :--- | :--- | :---: |
-| [`verify_geo_optional_drift.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_geo_optional_drift.py) | G-GEO-01 / Prior P1-1 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/verify/verify_geo_optional_drift.py` | **PASSED** (Exit 0) |
-| [`test_capacity_poisoning.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py) | G-MEM-01 / Prior P1-3 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py` | **PASSED** (SIGSEGV Exit -11 reproduced) |
-| [`probe_capacity_fixed`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed) | G-MEM-01 Fix Verification | `./reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed 31` | **PASSED** (Exit 0, Clean Recovery) |
-| [`probe_buffer_reservation.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py) | G-MEM-02 / Prior P1-2 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py` | **PASSED** (Exit 0) |
-| [`probe_candidate_cache_invalidation.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/store/probe_candidate_cache_invalidation.py) | G-STORE-01 / Prior P2 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/store/probe_candidate_cache_invalidation.py` | **PASSED** (Exit 0) |
-| [`probe_toctou_lease_overwrite.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/store/probe_toctou_lease_overwrite.py) | G-STORE-02 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/store/probe_toctou_lease_overwrite.py` | **PASSED** (Exit 0) |
-| [`probe_inflight_bounds.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py) | G-MEM-03 / Prior P2 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py` | **PASSED** (Exit 0) |
-| [`probe_replay_verification.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py) | G-FFI-01 / G-GEO-02 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py` | **PASSED** (Exit 0) |
-| [`probe_batch_lifetime_receipt.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py) | G-FFI-02 / G-FFI-04 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py` | **PASSED** (Exit 0) |
-| [`verify_lazy_generator.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_lazy_generator.py) | Performance Optimization | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/verify/verify_lazy_generator.py` | **PASSED** (Exit 0, 100% Bitwise Match) |
-| [`verify_secondary_findings.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_secondary_findings.py) | Secondary Findings | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/verify/verify_secondary_findings.py` | **PASSED** (Exit 0, All 12 Confirmed) |
+| [`verify_geo_optional_drift.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_geo_optional_drift.py) | G-GEO-01 / Prior P1-1 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/verify/verify_geo_optional_drift.py` | **PASSED** (Exit 0) |
+| [`test_capacity_poisoning.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py) | G-MEM-01 / Prior P1-3 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py` | **PASSED** (SIGSEGV Exit -11 reproduced) |
+| [`probe_capacity_fixed`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed) | G-MEM-01 Fix Verification | `./reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed 31` | **PASSED** (Exit 0, Clean Recovery) |
+| [`probe_buffer_reservation.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py) | G-MEM-02 / Prior P1-2 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py` | **PASSED** (Exit 0) |
+| [`probe_candidate_cache_invalidation.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/store/probe_candidate_cache_invalidation.py) | G-STORE-01 / Prior P2 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/store/probe_candidate_cache_invalidation.py` | **PASSED** (Exit 0) |
+| [`probe_toctou_lease_overwrite.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/store/probe_toctou_lease_overwrite.py) | G-STORE-02 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/store/probe_toctou_lease_overwrite.py` | **PASSED** (Exit 0) |
+| [`probe_inflight_bounds.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py) | G-MEM-03 / Prior P2 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py` | **PASSED** (Exit 0) |
+| [`probe_replay_verification.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py) | G-FFI-01 / G-GEO-02 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_replay_verification.py` | **PASSED** (Exit 0) |
+| [`probe_batch_lifetime_receipt.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py) | G-FFI-02 / G-FFI-04 | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/ffi/probe_batch_lifetime_receipt.py` | **PASSED** (Exit 0) |
+| [`verify_lazy_generator.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_lazy_generator.py) | Performance Optimization | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/verify/verify_lazy_generator.py` | **PASSED** (Exit 0, 100% Bitwise Match) |
+| [`verify_secondary_findings.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/verify/verify_secondary_findings.py) | Secondary Findings | `./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/verify/verify_secondary_findings.py` | **PASSED** (Exit 0, All 12 Confirmed) |
 
 ---
 
@@ -457,19 +457,19 @@ However, unconditional production sign-off **cannot be granted** until the follo
 ### Prioritized Remediation Roadmap
 
 1. **Step 1: Fix Critical Memory Safety (P1 — G-MEM-01 & G-MEM-05)**
-   - In [`native/blueprint_dynamic.inc:376-414`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L376-L414), allocate `dyn_ex`, `dyn_ez`, and `dyn_cells` into local temporary pointers. Only commit pointers and capacities once `malloc` is confirmed non-NULL.
+   - In [`native/blueprint_dynamic.inc:376-414`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L376-L414), allocate `dyn_ex`, `dyn_ez`, and `dyn_cells` into local temporary pointers. Only commit pointers and capacities once `malloc` is confirmed non-NULL.
 2. **Step 2: Fix Independent Oracle Parity (High — G-GEO-01)**
-   - In [`src/seed_search/realm/blueprint.py:526`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526), recompute optional structure counts at the snapped candidate center before passing them to `dynamic_score`.
+   - In [`src/seed_search/realm/blueprint.py:526`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526), recompute optional structure counts at the snapped candidate center before passing them to `dynamic_score`.
 3. **Step 3: Fix Storage Lease Concurrency & Caching (P2 — G-STORE-01 & G-STORE-02)**
-   - In [`src/seed_search/web/server.py:532`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L532), include WAL/DB modification metadata in the cache dirtiness signature.
-   - In [`src/seed_search/realm/store.py:443`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L443), enforce `status='in_progress'` and matching lease in the `UPDATE ranges` statement inside `_immediate_transaction()`.
+   - In [`src/seed_search/web/server.py:532`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L532), include WAL/DB modification metadata in the cache dirtiness signature.
+   - In [`src/seed_search/realm/store.py:443`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/store.py#L443), enforce `status='in_progress'` and matching lease in the `UPDATE ranges` statement inside `_immediate_transaction()`.
 4. **Step 4: Fix Pipeline Concurrency Bound (P2 — G-MEM-03)**
-   - In [`src/seed_search/realm/native_batch.py:504`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L504), remove the premature queue replenishment so that active batches strictly adhere to `inflight`.
+   - In [`src/seed_search/realm/native_batch.py:504`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L504), remove the premature queue replenishment so that active batches strictly adhere to `inflight`.
 5. **Step 5: Enforce Dynamic Memory Reservation (P2 — G-MEM-02)**
    - Account for dynamic buffer scratch in `nb_alloc` or reserve a fixed per-thread allowance during batch initialization.
 6. **Step 6: Correct Retention Receipts & Documentation (P2/P3 — G-FFI-02 & G-GEO-03)**
-   - In [`native/blueprint_batch.inc:586`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L586), record `r->discovery.n` in `v->anchors` for dynamic mode.
-   - In [`README.md:16`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/README.md#L16), align Bastion and Shipwreck wording with code and blueprint specification.
+   - In [`native/blueprint_batch.inc:586`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L586), record `r->discovery.n` in `v->anchors` for dynamic mode.
+   - In [`README.md:16`](file://${HOME}/Downloads/minecraft-seed-searcher/README.md#L16), align Bastion and Shipwreck wording with code and blueprint specification.
 7. **Step 7: Apply Verified Optimization (`lazy-generator.patch`)**
    - Apply `lazy-generator.patch` to gain a verified +10.0% kernel throughput without affecting seed identity, survivor evidence, or receipt fingerprints.
 

@@ -2,11 +2,11 @@
   "argv_without_prompt": [
     "/usr/bin/sandbox-exec",
     "-f",
-    "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/048cd901ee8c/worker.sb",
-    "/Users/lucasraicu/.local/share/antigravity-worker-mcp/.venv/bin/python",
-    "/Users/lucasraicu/.local/share/antigravity-worker-mcp/worker_exec.py",
+    "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/048cd901ee8c/worker.sb",
+    "${HOME}/.local/share/antigravity-worker-mcp/.venv/bin/python",
+    "${HOME}/.local/share/antigravity-worker-mcp/worker_exec.py",
     "60",
-    "/Users/lucasraicu/.local/bin/agy",
+    "${HOME}/.local/bin/agy",
     "--disable-slash-commands",
     "--new-project",
     "--model",
@@ -20,8 +20,8 @@
     "--output-format",
     "json"
   ],
-  "cwd": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/048cd901ee8c/workspace",
-  "profile": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/048cd901ee8c/worker.sb",
+  "cwd": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/048cd901ee8c/workspace",
+  "profile": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/048cd901ee8c/worker.sb",
   "shared_authentication": true,
   "sandbox_layer": "OS Seatbelt wraps entire CLI and descendants; nested Antigravity terminal sandbox disabled to avoid macOS EPERM"
 }

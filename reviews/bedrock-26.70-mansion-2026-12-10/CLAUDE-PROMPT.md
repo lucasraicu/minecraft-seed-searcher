@@ -18,13 +18,13 @@ another worktree.
 Before starting them, create their worktrees from the current head of `seed-search/bedrock-26.70`:
 
 ```sh
-cd /Users/lucasraicu/Downloads/minecraft-seed-search-26.70
-git worktree add -b mansion/c-native /Users/lucasraicu/Downloads/minecraft-seed-search-26.70-c-native HEAD
-git worktree add -b mansion/c-python /Users/lucasraicu/Downloads/minecraft-seed-search-26.70-c-python HEAD
+cd ${HOME}/Downloads/minecraft-seed-search-26.70
+git worktree add -b mansion/c-native ${HOME}/Downloads/minecraft-seed-search-26.70-c-native HEAD
+git worktree add -b mansion/c-python ${HOME}/Downloads/minecraft-seed-search-26.70-c-python HEAD
 ```
 
 Each subagent builds its own packaged modules in a shared slot, with `SEED_SEARCH_OPENMP_PREFIX` pointing at
-`/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/runs/bedrock-26.70/openmp/install` (read only).
+`${HOME}/Downloads/minecraft-seed-search-26.70/runs/bedrock-26.70/openmp/install` (read only).
 
 | | Subagent N (native) | Subagent P (proofs and Python) |
 |---|---|---|
@@ -66,7 +66,7 @@ Follow "Coordination without the user" in PLAN.md.
 
 ## Where you work
 
-- Worktree `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`, branch `seed-search/bedrock-26.70`, on
+- Worktree `${HOME}/Downloads/minecraft-seed-search-26.70`, branch `seed-search/bedrock-26.70`, on
   top of the release `a7b632f`.
 - One local commit per step: M1, M2 (the baseline record), M3c, M3d, the merge of track X (`--no-ff`), and the
   M4 release commit.
@@ -157,12 +157,12 @@ Follow "Coordination without the user" in PLAN.md.
 | Threads | Scans use their default thread count (34), in a shared slot or the exclusive lock. Jobs outside both: at most 8 threads and under 2 minutes. |
 | Disk | New output under `runs/bedrock-26.70/mansion-track-c/`, at most 15 GB. About 211 GB is free now. Don't delete anything that isn't yours. |
 | Gemini | None. |
-| BDS worlds | 4, approved by the user on 2026-12-10, for the real-world Mansion check in PLAN.md: one attempt each, a hard stop at 1,200 s of server time, after M2, by you only (never a subagent). Record each attempt in the ledger in `/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/`. |
+| BDS worlds | 4, approved by the user on 2026-12-10, for the real-world Mansion check in PLAN.md: one attempt each, a hard stop at 1,200 s of server time, after M2, by you only (never a subagent). Record each attempt in the ledger in `${HOME}/Downloads/minecraft-bedrock-26.70-seedcheck/`. |
 
 ## Rules
 
-- Never write into Codex's worktree (`/Users/lucasraicu/Downloads/minecraft-seed-search-26.70-codex`), `main`
-  (`/Users/lucasraicu/Downloads/minecraft-seed-searcher`) or the Central Town repository.
+- Never write into Codex's worktree (`${HOME}/Downloads/minecraft-seed-search-26.70-codex`), `main`
+  (`${HOME}/Downloads/minecraft-seed-searcher`) or the Central Town repository.
 - **Git:**
   - local commits only;
   - never push, rebase, reset, stash or clean;
@@ -176,7 +176,7 @@ Follow "Coordination without the user" in PLAN.md.
   - The script releases on exit, failure included. Never remove Codex's lock or markers.
 - **Environment:**
   - `PYTHONPATH=src`, `SEED_SEARCH_BEDROCK_PROFILE=26.70` (26.52 where a check says so) and
-    `/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python`.
+    `${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python`.
   - pytest always imports this worktree's own `src` (`pythonpath` in pyproject). To test old code, swap files
     temporarily and restore them.
   - The 26.52 checks run from a git checkout.

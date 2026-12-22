@@ -1,5 +1,5 @@
 {
- "scanned": "/Users/lraicu/minecraft-native/1.26.60.6/codex-stock-followup-2026-12-03/server-framework/1.26.60.6/source/server-addons",
+ "scanned": "${HOME}/minecraft-native/1.26.60.6/codex-stock-followup-2026-12-03/server-framework/1.26.60.6/source/server-addons",
  "rows": [
   {
    "file": "compatibility/vendor/grave/scripts/grave-recovery-menu.js",

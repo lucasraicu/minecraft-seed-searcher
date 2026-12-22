@@ -2,7 +2,7 @@
   "status": "PASS",
   "run_id": "788221c0c482",
   "image": {
-    "name": "bedrock-verification-poc:1.26.60.6-lraicu",
+    "name": "bedrock-verification-poc:1.26.60.6-operator-local",
     "id": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
     "prefix_verified": true
   },
@@ -38,9 +38,9 @@
     "cumulative_sec": 5200.81,
     "cap_sec": 6000,
     "exceeded": false,
-    "campaign_id": "client-polish-lraicu-2026-11-30"
+    "campaign_id": "client-polish-operator-local-2026-11-30"
   },
-  "restoredBackupPath": "/Users/lraicu/minecraft-native/1.26.60.6/native-paired-backup-hidden-shelf-ee59cbe7d9",
+  "restoredBackupPath": "${HOME}/minecraft-native/1.26.60.6/native-paired-backup-hidden-shelf-ee59cbe7d9",
   "pairedCaptureSha256": "9829aa76348abb02e899178ca15fbbfad6262b2def80559618ce7ec347e80b6d",
   "inputs": {
     "source/reviews/client-polish-2026-11-30/native/hidden_shelf_probe.js": "5dbdcb36f23ae8653f52973c0e6823302ae1b48a45ac9c9b2476f3f4ada6b88a",
@@ -49,6 +49,6 @@
     "source/reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py": "536cf2c840f31aa87d4a8fa301c143fdda9d84abfa3d0eab39c1aa86ef854037"
   },
   "imageId": "sha256:df504f2334db85a6cb4e69808e04e6d13d2c351358c7bcb51a9ab0bd277b18ba",
-  "scratchPath": "/Users/lraicu/minecraft-native/1.26.60.6/hidden-shelf-restore-f90b7e76",
+  "scratchPath": "${HOME}/minecraft-native/1.26.60.6/hidden-shelf-restore-f90b7e76",
   "clientTested": false
 }

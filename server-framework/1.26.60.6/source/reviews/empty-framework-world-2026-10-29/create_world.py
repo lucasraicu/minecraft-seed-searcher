@@ -4,7 +4,7 @@ No old world DB is read/copied, no structures preplaced, no financial state seed
 from pathlib import Path
 import datetime,hashlib,importlib.util,json,struct,subprocess,time,uuid
 R=Path(__file__).resolve().parent;SOURCE=R.parents[1];BASE=SOURCE.parent
-S=Path('/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server');N='minecraft-framework-1.26.60.6-test-20261028';WORLD='Framework 1.3.1 Empty Test 20261029';W=S/'worlds'/WORLD
+S=(Path.home() / 'Downloads/minecraft-framework-1.26.60.6-test-20261028/server');N='minecraft-framework-1.26.60.6-test-20261028';WORLD='Framework 1.3.1 Empty Test 20261029';W=S/'worlds'/WORLD
 PROOF=SOURCE/'reviews/competitive-survival-2026-10-28';RECEIPT=R/'DEPLOYMENT.json'
 def run(*args):return subprocess.check_output(args,text=True,stderr=subprocess.PIPE,timeout=40).strip()
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -31,7 +31,7 @@ def main():
  selection={name:(S/'worlds'/old/name).read_bytes() for name in ['world_behavior_packs.json','world_resource_packs.json']}
  for category,name in [('behavior_packs','world_behavior_packs.json'),('resource_packs','world_resource_packs.json')]:assert {v['pack_id']:v['version'] for v in json.loads(selection[name])}=={v['uuid']:v['version'] for v in stack['packs'] if v['category']==category}
  spec=importlib.util.spec_from_file_location('empty_world_nbt',SOURCE/'server-addons/economy/tools/packaging/nbt_codec.py');nbt=importlib.util.module_from_spec(spec);spec.loader.exec_module(nbt)
- template=Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat');data=template.read_bytes();name,tags=nbt.NBTReader(data[8:]).parse_root()
+ template=(Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat');data=template.read_bytes();name,tags=nbt.NBTReader(data[8:]).parse_root()
  layers=json.loads(tags['FlatWorldLayers'][1]);assert [v['block_name'] for v in layers['block_layers']]==['minecraft:air','minecraft:bedrock','minecraft:dirt','minecraft:grass_block']
  tags.update({'Generator':(3,2),'LevelName':(8,WORLD),'SpawnX':(3,0),'SpawnY':(3,4),'SpawnZ':(3,0),'RandomSeed':(4,12345),'commandsEnabled':(1,1),'GameType':(3,1),'ForceGameType':(1,1),'Time':(4,6000),'currentTick':(4,0),'dodaylightcycle':(1,0),'doweathercycle':(1,0),'rainLevel':(5,0.0),'rainTime':(3,0),'lightningLevel':(5,0.0),'lightningTime':(3,0),'keepinventory':(1,1),'LastPlayed':(4,int(time.time()))})
  payload=nbt.NBTWriter().to_bytes(name,tags);staged=R/('staged-world-'+uuid.uuid4().hex[:8]);staged.mkdir();(staged/'level.dat').write_bytes(struct.pack('<II',10,len(payload))+payload);(staged/'levelname.txt').write_text(WORLD)

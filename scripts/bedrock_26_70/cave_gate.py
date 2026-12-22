@@ -36,7 +36,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-LEDGER = Path('/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/budget-ledger.json')
+LEDGER = Path(os.environ.get('SEEDCHECK_RUNTIME', Path.home() / 'Downloads/minecraft-bedrock-26.70-seedcheck')) / 'budget-ledger.json'
 OUT = ROOT / 'fixtures/bedrock-26.70/cave-gate'
 DATA3D = 43
 CAVE_Y = (-64, 0)

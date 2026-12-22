@@ -2,10 +2,10 @@
 import argparse,importlib.util,json,os,signal,subprocess,sys,time,concurrent.futures
 from urllib.request import Request,urlopen
 from pathlib import Path
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023')
-ROOT=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')
+BASE=(Path.home() / 'Downloads/minecraft-catalog-openmp-20261023')
+ROOT=(Path.home() / 'Downloads/minecraft-seed-searcher')
 HERE=Path(__file__).resolve().parent
-PYTHON='/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
+PYTHON='${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
 
 
 def personal(trial,arm,prefix):

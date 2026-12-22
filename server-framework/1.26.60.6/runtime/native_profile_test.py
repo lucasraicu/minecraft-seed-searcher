@@ -117,11 +117,11 @@ class NativeProfileTest(unittest.TestCase):
 
     def test_real_profiles_in_this_repo_are_valid(self):
         profiles = np.load_profiles()
-        self.assertIn('lucasraicu-legacy', profiles)
-        legacy = profiles['lucasraicu-legacy']
+        self.assertIn('operator-legacy', profiles)
+        legacy = profiles['operator-legacy']
         self.assertEqual(np.image_of(legacy)['id'], json.loads(np.LEGACY_IMAGE.read_text())['id'])
         self.assertEqual(np.campaign(legacy)[0], 'competitive-survival-2026-10-28')
-        self.assertEqual(legacy['scratchRoot'], '/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025',
+        self.assertEqual(legacy['scratchRoot'], '/example/operator-legacy/Downloads/minecraft-all-systems-qualification-20261025',
                          'legacy paths are exactly what the runner used to hard-code')
         for profile in profiles.values():
             self.assertTrue(np.campaign(profile)[1].is_file(), f"{profile['id']} approval file exists")

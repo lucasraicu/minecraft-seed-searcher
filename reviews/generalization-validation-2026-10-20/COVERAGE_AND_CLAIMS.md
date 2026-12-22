@@ -125,4 +125,4 @@ Legacy family aliases that do not generate in MC_26_50 are excluded from the act
 
 ## Machine-readable evidence
 
-Campaign directory: `/Users/lucasraicu/.local/share/antigravity-worker-mcp/generalization-validation-20261020`. Validated `results.json`, `coverage.json`, frozen manifest and per-world ledger/report/console/settings are preserved there. Source prediction fingerprint: `f51d3b3b48375ddd2c1f6a3c1b3b94ac0b2e0c246865962d19d5b8df134c3fef`. Original facts are retained; no population accuracy percentage is inferred.
+Campaign directory: `${HOME}/.local/share/antigravity-worker-mcp/generalization-validation-20261020`. Validated `results.json`, `coverage.json`, frozen manifest and per-world ledger/report/console/settings are preserved there. Source prediction fingerprint: `f51d3b3b48375ddd2c1f6a3c1b3b94ac0b2e0c246865962d19d5b8df134c3fef`. Original facts are retained; no population accuracy percentage is inferred.

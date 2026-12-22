@@ -201,7 +201,7 @@ No Pale Garden Mansion and no hillside Dark Forest Mansion has been checked in a
   beyond the 4 without asking the user.
 - **When and who:** Claude only, after M2. Seeds come from the M2 baseline or Gemini's 5,000-seed sample.
   Queries are frozen before the first world starts.
-- **Where:** the runtime and the ledger in `/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/`,
+- **Where:** the runtime and the ledger in `${HOME}/Downloads/minecraft-bedrock-26.70-seedcheck/`,
   outside Git. Record each attempt there.
 - **What a failure means:** a Mansion the model counts but the game doesn't build, or builds in another
   biome, stops M3. It goes to the user.

@@ -1,6 +1,6 @@
 {
   "command": [
-    "/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python",
+    "${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python",
     "-m",
     "seed_search",
     "review",

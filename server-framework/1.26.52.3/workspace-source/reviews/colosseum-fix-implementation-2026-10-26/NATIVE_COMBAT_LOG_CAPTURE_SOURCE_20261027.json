@@ -125,7 +125,7 @@
     "resource_packs/Grave_R/textures/terrain_texture.json": "2b3f8498d62c6ed09e6fd8775e1afa850bfbf4bc2efc36763ca68f75a6091b53",
     "config/default/permissions.json": "0bd3ca5bf813803707768428a432b8637b41664639e68791ee21871079a92c3a"
   },
-  "backupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-f341edb33e",
+  "backupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-f341edb33e",
   "backupManifestSha256": "dc3f7c115ae9ee883531cd06d42fd786eb7cc256195348938cdd478482d139c7",
   "qualificationLimits": [
     "Explicit fresh simulated account rebinding: NOT authenticated reconnect or disconnected original offline inventory restoration",

@@ -1,6 +1,6 @@
 {
   "status": "RUNNING_MANUAL_TEST_SERVER",
-  "root": "/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028",
+  "root": "${HOME}/Downloads/minecraft-civic-flat-test-20261028",
   "world": "Civic Framework Flat Test",
   "blankFlat": true,
   "oldWorldRecordsCopied": false,

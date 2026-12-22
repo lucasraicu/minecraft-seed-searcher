@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys,json,uuid,shutil,zipfile,io,importlib.util,hashlib,argparse
 ROOT=Path(__file__).resolve().parents[2];BASE=Path(__file__).resolve().parent
-SCRATCH=Path('/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025')
+SCRATCH=(Path.home() / 'Downloads/minecraft-all-systems-qualification-20261025')
 parser=argparse.ArgumentParser();parser.add_argument('--execute',action='store_true');args=parser.parse_args()
 source=ROOT/'server-addons/economy/tools/bedrock/harness.py';spec=importlib.util.spec_from_file_location('civic_native_harness',source);h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
 CAMPAIGN='combat-finance-capabilities-2026-10-26';h.APPROVED_CAMPAIGN_ID=CAMPAIGN;h.APPROVED_CAMPAIGN_CAP_SEC=6257.79
@@ -36,7 +36,7 @@ def setup(folder,script,bank=None):
   if module['type']=='script':module['entry']='scripts/probe.js'
  m['dependencies'].append({'module_name':'@minecraft/server-gametest','version':'1.0.0-beta'})
  (bp/'manifest.json').write_text(json.dumps(m));shutil.copyfile(script,bp/'scripts/probe.js')
- world=folder/'worlds/Bedrock level';shutil.copyfile('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat',world/'level.dat')
+ world=folder/'worlds/Bedrock level';shutil.copyfile('${HOME}/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat',world/'level.dat')
  rp=folder/'resource_packs/economy_rp';shutil.copytree(ROOT/'server-addons/economy/economy_rp',rp);rm=json.loads((rp/'manifest.json').read_text());rm['dependencies']=[d for d in rm.get('dependencies',[]) if d.get('uuid')!='8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d'];(rp/'manifest.json').write_text(json.dumps(rm))
  bps=[{'pack_id':uid,'version':m['header']['version']}];rps=[{'pack_id':rm['header']['uuid'],'version':rm['header']['version']}]
  (world/'world_behavior_packs.json').write_text(json.dumps(bps));(world/'world_resource_packs.json').write_text(json.dumps(rps))

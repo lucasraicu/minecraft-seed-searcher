@@ -9,8 +9,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-ROOT = Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')
-CATALOG_ROOT = Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
+ROOT = (Path.home() / 'Downloads/minecraft-seed-searcher')
+CATALOG_ROOT = (Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
 OUT = ROOT / 'reviews/remaining-audit-work-2026-10-23/rollback_packages'
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -61,7 +61,7 @@ def backup_catalog_sqlite(source_db: Path, dest_db: Path, restore_db: Path):
 
 def build_rollback_capsules():
     # Read inventory
-    inv_path = Path('/Users/lucasraicu/Downloads/minecraft-remaining-audit-20261023/ROLLOUT_LIVE_INVENTORY.json')
+    inv_path = (Path.home() / 'Downloads/minecraft-remaining-audit-20261023/ROLLOUT_LIVE_INVENTORY.json')
     inventory = json.loads(inv_path.read_text())
     
     # 1. Catalog Backup

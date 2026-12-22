@@ -2,31 +2,31 @@ clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wun
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:1860:1: warning: unused label 'L_jigsaw' [-Wunused-label]
+${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:1860:1: warning: unused label 'L_jigsaw' [-Wunused-label]
  1860 | L_jigsaw:
       | ^~~~~~~~~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:1765:9: warning: code will never be executed [-Wunreachable-code]
+${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:1765:9: warning: code will never be executed [-Wunreachable-code]
  1765 |         goto L_not_viable;
       |         ^~~~~~~~~~~~~~~~~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:2420:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
+${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:2420:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
  2420 |         float largeProb = 0, clusterProb = 0;
       |         ^
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:2520:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
+${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:2520:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
  2520 |         uint64_t rng = chunkGenerateRnd(seed, cx, cz);
       |         ^
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:3420:5: warning: unused function 'strongholdPieceBaseRngCount' [-Wunused-function]
+${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:3420:5: warning: unused function 'strongholdPieceBaseRngCount' [-Wunused-function]
  3420 | int strongholdPieceBaseRngCount(const Piece *p, uint8_t data)
       |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:5113:12: warning: unused function 'pv_facing_to_rot' [-Wunused-function]
+${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/finders.c:5113:12: warning: unused function 'pv_facing_to_rot' [-Wunused-function]
  5113 | static int pv_facing_to_rot(int facing)
       |            ^~~~~~~~~~~~~~~~
 6 warnings generated.
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/layers.c:1736:17: warning: unused variable 'ii' [-Wunused-variable]
+${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/layers.c:1736:17: warning: unused variable 'ii' [-Wunused-variable]
  1736 |             int ii, jj;
       |                 ^~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/layers.c:1736:21: warning: unused variable 'jj' [-Wunused-variable]
+${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-source/vendor/cubiomes-bedrock/layers.c:1736:21: warning: unused variable 'jj' [-Wunused-variable]
  1736 |             int ii, jj;
       |                     ^~
 2 warnings generated.
@@ -39,7 +39,7 @@ ld: warning: building for macOS-10.13, but linking with dylib '@rpath/libomp.dyl
 {
   "removed_atomic_updates": 12,
   "identity": {
-    "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-build/_blueprint_batch.cpython-313-darwin.so",
+    "extension": "${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-2026-10-16/no-diag-build/_blueprint_batch.cpython-313-darwin.so",
     "extension_sha256": "9540b5bb00a93dfd00faeb49dbc9d931ff52f1a05b2bfc77a9ac364df40801ef",
     "inputs": {
       "scripts/build_blueprint_batch.py": "346f47005434118c6c7c743a2305aa1900d21b6ec04ff901eea50e1944df4082",
@@ -98,14 +98,14 @@ ld: warning: building for macOS-10.13, but linking with dylib '@rpath/libomp.dyl
       "-flto",
       "-Xpreprocessor",
       "-fopenmp",
-      "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+      "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
     ],
     "openmp": true,
-    "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+    "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
     "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
     "links": [
       "-flto",
-      "-Wl,-rpath,/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
+      "-Wl,-rpath,${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
     ],
     "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)",
     "configured_cc": "clang",

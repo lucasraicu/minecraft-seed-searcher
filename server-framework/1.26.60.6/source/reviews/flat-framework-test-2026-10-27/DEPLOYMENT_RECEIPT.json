@@ -1,7 +1,7 @@
 {
   "status": "RUNNING_READY_FOR_MANUAL_CLIENT_TESTING",
-  "newRoot": "/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027",
-  "oldRootUntouched": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/server",
+  "newRoot": "${HOME}/Downloads/minecraft-framework-flat-test-20261027",
+  "oldRootUntouched": "${HOME}/Downloads/minecraft-economy-mobile-test-20261024/server",
   "oldWatchedFiles": {
     "worlds/Bedrock level/level.dat": "0d11471412b88771f793f8902bb043efe360d31a488f01534cb1082c0be3c9c3",
     "worlds/Bedrock level/world_behavior_packs.json": "8772a42294bfa7b044913ed0fdc0aa81cb81607ca83365f1389c6d86a35053d3",
@@ -68,7 +68,7 @@
         0,
         6
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockAdvancements-2.0.6.mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockAdvancements-2.0.6.mcaddon",
       "fileCount": 62,
       "treeSha256": "5739104eddfe0db9f81ebc3da53bcf2ad043514f8bd45ffec14de94316cef3fe"
     },
@@ -81,7 +81,7 @@
         1,
         0
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockWorldBorder_v410.mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockWorldBorder_v410.mcaddon",
       "fileCount": 15,
       "treeSha256": "b5a81d0db06663b8dcb106f29b392ad716e71bf7dcc1b38fb392bca426d81338"
     },
@@ -107,7 +107,7 @@
         0,
         0
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Gravestones V2.0.8.mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Gravestones V2.0.8.mcaddon",
       "fileCount": 23,
       "treeSha256": "c8cf2e0573ccba03a08ae690b2b0cd7acb28a25295feba4c77778edad1f6f4ea"
     },
@@ -120,7 +120,7 @@
         0,
         0
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/The land claim Addon[4.0.0].mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/The land claim Addon[4.0.0].mcaddon",
       "fileCount": 11,
       "treeSha256": "e5e3eb476cde3ff8561ecfc68b9d357ab16e962738c2c231ef15759d54080029"
     },
@@ -133,7 +133,7 @@
         0,
         1
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
       "fileCount": 34,
       "treeSha256": "8ff9fe6a7afe79fc682e51cf64c79d497432173a275477e6e557ebf6b9ea9eba"
     },
@@ -172,7 +172,7 @@
         0,
         6
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockAdvancements-2.0.6.mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockAdvancements-2.0.6.mcaddon",
       "fileCount": 364,
       "treeSha256": "49c744306ea0f7635f8e99bd6d9cc94845d4afbc9c1b1f73bdeb2ae8affd308f"
     },
@@ -185,7 +185,7 @@
         1,
         0
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockWorldBorder_v410.mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockWorldBorder_v410.mcaddon",
       "fileCount": 150,
       "treeSha256": "523cfde66bcab1a322d5ca7a4d75e6444ec75bb374f5e20daa75d50fc348fa0a"
     },
@@ -237,7 +237,7 @@
         0,
         0
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Gravestones V2.0.8.mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Gravestones V2.0.8.mcaddon",
       "fileCount": 30,
       "treeSha256": "47b2d4a649b1d09c2c14222bba8b41ce78894d7a53c26c215d3d7cb5ea93679a"
     },
@@ -250,7 +250,7 @@
         0,
         0
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/The land claim Addon[4.0.0].mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/The land claim Addon[4.0.0].mcaddon",
       "fileCount": 4,
       "treeSha256": "87795ccbe1b6dd5d1b9e11af522fa4e2d1832094470412f70218e53fc4bf46d5"
     },
@@ -263,7 +263,7 @@
         0,
         1
       ],
-      "source": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+      "source": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
       "fileCount": 167,
       "treeSha256": "b1ca51885890574e360cfe000a223b8a5b30d370367c5cfc1b759d57d2e3d8b6"
     },
@@ -305,7 +305,7 @@
     "Silent Stalker automatic license activation remains unqualified; manual events only",
     "Flat terrain height and connectivity require startup readback; not yet claimed"
   ],
-  "cleanBackup": "/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027/backup-ready-for-client-testing",
+  "cleanBackup": "${HOME}/Downloads/minecraft-framework-flat-test-20261027/backup-ready-for-client-testing",
   "cleanBackupFileCount": 1707,
   "backupRestoreHashesVerified": true,
   "flatTerrainNativeVerified": true,
@@ -317,7 +317,7 @@
   "bankCommissioned": false,
   "bankMaintenance": true,
   "operatorCount": 2,
-  "httpsEndpoint": "ioans-imac-pro.tailf1f04e.ts.net",
+  "httpsEndpoint": "endpoint-4.example.invalid",
   "port": 443,
   "tailscaleRequired": true,
   "clientJoinVerified": false,

@@ -4,7 +4,7 @@ Copy the task below into a new chat opened in this repository.
 
 ---
 
-Implement [NATIVE_THROUGHPUT_IMPLEMENTATION_PLAN.md](NATIVE_THROUGHPUT_IMPLEMENTATION_PLAN.md) in `/Users/lucasraicu/Downloads/minecraft-seed-searcher`. I want a substantial improvement in **complete, durably persisted input seeds per second**. Proceed with implementation, tests and measured comparisons; do not stop at another plan.
+Implement [NATIVE_THROUGHPUT_IMPLEMENTATION_PLAN.md](NATIVE_THROUGHPUT_IMPLEMENTATION_PLAN.md) in `${HOME}/Downloads/minecraft-seed-searcher`. I want a substantial improvement in **complete, durably persisted input seeds per second**. Proceed with implementation, tests and measured comparisons; do not stop at another plan.
 
 Aim for **5,000 persisted seeds/sec**, with **10,000/sec** as a stretch target on the current host. These are targets, not promised results. Preserve the complete blueprint and evidence contract. Adopt the native production path only after the plan's parity, durability, resource and full-workflow performance gates pass.
 
@@ -56,7 +56,7 @@ Deliver working code, appropriate tests, retained raw measurements, `NATIVE_THRO
 When the task and all required verification are fully complete, run this as the final shell command, substituting an accurate summary:
 
 ```sh
-python3 /Users/lucasraicu/codex_done.py "CODEX TASK COMPLETE
+python3 ${HOME}/codex_done.py "CODEX TASK COMPLETE
 minecraft-seed-searcher
 <one-sentence summary of the completed work and measured outcome>"
 ```

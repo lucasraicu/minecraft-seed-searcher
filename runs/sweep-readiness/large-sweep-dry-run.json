@@ -204,6 +204,6 @@
     "sequence": "splitmix64_finalizer",
     "seeds": null,
     "evidence_policy": "chunkbase_matching_version_terrain",
-    "readiness": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/sweep-readiness/readiness.json"
+    "readiness": "${HOME}/Downloads/minecraft-seed-searcher/runs/sweep-readiness/readiness.json"
   }
 }

@@ -4,8 +4,8 @@ import subprocess,json,hashlib,shutil,sys,uuid,struct,time
 
 REPO=Path(__file__).resolve().parents[2];REPORT=Path(__file__).resolve().parent
 OLD='minecraft-civic-flat-test-20261028';NEW='minecraft-civic-creative-test-20261028'
-SOURCE=Path('/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028/server')
-ROOT=Path('/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028');SERVER=ROOT/'server'
+SOURCE=(Path.home() / 'Downloads/minecraft-civic-flat-test-20261028/server')
+ROOT=(Path.home() / 'Downloads/minecraft-civic-creative-test-20261028');SERVER=ROOT/'server'
 WORLD='Civic Creative Day Test'
 BACKUP=SOURCE.parent/'backup-before-creative-world-switch-20261028'
 def run(*args):return subprocess.check_output(args,text=True).strip()
@@ -38,7 +38,7 @@ shutil.copytree(SOURCE/'config',SERVER/'config',dirs_exist_ok=True)
 
 sys.path.insert(0,str(REPO/'server-addons/economy/tools/packaging'))
 from nbt_codec import NBTReader,NBTWriter
-metadata=Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat').read_bytes()
+metadata=(Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat').read_bytes()
 name,tags=NBTReader(metadata[8:]).parse_root()
 tags.update({'Generator':(3,2),'LevelName':(8,WORLD),'SpawnX':(3,0),'SpawnY':(3,4),'SpawnZ':(3,0),'RandomSeed':(4,12345),'commandsEnabled':(1,1),'GameType':(3,1),'ForceGameType':(1,1),'Time':(4,6000),'currentTick':(4,0),'dodaylightcycle':(1,0),'doweathercycle':(1,0),'rainLevel':(5,0.0),'rainTime':(3,0),'lightningLevel':(5,0.0),'lightningTime':(3,0),'keepinventory':(1,1),'playerssleepingpercentage':(3,25)})
 world=SERVER/'worlds'/WORLD;world.mkdir(parents=True)
@@ -79,6 +79,6 @@ except BaseException:
  run('docker','update','--restart='+old_policy,OLD)
  if run('docker','inspect','--format','{{.State.Running}}',OLD)=='false':run('docker','start',OLD)
  raise
-receipt.update(status='STARTED_PENDING_VERIFICATION',previousWorldBackup=str(BACKUP),previousWorldBackupFiles=len(hashes),oldCleanStopExit=0,oldStoppedWithRestartDisabled=True,connectionUnchanged={'address':'ioans-imac-pro.tailf1f04e.ts.net','port':443,'requiresTailscale':True})
+receipt.update(status='STARTED_PENDING_VERIFICATION',previousWorldBackup=str(BACKUP),previousWorldBackupFiles=len(hashes),oldCleanStopExit=0,oldStoppedWithRestartDisabled=True,connectionUnchanged={'address':'endpoint-4.example.invalid','port':443,'requiresTailscale':True})
 (REPORT/'DEPLOYMENT.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print('New blank Creative/day world started with19matchingpacks; previous world clean-stopped, backed up and preserved')

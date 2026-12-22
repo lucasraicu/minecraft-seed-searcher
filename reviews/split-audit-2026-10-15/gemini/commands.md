@@ -2,7 +2,7 @@
 
 This document records the exact reproduction and validation commands for the Gemini independent audit (`dynamic-envelope-1664-v1`, baseline `54b7d631b8bdb481894980a31be16aaa02901b18`).
 
-All commands must be run from the repository root: `/Users/lucasraicu/Downloads/minecraft-seed-searcher`.
+All commands must be run from the repository root: `${HOME}/Downloads/minecraft-seed-searcher`.
 Runtime Python: `./.venv/bin/python`
 Compiler: `Apple clang version 17.0.0 (clang-1700.6.4.2)`
 

@@ -2,7 +2,7 @@
   "status": "PASS",
   "exit": 0,
   "seconds": 21.679640730959363,
-  "source": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/candidate",
+  "source": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/candidate",
   "files": [
     "tests/catalog/test_native_execution.py",
     "tests/catalog/test_cpu_accelerators.py",

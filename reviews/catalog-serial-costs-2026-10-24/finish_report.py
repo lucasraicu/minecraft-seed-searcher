@@ -267,7 +267,7 @@ Potential later incremental checkpoint design/source-bound recovery study, defer
 writer/capacity study, then real GPU parity/end-to-end proof. No GPU bound claimed.
 
 ## J. Environment and Recovery
-Evidence: /Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/
+Evidence: ${HOME}/Downloads/minecraft-catalog-serial-20261024/
 (reference,candidate,source hashes,known-world traces,full receipts/budgets/profiles).
 Report/scripts: reviews/catalog-serial-costs-2026-10-24/.
 Fixed Python: ~/.local/share/minecraft-seed-searcher/runtime/

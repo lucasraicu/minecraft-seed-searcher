@@ -1,5 +1,5 @@
 {
-  "source_database": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/million/workers-30/realm.sqlite",
+  "source_database": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/million/workers-30/realm.sqlite",
   "source_database_bytes": 37096873984,
   "benchmark_report_sha256": "3a0e5101f5e397748c133e00e647f48d76e95c6ad1f6a1aa355f1fcc253fd6a5",
   "historical_geometry": {

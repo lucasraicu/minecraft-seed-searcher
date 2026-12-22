@@ -13,4 +13,4 @@ Teams, shelf storefronts and pending funding/reward work are preserved in their 
 
 Dependency caches, node_modules, bytecode, locks, private runtime configuration and live world/player databases are outside this source archive. Package lockfiles, original addon archives and external backup receipts are preserved. Existing paired world backups remain at their recorded external paths; never downgrade a world already opened by a newer engine. No files were moved, removed, committed or pushed by this preservation.
 
-Treat this directory as frozen evidence. Use the 1.26.60.6 candidate directory for migration work and verify this manifest to detect accidental changes.
+This is a redacted copy of the original archive. The inventories verify the public files. See [checkpoint notes](../../docs/PUBLIC-CHECKPOINT.md) for the original SHA-256 values. Use the 1.26.60.6 candidate directory for migration work and verify this manifest to detect accidental changes.

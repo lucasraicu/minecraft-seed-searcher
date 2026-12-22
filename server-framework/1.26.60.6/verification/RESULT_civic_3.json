@@ -96,7 +96,7 @@
   "phase": "civic",
   "pairedBackupPath": null,
   "restoredBackupPath": null,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-civic-de898a53",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-civic-de898a53",
   "clientTested": false,
   "coordinatorSha256": "f2a137c5c1671936b584851096b2eaf790b206f4d4e15ff9d8d410edeac1aef5",
   "harnessSha256": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",

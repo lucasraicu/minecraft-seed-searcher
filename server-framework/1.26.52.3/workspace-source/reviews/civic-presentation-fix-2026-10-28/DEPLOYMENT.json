@@ -1,7 +1,7 @@
 {
   "container": "minecraft-civic-flat-test-20261028",
-  "root": "/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028/backup-before-civic-presentation-1.0.6",
+  "root": "${HOME}/Downloads/minecraft-civic-flat-test-20261028",
+  "backup": "${HOME}/Downloads/minecraft-civic-flat-test-20261028/backup-before-civic-presentation-1.0.6",
   "cleanStopExit": 0,
   "backupHashes": {
     "permissions.json": "b90fc74e72e778081ad50f360f3fa5e505cc1623ec14cd8ab433cee3156a2a10",

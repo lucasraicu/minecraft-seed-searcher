@@ -1,6 +1,6 @@
 Seed Searcher Web Server running at http://127.0.0.1:3000/
-📁 Serving static files from /Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/dist
-Native build: /Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/native
+📁 Serving static files from ${HOME}/Downloads/minecraft-seed-searcher/web-ui/dist
+Native build: ${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/native
 127.0.0.1 - - [15/Oct/2026 12:05:44] "GET /api/sweep/status HTTP/1.1" 200 -
 127.0.0.1 - - [15/Oct/2026 12:05:44] "GET /api/candidates?limit=100&offset=0 HTTP/1.1" 200 -
 127.0.0.1 - - [15/Oct/2026 12:05:46] "GET /api/sweep/status HTTP/1.1" 200 -

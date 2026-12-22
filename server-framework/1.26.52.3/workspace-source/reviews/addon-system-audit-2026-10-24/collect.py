@@ -2,13 +2,13 @@ from pathlib import Path
 import json,hashlib,collections,re
 OUT=Path(__file__).resolve().parent
 REPO=OUT.parents[1]
-STAGE=Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery')
+STAGE=(Path.home() / 'Downloads/minecraft-economy-tests-20261024/fullstack-delivery')
 def parse(p):return json.JSONDecoder().raw_decode(p.read_text().lstrip('\ufeff \n\r\t'))[0]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 lock=parse(REPO/'server-addons/economy/config/compatibility-lock.json')
 archives=[]
 for a in lock['archives']:
- p=Path('/Users/lucasraicu/Downloads/server-packs')/a['file'];archives.append({'file':a['file'],'sha256':sha(p),'matches_lock':sha(p)==a['sha256'],'headers':[{'name':m['header']['name'],'uuid':m['header']['uuid'],'version':m['header']['version'],'min_engine_version':m['header'].get('min_engine_version'),'dependencies':m.get('dependencies',[])} for m in a['manifests']]})
+ p=(Path.home() / 'Downloads/server-packs')/a['file'];archives.append({'file':a['file'],'sha256':sha(p),'matches_lock':sha(p)==a['sha256'],'headers':[{'name':m['header']['name'],'uuid':m['header']['uuid'],'version':m['header']['version'],'min_engine_version':m['header'].get('min_engine_version'),'dependencies':m.get('dependencies',[])} for m in a['manifests']]})
 paths=collections.defaultdict(list);ids=collections.defaultdict(list);ui=[];packs=[]
 for kind in ('behavior_packs','resource_packs'):
  for m in sorted((STAGE/kind).glob('*/manifest.json')):

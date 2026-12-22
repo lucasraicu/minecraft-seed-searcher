@@ -1,0 +1,124 @@
+{
+  "engine": "endstone",
+  "world": "fresh",
+  "variant": "heads",
+  "boots": [
+    {
+      "engine": "endstone",
+      "label": "accept1headsfreshendstoneBoot1",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 17.19,
+      "logSha256": "9a992c4aad7d2c1554080a43296f823c5bf76f2e7db75e40516365d901400527",
+      "activationAndPackBytes": true,
+      "elapsedSeconds": 18.518,
+      "configVerified": true,
+      "packOrder": [
+        [
+          "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+          "1.3.7"
+        ],
+        [
+          "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+          "2.0.7"
+        ],
+        [
+          "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+          "4.1.2"
+        ],
+        [
+          "0db99973-12b3-4c67-abbb-90e4726e73e1",
+          "1.0.2"
+        ],
+        [
+          "3a50d43c-7306-4b15-8e24-7f925e365105",
+          "4.0.2"
+        ],
+        [
+          "40c1220b-26ac-4906-a0a2-be920d5339c5",
+          "1.0.1"
+        ],
+        [
+          "3960504b-f277-484b-9c7b-c865e19bc50e",
+          "2.2.5"
+        ]
+      ],
+      "blockWarnings": [],
+      "offlineVoiceFailure": true,
+      "economy": {
+        "healthy": true,
+        "commissioned": false,
+        "maintenance": true,
+        "discrepancyCoins": 0,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      }
+    },
+    {
+      "engine": "endstone",
+      "label": "accept1headsfreshendstoneBoot2",
+      "sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "after": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+      "ready": true,
+      "exit": 0,
+      "seconds": 16.98,
+      "logSha256": "af69118251923b1fcd5d5236b6be277b8565ca6e39b61d64b38f822b057a0fe4",
+      "activationAndPackBytes": true,
+      "elapsedSeconds": 18.189,
+      "configVerified": true,
+      "packOrder": [
+        [
+          "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+          "1.3.7"
+        ],
+        [
+          "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+          "2.0.7"
+        ],
+        [
+          "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+          "4.1.2"
+        ],
+        [
+          "0db99973-12b3-4c67-abbb-90e4726e73e1",
+          "1.0.2"
+        ],
+        [
+          "3a50d43c-7306-4b15-8e24-7f925e365105",
+          "4.0.2"
+        ],
+        [
+          "40c1220b-26ac-4906-a0a2-be920d5339c5",
+          "1.0.1"
+        ],
+        [
+          "3960504b-f277-484b-9c7b-c865e19bc50e",
+          "2.2.5"
+        ]
+      ],
+      "blockWarnings": [],
+      "offlineVoiceFailure": true,
+      "economy": {
+        "healthy": true,
+        "commissioned": false,
+        "maintenance": true,
+        "discrepancyCoins": 0,
+        "totalAccounts": 0,
+        "totalCoins": 0,
+        "reserveDiamonds": 0,
+        "quarantineCount": 0,
+        "bankStructureHash": "5485c52236f2f4f0a48471539e24ed97a400f2f7652ef1b739bffcab57eb5f84"
+      }
+    }
+  ],
+  "deploymentApproved": false,
+  "archiveSha256": "1f10c34666a86ae7da29bac25dc12297a4ba6279f80710e96e524f20d732c844",
+  "inventorySha256": "698e77a4aa1d395a9d42abe2b2bade83065d893a424440a2aacabd737e5ca649",
+  "configSha256": "c29e4a64b99f0c38ee7890ce899a0362c9e68be945bb1d6e545fb4735aa53e88",
+  "prepareSeconds": 4.104
+}

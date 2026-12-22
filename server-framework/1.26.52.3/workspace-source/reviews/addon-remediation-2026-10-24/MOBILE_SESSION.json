@@ -1,10 +1,10 @@
 {
   "session": {
     "purpose": "User-authorized disposable Docker mobile test server",
-    "source_staging": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/remediation-stack-2",
+    "source_staging": "${HOME}/Downloads/minecraft-economy-tests-20261024/remediation-stack-2",
     "container": "economy-mobile-test-20261024",
     "image": "bedrock-verification-poc:1.26.52.3",
-    "lan_ip": "10.45.2.197",
+    "lan_ip": "192.0.2.11",
     "port": 19144,
     "allowlisted": [
       "ExultantSiren92",
@@ -36,7 +36,7 @@
     "network": "eduroam",
     "lan_signaling_http_verified": true
   },
-  "root": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024",
+  "root": "${HOME}/Downloads/minecraft-economy-mobile-test-20261024",
   "worker_proposals": {
     "5fef14f35fcf": {
       "model": null,

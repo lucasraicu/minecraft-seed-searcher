@@ -2,7 +2,7 @@
 =================================== FAILURES ===================================
 _________________ test_merge_rejects_wrapped_strided_coverage __________________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-354/test_merge_rejects_wrapped_str0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-354/test_merge_rejects_wrapped_str0')
 
     def test_merge_rejects_wrapped_strided_coverage(tmp_path):
         from seed_search.realm.store import RealmStore, index_key

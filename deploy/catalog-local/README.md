@@ -32,7 +32,7 @@ Initialize the ledger only once, charging any prior build/setup work to it. Neve
 reset it after a failure. A `RUNNING` ledger after interruption requires inspection
 and conservative time reconciliation before another attempt. The current audit's
 ledger is outside the repository at
-`/Users/lucasraicu/Downloads/minecraft-remaining-audit-20261023/local-proxy-budget.json`.
+`${HOME}/Downloads/minecraft-remaining-audit-20261023/local-proxy-budget.json`.
 
 The harness prepares and verifies a Docker-volume release, records real server and
 spawned-worker SQLite hashes/source IDs, and exercises valid queries, route/method

@@ -2,7 +2,7 @@
   {
     "task_id": "f68d4043ea1a",
     "state": "succeeded",
-    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/f68d4043ea1a",
+    "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/f68d4043ea1a",
     "model": "gemini-3.8-flash-high",
     "reasoning_effort": "high",
     "process_exit": 0,
@@ -22,7 +22,7 @@
   {
     "task_id": "1602277a27a8",
     "state": "succeeded",
-    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/1602277a27a8",
+    "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/1602277a27a8",
     "model": "gemini-3.8-flash-high",
     "reasoning_effort": "high",
     "process_exit": 0,

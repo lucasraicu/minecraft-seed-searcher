@@ -6,7 +6,7 @@
 **Deployment Envelope:** Overworld $1664 \times 1664$ (sliding center $C_X, C_Z \in [-1168, 1168]$), Nether $832 \times 832$ ($C_X/8, C_Z/8 \in [-146, 146]$)
 **Search Space:** Master Macro Envelope $4000 \times 4000$ Overworld, $1124 \times 1124$ Nether
 **Target Game Version:** Minecraft Bedrock Edition 1.21+ (`MC_26_50` predictor, live BDS 1.26.52.3)
-**Repository Working Directory:** `/Users/lucasraicu/Downloads/minecraft-seed-searcher`
+**Repository Working Directory:** `${HOME}/Downloads/minecraft-seed-searcher`
 **Integrator correction:** Scan uses `--config`, with `search.run_key` in that YAML. The allocator now writes a validated per-shard policy file; it does not emit unsupported scan flags.
 
 **Status:** Operational Runbook & Distributed Execution Guide (Projections Uncertified)

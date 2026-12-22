@@ -56,7 +56,7 @@
   },
   "refresh_numeric_validation": {
     "snapshot_id": "18ca9deb3da9ed0d9dec553cf1447d3ffbf9ac2ed003d1dccc5a0d5af336ba93",
-    "root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/correction-plan-20261021/catalog-refresh-final/rehearsal-16d9d069ea3d",
+    "root": "${HOME}/.local/share/antigravity-worker-mcp/correction-plan-20261021/catalog-refresh-final/rehearsal-16d9d069ea3d",
     "verifier_sha256": "7be22eb840c6af802b10f2b4c20507a6c88baff6af4e6ee6464d6bf5918b7864",
     "worlds": 200,
     "layouts": 48600,
@@ -426,7 +426,7 @@
   "build_location_incident": {
     "accidental_binary_sha256": "7b538621b91beaa17916e06de44bff3d9f985a9ce0ec965a912f8d49f8f4dac8",
     "restored_binary_sha256": "beb32b857a4818c3f9e426f2408a98a5aa54da8eaafd59d30c782dd0e23dedd0",
-    "backup": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/.venv/prepared-project-native/_native.abi3.so",
+    "backup": "${HOME}/.local/share/antigravity-worker-mcp/.venv/prepared-project-native/_native.abi3.so",
     "personal_pid": 60144,
     "personal_started": "Fri Oct16 12:39:02 2026",
     "personal_status": "completed",

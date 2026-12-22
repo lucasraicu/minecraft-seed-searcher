@@ -93,9 +93,9 @@ def run(capture_file, zoom=None, terrain=None, candidate=None, partial=None, cha
         seed=partial.resolve()
         if seed.parent!=config.SCRATCH.resolve() or not seed.name.startswith('native-paired-backup-map-surveyor-'):
             raise ValueError('Expected a stopped isolated map backup')
-        complete=json.loads((HERE/'ARCHIVE_WALL_134.lraicu.json').read_text())
+        complete=json.loads((HERE/'ARCHIVE_WALL_134.operator-local.json').read_text())
         finished=digest(seed/'paired_backup.json')==complete['backupManifestSha256']
-        proof=complete if finished else json.loads((HERE/'PARTIAL_WALL_130.lraicu.json').read_text())
+        proof=complete if finished else json.loads((HERE/'PARTIAL_WALL_130.operator-local.json').read_text())
         if inspect_partial(seed,inventory_only=finished)!=proof:
             raise ValueError('Partial restore does not match the independently audited archive')
     original = harness.setup_staging
@@ -199,7 +199,7 @@ def settle_restored_operator(folder):
     assert len(matches)==1,'Expected exactly one captured MapWallOperator spawn'
     patched=pattern.sub(lambda m:m.group(1)+m.group(2)+'if (restore) await '+m.group(4)+'(200);\n'+m.group(3),text)
     main.write_text(patched)
-    (HERE/'WALL_RESTORE_FIXTURE_PATCH.lraicu.json').write_text(json.dumps({
+    (HERE/'WALL_RESTORE_FIXTURE_PATCH.operator-local.json').write_text(json.dumps({
         'reason':'Captured restore fixture disconnected its operator in the spawn tick (attempts 154-155 fatal playerSpawn logs).',
         'capturedMainSha256':hashlib.sha256(text.encode()).hexdigest(),
         'patchedMainSha256':hashlib.sha256(patched.encode()).hexdigest(),

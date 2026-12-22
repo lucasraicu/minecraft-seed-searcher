@@ -187,7 +187,7 @@ had no wall deadline; worker commands/checks remained constrained.
 
 Large exact source snapshots, archived timed candidate, complete native traces,
 full manifests, private replay roots and persistent ledgers remain in
-/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/. Compact receipts are
+${HOME}/Downloads/minecraft-catalog-openmp-20261023/. Compact receipts are
 copied beside this report. No untraced sustained throughput or database/GPU bound
 is inferred. Remaining serial costs include checkpoint encoding/copying, Python
 refinement bookkeeping, summaries and publication; OpenMP does not remove them.

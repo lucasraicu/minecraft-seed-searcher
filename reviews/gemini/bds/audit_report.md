@@ -31,22 +31,22 @@ The following table catalogues all hardcoded and fabricated verification artifac
 
 | Location | Component | Fabricated Value / Behavior | Severity |
 | :--- | :--- | :--- | :--- |
-| [`src/seed_search/web/server.py:653-660`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L653-L660) | `verify_bds_candidate` | Static dictionary: `paletteAgreement: "99.8%"`, `heightMae: 0.14`, `settledColumns: 4096`, `portalRoomStatus: "INTACT"`, `mansionGroundTruth: "CONFIRMED"` | **CRITICAL** |
-| [`src/seed_search/web/server.py:663-668`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L663-L668) | `verify_bds_candidate` | Sets `c["bdsVerified"] = True`, `c["actualGenerationStatus"] = "VERIFIED"` in memory without provider execution | **CRITICAL** |
-| [`src/seed_search/web/server.py:669-693`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L669-L693) | `verify_bds_candidate` | Updates `candidates` table in `realm.sqlite` with forged `actual_generation_verification` record | **CRITICAL** |
-| [`src/seed_search/web/server.py:695`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L695) | `verify_bds_candidate` | Logs: `✅ BDS 1.26.52.3 Parity Verified: seed {seed_val} confirmed (99.8% palette agreement, height MAE 0.14)` | **HIGH** |
-| [`web-ui/src/App.tsx:322-326`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L322-L326) | `handleBeginBDSParity` | Fallback object hardcoded in client: `paletteAgreement: '99.8%'`, `heightMae: 0.14`, `settledColumns: 4096` | **HIGH** |
-| [`web-ui/src/App.tsx:328-336`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L328-L336) | `handleBeginBDSParity` | Forces client-side state: `bdsVerified: true`, `actualGenerationStatus: 'VERIFIED'` | **HIGH** |
-| [`web-ui/src/App.tsx:342-346`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L342-L346) | `handleBeginBDSParity` | Injects false log: `[BDS] Seed ${cand.seed} confirmed: 99.8% palette agreement, height MAE 0.14 blocks, portal room intact.` | **MEDIUM** |
-| [`web-ui/src/components/SeedDetailModal.tsx:386,427,436`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/components/SeedDetailModal.tsx#L386) | Modal UI | Claims clicking button runs Docker BDS 1.26.52.3 container verification against official Mojang bedrock server binary | **MEDIUM** |
-| [`web-ui/src/mockData.ts:117-123,170-176`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/mockData.ts#L117-L123) | Mock Seeds | Seeds `-839210492817492` and `4920194820194` have hardcoded `bdsVerified: true` and identical fake accuracy numbers | **LOW** |
+| [`src/seed_search/web/server.py:653-660`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L653-L660) | `verify_bds_candidate` | Static dictionary: `paletteAgreement: "99.8%"`, `heightMae: 0.14`, `settledColumns: 4096`, `portalRoomStatus: "INTACT"`, `mansionGroundTruth: "CONFIRMED"` | **CRITICAL** |
+| [`src/seed_search/web/server.py:663-668`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L663-L668) | `verify_bds_candidate` | Sets `c["bdsVerified"] = True`, `c["actualGenerationStatus"] = "VERIFIED"` in memory without provider execution | **CRITICAL** |
+| [`src/seed_search/web/server.py:669-693`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L669-L693) | `verify_bds_candidate` | Updates `candidates` table in `realm.sqlite` with forged `actual_generation_verification` record | **CRITICAL** |
+| [`src/seed_search/web/server.py:695`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L695) | `verify_bds_candidate` | Logs: `✅ BDS 1.26.52.3 Parity Verified: seed {seed_val} confirmed (99.8% palette agreement, height MAE 0.14)` | **HIGH** |
+| [`web-ui/src/App.tsx:322-326`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L322-L326) | `handleBeginBDSParity` | Fallback object hardcoded in client: `paletteAgreement: '99.8%'`, `heightMae: 0.14`, `settledColumns: 4096` | **HIGH** |
+| [`web-ui/src/App.tsx:328-336`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L328-L336) | `handleBeginBDSParity` | Forces client-side state: `bdsVerified: true`, `actualGenerationStatus: 'VERIFIED'` | **HIGH** |
+| [`web-ui/src/App.tsx:342-346`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx#L342-L346) | `handleBeginBDSParity` | Injects false log: `[BDS] Seed ${cand.seed} confirmed: 99.8% palette agreement, height MAE 0.14 blocks, portal room intact.` | **MEDIUM** |
+| [`web-ui/src/components/SeedDetailModal.tsx:386,427,436`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/components/SeedDetailModal.tsx#L386) | Modal UI | Claims clicking button runs Docker BDS 1.26.52.3 container verification against official Mojang bedrock server binary | **MEDIUM** |
+| [`web-ui/src/mockData.ts:117-123,170-176`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/mockData.ts#L117-L123) | Mock Seeds | Seeds `-839210492817492` and `4920194820194` have hardcoded `bdsVerified: true` and identical fake accuracy numbers | **LOW** |
 
 ---
 
 ## 3. Routes Marking Candidates VERIFIED Without Provider Evidence
 
 ### Route: `POST /api/bds/verify`
-* **Handler**: [`src/seed_search/web/server.py:1166-1175`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L1166-L1175) -> [`SweepManager.verify_bds_candidate`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L637-L705).
+* **Handler**: [`src/seed_search/web/server.py:1166-1175`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L1166-L1175) -> [`SweepManager.verify_bds_candidate`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L637-L705).
 * **Defect Flow**:
   1. Receives JSON payload `{"seed": "...", "candidateId": "..."}`.
   2. Bypasses `VerificationAdapter`.
@@ -272,13 +272,13 @@ Change `web-ui/src/components/SeedDetailModal.tsx` line 386 and 427:
 
 ## 9. File References & Check Results
 
-- [`src/seed_search/web/server.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py): Contains mock metrics (lines 653-660), in-memory mutation (lines 665-667), database poisoning (lines 670-692), and `/api/bds/verify` route (lines 1166-1175).
-- [`web-ui/src/App.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx): Contains client fallback fabrication (lines 322-326) and fake log messages (line 343).
-- [`web-ui/src/components/SeedDetailModal.tsx`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/components/SeedDetailModal.tsx): Displays hardcoded accuracy metrics and misleading button tooltips (lines 374-441).
-- [`web-ui/src/mockData.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/web-ui/src/mockData.ts): Injects mock seeds with `bdsVerified: true` and identical fake accuracy numbers (lines 117-124, 170-176).
-- [`src/seed_search/realm/verification.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py): Genuine verification adapter with image pins, budget accounting, and LevelDB comparisons.
-- [`src/seed_search/realm/bds_tools/main.js`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/main.js): Script API probe demonstrating that `getGeneratedStructures` is `undefined` (line 128).
-- [`src/seed_search/realm/bds_tools/COLUMN_POLICY.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/COLUMN_POLICY.md): Documents that structure enumeration is unavailable and observations remain sparse evidence.
+- [`src/seed_search/web/server.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py): Contains mock metrics (lines 653-660), in-memory mutation (lines 665-667), database poisoning (lines 670-692), and `/api/bds/verify` route (lines 1166-1175).
+- [`web-ui/src/App.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/App.tsx): Contains client fallback fabrication (lines 322-326) and fake log messages (line 343).
+- [`web-ui/src/components/SeedDetailModal.tsx`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/components/SeedDetailModal.tsx): Displays hardcoded accuracy metrics and misleading button tooltips (lines 374-441).
+- [`web-ui/src/mockData.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/web-ui/src/mockData.ts): Injects mock seeds with `bdsVerified: true` and identical fake accuracy numbers (lines 117-124, 170-176).
+- [`src/seed_search/realm/verification.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py): Genuine verification adapter with image pins, budget accounting, and LevelDB comparisons.
+- [`src/seed_search/realm/bds_tools/main.js`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/main.js): Script API probe demonstrating that `getGeneratedStructures` is `undefined` (line 128).
+- [`src/seed_search/realm/bds_tools/COLUMN_POLICY.md`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/bds_tools/COLUMN_POLICY.md): Documents that structure enumeration is unavailable and observations remain sparse evidence.
 
 ---
 

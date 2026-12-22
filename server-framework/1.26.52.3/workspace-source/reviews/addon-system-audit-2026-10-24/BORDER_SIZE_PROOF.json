@@ -1,6 +1,6 @@
 {
   "status": "CONFIRMED_GUIDE_DOUBLE_SIZE",
-  "source_file": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab/scripts/WorldBorderManager.js",
+  "source_file": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab/scripts/WorldBorderManager.js",
   "methods": [
     "    chunksToBlocks(chunks) {\n        return chunks * CHUNK_SIZE;\n    }",
     "    currentSize(settings) {\n        const resize = settings.resize;\n        if (!resize) return this.chunksToBlocks(settings.sizeChunks);\n        const progress = Math.min(1, Math.max(0, resize.elapsedMs / resize.durationMs));\n        return resize.fromBlocks + (resize.toBlocks - resize.fromBlocks) * progress;\n    }",

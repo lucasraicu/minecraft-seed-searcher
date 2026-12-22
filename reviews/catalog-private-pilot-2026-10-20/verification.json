@@ -23,7 +23,7 @@
   },
   "frontend": {
     "typecheck_build": "passed",
-    "output": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/private-pilot-dist-release-candidate-20261020",
+    "output": "${HOME}/.local/share/antigravity-worker-mcp/private-pilot-dist-release-candidate-20261020",
     "network_contracts": 18,
     "catalog_contracts_and_card_render": "passed",
     "interactive_browser": "deferred_at_user_request"

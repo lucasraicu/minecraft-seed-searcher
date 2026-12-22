@@ -13,5 +13,5 @@
   },
   "raw_mismatches": [],
   "raw_median_seconds": 0.0033345,
-  "artifact_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/accuracy-cheap-spawn-axubexla"
+  "artifact_root": "${HOME}/.local/share/antigravity-worker-mcp/accuracy-cheap-spawn-axubexla"
 }

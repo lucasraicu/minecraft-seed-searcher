@@ -1,0 +1,75 @@
+{
+  "phase": "stacks",
+  "variant": "base",
+  "serverSha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "logSha256": "8e584bf01ccd8f72ebe9edea584e59710d00907145f1bafd23c5b924c6be3a9c",
+  "bundleSha256": "d8d006284385c50dc17d22b8508309b0622b0e259cd1c412c3babffe6062184d",
+  "receipt": {
+    "status": "PASS",
+    "cases": [
+      {
+        "id": "diamond",
+        "max": 64,
+        "assigned": 64,
+        "container": 64,
+        "slot": 64,
+        "delivered": 193
+      },
+      {
+        "id": "ender_pearl",
+        "max": 16,
+        "assigned": 16,
+        "container": 16,
+        "slot": 16,
+        "delivered": 193
+      },
+      {
+        "id": "snowball",
+        "max": 16,
+        "assigned": 16,
+        "container": 16,
+        "slot": 16,
+        "delivered": 193
+      },
+      {
+        "id": "egg",
+        "max": 16,
+        "assigned": 16,
+        "container": 16,
+        "slot": 16,
+        "delivered": 193
+      },
+      {
+        "id": "bucket",
+        "max": 16,
+        "assigned": 16,
+        "container": 16,
+        "slot": 16,
+        "delivered": 193
+      },
+      {
+        "id": "arrow",
+        "max": 64,
+        "assigned": 64,
+        "container": 64,
+        "slot": 64,
+        "delivered": 193
+      },
+      {
+        "id": "diamond_sword",
+        "max": 1,
+        "assigned": 1,
+        "container": 1,
+        "slot": 1
+      },
+      {
+        "id": "potion",
+        "max": 1,
+        "assigned": 1,
+        "container": 1,
+        "slot": 1
+      }
+    ],
+    "errors": []
+  }
+}

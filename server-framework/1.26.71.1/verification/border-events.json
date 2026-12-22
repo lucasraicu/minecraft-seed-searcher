@@ -1,0 +1,110 @@
+{
+  "status": "PASS",
+  "scope": "isolated safety variant only",
+  "trials": {
+    "border_trace": {
+      "cancellations": [
+        {
+          "source": "interaction",
+          "cancel": true,
+          "location": {
+            "z": -65,
+            "y": 79,
+            "x": 960
+          }
+        },
+        {
+          "source": "interaction",
+          "cancel": true,
+          "location": {
+            "z": -64,
+            "y": 80,
+            "x": 959
+          }
+        },
+        {
+          "source": "claim-playerInteractWithBlock",
+          "cancel": true,
+          "location": {
+            "z": -58,
+            "y": 79,
+            "x": 957
+          }
+        }
+      ],
+      "logSha256": "c0a9fa8ed09606ee1f9ac9fe9a799bd2913caa53c2958ec60c6effc8f1e5c614",
+      "member": true,
+      "deniedItemsRemaining": 4,
+      "successfulControlItemsRemaining": 3,
+      "returnedTo": {
+        "at": {
+          "z": -69.5,
+          "y": 80,
+          "x": 953.5
+        },
+        "ground": "minecraft:stone",
+        "solid": true
+      },
+      "nether": {
+        "dimension": "minecraft:nether",
+        "position": {
+          "z": 0.5,
+          "y": 80,
+          "x": 509.5
+        }
+      }
+    },
+    "border_placement": {
+      "cancellations": [
+        {
+          "source": "placement",
+          "cancel": true,
+          "location": {
+            "z": -65,
+            "y": 80,
+            "x": 960
+          }
+        },
+        {
+          "source": "placement",
+          "cancel": true,
+          "location": {
+            "z": -64,
+            "y": 80,
+            "x": 960
+          }
+        },
+        {
+          "source": "claim-playerInteractWithBlock",
+          "cancel": true,
+          "location": {
+            "z": -58,
+            "y": 79,
+            "x": 957
+          }
+        }
+      ],
+      "logSha256": "e20a0fa1a84af05bdb8e271799f545eedb2a21d64a4819179ec05edad04840d8",
+      "member": true,
+      "deniedItemsRemaining": 4,
+      "successfulControlItemsRemaining": 3,
+      "returnedTo": {
+        "at": {
+          "z": -69.5,
+          "y": 80,
+          "x": 953.5
+        },
+        "ground": "minecraft:stone",
+        "solid": true
+      },
+      "nether": {
+        "dimension": "minecraft:nether",
+        "position": {
+          "z": 0.5,
+          "y": 80,
+          "x": 509.5
+        }
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ OUT=Path(__file__).resolve().parent
 ROOT=OUT.parents[1]
 BASE=ROOT.parent
 # Machine-specific paths, image and campaign come from the active native profile
-# (runtime/profiles/<id>.json). The lucasraicu-legacy profile resolves to exactly the
+# (runtime/profiles/<id>.json). The operator-legacy profile resolves to exactly the
 # values this file used to hard-code, so its runs and RESULT names are unchanged.
 def _profile_module():
     spec=importlib.util.spec_from_file_location('native_profile',BASE/'runtime/native_profile.py')

@@ -4,10 +4,10 @@
 
 ## Conduct
 
-Work in `/Users/lraicu/Downloads/minecraft-seed-searcher`. This is an independent research assignment. Each team has one lead and exactly three specialists. The lead assigns roles once, passes this brief and the relevant evidence to each specialist, checks their results and writes one synthesis. Specialists work independently, return concise findings privately to their lead and never delegate. No team may read another team's prompt, notes or report before all three reports are complete. Avoid directory-wide searches that might reveal them.
+Work in `${HOME}/Downloads/minecraft-seed-searcher`. This is an independent research assignment. Each team has one lead and exactly three specialists. The lead assigns roles once, passes this brief and the relevant evidence to each specialist, checks their results and writes one synthesis. Specialists work independently, return concise findings privately to their lead and never delegate. No team may read another team's prompt, notes or report before all three reports are complete. Avoid directory-wide searches that might reveal them.
 
 - Read the repository instructions and handoff as applicable, then the relevant plan and evidence below. Phases 1–5 are a proposal. The later roadmap is provisional. Independently challenge the revised assumptions.
-- Only the lead may create its assigned `REPORT.md`. Use the exact path in the team prompt. Do not overwrite an existing report. No other file changes, scripts, generated datasets, scratch files, code edits, plan or handoff edits, installs, commits, pushes, SSH, deployments, seed evaluations, worker permission changes or external sharing. No actions on gpubox.
+- Only the lead may create its assigned `REPORT.md`. Use the exact path in the team prompt. Do not overwrite an existing report. No other file changes, scripts, generated datasets, scratch files, code edits, plan or handoff edits, installs, commits, pushes, SSH, deployments, seed evaluations, worker permission changes or external sharing. No actions on compute-host.
 - Use local read-only file tools. Equivalent inspection commands may use `git status -sb`, `git rev-parse --short HEAD`, `cat`, `head`, `sed -n` and `rg -n` on the named inputs only. For simple recalculation, use in-memory arithmetic or a non-writing `python3 -IB` standard-library calculation reading the named JSON inputs. No execution of repository or prototype code. Where a worker requires exact shell grants, give it named context files and no shell access instead. Keep each specialist to one focused review, about 500 words and at most one targeted clarification. No additional model calls for routine proofreading.
 - If three genuine specialists of the requested family cannot be started, disclose the limitation and which roles are missing. Return any completed work as partial in chat. Do not simulate multiple agents, silently substitute a model or mark the report complete. If file writing is unavailable, return the complete Markdown in chat with its intended path and say it was not saved.
 
@@ -15,8 +15,8 @@ Work in `/Users/lraicu/Downloads/minecraft-seed-searcher`. This is an independen
 
 Read these paths relative to the repository root. Use the plan as a proposal to challenge. Treat past comparisons as development evidence.
 
-- `seed-clustering/GPUBOX-RANKED-FAMILY-PLAN.md` and `seed-clustering/GPUBOX-RANKED-FAMILY-REVIEW.md` — the revised pilot, post-pilot options and verification notes. The notes summarize development data, not a fresh holdout.
-- `seed-clustering/GPUBOX-48-CORE-RESULTS.md` and `seed-clustering/GPUBOX-RANK-AND-DEPTH-BENCHMARK.md` — measured costs, controls and limits.
+- `seed-clustering/COMPUTE-RANKED-FAMILY-PLAN.md` and `seed-clustering/COMPUTE-RANKED-FAMILY-REVIEW.md` — the revised pilot, post-pilot options and verification notes. The notes summarize development data, not a fresh holdout.
+- `seed-clustering/COMPUTE-48-CORE-RESULTS.md` and `seed-clustering/COMPUTE-RANK-AND-DEPTH-BENCHMARK.md` — measured costs, controls and limits.
 - `seed-clustering/26.70/README.md`, `seed-clustering/26.70/evidence/analysis.json` and `seed-clustering/26.70/evidence/campaigns.json` — historical results. Verify what can be inferred from block aggregates and what would require individual exposure data.
 - As needed under `seed-clustering/26.70/source/`, inspect `src/seed_search/clustering/{policy,phase3_rank,phase3_analysis,campaign,batch,fresh}.py`, `src/seed_search/realm/blueprint.py` and `native/clustering/{cl.h,cl_core.c}`. Read relevant sections only. Cite repository paths with line numbers or JSON keys in the report.
 

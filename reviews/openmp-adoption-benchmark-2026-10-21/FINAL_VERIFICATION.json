@@ -3,7 +3,7 @@
   "new_personal_pid": 77988,
   "old_personal_pid": 60144,
   "selected_native": {
-    "path": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
+    "path": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
     "digest": "3fbb286e4f06a4726e3c1e7216a5aad4d30f2abc6b0bf7b97532bf085b372687",
     "loaded": false,
     "source": "selected_on_disk"

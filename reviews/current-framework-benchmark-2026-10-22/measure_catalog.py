@@ -1,7 +1,7 @@
 """Current configured v3 automation replay, fresh private output only."""
 from pathlib import Path
 import json,os,signal,sys,time
-ROOT=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher');sys.path.insert(0,str(ROOT/'src'))
+ROOT=(Path.home() / 'Downloads/minecraft-seed-searcher');sys.path.insert(0,str(ROOT/'src'))
 for k in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS'):os.environ[k]='1'
 from seed_search.catalog import automation
 from seed_search.catalog.harvest import HarvestQueue,make_descriptor

@@ -50,11 +50,11 @@ flowchart TD
 Currently, the root directory has 22 markdown files, making it hard to find active documentation. 
 
 #### Target Root State (Only 6 Primary Entry Points Retained at Root):
-1. [`README.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/README.md) — Main repository documentation and quickstart.
-2. [`AGENTS.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/AGENTS.md) — System rules and agent delegation workflow.
-3. [`CODEX_HANDOFF.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/CODEX_HANDOFF.md) — Active operational handoff (pruned to ~150 lines).
-4. [`MASTER_SEED_BLUEPRINT.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md) — Live active seed scoring specification.
-5. [`SERVER_SETUP_GUIDE.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/SERVER_SETUP_GUIDE.md) — Complete 20-player BDS deployment guide.
+1. [`README.md`](file://${HOME}/Downloads/minecraft-seed-searcher/README.md) — Main repository documentation and quickstart.
+2. [`AGENTS.md`](file://${HOME}/Downloads/minecraft-seed-searcher/AGENTS.md) — System rules and agent delegation workflow.
+3. [`CODEX_HANDOFF.md`](file://${HOME}/Downloads/minecraft-seed-searcher/CODEX_HANDOFF.md) — Active operational handoff (pruned to ~150 lines).
+4. [`MASTER_SEED_BLUEPRINT.md`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md) — Live active seed scoring specification.
+5. [`SERVER_SETUP_GUIDE.md`](file://${HOME}/Downloads/minecraft-seed-searcher/SERVER_SETUP_GUIDE.md) — Complete 20-player BDS deployment guide.
 6. `REPO_ORGANIZATION_PLAN.md` — This plan.
 
 #### Files to Relocate:

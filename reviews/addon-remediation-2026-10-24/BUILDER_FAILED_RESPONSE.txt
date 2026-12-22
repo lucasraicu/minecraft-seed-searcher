@@ -6,13 +6,13 @@ Concise tested builder interface, files, output provenance and any unsupported l
 
 ### Changed Files (Owned Paths Only)
 
-- [build.py](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py): Deterministic compatibility overlay builder (stdlib only). Provides CLI arguments (`--packs-dir`, `--output-dir`, `--vendor-dir`, `--lock-file`, `--targets`, `--copy-untouched`) and programmatic API `build_overlays()`.
-- [test_build.py](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/tests/test_build.py): 19 test cases covering real lock metadata integrity, directory-in-mcaddon layouts, nested `.mcpack` archives, direct pack layouts, bad hash rejection, deterministic reruns, archive & nested traversal rejection, duplicate/ambiguous manifests, unsupported file rejection, and CLI execution.
-- [README.md](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/README.md): Architecture documentation, CLI/API instructions, and qualification disclaimer.
+- [build.py](file://${HOME}/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py): Deterministic compatibility overlay builder (stdlib only). Provides CLI arguments (`--packs-dir`, `--output-dir`, `--vendor-dir`, `--lock-file`, `--targets`, `--copy-untouched`) and programmatic API `build_overlays()`.
+- [test_build.py](file://${HOME}/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/tests/test_build.py): 19 test cases covering real lock metadata integrity, directory-in-mcaddon layouts, nested `.mcpack` archives, direct pack layouts, bad hash rejection, deterministic reruns, archive & nested traversal rejection, duplicate/ambiguous manifests, unsupported file rejection, and CLI execution.
+- [README.md](file://${HOME}/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/README.md): Architecture documentation, CLI/API instructions, and qualification disclaimer.
 
 ### Output Provenance & Delta Manifest
 
-The builder emits [`delta-provenance-manifest.json`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py#L484-L508) in the output directory, capturing:
+The builder emits [`delta-provenance-manifest.json`](file://${HOME}/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py#L484-L508) in the output directory, capturing:
 - `runtime_status`: `CANDIDATE_UNQUALIFIED` with explicit disclaimer that build completion does not certify client stability.
 - `source_lock`: Lock file path and SHA-256 digest.
 - `source_overlays`: Per-vendor overlay SHA-256 digests for `manifest.json` and all `scripts/**`.
@@ -20,10 +20,10 @@ The builder emits [`delta-provenance-manifest.json`](file:///Users/lucasraicu/.l
 
 ### Unsupported Layout & Validation Findings
 
-1. **Resource Pack Overlays Rejected**: Any vendor overlay targeting a Resource Pack UUID instead of a Behavior Pack is rejected via [`UnsupportedOverlayError`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py#L46-L48).
+1. **Resource Pack Overlays Rejected**: Any vendor overlay targeting a Resource Pack UUID instead of a Behavior Pack is rejected via [`UnsupportedOverlayError`](file://${HOME}/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py#L46-L48).
 2. **Non-Script Vendor Files Rejected**: Vendor overlay directories are strictly restricted to `manifest.json` and `scripts/**`; any other file types (e.g. textures, loot tables, icons) are rejected to prevent unvetted asset modifications.
-3. **Ambiguous / Duplicate Manifests**: Archives containing multiple manifests with identical target UUIDs (either at root or across nested `.mcpack` archives) are rejected via [`AmbiguousManifestError`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py#L41-L43).
-4. **Traversal Protection**: Zip entries or vendor file paths containing `..`, absolute paths, null bytes, or drive prefixes are rejected via [`TraversalError`](file:///Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py#L36-L38).
+3. **Ambiguous / Duplicate Manifests**: Archives containing multiple manifests with identical target UUIDs (either at root or across nested `.mcpack` archives) are rejected via [`AmbiguousManifestError`](file://${HOME}/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py#L41-L43).
+4. **Traversal Protection**: Zip entries or vendor file paths containing `..`, absolute paths, null bytes, or drive prefixes are rejected via [`TraversalError`](file://${HOME}/.local/share/antigravity-worker-mcp/state/jobs/181058dc6fe8/workspace/server-addons/compatibility/build.py#L36-L38).
 
 ### Tests Actually Run
 

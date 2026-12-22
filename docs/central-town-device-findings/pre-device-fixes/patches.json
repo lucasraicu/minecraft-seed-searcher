@@ -1,0 +1,128 @@
+{
+ "landclaim": [
+  {
+   "file": "compatibility/vendor/landclaim/scripts/protection-manager.js",
+   "old": "    return { allowed: true, reason: 'flag_interact_allowed', claim };\n}\n\n",
+   "new": "    return { allowed: true, reason: 'flag_interact_allowed', claim };\n}\n\n// Recent placements only. Nothing here is written to the world.\nconst placementLog = new Map(), PLACEMENT_LOG_LIMIT = 20000;\nfunction rememberPlacement(key, value) {\n    placementLog.delete(key);\n    placementLog.set(key, value);\n    if (placementLog.size > PLACEMENT_LOG_LIMIT) placementLog.delete(placementLog.keys().next().value);\n}\n\n"
+  },
+  {
+   "file": "compatibility/vendor/landclaim/scripts/protection-manager.js",
+   "old": "        const legacyKey = `log:${block.location.x},${block.location.y},${block.location.z}`;\n        const value = `${player.name}|${Date.now()}`;\n        system.run(() => {\n            try { world.setDynamicProperty(key, value); } catch (e) { }\n            if (block.dimension.id === \"minecraft:overworld\") {\n                try { world.setDynamicProperty(legacyKey, undefined); } catch (e) { }\n            }\n        });\n",
+   "new": "        rememberPlacement(key, `${player.name}|${Date.now()}`);\n"
+  },
+  {
+   "file": "compatibility/vendor/landclaim/scripts/protection-manager.js",
+   "old": "        const legacyKey = `log:${block.location.x},${block.location.y},${block.location.z}`;\n        system.run(() => {\n            try { world.setDynamicProperty(key, undefined); } catch (e) { }\n            if (block.dimension.id === \"minecraft:overworld\") {\n                try { world.setDynamicProperty(legacyKey, undefined); } catch (e) { }\n            }\n        });\n",
+   "new": "        placementLog.delete(key);\n"
+  },
+  {
+   "file": "compatibility/vendor/landclaim/scripts/protection-manager.js",
+   "old": "            system.run(saveAllData);\n",
+   "new": ""
+  },
+  {
+   "file": "compatibility/vendor/landclaim/scripts/protection-manager.js",
+   "old": "                        let logData = world.getDynamicProperty(key);\n                        if (!logData && block.dimension.id === \"minecraft:overworld\") {\n                            const legacyKey = `log:${block.location.x},${block.location.y},${block.location.z}`;\n                            logData = world.getDynamicProperty(legacyKey);\n                            if (logData) {\n                                try {\n                                    world.setDynamicProperty(key, logData);\n                                    world.setDynamicProperty(legacyKey, undefined);\n                                } catch (e) { }\n                            }\n                        }\n",
+   "new": "                        const logData = placementLog.get(key);\n"
+  },
+  {
+   "file": "compatibility/vendor/landclaim/scripts/protection-manager.js",
+   "old": "                            msg += `§7No history found for this block.\\n§8(It may have been placed before the logger was added)`;\n",
+   "new": "                            msg += `§7No history found for this block.\\n§8(Only recent placements since the last restart are kept)`;\n"
+  }
+ ],
+ "economy": [
+  {
+   "file": "economy/src/runtime/bank.ts",
+   "old": "  classifyBankZone,\n",
+   "new": "  classifyBankZone,\n  getSafePublicLanding,\n  insideBankShell,\n"
+  },
+  {
+   "file": "economy/src/runtime/bank.ts",
+   "old": "        const landing={x:state.origin.x+16.5,y:state.origin.y+2,z:state.origin.z+15.5};\n",
+   "new": "        const landing=getSafePublicLanding(state);\n"
+  },
+  {
+   "file": "economy/src/runtime/bank.ts",
+   "old": "          if (zone === 'public_concourse' || zone === 'outside') continue;\n",
+   "new": "          if (zone === 'public_concourse' || zone === 'outside' || !insideBankShell(p, state)) continue;\n"
+  },
+  {
+   "file": "economy/src/runtime/bank.ts",
+   "old": "          if(feet?.isAir && head?.isAir && floor?.isSolid) {\n",
+   "new": "          if(!feet || !head || !floor) continue; // Not loaded yet. Retry next tick.\n          if(feet.isAir && head.isAir && !floor.isAir && !floor.isLiquid) {\n"
+  },
+  {
+   "file": "economy/src/runtime/bank.ts",
+   "old": "          } else {world.setDynamicProperty('bedrock_econ:maintenance_mode',true);}\n",
+   "new": "          } else if(world.getDynamicProperty('bedrock_econ:maintenance_mode')!==true) {\n            world.setDynamicProperty('bedrock_econ:maintenance_mode',true);\n            const at=`${Math.floor(landing.x)}, ${landing.y}, ${Math.floor(landing.z)}`;\n            console.error(`[Central Bank] Maintenance enabled: public landing blocked at ${at}`);\n            for(const operator of players)if(isOperator(operator))operator.sendMessage(`§cBank closed for maintenance: the lobby landing at ${at} is blocked.`);\n          }\n"
+  },
+  {
+   "file": "economy/src/runtime/bank_access_policy.ts",
+   "old": "    y: state.origin.y + 2,\n    z: state.origin.z + 15.5\n  };\n",
+   "new": "    y: state.origin.y + 1,\n    z: state.origin.z + 18.5\n  };\n}\n\n/** Outer walls of the remodeled bank. Local x 2..32; z 1..27, or 1..34 under the upper-floor overhang. */\nexport function insideBankShell(pos: Coordinate3D, state: BankState): boolean {\n  const x = pos.x - state.origin.x, y = pos.y - state.origin.y, z = pos.z - state.origin.z;\n  return x >= 2 && x < 33 && z >= 1 && z < (y < 17 ? 28 : 35);\n"
+  }
+ ],
+ "tests": [
+  {
+   "file": "economy/tests/bank/bank_access_guard_test.ts",
+   "old": "  const landing = { x: ORIGIN.x + 16.5, y: ORIGIN.y + 2, z: ORIGIN.z + 15.5 };\n  mockHost.setBlock(DIM, { x: 16 + ORIGIN.x, y: ORIGIN.y + 1, z: 15 + ORIGIN.z }, 'minecraft:stone'); // floor\n  mockHost.setBlock(DIM, { x: 16 + ORIGIN.x, y: ORIGIN.y + 2, z: 15 + ORIGIN.z }, 'minecraft:air');   // feet\n  mockHost.setBlock(DIM, { x: 16 + ORIGIN.x, y: ORIGIN.y + 3, z: 15 + ORIGIN.z }, 'minecraft:air');   // head\n",
+   "new": "  const landing = { x: ORIGIN.x + 16.5, y: ORIGIN.y + 1, z: ORIGIN.z + 18.5 };\n  mockHost.setBlock(DIM, { x: 16 + ORIGIN.x, y: ORIGIN.y, z: 18 + ORIGIN.z }, 'minecraft:stone'); // floor\n  mockHost.setBlock(DIM, { x: 16 + ORIGIN.x, y: ORIGIN.y + 1, z: 18 + ORIGIN.z }, 'minecraft:air');   // feet\n  mockHost.setBlock(DIM, { x: 16 + ORIGIN.x, y: ORIGIN.y + 2, z: 18 + ORIGIN.z }, 'minecraft:air');   // head\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_access_guard_test.ts",
+   "old": "      assert.deepEqual(visitor.location, { x: ORIGIN.x + 16.5, y: ORIGIN.y + 2, z: ORIGIN.z + 15.5 });\n",
+   "new": "      assert.deepEqual(visitor.location, { x: ORIGIN.x + 16.5, y: ORIGIN.y + 1, z: ORIGIN.z + 18.5 });\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_access_guard_test.ts",
+   "old": "    mockHost.setBlock(DIM, { x: moved.origin.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 15 }, 'minecraft:stone');\n    mockHost.setBlock(DIM, { x: moved.origin.x + 16, y: ORIGIN.y + 2, z: ORIGIN.z + 15 }, 'minecraft:air');\n    mockHost.setBlock(DIM, { x: moved.origin.x + 16, y: ORIGIN.y + 3, z: ORIGIN.z + 15 }, 'minecraft:air');\n    visitor.location = { x: moved.origin.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 10 };\n    guard();\n    assert.deepEqual(visitor.location, { x: moved.origin.x + 16.5, y: ORIGIN.y + 2, z: ORIGIN.z + 15.5 });\n",
+   "new": "    mockHost.setBlock(DIM, { x: moved.origin.x + 16, y: ORIGIN.y, z: ORIGIN.z + 18 }, 'minecraft:stone');\n    mockHost.setBlock(DIM, { x: moved.origin.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 18 }, 'minecraft:air');\n    mockHost.setBlock(DIM, { x: moved.origin.x + 16, y: ORIGIN.y + 2, z: ORIGIN.z + 18 }, 'minecraft:air');\n    visitor.location = { x: moved.origin.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 10 };\n    guard();\n    assert.deepEqual(visitor.location, { x: moved.origin.x + 16.5, y: ORIGIN.y + 1, z: ORIGIN.z + 18.5 });\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_access_guard_test.ts",
+   "old": "    assert.deepEqual(intruder.location, { x: ORIGIN.x + 16.5, y: ORIGIN.y + 2, z: ORIGIN.z + 15.5 });\n",
+   "new": "    assert.deepEqual(intruder.location, { x: ORIGIN.x + 16.5, y: ORIGIN.y + 1, z: ORIGIN.z + 18.5 });\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_access_guard_test.ts",
+   "old": "    assert.deepEqual(trespasser.location, { x: ORIGIN.x + 16.5, y: ORIGIN.y + 2, z: ORIGIN.z + 15.5 });\n",
+   "new": "    assert.deepEqual(trespasser.location, { x: ORIGIN.x + 16.5, y: ORIGIN.y + 1, z: ORIGIN.z + 18.5 });\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_access_guard_test.ts",
+   "old": "    mockHost.setBlock(DIM, { x: 16 + ORIGIN.x, y: ORIGIN.y + 2, z: 15 + ORIGIN.z }, 'minecraft:stone');\n",
+   "new": "    mockHost.setBlock(DIM, { x: 16 + ORIGIN.x, y: ORIGIN.y + 1, z: 18 + ORIGIN.z }, 'minecraft:stone');\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_access_guard_test.ts",
+   "old": "    assert.equal(rt.isMaintenance(), true, 'Bank must enter maintenance mode fail-closed');\n",
+   "new": "    assert.equal(rt.isMaintenance(), true, 'Bank must enter maintenance mode fail-closed');\n  });\n\n  it('leaves passers-by outside the walls alone', () => {\n    const rt = createBankRuntime(LAYOUT);\n    rt.installProtection();\n    // Behind the back wall, both sides, one block downhill, and in the front portico.\n    for (const [x, y, z] of [[16, 1, 0.5], [16, 1, -1], [0.5, 1, 8], [1.7, 1, 8], [33.3, 1, 8], [34.5, 1, 8], [34.5, -1, 25], [16, 8, 30]]) {\n      const at = { x: ORIGIN.x + x, y: ORIGIN.y + y, z: ORIGIN.z + z };\n      const walker = createTestPlayer('Walker', false, at);\n      mockHost.players = [walker];\n      system._tick();\n      assert.deepEqual(walker.location, at, `moved from local ${x},${y},${z}`);\n      assert.deepEqual(walker.messages, []);\n    }\n    assert.equal(rt.isMaintenance(), false);\n  });\n\n  it('still removes visitors just inside every restricted wall', () => {\n    const rt = createBankRuntime(LAYOUT);\n    rt.installProtection();\n    for (const [x, y, z] of [[3.3, 1, 8], [31.7, 1, 8], [16, 1, 2.3], [16, 1, 13.9], [16, 13, 26.5], [16, 20, 33.5]]) {\n      const at = { x: ORIGIN.x + x, y: ORIGIN.y + y, z: ORIGIN.z + z };\n      const intruder = createTestPlayer('Inside', false, at);\n      mockHost.players = [intruder];\n      system._tick();\n      assert.notDeepEqual(intruder.location, at, `left at local ${x},${y},${z}`);\n    }\n  });\n\n  it('retries instead of closing the bank while the landing chunk is unloaded', () => {\n    const rt = createBankRuntime(LAYOUT);\n    rt.installProtection();\n    const at = { x: ORIGIN.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 10 };\n    const intruder = createTestPlayer('Early', false, at);\n    mockHost.players = [intruder];\n    const dim: any = world.getDimension(DIM), original = dim.getBlock;\n    dim.getBlock = () => undefined;\n    try { system._tick(); } finally { dim.getBlock = original; }\n    assert.deepEqual(intruder.location, at);\n    assert.equal(rt.isMaintenance(), false, 'an unloaded chunk is not a blocked landing');\n    system._tick();\n    assert.notDeepEqual(intruder.location, at);\n  });\n\n  it('reports a blocked landing once and tells operators', () => {\n    const rt = createBankRuntime(LAYOUT);\n    rt.installProtection();\n    for (const [y, z] of [[1, 18], [2, 15]]) mockHost.setBlock(DIM, { x: 16 + ORIGIN.x, y: ORIGIN.y + y, z: z + ORIGIN.z }, 'minecraft:stone');\n    const intruder = createTestPlayer('Stuck', false, { x: ORIGIN.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 10 });\n    const operator = createTestPlayer('Staff', true, { x: ORIGIN.x + 16, y: ORIGIN.y + 1, z: ORIGIN.z + 20 });\n    mockHost.players = [intruder, operator];\n    const lines: string[] = [], original = console.error;\n    console.error = (m: string) => { lines.push(String(m)); };\n    try { system._tick(); system._tick(); system._tick(); } finally { console.error = original; }\n    assert.equal(rt.isMaintenance(), true);\n    assert.equal(lines.filter(l => l.includes('Maintenance enabled')).length, 1);\n    assert.equal(operator.messages.length, 1);\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_access_guard_test.ts",
+   "old": "    assert.deepEqual(pearlThrower.location, { x: ORIGIN.x + 16.5, y: ORIGIN.y + 2, z: ORIGIN.z + 15.5 });\n",
+   "new": "    assert.deepEqual(pearlThrower.location, { x: ORIGIN.x + 16.5, y: ORIGIN.y + 1, z: ORIGIN.z + 18.5 });\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_v2_test.ts",
+   "old": " block({x:16,y:1,z:15},'minecraft:stone');block({x:16,y:2,z:15});block({x:16,y:3,z:15});\n",
+   "new": " block({x:16,y:0,z:18},'minecraft:stone');block({x:16,y:1,z:18});block({x:16,y:2,z:18});\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_v2_test.ts",
+   "old": "  f.member.location=f.at(u.a);mockHost.players=[f.member,f.op];system._tick();assert.deepEqual(f.member.location,f.at({x:16.5,y:2,z:15.5}));\n",
+   "new": "  f.member.location=f.at(u.a);mockHost.players=[f.member,f.op];system._tick();assert.deepEqual(f.member.location,f.at({x:16.5,y:1,z:18.5}));\n"
+  },
+  {
+   "file": "economy/tests/bank/bank_v2_test.ts",
+   "old": "  const f=fixture();f.ready();f.rt.installProtection();f.member.location=f.at(f.pairs[0].a);mockHost.players=[f.member];f.block({x:16,y:2,z:15},'minecraft:stone');const prior={...f.member.location};\n",
+   "new": "  const f=fixture();f.ready();f.rt.installProtection();f.member.location=f.at(f.pairs[0].a);mockHost.players=[f.member];f.block({x:16,y:1,z:18},'minecraft:stone');const prior={...f.member.location};\n"
+  },
+  {
+   "file": "economy/tests/runtime/bank_access_policy_test.ts",
+   "old": "      y: ORIGIN.y + 2,\n      z: ORIGIN.z + 15.5\n",
+   "new": "      y: ORIGIN.y + 1,\n      z: ORIGIN.z + 18.5\n"
+  }
+ ]
+}

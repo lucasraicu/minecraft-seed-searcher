@@ -1,0 +1,27 @@
+{
+  "script": {
+    "old": "3960504b-f277-484b-9c7b-c865e19bc50e",
+    "new": "75aac439-a878-4dcf-8937-76d3f24d095b"
+  },
+  "custom": {
+    "voicePlayers": 25,
+    "ignoreSurveySpawn": 3,
+    "ignoreSurveyLeave": 2,
+    "economy:voice_linked": 1,
+    "sendScriptEvent": 3,
+    "@minecraft/server-net": 1
+  },
+  "vendor": {
+    "voicePlayers": 0,
+    "ignoreSurveySpawn": 0,
+    "ignoreSurveyLeave": 0,
+    "economy:voice_linked": 0,
+    "sendScriptEvent": 2,
+    "@minecraft/server-net": 1
+  },
+  "paired": "2b8862f4-99a4-491f-b4de-457dff3adac5",
+  "resources": {
+    "old": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+    "new": "2b8862f4-99a4-491f-b4de-457dff3adac5"
+  }
+}

@@ -14,7 +14,7 @@
     "verify:dist"
   ],
   "started_utc": "2026-10-25T08:17:21.505355+00:00",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-portable-issuance-20261025T081722Z",
+  "backup": "${HOME}/Downloads/minecraft-economy-mobile-test-20261024/backup-before-portable-issuance-20261025T081722Z",
   "stopped_cleanly": true,
   "verification": {
     "running": true,

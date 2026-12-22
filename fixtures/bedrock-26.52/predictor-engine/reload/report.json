@@ -259,7 +259,7 @@
     }
   ],
   "copied_world": {
-    "source": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-engine-20261020/repeat-discriminator/fresh/worlds/world/worlds/spawn_audit",
+    "source": "${HOME}/.local/share/antigravity-worker-mcp/predictor-engine-20261020/repeat-discriminator/fresh/worlds/world/worlds/spawn_audit",
     "source_hashes": {
       "db/000003.log": "e53b4fc9fb90e265ccbb9d548ca651191e095a43a07d76322eda6f0f2c28f116",
       "db/CURRENT": "1005a525006f148c86efcbfb36c6eac091b311532448010f70f7de9a68007167",

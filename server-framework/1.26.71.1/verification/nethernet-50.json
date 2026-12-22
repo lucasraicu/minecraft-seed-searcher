@@ -1,0 +1,1017 @@
+{
+  "official": false,
+  "order": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    1,
+    2
+  ],
+  "slots": [
+    "oldStock",
+    "oldEndstone",
+    "plainStock",
+    "plainEndstone",
+    "headsEndstone",
+    "headsEndstone",
+    "plainEndstone",
+    "plainStock",
+    "oldEndstone",
+    "oldStock"
+  ],
+  "accepted": {
+    "3": {
+      "slot": 3,
+      "variant": "plainStock",
+      "rawId": "20261221T231127Z-bds@1.26.71.1-r243-87fa",
+      "runHash": "f8a497245eb7a4a01365ac6070ad2143cf62eb41968a9c2fea0ffd24df364293",
+      "resultHash": "ccb8b46cc036c87b76bbc28f048f6cc4d38d9c9770ec43ee48d81b046bdd4f1f",
+      "joinSeconds": {
+        "median": 5.903,
+        "p90": 9.429,
+        "max": 9.955,
+        "totalWave": 24.767
+      },
+      "protocol": 2259,
+      "workload": "fd619a1e71d75a6fe996df2f51e58b1666add14403e9b36997e379c874165de4",
+      "health": {
+        "died": false,
+        "server_exit": 0,
+        "crash_files": [],
+        "joined": 50,
+        "failed": 0,
+        "dropped": 0,
+        "decode_errors": 0
+      },
+      "spread": {
+        "source": "querytarget",
+        "players": 50,
+        "cells_occupied": 50,
+        "max_per_cell": 1,
+        "worst_offset_blocks": 44.94
+      },
+      "retp": 46,
+      "moved": 50,
+      "minObservedExcursion": 43.0,
+      "steadySeconds": 75.0,
+      "steadyForeignCores": 0.0,
+      "host": {
+        "before": {
+          "load": [
+            2.6845703125,
+            2.74072265625,
+            3.06396484375
+          ],
+          "top": [
+            [
+              "99.3",
+              "deleted"
+            ],
+            [
+              "86.5",
+              "Python"
+            ],
+            [
+              "41.6",
+              "mobileassetd"
+            ],
+            [
+              "15.4",
+              "siriknowledged"
+            ],
+            [
+              "6.7",
+              "com.apple.Virtualization.VirtualMachine"
+            ]
+          ]
+        },
+        "after": {
+          "load": [
+            3.419921875,
+            3.49072265625,
+            3.32568359375
+          ],
+          "top": [
+            [
+              "267.1",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "28.3",
+              "com.docker.backend"
+            ],
+            [
+              "21.5",
+              "fseventsd"
+            ],
+            [
+              "3.7",
+              "WindowServer"
+            ],
+            [
+              "3.3",
+              "Code Helper (GPU)"
+            ]
+          ]
+        }
+      },
+      "checks": {
+        "only_expected_copied_world_flag": true,
+        "clean_exit": true,
+        "private_network": true,
+        "pinned_bds": true,
+        "economy_healthy": true,
+        "full_steady_window": true,
+        "tps_coverage": true,
+        "tick_cpu_sampled": true,
+        "all_50_joined": true,
+        "all_50_in_distinct_cells": true,
+        "terrain_settled": true,
+        "pinned_image": true,
+        "effective_radius": true,
+        "negotiated_radii": true,
+        "scripts_clean": true,
+        "watchdog_clear": true,
+        "chunkize_variant": true
+      },
+      "coverage": {
+        "minimum": 0.8,
+        "actual": 0.966574184715468,
+        "seconds": 72.49328326599999,
+        "replies": 30
+      },
+      "metrics": {
+        "tps_window_steady": 19.6846,
+        "tick_cpu_ms_per_tick_steady": 43.6847,
+        "private_mib_steady": 580.1379,
+        "tps_load_low5": 7.3284,
+        "view_t90_own_s": {
+          "max": 28.826,
+          "median": 22.853,
+          "n": 50,
+          "p90": 28.203
+        },
+        "chunks_per_bot": {
+          "max": 253,
+          "median": 252.0,
+          "min": 223,
+          "n": 50
+        },
+        "process_cores_steady": 0.998,
+        "bot_cpu_frac_steady": 0.1391,
+        "foreign_cores_steady": -0.0422,
+        "probe_max_gap_s_steady": 2.6922
+      }
+    },
+    "4": {
+      "slot": 4,
+      "variant": "plainEndstone",
+      "rawId": "20261221T232226Z-endstone@0.11.18-r244-93a6",
+      "runHash": "103825db51801b2e7a3f56e54a34666e160e3e0e6dcdfdee3b75f0f626ef5acb",
+      "resultHash": "6ab54f8fe152b028dc7b4b3ebcafb99ba6dc7d46f855c29efecbee0f32dc28c9",
+      "joinSeconds": {
+        "median": 3.11,
+        "p90": 3.15,
+        "max": 3.205,
+        "totalWave": 17.888
+      },
+      "protocol": 2259,
+      "workload": "fd619a1e71d75a6fe996df2f51e58b1666add14403e9b36997e379c874165de4",
+      "health": {
+        "died": false,
+        "server_exit": 0,
+        "crash_files": [],
+        "joined": 50,
+        "failed": 0,
+        "dropped": 0,
+        "decode_errors": 0
+      },
+      "spread": {
+        "source": "querytarget",
+        "players": 50,
+        "cells_occupied": 50,
+        "max_per_cell": 1,
+        "worst_offset_blocks": 43.41
+      },
+      "retp": 49,
+      "moved": 50,
+      "minObservedExcursion": 43.04,
+      "steadySeconds": 75.0,
+      "steadyForeignCores": 0.0,
+      "host": {
+        "before": {
+          "load": [
+            1.9921875,
+            2.3681640625,
+            2.79931640625
+          ],
+          "top": [
+            [
+              "100.0",
+              "deleted"
+            ],
+            [
+              "87.0",
+              "Python"
+            ],
+            [
+              "6.6",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "4.1",
+              "WindowServer"
+            ],
+            [
+              "3.1",
+              "Code Helper (Plugin)"
+            ]
+          ]
+        },
+        "after": {
+          "load": [
+            3.34423828125,
+            2.77880859375,
+            2.8447265625
+          ],
+          "top": [
+            [
+              "281.6",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "93.6",
+              "deleted"
+            ],
+            [
+              "24.5",
+              "fseventsd"
+            ],
+            [
+              "24.4",
+              "com.docker.backend"
+            ],
+            [
+              "6.4",
+              "WindowServer"
+            ]
+          ]
+        }
+      },
+      "checks": {
+        "only_expected_copied_world_flag": true,
+        "clean_exit": true,
+        "private_network": true,
+        "pinned_bds": true,
+        "economy_healthy": true,
+        "full_steady_window": true,
+        "tps_coverage": true,
+        "tick_cpu_sampled": true,
+        "all_50_joined": true,
+        "all_50_in_distinct_cells": true,
+        "terrain_settled": true,
+        "pinned_image": true,
+        "effective_radius": true,
+        "negotiated_radii": true,
+        "scripts_clean": true,
+        "watchdog_clear": true,
+        "chunkize_variant": true
+      },
+      "coverage": {
+        "minimum": 0.8,
+        "actual": 0.9662407089418031,
+        "seconds": 72.46822322900002,
+        "replies": 30
+      },
+      "metrics": {
+        "tps_window_steady": 19.926,
+        "tick_cpu_ms_per_tick_steady": 33.4882,
+        "private_mib_steady": 814.584,
+        "tps_load_low5": 19.5285,
+        "view_t90_own_s": {
+          "max": 20.445,
+          "median": 3.3685,
+          "n": 50,
+          "p90": 4.922
+        },
+        "chunks_per_bot": {
+          "max": 253,
+          "median": 252.0,
+          "min": 225,
+          "n": 50
+        },
+        "process_cores_steady": 0.8012,
+        "bot_cpu_frac_steady": 0.1293,
+        "foreign_cores_steady": -0.0452,
+        "probe_max_gap_s_steady": 2.5913
+      }
+    },
+    "5": {
+      "slot": 5,
+      "variant": "headsEndstone",
+      "rawId": "20261221T233109Z-endstone@0.11.18-r245-ed81",
+      "runHash": "8d55c5d3fe847b324056721ba94215744fc119e015e0359bfd69812d0dc0214f",
+      "resultHash": "3faf43fface22c6accf8fcbd477867892b009347a9e5d2a482f0c43b70ce5ef8",
+      "joinSeconds": {
+        "median": 3.085,
+        "p90": 3.195,
+        "max": 3.257,
+        "totalWave": 17.92
+      },
+      "protocol": 2259,
+      "workload": "fd619a1e71d75a6fe996df2f51e58b1666add14403e9b36997e379c874165de4",
+      "health": {
+        "died": false,
+        "server_exit": 0,
+        "crash_files": [],
+        "joined": 50,
+        "failed": 0,
+        "dropped": 0,
+        "decode_errors": 0
+      },
+      "spread": {
+        "source": "querytarget",
+        "players": 50,
+        "cells_occupied": 50,
+        "max_per_cell": 1,
+        "worst_offset_blocks": 43.2
+      },
+      "retp": 49,
+      "moved": 50,
+      "minObservedExcursion": 40.93,
+      "steadySeconds": 75.0,
+      "steadyForeignCores": 0.0,
+      "host": {
+        "before": {
+          "load": [
+            2.45654296875,
+            2.4150390625,
+            2.6650390625
+          ],
+          "top": [
+            [
+              "83.4",
+              "Python"
+            ],
+            [
+              "8.8",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "3.7",
+              "WindowServer"
+            ],
+            [
+              "1.2",
+              "com.docker.backend"
+            ],
+            [
+              "0.8",
+              "Terminal"
+            ]
+          ]
+        },
+        "after": {
+          "load": [
+            3.17822265625,
+            2.75537109375,
+            2.7333984375
+          ],
+          "top": [
+            [
+              "268.8",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "95.2",
+              "deleted"
+            ],
+            [
+              "25.3",
+              "com.docker.backend"
+            ],
+            [
+              "21.1",
+              "fseventsd"
+            ],
+            [
+              "5.2",
+              "Python"
+            ]
+          ]
+        }
+      },
+      "checks": {
+        "only_expected_copied_world_flag": true,
+        "clean_exit": true,
+        "private_network": true,
+        "pinned_bds": true,
+        "economy_healthy": true,
+        "full_steady_window": true,
+        "tps_coverage": true,
+        "tick_cpu_sampled": true,
+        "all_50_joined": true,
+        "all_50_in_distinct_cells": true,
+        "terrain_settled": true,
+        "pinned_image": true,
+        "effective_radius": true,
+        "negotiated_radii": true,
+        "scripts_clean": true,
+        "watchdog_clear": true,
+        "chunkize_variant": true
+      },
+      "coverage": {
+        "minimum": 0.8,
+        "actual": 0.9661933530839484,
+        "seconds": 72.464689889,
+        "replies": 30
+      },
+      "metrics": {
+        "tps_window_steady": 19.9959,
+        "tick_cpu_ms_per_tick_steady": 30.9043,
+        "private_mib_steady": 812.627,
+        "tps_load_low5": 19.6119,
+        "view_t90_own_s": {
+          "max": 25.72,
+          "median": 3.413,
+          "n": 50,
+          "p90": 5.004
+        },
+        "chunks_per_bot": {
+          "max": 253,
+          "median": 252.0,
+          "min": 227,
+          "n": 50
+        },
+        "process_cores_steady": 0.7409,
+        "bot_cpu_frac_steady": 0.1149,
+        "foreign_cores_steady": -0.0378,
+        "probe_max_gap_s_steady": 2.5339
+      }
+    },
+    "6": {
+      "slot": 6,
+      "variant": "headsEndstone",
+      "rawId": "20261221T233647Z-endstone@0.11.18-r246-c5de",
+      "runHash": "b63c09efcaf4d6308409679185f50152f7d4eef00db66a4535d112bfc2f0f86f",
+      "resultHash": "a2065c736ca72ce501d045d27a91bc15387cdab663126740926841e2c336ab93",
+      "joinSeconds": {
+        "median": 3.117,
+        "p90": 3.147,
+        "max": 3.241,
+        "totalWave": 18.001
+      },
+      "protocol": 2259,
+      "workload": "fd619a1e71d75a6fe996df2f51e58b1666add14403e9b36997e379c874165de4",
+      "health": {
+        "died": false,
+        "server_exit": 0,
+        "crash_files": [],
+        "joined": 50,
+        "failed": 0,
+        "dropped": 0,
+        "decode_errors": 0
+      },
+      "spread": {
+        "source": "querytarget",
+        "players": 50,
+        "cells_occupied": 50,
+        "max_per_cell": 1,
+        "worst_offset_blocks": 43.6
+      },
+      "retp": 49,
+      "moved": 50,
+      "minObservedExcursion": 36.7,
+      "steadySeconds": 75.0,
+      "steadyForeignCores": 0.0,
+      "host": {
+        "before": {
+          "load": [
+            2.30517578125,
+            2.560546875,
+            2.658203125
+          ],
+          "top": [
+            [
+              "100.0",
+              "deleted"
+            ],
+            [
+              "83.7",
+              "Python"
+            ],
+            [
+              "7.8",
+              "triald"
+            ],
+            [
+              "6.0",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "2.8",
+              "Activity Monitor"
+            ]
+          ]
+        },
+        "after": {
+          "load": [
+            2.11328125,
+            2.4306640625,
+            2.5771484375
+          ],
+          "top": [
+            [
+              "281.1",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "27.4",
+              "fseventsd"
+            ],
+            [
+              "22.2",
+              "com.docker.backend"
+            ],
+            [
+              "2.5",
+              "Finder"
+            ],
+            [
+              "1.7",
+              "mds"
+            ]
+          ]
+        }
+      },
+      "checks": {
+        "only_expected_copied_world_flag": true,
+        "clean_exit": true,
+        "private_network": true,
+        "pinned_bds": true,
+        "economy_healthy": true,
+        "full_steady_window": true,
+        "tps_coverage": true,
+        "tick_cpu_sampled": true,
+        "all_50_joined": true,
+        "all_50_in_distinct_cells": true,
+        "terrain_settled": true,
+        "pinned_image": true,
+        "effective_radius": true,
+        "negotiated_radii": true,
+        "scripts_clean": true,
+        "watchdog_clear": true,
+        "chunkize_variant": true
+      },
+      "coverage": {
+        "minimum": 0.8,
+        "actual": 0.9662382105463759,
+        "seconds": 72.46804841,
+        "replies": 30
+      },
+      "metrics": {
+        "tps_window_steady": 19.995,
+        "tick_cpu_ms_per_tick_steady": 30.9643,
+        "private_mib_steady": 815.0255,
+        "tps_load_low5": 19.612,
+        "view_t90_own_s": {
+          "max": 25.645,
+          "median": 3.3915,
+          "n": 50,
+          "p90": 5.037
+        },
+        "chunks_per_bot": {
+          "max": 253,
+          "median": 252.0,
+          "min": 228,
+          "n": 50
+        },
+        "process_cores_steady": 0.7453,
+        "bot_cpu_frac_steady": 0.1064,
+        "foreign_cores_steady": -0.0514,
+        "probe_max_gap_s_steady": 2.5379
+      }
+    },
+    "7": {
+      "slot": 7,
+      "variant": "plainEndstone",
+      "rawId": "20261221T234225Z-endstone@0.11.18-r247-25fe",
+      "runHash": "36770bbb8f387c94ff149c631ae6858b0e16d5f59992f05597df072f26982eea",
+      "resultHash": "ac72e52bbe696ba5517cc66e594550dd3294f08194207388bab32fe4a8dba0a6",
+      "joinSeconds": {
+        "median": 3.112,
+        "p90": 3.144,
+        "max": 3.184,
+        "totalWave": 17.838
+      },
+      "protocol": 2259,
+      "workload": "fd619a1e71d75a6fe996df2f51e58b1666add14403e9b36997e379c874165de4",
+      "health": {
+        "died": false,
+        "server_exit": 0,
+        "crash_files": [],
+        "joined": 50,
+        "failed": 0,
+        "dropped": 0,
+        "decode_errors": 0
+      },
+      "spread": {
+        "source": "querytarget",
+        "players": 50,
+        "cells_occupied": 50,
+        "max_per_cell": 1,
+        "worst_offset_blocks": 43.07
+      },
+      "retp": 49,
+      "moved": 50,
+      "minObservedExcursion": 43.04,
+      "steadySeconds": 75.0,
+      "steadyForeignCores": 0.0,
+      "host": {
+        "before": {
+          "load": [
+            1.8427734375,
+            2.28466796875,
+            2.50927734375
+          ],
+          "top": [
+            [
+              "80.4",
+              "Python"
+            ],
+            [
+              "8.5",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "4.9",
+              "sysmond"
+            ],
+            [
+              "2.7",
+              "com.docker.backend"
+            ],
+            [
+              "1.7",
+              "searchpartyuseragent"
+            ]
+          ]
+        },
+        "after": {
+          "load": [
+            5.5,
+            3.3916015625,
+            2.857421875
+          ],
+          "top": [
+            [
+              "256.8",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "94.1",
+              "deleted"
+            ],
+            [
+              "20.7",
+              "com.docker.backend"
+            ],
+            [
+              "14.8",
+              "runningboardd"
+            ],
+            [
+              "14.7",
+              "fseventsd"
+            ]
+          ]
+        }
+      },
+      "checks": {
+        "only_expected_copied_world_flag": true,
+        "clean_exit": true,
+        "private_network": true,
+        "pinned_bds": true,
+        "economy_healthy": true,
+        "full_steady_window": true,
+        "tps_coverage": true,
+        "tick_cpu_sampled": true,
+        "all_50_joined": true,
+        "all_50_in_distinct_cells": true,
+        "terrain_settled": true,
+        "pinned_image": true,
+        "effective_radius": true,
+        "negotiated_radii": true,
+        "scripts_clean": true,
+        "watchdog_clear": true,
+        "chunkize_variant": true
+      },
+      "coverage": {
+        "minimum": 0.8,
+        "actual": 0.9666319874300002,
+        "seconds": 72.49755468499998,
+        "replies": 30
+      },
+      "metrics": {
+        "tps_window_steady": 19.8076,
+        "tick_cpu_ms_per_tick_steady": 33.2257,
+        "private_mib_steady": 809.7885,
+        "tps_load_low5": 19.55,
+        "view_t90_own_s": {
+          "max": 20.871,
+          "median": 3.3955,
+          "n": 50,
+          "p90": 5.776
+        },
+        "chunks_per_bot": {
+          "max": 253,
+          "median": 252.0,
+          "min": 225,
+          "n": 50
+        },
+        "process_cores_steady": 0.7895,
+        "bot_cpu_frac_steady": 0.1194,
+        "foreign_cores_steady": -0.0459,
+        "probe_max_gap_s_steady": 2.6693
+      }
+    },
+    "8": {
+      "slot": 8,
+      "variant": "plainStock",
+      "rawId": "20261221T234802Z-bds@1.26.71.1-r248-d95d",
+      "runHash": "03ee801178615bab49847208d505a203ce4cc0e79ce4f74bab25a4ab4d817482",
+      "resultHash": "ecb556d9e481d4b7d0ec993b5cd6a5dd374ae31b69709318ff17916db7e1f666",
+      "joinSeconds": {
+        "median": 5.865,
+        "p90": 5.92,
+        "max": 6.021,
+        "totalWave": 20.778
+      },
+      "protocol": 2259,
+      "workload": "fd619a1e71d75a6fe996df2f51e58b1666add14403e9b36997e379c874165de4",
+      "health": {
+        "died": false,
+        "server_exit": 0,
+        "crash_files": [],
+        "joined": 50,
+        "failed": 0,
+        "dropped": 0,
+        "decode_errors": 0
+      },
+      "spread": {
+        "source": "querytarget",
+        "players": 50,
+        "cells_occupied": 50,
+        "max_per_cell": 1,
+        "worst_offset_blocks": 43.1
+      },
+      "retp": 48,
+      "moved": 50,
+      "minObservedExcursion": 43.05,
+      "steadySeconds": 75.0,
+      "steadyForeignCores": 0.0,
+      "host": {
+        "before": {
+          "load": [
+            2.7568359375,
+            2.984375,
+            2.7392578125
+          ],
+          "top": [
+            [
+              "99.9",
+              "deleted"
+            ],
+            [
+              "82.9",
+              "Python"
+            ],
+            [
+              "4.5",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "1.9",
+              "Code Helper (Plugin)"
+            ],
+            [
+              "1.3",
+              "SystemUIServer"
+            ]
+          ]
+        },
+        "after": {
+          "load": [
+            2.73779296875,
+            2.92431640625,
+            2.77978515625
+          ],
+          "top": [
+            [
+              "327.9",
+              "com.apple.Virtualization.VirtualMachine"
+            ],
+            [
+              "87.6",
+              "deleted"
+            ],
+            [
+              "42.7",
+              "com.docker.backend"
+            ],
+            [
+              "18.0",
+              "fseventsd"
+            ],
+            [
+              "15.6",
+              "AXVisualSupportAgent"
+            ]
+          ]
+        }
+      },
+      "checks": {
+        "only_expected_copied_world_flag": true,
+        "clean_exit": true,
+        "private_network": true,
+        "pinned_bds": true,
+        "economy_healthy": true,
+        "full_steady_window": true,
+        "tps_coverage": true,
+        "tick_cpu_sampled": true,
+        "all_50_joined": true,
+        "all_50_in_distinct_cells": true,
+        "terrain_settled": true,
+        "pinned_image": true,
+        "effective_radius": true,
+        "negotiated_radii": true,
+        "scripts_clean": true,
+        "watchdog_clear": true,
+        "chunkize_variant": true
+      },
+      "coverage": {
+        "minimum": 0.8,
+        "actual": 0.9661767530380414,
+        "seconds": 72.46355792500003,
+        "replies": 30
+      },
+      "metrics": {
+        "tps_window_steady": 19.9963,
+        "tick_cpu_ms_per_tick_steady": 40.3176,
+        "private_mib_steady": 583.2598,
+        "tps_load_low5": 19.5206,
+        "view_t90_own_s": {
+          "max": 27.425,
+          "median": 19.9125,
+          "n": 50,
+          "p90": 26.074
+        },
+        "chunks_per_bot": {
+          "max": 253,
+          "median": 252.0,
+          "min": 224,
+          "n": 50
+        },
+        "process_cores_steady": 0.9368,
+        "bot_cpu_frac_steady": 0.1264,
+        "foreign_cores_steady": -0.0366,
+        "probe_max_gap_s_steady": 2.5446
+      }
+    }
+  },
+  "attempts": [
+    {
+      "directory": "oldStock-1-165219",
+      "slot": 1,
+      "variant": "oldStock",
+      "status": "Excluded \u00b7 earlier RakNet trial"
+    },
+    {
+      "directory": "oldEndstone-2-165815",
+      "slot": 2,
+      "variant": "oldEndstone",
+      "status": "Excluded \u00b7 earlier RakNet trial"
+    },
+    {
+      "directory": "plainStock-3-170448",
+      "slot": 3,
+      "variant": "plainStock",
+      "status": "Excluded \u00b7 earlier RakNet trial"
+    },
+    {
+      "directory": "plainStock-3-171103",
+      "slot": 3,
+      "variant": "plainStock",
+      "status": "Accepted"
+    },
+    {
+      "directory": "plainEndstone-4-171648",
+      "slot": 4,
+      "variant": "plainEndstone",
+      "status": "No measurement \u00b7 see launcher log"
+    },
+    {
+      "directory": "plainEndstone-4-171710",
+      "slot": 4,
+      "variant": "plainEndstone",
+      "status": "Rejected \u00b7 only_expected_copied_world_flag, all_50_joined, all_50_in_distinct_cells, negotiated_radii"
+    },
+    {
+      "directory": "plainEndstone-4-172203",
+      "slot": 4,
+      "variant": "plainEndstone",
+      "status": "Accepted"
+    },
+    {
+      "directory": "headsEndstone-5-173046",
+      "slot": 5,
+      "variant": "headsEndstone",
+      "status": "Accepted"
+    },
+    {
+      "directory": "headsEndstone-6-173625",
+      "slot": 6,
+      "variant": "headsEndstone",
+      "status": "Accepted"
+    },
+    {
+      "directory": "plainEndstone-7-174202",
+      "slot": 7,
+      "variant": "plainEndstone",
+      "status": "Accepted"
+    },
+    {
+      "directory": "plainStock-8-174739",
+      "slot": 8,
+      "variant": "plainStock",
+      "status": "Accepted"
+    },
+    {
+      "directory": "oldEndstone-9-175322",
+      "slot": 9,
+      "variant": "oldEndstone",
+      "status": "Rejected \u00b7 only_expected_copied_world_flag, full_steady_window, tps_coverage, tick_cpu_sampled, all_50_joined, all_50_in_distinct_cells, negotiated_radii"
+    }
+  ],
+  "summary": {
+    "plainStock": {
+      "tps_window_steady": {
+        "mean": 19.84045,
+        "range": 0.31170000000000186
+      },
+      "tick_cpu_ms_per_tick_steady": {
+        "mean": 42.001149999999996,
+        "range": 3.3671000000000006
+      },
+      "private_mib_steady": {
+        "mean": 581.69885,
+        "range": 3.121900000000096
+      },
+      "tps_load_low5": {
+        "mean": 13.424500000000002,
+        "range": 12.192200000000001
+      }
+    },
+    "plainEndstone": {
+      "tps_window_steady": {
+        "mean": 19.866799999999998,
+        "range": 0.11839999999999762
+      },
+      "tick_cpu_ms_per_tick_steady": {
+        "mean": 33.35695,
+        "range": 0.26249999999999574
+      },
+      "private_mib_steady": {
+        "mean": 812.18625,
+        "range": 4.795499999999947
+      },
+      "tps_load_low5": {
+        "mean": 19.539250000000003,
+        "range": 0.02149999999999963
+      }
+    },
+    "headsEndstone": {
+      "tps_window_steady": {
+        "mean": 19.995449999999998,
+        "range": 0.0008999999999979025
+      },
+      "tick_cpu_ms_per_tick_steady": {
+        "mean": 30.9343,
+        "range": 0.060000000000002274
+      },
+      "private_mib_steady": {
+        "mean": 813.82625,
+        "range": 2.3985000000000127
+      },
+      "tps_load_low5": {
+        "mean": 19.61195,
+        "range": 9.999999999976694e-05
+      }
+    }
+  }
+}

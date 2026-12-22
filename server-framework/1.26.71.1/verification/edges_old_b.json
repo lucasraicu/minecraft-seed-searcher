@@ -1,0 +1,194 @@
+{
+  "phase": "interactions",
+  "variant": "base",
+  "serverSha256": "ea16b541a448e07c337848d2c5f37321b706554b5216dd942f3f11e7a8ed2bad",
+  "logSha256": "1a946ecb718828088c94e07460430e2ee90c36511c67c330633d4182cc3733f3",
+  "bundleSha256": "316f342018d1f78aeefe0f7370f85e64ef4b4b29eedc25c775fecbe7867f06ad",
+  "receipt": {
+    "status": "FAIL",
+    "events": [
+      {
+        "type": "playerInteractWithBlock",
+        "cancel": false,
+        "location": {
+          "z": -63,
+          "y": 79,
+          "x": 958
+        }
+      },
+      {
+        "type": "playerPlaceBlock",
+        "cancel": false,
+        "location": {
+          "z": -63,
+          "y": 80,
+          "x": 958
+        }
+      },
+      {
+        "type": "placed",
+        "location": {
+          "z": -63,
+          "y": 80,
+          "x": 958
+        }
+      },
+      {
+        "type": "playerInteractWithBlock",
+        "cancel": false,
+        "location": {
+          "z": -65,
+          "y": 79,
+          "x": 960
+        }
+      },
+      {
+        "type": "playerInteractWithBlock",
+        "cancel": false,
+        "location": {
+          "z": -64,
+          "y": 80,
+          "x": 959
+        }
+      },
+      {
+        "type": "playerInteractWithBlock",
+        "cancel": false,
+        "location": {
+          "z": -58,
+          "y": 79,
+          "x": 957
+        }
+      }
+    ],
+    "errors": [
+      "outside: denied action did not preserve inventory/terrain or no cancel event",
+      "acrossEastFace: denied action did not preserve inventory/terrain or no cancel event",
+      "unsafe Overworld correction",
+      "bank: denied action did not preserve inventory/terrain or no cancel event"
+    ],
+    "trials": {
+      "inside": {
+        "used": true,
+        "from": {
+          "z": -65,
+          "y": 80,
+          "x": 958
+        },
+        "block": "minecraft:red_concrete",
+        "count": 3,
+        "events": [
+          {
+            "type": "playerInteractWithBlock",
+            "cancel": false,
+            "location": {
+              "z": -63,
+              "y": 79,
+              "x": 958
+            }
+          },
+          {
+            "type": "playerPlaceBlock",
+            "cancel": false,
+            "location": {
+              "z": -63,
+              "y": 80,
+              "x": 958
+            }
+          },
+          {
+            "type": "placed",
+            "location": {
+              "z": -63,
+              "y": 80,
+              "x": 958
+            }
+          }
+        ]
+      },
+      "outside": {
+        "used": true,
+        "from": {
+          "z": -65,
+          "y": 80,
+          "x": 958
+        },
+        "block": "minecraft:air",
+        "count": 4,
+        "events": [
+          {
+            "type": "playerInteractWithBlock",
+            "cancel": false,
+            "location": {
+              "z": -65,
+              "y": 79,
+              "x": 960
+            }
+          }
+        ]
+      },
+      "acrossEastFace": {
+        "used": true,
+        "from": {
+          "z": -65,
+          "y": 80,
+          "x": 958
+        },
+        "block": "minecraft:air",
+        "count": 4,
+        "events": [
+          {
+            "type": "playerInteractWithBlock",
+            "cancel": false,
+            "location": {
+              "z": -64,
+              "y": 80,
+              "x": 959
+            }
+          }
+        ]
+      },
+      "bank": {
+        "used": true,
+        "from": {
+          "z": -57.5,
+          "y": 80,
+          "x": 958.5
+        },
+        "block": "minecraft:air",
+        "count": 4,
+        "events": [
+          {
+            "type": "playerInteractWithBlock",
+            "cancel": false,
+            "location": {
+              "z": -58,
+              "y": 79,
+              "x": 957
+            }
+          }
+        ]
+      }
+    },
+    "member": true,
+    "corrected": {
+      "at": {
+        "z": -69.5,
+        "y": 80,
+        "x": 957.5
+      },
+      "ground": "minecraft:magma",
+      "solid": true
+    },
+    "grave": true,
+    "landclaim": true,
+    "nether": {
+      "dimension": "minecraft:nether",
+      "position": {
+        "z": 0.5,
+        "y": 80,
+        "x": 509.5
+      }
+    }
+  }
+}

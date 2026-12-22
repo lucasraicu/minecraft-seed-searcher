@@ -8,11 +8,11 @@ This document defines the architecture, data schemas, mathematical invariants, U
 
 | # | Feature | Primary Core Engine File | Primary Gameplay / UI File | Integration & Storage File |
 |---|---|---|---|---|
-| **1** | **10% Diamond Cash-Out Fee** | [`server-addons/economy/src/core/engine.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/teller_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/teller_ui.ts) | [`server-addons/economy/src/core/types.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/types.ts) |
-| **2** | **5% Market Sales Tax** | [`server-addons/economy/src/core/engine.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/stall_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/stall_ui.ts) | [`server-addons/economy/src/core/ledger.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/ledger.ts) |
-| **3** | **Direct Wire Transfer (`/pay` & Card)** | [`server-addons/economy/src/core/engine.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/chat_and_commands.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/chat_and_commands.ts) | [`server-addons/economy/src/gameplay/card_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/card_ui.ts) |
-| **4** | **Central Market Directory ("Yellow Pages")** | [`server-addons/economy/src/core/engine.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/directory_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/directory_ui.ts) | [`server-addons/economy/src/gameplay/teller_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/teller_ui.ts) & [`card_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/card_ui.ts) |
-| **5** | **Offline Receipts & Auto-Restock Buffer** | [`server-addons/economy/src/core/engine.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/stall_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/stall_ui.ts) | [`server-addons/economy/src/runtime/bank.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/runtime/bank.ts) |
+| **1** | **10% Diamond Cash-Out Fee** | [`server-addons/economy/src/core/engine.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/teller_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/teller_ui.ts) | [`server-addons/economy/src/core/types.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/types.ts) |
+| **2** | **5% Market Sales Tax** | [`server-addons/economy/src/core/engine.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/stall_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/stall_ui.ts) | [`server-addons/economy/src/core/ledger.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/ledger.ts) |
+| **3** | **Direct Wire Transfer (`/pay` & Card)** | [`server-addons/economy/src/core/engine.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/chat_and_commands.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/chat_and_commands.ts) | [`server-addons/economy/src/gameplay/card_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/card_ui.ts) |
+| **4** | **Central Market Directory ("Yellow Pages")** | [`server-addons/economy/src/core/engine.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/directory_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/directory_ui.ts) | [`server-addons/economy/src/gameplay/teller_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/teller_ui.ts) & [`card_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/card_ui.ts) |
+| **5** | **Offline Receipts & Auto-Restock Buffer** | [`server-addons/economy/src/core/engine.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/core/engine.ts) | [`server-addons/economy/src/gameplay/stall_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/stall_ui.ts) | [`server-addons/economy/src/runtime/bank.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/runtime/bank.ts) |
 
 ---
 
@@ -29,7 +29,7 @@ This document defines the architecture, data schemas, mathematical invariants, U
   * Total debited from player: $C_{\text{total}} = D \times 11$.
   * The bank diamond reserve decrements by $D$.
   * The bank liability drops by $11 \times D$ coins, with $1 \times D$ coins burned forever (`ledger.totalTaxBurnedCoins += C_fee`).
-* **UI Location**: Handled directly by the **Bank Teller** ([`teller_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/teller_ui.ts)). The modal form displays:
+* **UI Location**: Handled directly by the **Bank Teller** ([`teller_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/teller_ui.ts)). The modal form displays:
   ```
   Diamonds to Withdraw: [Slider 1 - 64]
   Base Value: 100 coins (10 diamonds @ 10 coins/ea)
@@ -49,7 +49,7 @@ This document defines the architecture, data schemas, mathematical invariants, U
   * Seller receives: $\text{Seller Pending} \mathrel{+}= (\text{price} - \text{tax})$.
   * Total burned: $\text{ledger.totalTaxBurnedCoins} \mathrel{+}= \text{tax}$.
   * Seller's `lifetimeSalesCoins` records gross sales for leaderboard rank integrity.
-* **UI Location**: Physical Market Stalls ([`stall_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/stall_ui.ts)).
+* **UI Location**: Physical Market Stalls ([`stall_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/stall_ui.ts)).
   * Purchase form shows: `Price: 100 Coins (Includes 5% market sales tax. Seller receives 95 coins)`.
 
 ---
@@ -57,10 +57,10 @@ This document defines the architecture, data schemas, mathematical invariants, U
 ### Feature 3: Direct Player-to-Player Wire Transfer (`/pay` & Card)
 * **Goal**: Instant, secure peer-to-peer payments without physical cash drops.
 * **Commands**:
-  * `/pay <player> <amount>` (Registered in [`chat_and_commands.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/chat_and_commands.ts)).
+  * `/pay <player> <amount>` (Registered in [`chat_and_commands.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/chat_and_commands.ts)).
   * `!pay <player> <amount>` (Chat alias for console/mobile players).
 * **Card GUI**:
-  * Option on portable Bank Card ([`card_ui.ts`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/card_ui.ts)): "Wire Transfer" $\rightarrow$ Dropdown of online players $\rightarrow$ Amount slider/input.
+  * Option on portable Bank Card ([`card_ui.ts`](file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/src/gameplay/card_ui.ts)): "Wire Transfer" $\rightarrow$ Dropdown of online players $\rightarrow$ Amount slider/input.
 * **Safety Guards**:
   * `amount > 0` and integer check (`Number.isSafeInteger`).
   * Self-transfers rejected (`senderId !== recipientId`).

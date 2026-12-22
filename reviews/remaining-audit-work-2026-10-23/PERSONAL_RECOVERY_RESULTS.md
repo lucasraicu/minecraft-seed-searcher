@@ -18,7 +18,7 @@ excludes only this field; full durable database rows are still compared exactly.
 No timestamp correction or data migration was performed in this check.
 
 Evidence and reproducible scripts are under:
-`/Users/lucasraicu/Downloads/minecraft-remaining-audit-20261023/`
+`${HOME}/Downloads/minecraft-remaining-audit-20261023/`
 - `backup_personal_run.py`
 - `verify_personal_restore.py`
 - `personal-recovery-20261023/receipt.json`

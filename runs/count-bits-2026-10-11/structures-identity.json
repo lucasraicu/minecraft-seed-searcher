@@ -1,7 +1,7 @@
 {
   "script_sha256": "9fe18709e9c30716b648dbc8dfabda01d691e07b8e18a321b77bb35b98e6563c",
   "native": {
-    "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/count-bits-2026-10-11/native/_count_pilot.cpython-313-darwin.so",
+    "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/count-bits-2026-10-11/native/_count_pilot.cpython-313-darwin.so",
     "extension_sha256": "b60afa2c06700cdbec4c698b1bd917cdbdad890defd5bfb6f4ec6fbe90f0176f",
     "source_sha256": "2227a17caa5a8420df4e9f80fda88a8856ddece63b5f5199c1651f39e1b02e1b",
     "inputs": {

@@ -30,7 +30,7 @@ ok 2 - canonical Player.name labels when nameTag blank
     not ok 1 - offline player resolution parses legacy nameTag format
       ---
       duration_ms: 2.528759
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:421:11'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:421:11'
       failureType: 'testCodeFailure'
       error: |-
         Expected values to be strictly equal:
@@ -48,12 +48,12 @@ ok 2 - canonical Player.name labels when nameTag blank
         R.I.P
       operator: 'strictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:435:12)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:435:12)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
         TestContext.test (node:internal/test_runner/test:292:20)
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:421:11)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:421:11)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -63,7 +63,7 @@ ok 2 - canonical Player.name labels when nameTag blank
     not ok 2 - legacy nameTag with embedded section formatting codes is cleansed
       ---
       duration_ms: 1.135934
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:438:11'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:438:11'
       failureType: 'testCodeFailure'
       error: |-
         Expected values to be strictly equal:
@@ -81,12 +81,12 @@ ok 2 - canonical Player.name labels when nameTag blank
         R.I.P
       operator: 'strictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:451:12)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:451:12)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
         TestContext.test (node:internal/test_runner/test:292:20)
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:438:11)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:438:11)
         async Test.run (node:internal/test_runner/test:797:9)
         async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
       ...
@@ -94,7 +94,7 @@ ok 2 - canonical Player.name labels when nameTag blank
     not ok 3 - online player resolution discovers online player via grave tag and caches canonical property
       ---
       duration_ms: 1.160892
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:454:11'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:454:11'
       failureType: 'testCodeFailure'
       error: |-
         Expected values to be strictly equal:
@@ -107,12 +107,12 @@ ok 2 - canonical Player.name labels when nameTag blank
       expected: 'ModernHero'
       operator: 'strictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:475:12)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:475:12)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
         TestContext.test (node:internal/test_runner/test:292:20)
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:454:11)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:454:11)
         async Test.run (node:internal/test_runner/test:797:9)
         async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
       ...
@@ -120,7 +120,7 @@ ok 2 - canonical Player.name labels when nameTag blank
     not ok 4 - offline player without legacy name or saved property falls back to pending
       ---
       duration_ms: 1.180098
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:479:11'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:479:11'
       failureType: 'testCodeFailure'
       error: |-
         Expected values to be strictly equal:
@@ -136,12 +136,12 @@ ok 2 - canonical Player.name labels when nameTag blank
       actual: ''
       operator: 'strictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:492:12)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:492:12)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
         TestContext.test (node:internal/test_runner/test:292:20)
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:479:11)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:479:11)
         async Test.run (node:internal/test_runner/test:797:9)
         async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
       ...
@@ -149,7 +149,7 @@ ok 2 - canonical Player.name labels when nameTag blank
     not ok 5 - teleports grave entity to coords on immovable event
       ---
       duration_ms: 2.598016
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:495:11'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:495:11'
       failureType: 'testCodeFailure'
       error: |-
         Expected values to be strictly deep-equal:
@@ -175,12 +175,12 @@ ok 2 - canonical Player.name labels when nameTag blank
         z: 100
       operator: 'deepStrictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:508:12)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:508:12)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
         TestContext.test (node:internal/test_runner/test:292:20)
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:495:11)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:495:11)
         async Test.run (node:internal/test_runner/test:797:9)
         async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
       ...
@@ -188,7 +188,7 @@ ok 2 - canonical Player.name labels when nameTag blank
     not ok 6 - grave:model event sets block permutation destructible state 1
       ---
       duration_ms: 10.609602
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:511:11'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:511:11'
       failureType: 'testCodeFailure'
       error: |-
         The expression evaluated to a falsy value:
@@ -203,12 +203,12 @@ ok 2 - canonical Player.name labels when nameTag blank
       actual: false
       operator: '=='
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:523:12)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:523:12)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
         TestContext.test (node:internal/test_runner/test:292:20)
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:511:11)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:511:11)
         async Test.run (node:internal/test_runner/test:797:9)
         async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
       ...
@@ -216,7 +216,7 @@ ok 2 - canonical Player.name labels when nameTag blank
 not ok 3 - legacy online/offline owner resolution on later immovable event
   ---
   duration_ms: 20.139269
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:420:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:420:1'
   failureType: 'subtestsFailed'
   error: '6 subtests failed'
   code: 'ERR_TEST_FAILURE'
@@ -330,7 +330,7 @@ ok 10 - owner correct boundkey can original retrieval
 not ok 11 - empty player death retains graveentity protected state and receives key
   ---
   duration_ms: 1.938292
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:985:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:985:1'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -342,7 +342,7 @@ not ok 11 - empty player death retains graveentity protected state and receives 
   expected: 1
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:1013:10)
+    TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:1013:10)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -359,7 +359,7 @@ ok 12 - worldInitialize and keepInventory registration handlers
 not ok 13 - two deaths retain one reusable key that retrieves both graves, with duplicate events fenced
   ---
   duration_ms: 1.782136
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:1060:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:1060:1'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly deep-equal:
@@ -387,7 +387,7 @@ not ok 13 - two deaths retain one reusable key that retrieves both graves, with 
     1:
   operator: 'deepStrictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:1082:10)
+    TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/grave_owner_test.mjs:1082:10)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)

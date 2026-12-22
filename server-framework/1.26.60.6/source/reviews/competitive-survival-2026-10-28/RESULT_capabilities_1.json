@@ -82,6 +82,6 @@
     "downloadLock": "DOWNLOAD_LOCK.json",
     "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
   },
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-capabilities-d03cd027",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-capabilities-d03cd027",
   "clientTested": false
 }

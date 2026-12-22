@@ -6,7 +6,7 @@
       "mode": "before",
       "seconds": 35.15283019701019,
       "exit_status": 0,
-      "report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-0-before.json",
+      "report": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-0-before.json",
       "pipeline": {
         "parent_cpu_seconds": 13.365726,
         "profiled": false,
@@ -75,7 +75,7 @@
       "mode": "after",
       "seconds": 25.164338955073617,
       "exit_status": 0,
-      "report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-0-after.json",
+      "report": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-0-after.json",
       "pipeline": {
         "parent_cpu_seconds": 8.19005,
         "profiled": false,
@@ -144,7 +144,7 @@
       "mode": "after",
       "seconds": 24.867921745055355,
       "exit_status": 0,
-      "report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-1-after.json",
+      "report": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-1-after.json",
       "pipeline": {
         "parent_cpu_seconds": 8.178334999999999,
         "profiled": false,
@@ -213,7 +213,7 @@
       "mode": "before",
       "seconds": 34.54623601795174,
       "exit_status": 0,
-      "report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-1-before.json",
+      "report": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-1-before.json",
       "pipeline": {
         "parent_cpu_seconds": 12.970336999999999,
         "profiled": false,
@@ -282,7 +282,7 @@
       "mode": "before",
       "seconds": 34.03256981295999,
       "exit_status": 0,
-      "report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-2-before.json",
+      "report": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-2-before.json",
       "pipeline": {
         "parent_cpu_seconds": 12.797341000000001,
         "profiled": false,
@@ -351,7 +351,7 @@
       "mode": "after",
       "seconds": 24.974805415025912,
       "exit_status": 0,
-      "report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-2-after.json",
+      "report": "${HOME}/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/record-v2-2-after.json",
       "pipeline": {
         "parent_cpu_seconds": 8.176439,
         "profiled": false,

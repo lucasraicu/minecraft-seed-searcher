@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "file": "/Users/lucasraicu/Downloads/Framework Multiplayer 1.3.2/Framework Multiplayer 1.3.2 - Controller Menus.zip",
+  "file": "${HOME}/Downloads/Framework Multiplayer 1.3.2/Framework Multiplayer 1.3.2 - Controller Menus.zip",
   "archiveSha256": "a410d331b18d0bcd91f79b5f2f74deeccf1fbe752a494f46210515ea71924cf6",
   "sourceWorldSha256": "e29a365fe27c4c5524488388074b93b0870ccf1ef757314c0192f5cc6623e8fe",
   "worldFolder": "worlds/Framework Multiplayer 1.3.2",

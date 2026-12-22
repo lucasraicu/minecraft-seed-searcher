@@ -1,15 +1,15 @@
 {
   "revision": "bedrock-spawn-correction-evidence-v1",
   "archive": "spawn-evidence.tar.gz",
-  "archive_sha256": "f27140a669971649a0a861ee33fcba1134818386d818bfadc713f98cca6dd88d",
+  "archive_sha256": "b46ade7192e6171b71ec7e15853a5a55ebebb26ee59eaf0bdfdc4ce3878c7d8e",
   "files": {
     "frozen-protocol.json": {
       "bytes": 1134,
       "sha256": "5a4a62d2323288a3a6ae38446cc8648e867aa5c4e50660eacf9c30941ee0ca21"
     },
     "helper.build.json": {
-      "bytes": 8608,
-      "sha256": "b30d38f82749190c7cdd981c53ab418798ff5fa98dc7f8b8bde28317c4fc00a9"
+      "bytes": 8459,
+      "sha256": "b5bb2f9c05cb8688b9ebd84fe3716d5fa6cf89e4cd626bbd12f3f3f7db8814ea"
     },
     "level-0.dat": {
       "bytes": 3013,
@@ -60,8 +60,8 @@
       "sha256": "2ac784477461c9ae0abfa4393ecef997a6c24a8a496dc0e4af5d923404030875"
     },
     "validation-source.py": {
-      "bytes": 8672,
-      "sha256": "f24f91eb524f0e6bad1ebb1273476c25cf936d8cce0b003ebd5d2bd0533a7b13"
+      "bytes": 8642,
+      "sha256": "9c755bcaed0242bdd6ca58219ad75bc68898f0dd7747709ded43e431be5a3aa6"
     },
     "worlds/3db0fe5901c7-0/console.log": {
       "bytes": 4043,
@@ -137,7 +137,7 @@
       "image_id": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
       "completed": 0,
       "matches": 0,
-      "error": "CalledProcessError: Command '['/Users/lucasraicu/.docker/bin/docker', 'inspect', 'codex-spawn-audit-7d76e4851390-0']' returned non-zero exit status 1.",
+      "error": "CalledProcessError: Command '['${HOME}/.docker/bin/docker', 'inspect', 'codex-spawn-audit-7d76e4851390-0']' returned non-zero exit status 1.",
       "owned_containers_removed": true,
       "seconds": 5.587613997980952
     },

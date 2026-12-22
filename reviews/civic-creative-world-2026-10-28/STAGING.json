@@ -1,9 +1,9 @@
 {
   "container": "minecraft-civic-creative-test-20261028",
-  "root": "/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028",
+  "root": "${HOME}/Downloads/minecraft-civic-creative-test-20261028",
   "world": "Civic Creative Day Test",
   "oldContainer": "minecraft-civic-flat-test-20261028",
-  "oldRoot": "/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028",
+  "oldRoot": "${HOME}/Downloads/minecraft-civic-flat-test-20261028",
   "image": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
   "imageTag": "bedrock-verification-poc:1.26.52.3",
   "activePacks": [

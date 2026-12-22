@@ -1,0 +1,34 @@
+[
+  {
+    "name": "CTTestOutlaw",
+    "id": "outlaw_head",
+    "palette": [
+      "302238",
+      "81433d",
+      "c57953",
+      "f0aa76",
+      "241830",
+      "9d2844",
+      "ffba55",
+      "ffedbd"
+    ],
+    "account": "00000000-0000-4000-8000-000000000001",
+    "synthetic": true
+  },
+  {
+    "name": "CTTestRanger",
+    "id": "ranger_head",
+    "palette": [
+      "142639",
+      "345662",
+      "a76244",
+      "d79264",
+      "152537",
+      "1e716e",
+      "79dfb5",
+      "f6eac5"
+    ],
+    "account": "00000000-0000-4000-8000-000000000002",
+    "synthetic": true
+  }
+]

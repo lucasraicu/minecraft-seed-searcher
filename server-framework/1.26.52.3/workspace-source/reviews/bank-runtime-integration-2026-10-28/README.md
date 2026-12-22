@@ -4,9 +4,9 @@ Current admin setup is now [packs1.0.7 with center/base structure placement](../
 
 Current follow-up: [civic presentation corrections and packs1.0.6](../civic-presentation-fix-2026-10-28/README.md). The verification receipts below describe the preceding1.0.4 deployment.
 
-The new **Civic Framework Flat Test** world is running in container `minecraft-civic-flat-test-20261028`, at `/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028`.
+The new **Civic Framework Flat Test** world is running in container `minecraft-civic-flat-test-20261028`, at `${HOME}/Downloads/minecraft-civic-flat-test-20261028`.
 
-Connect with Tailscale enabled: **ioans-imac-pro.tailf1f04e.ts.net**, port **443**. The old `minecraft-framework-flat-test-20261027` container is clean-stopped and preserved.
+Connect with Tailscale enabled: **endpoint-4.example.invalid**, port **443**. The old `minecraft-framework-flat-test-20261027` container is clean-stopped and preserved.
 
 ## Delivered in the candidate
 

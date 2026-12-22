@@ -11,13 +11,13 @@
     "status": "PASS",
     "startup_seconds": 3.8273578700609505,
     "pid": 36386,
-    "source": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/rollback"
+    "source": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/rollback"
   },
   "successor": {
     "status": "PASS",
     "startup_seconds": 3.6348307720618322,
     "pid": 36522,
-    "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher"
+    "source": "${HOME}/Downloads/minecraft-seed-searcher"
   },
   "live_pid_untouched": 9200,
   "snapshot_id": "cd76367cbd7a679322048d534821f3017e98c9d7f57e7569568f65183074109d",

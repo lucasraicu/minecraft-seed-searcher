@@ -6,8 +6,8 @@
 **Audit Target:** `MASTER_SEED_BLUEPRINT.md` (Revision 4.1)
 **Author:** Task 1 Independent Geometry & Snapping Oracle
 **Artifacts Generated:**
-- Reference Implementation: [`oracle.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/gemini/geometry/oracle.py)
-- Test Suite: [`test_cases.json`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/gemini/geometry/test_cases.json)
+- Reference Implementation: [`oracle.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/gemini/geometry/oracle.py)
+- Test Suite: [`test_cases.json`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/gemini/geometry/test_cases.json)
 
 ---
 

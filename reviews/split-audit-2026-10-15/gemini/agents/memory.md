@@ -4,8 +4,8 @@
 **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`  
 **Specification:** Bedrock 26.52 / BDS 1.26.52.3 / Cubiomes `MC_26_50` / `dynamic-envelope-1664-v1`  
 **Toolchain:** macOS Darwin 24.6.0 (x86_64), Apple clang version 17.0.0, Python 3.13.15  
-**Probe Directory:** [`reviews/split-audit-2026-10-15/gemini/probes/mem/`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/)  
-**Report Output:** [`reviews/split-audit-2026-10-15/gemini/agents/memory.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/agents/memory.md)  
+**Probe Directory:** [`reviews/split-audit-2026-10-15/gemini/probes/mem/`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/)  
+**Report Output:** [`reviews/split-audit-2026-10-15/gemini/agents/memory.md`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/agents/memory.md)  
 
 ---
 
@@ -58,7 +58,7 @@ The following table provides the exhaustive map of all heap allocations in the n
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **Component:** Native Dynamic Predictor Worker Lifetime (`native/blueprint_dynamic.inc`, `native/blueprint_batch.inc`)
 - **Exact File & Line Anchors:**
-  - [`native/blueprint_dynamic.inc:377-383`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L377-L383):
+  - [`native/blueprint_dynamic.inc:377-383`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L377-L383):
     ```c
     377:     size_t ex_need=(size_t)(total*2+2048)*sizeof(int);
     378:     if(w->dyn_ex_cap<ex_need) {
@@ -68,7 +68,7 @@ The following table provides the exhaustive map of all heap allocations in the n
     382:         if(!w->dyn_ex||!w->dyn_ez){code=-3;goto done;}
     383:     }
     ```
-  - [`native/blueprint_dynamic.inc:409-414`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L409-L414):
+  - [`native/blueprint_dynamic.inc:409-414`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L409-L414):
     ```c
     409:     if(w->dyn_cells_cap<maxcells) {
     410:         free(w->dyn_cells);
@@ -77,7 +77,7 @@ The following table provides the exhaustive map of all heap allocations in the n
     413:         if(!w->dyn_cells){code=-3;goto done;}
     414:     }
     ```
-  - [`native/blueprint_batch.inc:580-597`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L580-L597):
+  - [`native/blueprint_batch.inc:580-597`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L580-L597):
     ```c
     580:             for(int i=first;i<end;i++) {
     581:                 w.fixture=fixtures?fixtures+i:NULL;
@@ -97,8 +97,8 @@ In `nb_eval_dynamic`:
 
 #### Empirical Reproduction & Evidence
 A deterministic crash probe was constructed:
-- Probe source: [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_poisoning.c`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_poisoning.c)
-- Subprocess runner: [`reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py)
+- Probe source: [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_poisoning.c`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_poisoning.c)
+- Subprocess runner: [`reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py)
 - Command:
   ```bash
   ./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py
@@ -120,7 +120,7 @@ A deterministic crash probe was constructed:
 - **Actual:** Worker capacity fields are poisoned with non-zero values while pointers remain NULL. Processing seed N+1 immediately crashes the host process with `SIGSEGV` (exit code -11 / 139).
 
 #### Minimal Proposed Fix
-In [`native/blueprint_dynamic.inc`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc):
+In [`native/blueprint_dynamic.inc`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc):
 ```diff
 --- a/native/blueprint_dynamic.inc
 +++ b/native/blueprint_dynamic.inc
@@ -156,7 +156,7 @@ In [`native/blueprint_dynamic.inc`](file:///Users/lucasraicu/Downloads/minecraft
 +        w->dyn_cells_cap = new_cap;
      }
 ```
-**Verification of Fix:** Implemented and compiled in [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed.c`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed.c). Executing all 3 failure cases against the fixed function resulted in Seed 0 returning `-3` and Seed 1 succeeding with `0` (exit code 0, no crash, no leaks).
+**Verification of Fix:** Implemented and compiled in [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed.c`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed.c). Executing all 3 failure cases against the fixed function resulted in Seed 0 returning `-3` and Seed 1 succeeding with `0` (exit code 0, no crash, no leaks).
 
 ---
 
@@ -166,27 +166,27 @@ In [`native/blueprint_dynamic.inc`](file:///Users/lucasraicu/Downloads/minecraft
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **Component:** Native Memory Reservation Accounting (`native/blueprint_dynamic.inc`, `native/blueprint_batch.inc`)
 - **Exact File & Line Anchors:**
-  - [`native/blueprint_dynamic.inc:78, 82`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L78):
+  - [`native/blueprint_dynamic.inc:78, 82`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L78):
     ```c
     78:         w->dyn_prefix=malloc(23*side*side*sizeof(int));
     ...
     82:         w->dyn_biome_grid=malloc(4*side*side*sizeof(int));
     ```
-  - [`native/blueprint_dynamic.inc:123, 127`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L123):
+  - [`native/blueprint_dynamic.inc:123, 127`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L123):
     ```c
     123:         w->dyn_nether_prefix=malloc(5*18*18*sizeof(int));
     ...
     127:         w->dyn_nether_grid=malloc(18*18*sizeof(int));
     ```
-  - [`native/blueprint_dynamic.inc:380`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L380):
+  - [`native/blueprint_dynamic.inc:380`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L380):
     ```c
     380:         w->dyn_ex=malloc(ex_need);w->dyn_ez=malloc(ex_need);
     ```
-  - [`native/blueprint_dynamic.inc:412`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L412):
+  - [`native/blueprint_dynamic.inc:412`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L412):
     ```c
     412:         w->dyn_cells=malloc(w->dyn_cells_cap*sizeof(NBDynamicCell));
     ```
-  - Contrast with [`native/blueprint_batch.inc:66-74`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L66-L74):
+  - Contrast with [`native/blueprint_batch.inc:66-74`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L66-L74):
     ```c
     66: static void *nb_alloc(NBWorker *w,size_t bytes,int zero) {
     ...
@@ -200,7 +200,7 @@ The declared blueprint architecture enforces a hard reservation cap `max_buffer_
 In contrast, every single dynamic envelope working buffer in `native/blueprint_dynamic.inc` calls raw `malloc()` directly. These buffers are never charged to `*w->allocated_bytes` and are never checked against `max_buffer_bytes`.
 
 #### Empirical Measurement
-Using the trace harness [`reviews/split-audit-2026-10-15/gemini/probes/mem/trace_allocs.c`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/trace_allocs.c) and [`reviews/split-audit-2026-10-15/gemini/probes/mem/sum_allocs.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/sum_allocs.py), exact allocations per worker were measured:
+Using the trace harness [`reviews/split-audit-2026-10-15/gemini/probes/mem/trace_allocs.c`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/trace_allocs.c) and [`reviews/split-audit-2026-10-15/gemini/probes/mem/sum_allocs.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/sum_allocs.py), exact allocations per worker were measured:
 - `dyn_prefix`: 376,832 bytes
 - `dyn_biome_grid`: 65,536 bytes
 - `dyn_nether_prefix`: 6,480 bytes
@@ -211,7 +211,7 @@ Using the trace harness [`reviews/split-audit-2026-10-15/gemini/probes/mem/trace
 - **For 16 OpenMP threads:** **8,787,328 bytes (~8.38 MiB)**.
 In dense batches where `maxcells` approaches 250,000, `dyn_cells` allocates 6,000,000 bytes per worker (96 MiB across 16 threads), all escaping `max_buffer_bytes`.
 
-Furthermore, in [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py), setting `max_buffer_bytes = 1,780,000` bytes allows the sweep to succeed while actual live worker heap reaches **2,317,368 bytes**, exceeding the configured reservation limit by **537,368 bytes (30.2%)** without any error or detection.
+Furthermore, in [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py), setting `max_buffer_bytes = 1,780,000` bytes allows the sweep to succeed while actual live worker heap reaches **2,317,368 bytes**, exceeding the configured reservation limit by **537,368 bytes (30.2%)** without any error or detection.
 
 #### Expected vs Actual Behavior
 - **Expected:** `max_buffer_bytes` strictly bounds all owned heap memory (outputs + worker scratch) allocated during the execution of a batch.
@@ -233,7 +233,7 @@ if (p->max_buffer_bytes < allocated_bytes) return NULL;
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **Component:** Python Native Pipeline Concurrency (`src/seed_search/realm/native_batch.py`)
 - **Exact File & Line Anchors:**
-  - [`src/seed_search/realm/native_batch.py:501-504`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L501-L504):
+  - [`src/seed_search/realm/native_batch.py:501-504`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L501-L504):
     ```python
     501:             while len(pending)<inflight and submit(store):pass
     502:             while pending:
@@ -266,7 +266,7 @@ max_pending = max(max_pending, len(pending))
 Because `len(pending)` never exceeds `inflight`, the database checkpoint state at line 553 (`'max_outstanding_batches': max_pending`) reports `2` when `inflight=2`, masking the fact that 3 batches were concurrently outstanding.
 
 #### Empirical Reproduction
-Probe: [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py)
+Probe: [`reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py)
 Command:
 ```bash
 ./.venv/bin/python reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py
@@ -308,7 +308,7 @@ Remove the premature refill at line 504. Batches should only be submitted once t
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **Component:** Native Batch Memory Allocator (`native/blueprint_batch.inc:66-74`)
 - **Exact File & Line Anchor:**
-  [`native/blueprint_batch.inc:66-74`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L66-L74):
+  [`native/blueprint_batch.inc:66-74`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L66-L74):
   ```c
   static void *nb_alloc(NBWorker *w,size_t bytes,int zero) {
       uint64_t previous;
@@ -354,7 +354,7 @@ Atomically subtract `bytes` from `*w->allocated_bytes` if the reservation check 
 - **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`
 - **Component:** Native Dynamic Worker Memory Management (`native/blueprint_dynamic.inc:378-382`)
 - **Exact File & Line Anchor:**
-  [`native/blueprint_dynamic.inc:378-382`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L378-L382):
+  [`native/blueprint_dynamic.inc:378-382`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L378-L382):
   ```c
   378:     if(w->dyn_ex_cap<ex_need) {
   379:         free(w->dyn_ex);free(w->dyn_ez);
@@ -366,7 +366,7 @@ Atomically subtract `bytes` from `*w->allocated_bytes` if the reservation check 
 
 #### Root Cause Analysis
 If `w->dyn_ex = malloc(ex_need);` succeeds, but `w->dyn_ez = malloc(ex_need);` fails, `w->dyn_ex` is non-NULL while `w->dyn_ez` is NULL. Line 382 jumps to `done:`. At `done:`, neither `w->dyn_ex` nor `w->dyn_ez` is freed. If the worker encounters another failure or if `w->dyn_ex` is reassigned, the successfully allocated buffer is leaked.
-Demonstrated in [`reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py) (Target malloc #32), where `dyn_ex` was allocated at `0x7fe2ad809200` and orphaned.
+Demonstrated in [`reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py) (Target malloc #32), where `dyn_ex` was allocated at `0x7fe2ad809200` and orphaned.
 
 #### Minimal Proposed Fix
 Addressed directly by the fix for `G-MEM-01` (allocating into temporary pointers and freeing any non-NULL temporary if either fails).
@@ -408,19 +408,19 @@ In accordance with task instructions, the following shared and worker-local stat
 
 ## 5. Artifact and Probe Index
 
-All audit probes and test harnesses are located in [`reviews/split-audit-2026-10-15/gemini/probes/mem/`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/):
+All audit probes and test harnesses are located in [`reviews/split-audit-2026-10-15/gemini/probes/mem/`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/):
 
-1. **[`test_capacity_poisoning.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py)**:
+1. **[`test_capacity_poisoning.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/test_capacity_poisoning.py)**:
    Deterministic Python subprocess runner with `RLIMIT_CORE=0`. Reproduces fatal `SIGSEGV` for `dyn_ex`, `dyn_ez`, and `dyn_cells` poisoning.
-2. **[`probe_capacity_poisoning.c`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_poisoning.c)**:
+2. **[`probe_capacity_poisoning.c`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_poisoning.c)**:
    C fault-injection harness intercepting target malloc calls and demonstrating worker capacity corruption.
-3. **[`probe_capacity_fixed.c`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed.c)**:
+3. **[`probe_capacity_fixed.c`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_capacity_fixed.c)**:
    C verification harness demonstrating clean recovery and 100% test pass on Seed 1 under the minimal proposed fix.
-4. **[`probe_buffer_reservation.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py)**:
+4. **[`probe_buffer_reservation.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_buffer_reservation.py)**:
    Python probe testing live heap bytes against `max_buffer_bytes` and measuring dynamic allocations bypassing `nb_alloc`.
-5. **[`probe_inflight_bounds.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py)**:
+5. **[`probe_inflight_bounds.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/probe_inflight_bounds.py)**:
    Python probe verifying in-flight queue overflow (`inflight + 1`) and diagnostic reporting in `persist_pipeline`.
-6. **[`trace_allocs.c`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/trace_allocs.c)**:
+6. **[`trace_allocs.c`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/trace_allocs.c)**:
    Allocation tracer mapping exact call indices and sizes during a dynamic seed evaluation.
-7. **[`sum_allocs.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/sum_allocs.py)**:
+7. **[`sum_allocs.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/mem/sum_allocs.py)**:
    Calculates monitored `nb_alloc` vs unmonitored raw `malloc` bytes.

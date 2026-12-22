@@ -45,7 +45,7 @@ Because C11 relies on aggressive early-abort pruning and sliding-window event gr
 
 ## 2. Specification Configuration: `dynamic_v3_blueprint_config()`
 
-Source: [`src/seed_search/realm/config.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py#L382-L408)
+Source: [`src/seed_search/realm/config.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py#L382-L408)
 
 ```python
 def dynamic_v3_blueprint_config():
@@ -150,7 +150,7 @@ $$\mathbf{Total = 650 + 200 + 265 + 135 = 1,250\text{ pts}}$$
 
 ## 4. Verbatim C11 Kernel Scoring Functions
 
-Source: [`native/blueprint_dynamic.inc`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L316-L525)
+Source: [`native/blueprint_dynamic.inc`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L316-L525)
 
 ```c
 static inline int nb_clamp_i32(int val, int lo, int hi) {
@@ -289,7 +289,7 @@ static int nb_dynamic_v3_nether_core(const NBObservation *macro, int x, int z) {
 
 ## 5. Verbatim Python Reference Oracle Code
 
-Source: [`src/seed_search/realm/blueprint.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L588-L695)
+Source: [`src/seed_search/realm/blueprint.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L588-L695)
 
 ```python
 def dynamic_v3_score(counts, biome_names=(), hub=0, scenic=False, village_spread=False,
@@ -414,7 +414,7 @@ flowchart TD
 
 ## 7. In-Memory Top-50 Tracker & Tie-Breaking Invariants
 
-Source: [`src/seed_search/realm/top_tracker.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/top_tracker.py#L61-L220)
+Source: [`src/seed_search/realm/top_tracker.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/top_tracker.py#L61-L220)
 
 ```python
 class RevStr:

@@ -30,7 +30,7 @@
   ],
   "day0Frozen": false,
   "seasonLaunched": false,
-  "newWorld": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server/worlds/Framework 1.3.1 Empty Test 20261029",
+  "newWorld": "${HOME}/Downloads/minecraft-framework-1.26.60.6-test-20261028/server/worlds/Framework 1.3.1 Empty Test 20261029",
   "cleanStopExit": 0,
   "productionRuntime": {
     "healthy": true,

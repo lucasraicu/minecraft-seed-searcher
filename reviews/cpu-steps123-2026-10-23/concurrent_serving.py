@@ -36,7 +36,7 @@ def main():
     try:
         cold=pair();a.clear_token.write_text('warm');warm=pair()
         stable=lambda result:{k:v for k,v in result.items() if k not in ('stats','next_cursor')}
-        oracle=json.loads(Path('/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/serving-before-0.json').read_text())
+        oracle=json.loads((Path.home() / 'Downloads/minecraft-cpu-steps123-20261023/serving-before-0.json').read_text())
         oracle=next(c for c in oracle['direct'] if c['name']==case['name'])['warm']['stable']
         # First50 only; complete ordered pagination independently covered by all matrix arms.
         expected=dict(oracle,results=oracle['results'][:50])

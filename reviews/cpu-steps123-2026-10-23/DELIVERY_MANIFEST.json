@@ -79,8 +79,8 @@
       "reason": "Detached qualification exposed pre-existing automation startup incorrectly opening legacy store; reader routing repaired, legacy DB preserved"
     }
   ],
-  "rollback_source": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/rollback",
-  "saved_source_checkpoint": "/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/SOURCE_CHECKPOINT.json",
+  "rollback_source": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/rollback",
+  "saved_source_checkpoint": "${HOME}/Downloads/minecraft-cpu-steps123-20261023/SOURCE_CHECKPOINT.json",
   "preserved_historical_modules": [
     "realm_evaluation.py",
     "summaries.py",

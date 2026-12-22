@@ -1,0 +1,56 @@
+{
+  "engine": "1.26.71.1",
+  "endstone": "0.11.18",
+  "python": "3.12",
+  "platform": "linux/amd64",
+  "protocol": 2259,
+  "bedrock_server_sha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "reference_only": [
+    "The-land-claim-Addon-5.4.0.mcaddon",
+    "VCMC-SERVER.zip"
+  ],
+  "files": [
+    {
+      "file": "VCMC-SERVER.zip",
+      "bytes": 173526,
+      "sha256": "b68bbe2abb6373fba6f6948ca3ab16989c5b80bec6e18e37156b0f989e741f92",
+      "url": "https://github.com/narucreations1-hub/Voice-Chat-Minecraft-Bedrock-VCMC-Addon/releases/download/v2.2.7/VCMC-SERVER.zip",
+      "matched": "sha256"
+    },
+    {
+      "file": "The-land-claim-Addon-5.4.0.mcaddon",
+      "bytes": 527960,
+      "sha256": "e699aa88503227d86d2a9e34f5a598473ea7cf7213c1e432bb07c2d03e84d888",
+      "url": "https://edge.forgecdn.net/files/10430/441/The-land-claim-Addon-5.4.0.mcaddon",
+      "matched": "local digest only"
+    },
+    {
+      "file": "endstone-0.11.18-cp312-cp312-manylinux_2_31_x86_64.whl",
+      "bytes": 52936060,
+      "sha256": "cdbb18dae9d6418589bc43e78054d202dfc900c680a0cb53bdbd56c1cef1ee34",
+      "url": "https://files.pythonhosted.org/packages/e1/8c/01478981f8bb04e770f3dfac74a540ea9e1735d5f7932f452a7956c3c06e/endstone-0.11.18-cp312-cp312-manylinux_2_31_x86_64.whl",
+      "matched": "sha256"
+    },
+    {
+      "file": "server-2.13.0-beta.1.26.71-stable.tgz",
+      "bytes": 146569,
+      "sha256": "4b4eba40a1a352bfa93976b5e40a6d01c02de4bb164b009f1134dee4153ccc17",
+      "url": "https://registry.npmjs.org/@minecraft/server/-/server-2.13.0-beta.1.26.71-stable.tgz",
+      "matched": "sha512"
+    },
+    {
+      "file": "server-ui-2.5.0-beta.1.26.71-stable.tgz",
+      "bytes": 10127,
+      "sha256": "8558edb9129e2f4503e72260da9ae63bf4cc9bb59e2d054dedba149be8be0a47",
+      "url": "https://registry.npmjs.org/@minecraft/server-ui/-/server-ui-2.5.0-beta.1.26.71-stable.tgz",
+      "matched": "sha512"
+    },
+    {
+      "file": "bedrock-server-1.26.71.1.zip",
+      "bytes": 102077898,
+      "sha256": "dfc2a3ff333d486442b774afac16ea1ef45bdb6f52bdd894add89573fbba2bb6",
+      "url": "https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.71.1.zip",
+      "matched": "local digest only"
+    }
+  ]
+}

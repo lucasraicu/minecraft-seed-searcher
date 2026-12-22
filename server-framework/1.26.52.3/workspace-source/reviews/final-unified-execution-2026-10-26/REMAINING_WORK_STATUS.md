@@ -1,7 +1,7 @@
 # Remaining Work Status — Unified Checklist
 
 Prepared: 2026-10-26
-Workspace: `/Users/lucasraicu/Downloads/minecraft-seed-searcher`
+Workspace: `${HOME}/Downloads/minecraft-seed-searcher`
 Checklist Reference: `reviews/manual-bank-setup-2026-10-25/GEMINI_FINAL_UNIFIED_IMPLEMENTATION_PLAN.md`
 
 | Package | Component / Requirement | Current Status | Current Evidence / Tests | Missing Behavior | Exclusive Owner | Dependencies | Next Acceptance Action |

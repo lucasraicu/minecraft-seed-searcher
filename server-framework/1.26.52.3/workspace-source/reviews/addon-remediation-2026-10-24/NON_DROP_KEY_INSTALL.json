@@ -1,7 +1,7 @@
 {
   "scope": "Disposable mobile BDS only",
   "installed_at": "20261024T235220Z",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-nondrop-key-20261024T235220Z",
+  "backup": "${HOME}/Downloads/minecraft-economy-mobile-test-20261024/backup-before-nondrop-key-20261024T235220Z",
   "script_sha256": "ddae0ed06123e1e87390fae7db340a1c99ae1c764c226762917a8dcfaa056972",
   "native_api": "@minecraft/server 1.13.0 ItemLockMode.inventory + ItemStack.keepOnDeath",
   "existing_keys": "upgraded on spawn and existing 5-tick inventory sweep; includes offhand",

@@ -1,25 +1,25 @@
 {
   "approval": "User: we can do ur recommendation rn; later confirmed all three devices connected and approved Tailscale Serve enable page",
   "state": "PRIVATE_TAILSCALE_HTTPS_READY_AWAITING_MINECRAFT_JOINS",
-  "hostname": "ioans-imac-pro.tailf1f04e.ts.net",
+  "hostname": "endpoint-4.example.invalid",
   "minecraft_port": 443,
   "backend_port": 19144,
-  "mac_tailscale_ip": "100.108.91.84",
+  "mac_tailscale_ip": "192.0.2.10",
   "gameplay_udp_range": "19134-19143",
   "peers": [
     {
-      "dns_name": "iphone172.tailf1f04e.ts.net.",
+      "dns_name": "endpoint-16.example.invalid.",
       "ips": [
-        "100.78.193.30",
-        "fd7a:115c:a1e0::d92b:c11f"
+        "192.0.2.9",
+        "2001:db8::14"
       ],
       "online": true
     },
     {
-      "dns_name": "ipad-pro-12-9-gen-3.tailf1f04e.ts.net.",
+      "dns_name": "endpoint-17.example.invalid.",
       "ips": [
-        "100.103.226.104",
-        "fd7a:115c:a1e0::d62b:e269"
+        "192.0.2.15",
+        "2001:db8::16"
       ],
       "online": true
     }

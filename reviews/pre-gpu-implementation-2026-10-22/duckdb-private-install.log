@@ -6,4 +6,4 @@ Installing collected packages: duckdb
 Successfully installed duckdb-2.0.0
 
 [notice] A new release of pip is available: 26.2.1 -> 26.2.2
-[notice] To update, run: /Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python -m pip install --upgrade pip
+[notice] To update, run: ${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python -m pip install --upgrade pip

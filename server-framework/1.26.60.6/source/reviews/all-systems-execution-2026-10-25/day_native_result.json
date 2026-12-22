@@ -131,7 +131,7 @@
   "qualificationScriptSha256": "3e2718fb7badec4ec2fc068f23e35086934bf5ec6943bb8afe442c29820a8ba1",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "liveWorldModified": false,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/day-1",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/day-1",
   "clockOnly": true,
   "sleepVerified": false,
   "sleepStatus": "CLIENT_REQUIRED",

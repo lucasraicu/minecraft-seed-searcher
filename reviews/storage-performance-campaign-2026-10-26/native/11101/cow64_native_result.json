@@ -471,7 +471,7 @@
   "qualificationScriptSha256": "c2b9eeef98c66bd144a36ef97ee550c7411c16d9e89871ba7eeaf093d0807edd",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "liveWorldModified": false,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/cow64-1",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/cow64-1",
   "seriesId": "cow-winner-11101-native",
   "configVersion": "1.0.0",
   "bundleSha256": "c2b9eeef98c66bd144a36ef97ee550c7411c16d9e89871ba7eeaf093d0807edd",

@@ -1,7 +1,7 @@
 {
   "script_sha256": "dbeb0ab291205d3ef01536e06f985c62f2d0c72089e1977e9d90d8c1d82e8061",
   "native": {
-    "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/count-bits-2026-10-11/native-biomes/_biome_diversity_pilot.cpython-313-darwin.so",
+    "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/count-bits-2026-10-11/native-biomes/_biome_diversity_pilot.cpython-313-darwin.so",
     "extension_sha256": "39b15ce5ee3e11910a992a00c19ab0d386f02bade19d7600ffb8332729963b26",
     "source_sha256": "886196fb903f2a8b0be186994c8bfcf37d1b1a13a1b4e33c404b48f3a2ac3949",
     "definition": "Distinct active biome IDs within one family; full64 seed; stop after N different allowed IDs; insufficient catalog capacity can reject before sampling.",

@@ -19,7 +19,7 @@ import unittest
 import uuid
 import zipfile
 
-DEFAULT_BUDGET_FILE = "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/budget.json"
+DEFAULT_BUDGET_FILE = "${HOME}/Downloads/minecraft-economy-tests-20261024/budget.json"
 MAX_SCRATCH_BYTES = 5 * 1024 * 1024 * 1024  # 5 GiB scratch limit
 RUNTIME_MARKER = "[ECONOMY_RUNTIME]"
 
@@ -28,7 +28,7 @@ HARNESS_PATH = pathlib.Path(__file__).resolve().parent / "harness.py"
 if not HARNESS_PATH.exists():
     HARNESS_PATH = pathlib.Path.cwd() / "tools" / "bedrock" / "harness.py"
 if not HARNESS_PATH.exists():
-    HARNESS_PATH = pathlib.Path("/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/1f08ee131fd5/workspace/server-addons/economy/tools/bedrock/harness.py")
+    HARNESS_PATH = pathlib.Path("${HOME}/.local/share/antigravity-worker-mcp/state/jobs/1f08ee131fd5/workspace/server-addons/economy/tools/bedrock/harness.py")
 spec = importlib.util.spec_from_file_location("bedrock_harness", str(HARNESS_PATH))
 if not spec or not spec.loader:
     raise ImportError(f"Cannot load bedrock harness from {HARNESS_PATH}")

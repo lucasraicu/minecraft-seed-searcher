@@ -2,8 +2,8 @@
 import argparse,hashlib,json,os,sys,time,subprocess,importlib.util
 from pathlib import Path
 from contextlib import contextmanager
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024')
-ROOT=Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher');HERE=Path(__file__).resolve().parent
+BASE=(Path.home() / 'Downloads/minecraft-catalog-next-20261024')
+ROOT=(Path.home() / 'Downloads/minecraft-seed-searcher');HERE=Path(__file__).resolve().parent
 SOURCE=Path(os.environ.get('CPU_SOURCE',str(BASE/'candidate')));sys.path.insert(0,str(SOURCE/'src'))
 OLD=ROOT.parent/'minecraft-cpu-steps123-20261023/catalog-copy'
 

@@ -1,6 +1,6 @@
 {
   "source_fingerprint": "07d73031ceccea6ad6a79c6dc2d1ca692413f6dc4a38482a61085073e9dadd0a",
-  "selected_web_build": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-refinement-2026-10-16",
+  "selected_web_build": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-refinement-2026-10-16",
   "packaged_extension_sha256": "3f0968c3593a4f4044133f501a3074819192279cd82cb30fae905961f9e2781c",
   "openmp_extension_sha256": "9836561ff72266a10ae35b64ea19e2024313c07414dcf83e6763285c0cd3a534",
   "source_sha256": {

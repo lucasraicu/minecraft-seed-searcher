@@ -5,7 +5,7 @@
 **Execution Environment**:
 - Node.js runtime: v20.20.2 (V8 11.3)
 - Bedrock Dedicated Server: `bedrock-verification-poc:1.26.52.3` (QuickJS engine)
-- Disposable Scratch Root: `/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025`
+- Disposable Scratch Root: `${HOME}/Downloads/minecraft-all-systems-qualification-20261025`
 **Native Budget Consumption**: $1,382.89\text{ s}$ used / $1,800.00\text{ s}$ cap ($417.11\text{ s}$ remaining)
 
 ---
@@ -166,13 +166,13 @@ Together, these produce an irreducible interpreter baseline floor of $\sim 40\te
 
 | Deliverable | Path | Description |
 |:---|:---|:---|
-| **Execution Manifest** | [EXECUTION_MANIFEST.json](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/EXECUTION_MANIFEST.json) | Commit, environment, bundle hashes, and factor definitions |
-| **P0 Correctness Results** | [P0_CORRECTNESS_RESULTS.json](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/P0_CORRECTNESS_RESULTS.json) | Detailed cold/warm cache defect reproduction and resolution receipts |
-| **Matrix Comparison CSV** | [COMPARISON.csv](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/COMPARISON.csv) | Full 96-row table across 32 masks $\times$ 3 populations |
-| **Combination Analysis** | [COMBINATION_EFFECTS.md](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/COMBINATION_EFFECTS.md) | In-depth factor interactions, synergies, and Factor D autopsy |
-| **Winner Definition** | [WINNER.json](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/WINNER.json) | Winning mask `11101`, SLA scores, and status specification |
-| **Winning Patch** | [winning.patch](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/winning.patch) | Git unified diff of all winning optimizations and P0 baseline fixes |
-| **Native Aggregate Receipt**| [cow_aggregate_result.json](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/native/11101/cow_aggregate_result.json) | Official 165-sample native aggregate verification receipt |
+| **Execution Manifest** | [EXECUTION_MANIFEST.json](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/EXECUTION_MANIFEST.json) | Commit, environment, bundle hashes, and factor definitions |
+| **P0 Correctness Results** | [P0_CORRECTNESS_RESULTS.json](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/P0_CORRECTNESS_RESULTS.json) | Detailed cold/warm cache defect reproduction and resolution receipts |
+| **Matrix Comparison CSV** | [COMPARISON.csv](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/COMPARISON.csv) | Full 96-row table across 32 masks $\times$ 3 populations |
+| **Combination Analysis** | [COMBINATION_EFFECTS.md](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/COMBINATION_EFFECTS.md) | In-depth factor interactions, synergies, and Factor D autopsy |
+| **Winner Definition** | [WINNER.json](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/WINNER.json) | Winning mask `11101`, SLA scores, and status specification |
+| **Winning Patch** | [winning.patch](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/winning.patch) | Git unified diff of all winning optimizations and P0 baseline fixes |
+| **Native Aggregate Receipt**| [cow_aggregate_result.json](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/storage-performance-campaign-2026-10-26/native/11101/cow_aggregate_result.json) | Official 165-sample native aggregate verification receipt |
 
 ---
 

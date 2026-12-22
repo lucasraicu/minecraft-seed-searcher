@@ -4,7 +4,7 @@ speed-ups) in the original 26.70 worktree.
 
 ## Read first
 
-1. `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-mansion-2026-12-10/PLAN.md`:
+1. `${HOME}/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-mansion-2026-12-10/PLAN.md`:
    the whole plan. Your part is track X, M3a, M3b, M3e and M3f. Read the "Each step" rules under M3.
 2. Your own step-0 profile, `runs/bedrock-26.70/speedup-profile/`, and the preserved Stronghold patch,
    `runs/bedrock-26.70/speedup-acceptance/candidate.patch`, both in your worktree.
@@ -19,7 +19,7 @@ every pair. The adoption rule is below.
 
 ## Where you work
 
-- Worktree `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70-codex`, branch
+- Worktree `${HOME}/Downloads/minecraft-seed-search-26.70-codex`, branch
   `seed-search/bedrock-26.70-speedup`, built on the release `a7b632f`.
 - One local commit per step, M3a, M3b, M3e, M3f, plus a notes commit at the end.
 - **Files you own:**
@@ -54,7 +54,7 @@ The control is always a build of `a7b632f`. You already have one, in
 
 1. **After each step:** the targeted tests for that step, plus the 1M window `[1M, 2M)`. The window must be
    identical to Claude's C6 reference,
-   `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/runs/bedrock-26.70/acceptance-c6-2026-12-10/window-1m-1000000`
+   `${HOME}/Downloads/minecraft-seed-search-26.70/runs/bedrock-26.70/acceptance-c6-2026-12-10/window-1m-1000000`
    (read only): the same 3 candidates and every field except timing metrics.
 2. **After all four steps:** one combined set. The digests run in shared slots; the paired runs and the top-5
    pair run in one exclusive hold:
@@ -116,15 +116,15 @@ minutes.
 
 ## Rules
 
-- Never write into `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`, `main`
-  (`/Users/lucasraicu/Downloads/minecraft-seed-searcher`) or Central Town.
+- Never write into `${HOME}/Downloads/minecraft-seed-search-26.70`, `main`
+  (`${HOME}/Downloads/minecraft-seed-searcher`) or Central Town.
 - **Git:**
   - local commits only;
   - never push, merge, rebase, reset, stash or clean;
   - don't edit `CODEX_HANDOFF.md`.
 - **Heavy jobs** (builds, multi-file test runs, scans over 100k seeds, more than 8 threads, or over 2 minutes)
   go through the two-level lock script,
-  `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-mansion-2026-12-10/lock.sh`
+  `${HOME}/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-mansion-2026-12-10/lock.sh`
   (run it from there, don't copy or edit it), as a background job:
   - `lock.sh exclusive X "<job>" -- <command>` for **timing runs only**: the paired 5M runs and their top-5
     pair. Nothing else heavy runs while it is held.
@@ -133,7 +133,7 @@ minutes.
   - Correctness doesn't depend on load, but never read a time from a shared run.
   - The script releases on exit, failure included. Never remove a lock or marker you don't own.
 - **Environment:** `PYTHONPATH=src` from your worktree, `SEED_SEARCH_BEDROCK_PROFILE=26.70` (26.52 where a
-  26.52 check says so) and `/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python`. pytest
+  26.52 check says so) and `${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python`. pytest
   imports your worktree's own `src` (`pythonpath` in pyproject). Scratch goes in `/private/tmp/codex-2670/`.
 - **Tests:** don't weaken or skip existing tests. Report any new failure with its output.
 

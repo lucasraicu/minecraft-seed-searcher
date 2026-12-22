@@ -613,7 +613,7 @@
   },
   "runner_sha256": "d8928f37d80f04c9c9ff484c30898a5e272e5b4bf728b0f4c5fda081969e09db",
   "harness_sha256": "b07c8b4cad9b1c1717889b57c025be2bc3b68e34ab8b241f1343a44502fb27e0",
-  "staging_path": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/storage-native-profiling-2026-10-26/evidence-focused-v1/focused_r1_p64_0",
+  "staging_path": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/storage-native-profiling-2026-10-26/evidence-focused-v1/focused_r1_p64_0",
   "qualificationScriptSha256": "e1689cef738d9ad328aa828953db82527acf9ffd35ba2fba7c2a30a8ae89acf9",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "safety_errors": [],

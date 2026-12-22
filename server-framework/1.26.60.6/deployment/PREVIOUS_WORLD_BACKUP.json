@@ -1,5 +1,5 @@
 {
-  "backup": "/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028/backup-before-1.26.60.6-upgrade",
+  "backup": "${HOME}/Downloads/minecraft-civic-creative-test-20261028/backup-before-1.26.60.6-upgrade",
   "oldContainer": "minecraft-civic-creative-test-20261028",
   "cleanExit": 0,
   "hashes": {

@@ -7,7 +7,7 @@ import argparse,datetime,hashlib,importlib.util,json,shutil,subprocess,time,uuid
 OUT=Path(__file__).resolve().parent
 ROOT=OUT.parents[1]
 BASE=ROOT.parent
-SERVER=Path('/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server')
+SERVER=(Path.home() / 'Downloads/minecraft-framework-1.26.60.6-test-20261028/server')
 NAME='minecraft-framework-1.26.60.6-test-20261028'
 WORLD='Bank Layout Test 20261029'
 def run(*args):return subprocess.check_output(args,text=True,stderr=subprocess.PIPE,timeout=30).strip()

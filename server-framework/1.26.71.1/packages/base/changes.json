@@ -1,0 +1,47 @@
+[
+  {
+    "path": "behavior_packs/pack_3960504b-f277-484b-9c7b-c865e19bc50e/manifest.json",
+    "old": "453d98900f8a00a5b64e6b777770399c72046677d404ba03e608253f04fb7cbf",
+    "new": "3a1b9de0f611628fbcc95ee72e4b329cc719c872d466ab9f2ad0edea649db943"
+  },
+  {
+    "path": "behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/manifest.json",
+    "old": "8bd0811b4ec1874588d42788e8771a4061232cafc8607e0dbddbd6dfc6cdc76a",
+    "new": "a30517f4a2fcec993608bb56aec3eabcec094b981f8f15edd8148cc2b13525c8"
+  },
+  {
+    "path": "behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab/manifest.json",
+    "old": "696467fb8caf9c73bf7cc9d0eab6ea3ef68f0368f29b2c5a3e47b0d42c595aaf",
+    "new": "cb86aa62b40b579d602385bb5b02eb286b0bf3a9ebc7a16cd410aa4adfd3beba"
+  },
+  {
+    "path": "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/manifest.json",
+    "old": "1a85b0916e4900f3a40bf8f229dfd92d99b829f70579bab1c89f575c6d68fa22",
+    "new": "16a225bd08a0b9d15cdb2e679a0e1ea3e8bd988bcd89c681a1f50a7eae017717"
+  },
+  {
+    "path": "behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d/scripts/main.js",
+    "old": "7b9ad51a280769a931647007fb39b11b579aa11f8bddbd2ba88604f464664a45",
+    "new": "d054edff6fc529e2ff815d5c6bbea893b37a68d6ae0b70422f58b7038e6aebb9"
+  },
+  {
+    "path": "resource_packs/pack_1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a/manifest.json",
+    "old": "8d0e3c81d5dce1a08a38c70bb62f142891a4c6825786d76dc5cde88e018d3f57",
+    "new": "084c75553bf997fcacb5759c20361f5fba697dbc25bdc4c17e49a7221b6773db"
+  },
+  {
+    "path": "resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/manifest.json",
+    "old": "f345111805c29b8624dcbda901b2f8d8df194c59aab7eccdaabc428f0cd539c5",
+    "new": "32071093e8998c6283c71148e1e6fa5d867c0a721ea405161d7fa3575fdd0f8b"
+  },
+  {
+    "path": "resource_packs/pack_a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c/manifest.json",
+    "old": "3f9b270cfbfacb3008ab3a4944d1876f4247cfbcd15b56266536f13e75e4dfc0",
+    "new": "a672c260ae28efc8bb93b0c5e17ff1db8cee4f6b1f3eb011d86c7adb105974f1"
+  },
+  {
+    "path": "resource_packs/pack_c99fc491-08bc-4c78-9fd3-378352949a2c/manifest.json",
+    "old": "0b94a1405d6942a9adb50eb0a71a2d06f71fbb1a261de3cb1a466b12a5e5d68c",
+    "new": "5c687cff1d7f9ef04d6fa8555b09e8237766ebf8ea7f276e8b9631f6f33f0e81"
+  }
+]

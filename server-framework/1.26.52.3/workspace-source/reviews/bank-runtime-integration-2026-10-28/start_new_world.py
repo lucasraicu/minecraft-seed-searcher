@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,json,time,hashlib,shutil
 REPORT=Path(__file__).resolve().parent
-OLD='minecraft-framework-flat-test-20261027';NEW='minecraft-civic-flat-test-20261028';ROOT=Path('/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028');SERVER=ROOT/'server'
+OLD='minecraft-framework-flat-test-20261027';NEW='minecraft-civic-flat-test-20261028';ROOT=(Path.home() / 'Downloads/minecraft-civic-flat-test-20261028');SERVER=ROOT/'server'
 def run(*args):return subprocess.check_output(args,text=True).strip()
 assert run('docker','inspect','--format','{{.State.Running}}',OLD)=='true'
 assert not subprocess.run(['docker','inspect',NEW],capture_output=True).returncode==0,'Do not overwrite an existing container'
@@ -22,6 +22,6 @@ except BaseException:
  run('docker','update','--restart='+policy,OLD)
  if run('docker','inspect','--format','{{.State.Running}}',OLD)=='false':run('docker','start',OLD)
  raise
-receipt={'container':NEW,'root':str(ROOT),'oldContainer':OLD,'oldCleanStopExit':0,'newBlankFlatWorld':True,'status':'STARTED_PENDING_STARTUP_CHECK','connectionUnchanged':{'address':'ioans-imac-pro.tailf1f04e.ts.net','port':443,'requiresTailscale':True}}
+receipt={'container':NEW,'root':str(ROOT),'oldContainer':OLD,'oldCleanStopExit':0,'newBlankFlatWorld':True,'status':'STARTED_PENDING_STARTUP_CHECK','connectionUnchanged':{'address':'endpoint-4.example.invalid','port':443,'requiresTailscale':True}}
 (REPORT/'NEW_WORLD_DEPLOYMENT.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print('Started new blank flat manual test server; old server clean-stopped and preserved')

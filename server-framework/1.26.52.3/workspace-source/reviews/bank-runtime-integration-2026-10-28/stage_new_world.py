@@ -2,8 +2,8 @@
 from pathlib import Path
 import importlib.util,json,io,zipfile,subprocess,shutil,struct,hashlib,uuid
 ROOT=Path(__file__).resolve().parents[2];REPORT=Path(__file__).resolve().parent
-OLD=Path('/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027/server')
-OUT=Path('/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028');WORLD='Civic Framework Flat Test';IMAGE='bedrock-verification-poc:1.26.52.3'
+OLD=(Path.home() / 'Downloads/minecraft-framework-flat-test-20261027/server')
+OUT=(Path.home() / 'Downloads/minecraft-civic-flat-test-20261028');WORLD='Civic Framework Flat Test';IMAGE='bedrock-verification-poc:1.26.52.3'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def load(name,p):
  spec=importlib.util.spec_from_file_location(name,p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
@@ -47,7 +47,7 @@ def main():
    p=folder/safe(name);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
   receipt['activePacks'].append({'category':category,'uuid':uid,'version':item['manifest']['header']['version'],'source':item['source'],'hashes':{n:hashlib.sha256(b).hexdigest() for n,b in item['files'].items()}})
  w=server/'worlds'/WORLD;w.mkdir(parents=True)
- raw=Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat').read_bytes();name,tags=nbt.NBTReader(raw[8:]).parse_root()
+ raw=(Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat').read_bytes();name,tags=nbt.NBTReader(raw[8:]).parse_root()
  tags.update({'Generator':(3,2),'LevelName':(8,WORLD),'SpawnX':(3,0),'SpawnY':(3,4),'SpawnZ':(3,0),'RandomSeed':(4,12345),'commandsEnabled':(1,1),'GameType':(3,0),'Time':(4,0),'currentTick':(4,0),'dodaylightcycle':(1,1),'keepinventory':(1,1),'playerssleepingpercentage':(3,25)})
  payload=nbt.NBTWriter().to_bytes(name,tags);(w/'level.dat').write_bytes(struct.pack('<II',10,len(payload))+payload);(w/'levelname.txt').write_text(WORLD)
  for category,filename in [('behavior_packs','world_behavior_packs.json'),('resource_packs','world_resource_packs.json')]: (w/filename).write_text(json.dumps(active[category],indent=2)+'\n')

@@ -38,13 +38,13 @@ ok 7 - Disallow outside block and entity interactions including from inside reac
 not ok 8 - Safe loaded terrain validation, hazard rejection, and fail-safe retry for unloaded terrain
   ---
   duration_ms: 0.409312
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/policy.test.js:548:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/policy.test.js:548:1'
   failureType: 'testCodeFailure'
   error: 'isAir is not defined'
   code: 'ERR_TEST_FAILURE'
   name: 'ReferenceError'
   stack: |-
-    TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/policy.test.js:555:23)
+    TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/policy.test.js:555:23)
     Test.runInAsyncScope (node:async_hooks:206:9)
     Test.run (node:internal/test_runner/test:796:25)
     Test.processPendingSubtests (node:internal/test_runner/test:526:18)

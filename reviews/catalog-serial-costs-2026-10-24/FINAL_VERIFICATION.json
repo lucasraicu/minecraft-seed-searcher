@@ -19,7 +19,7 @@
   "vite_pid": 17880,
   "live_catalog_state": "paused",
   "live_jobs": 0,
-  "new_profile": "/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/profiles/native-4",
+  "new_profile": "${HOME}/Downloads/minecraft-catalog-serial-20261024/profiles/native-4",
   "new_profile_state": "paused",
   "new_profile_threads": 4,
   "scratch_bytes": 161433338,

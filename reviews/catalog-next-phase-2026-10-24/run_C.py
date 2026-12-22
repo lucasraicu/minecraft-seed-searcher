@@ -2,7 +2,7 @@ import json,os,statistics
 from pathlib import Path
 from experiment import BASE,run
 HERE=Path(__file__).resolve().parent
-PYTHON='/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
+PYTHON='${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
 
 def env(arm):
  e=dict(os.environ,CPU_SOURCE=str(BASE/('candidate-C' if arm=='after' else 'after-A')),CATALOG_THREADS='4',CATALOG_ARCHIVE='0',CATALOG_CHECKPOINT='catalog-checkpoint-delta-v1',KMP_BLOCKTIME='0',OMP_MAX_ACTIVE_LEVELS='1')

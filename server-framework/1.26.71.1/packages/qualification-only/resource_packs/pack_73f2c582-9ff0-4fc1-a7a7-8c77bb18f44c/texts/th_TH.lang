@@ -1,0 +1,11 @@
+vcmc.book.intro=§lเริ่มต้น VCMC อย่างรวดเร็ว§r\nคัดลอกคำสั่งยืนยันจากแอปแล้ววางในแชต\n\nชื่อใน VCMC และ Minecraft ต้องตรงกันทุกตัวอักษร
+vcmc.book.user.main=§l§1/vcmc:menu§r\nเปิดเมนูเสียง\n\n§1/vcmc:verify <รหัส>§r\nเชื่อม Minecraft กับแอป\n\n§1/vcmc:book [user|admin]§r\nรับคู่มืออีกครั้ง
+vcmc.book.user.audio=§lเสียงส่วนตัว§r\n§1/vcmc:m§r ปิดไมโครโฟน\n\n§1/vcmc:d§r ปิดหรือเปิดการได้ยิน
+vcmc.book.user.groups=§lกลุ่มเสียง§r\n§1/vcmc:groups§r จัดการกลุ่ม\n\n§1/vcmc:groups-settings§r เปลี่ยนค่ากลุ่มของคุณ
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nเมนูเสียง\n\n§l§1/vcmc:admin§r\nค่าของเซิร์ฟเวอร์\n\n§1/vcmc:verify§r เชื่อมแอป\n§1/vcmc:book§r รับคู่มือใหม่
+vcmc.book.admin.user=§lคำสั่งผู้เล่น§r\n§1/vcmc:m§r ปิดไมค์\n§1/vcmc:d§r ปิดการได้ยิน\n§1/vcmc:groups§r จัดการกลุ่ม\n§1/vcmc:groups-settings§r ตั้งค่ากลุ่ม
+vcmc.book.admin.moderation=§lการดูแล§r\n§1/vcmc:mute§r บังคับปิดไมค์\n§1/vcmc:deafen§r บังคับปิดเสียง\n§1/vcmc:groups-admin§r จัดการทุกกลุ่ม
+vcmc.book.admin.voice=§lเสียงเซิร์ฟเวอร์§r\n§1/vcmc:stt§r ควบคุมการถอดเสียง\n\n§1/vcmc:megaphone§r ควบคุมโทรโข่ง
+vcmc.book.admin.effects=§lเอฟเฟกต์เสียง§r\n§1/vcmc:sfx§r จัดการเอฟเฟกต์\n\n§1/vcmc:sfx-player§r กำหนดหรือลบเอฟเฟกต์
+vcmc.book.admin.policy=§lนโยบายเสียง§r\n§1/vcmc:force-volume§r บังคับระดับเสียง\n\n§1/vcmc:force-distance§r บังคับระยะได้ยิน
+vcmc.book.footer=§lข้อมูลเพิ่มเติม§r\nดูรูปแบบคำสั่งและตัวอย่างทั้งหมดในเอกสาร VCMC\n\nละ §1vcmc:§r ได้เมื่อไม่มีส่วนเสริมอื่นใช้คำสั่งเดียวกัน

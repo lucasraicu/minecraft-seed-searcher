@@ -28,7 +28,7 @@ The other16selected packs match byte-for-byte. Bank schematic SHA remains5485c52
 - All-five arena46–50 and exact stopped recovery51; market53/54, loaded-nine shelf55/56, policy57/58 PASS with source/engine/staged/paired hashes.
 - Full npm build/typecheck/test/validate:pack/package/verify:dist PASS:759core,28runtime suites,8bank entries,580gameplay,15competitive-proof Python tests,32Python packaging tests and21JavaScript packaging tests.
 - Actual compiled19-pack capture59 PASS18.87seconds and exact paired restore60 PASS20.79seconds. No qualification overrides. Actual runtime healthy/invariant true/zero discrepancy, correct proof stamps, commands and assets, saved boot1→2.
-- Disposable verified paired backup: `/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-73335708af`. This is test evidence; the real target receives its own clean paired backup before installation.
+- Disposable verified paired backup: `${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-73335708af`. This is test evidence; the real target receives its own clean paired backup before installation.
 
 ## Proposed installation transaction
 

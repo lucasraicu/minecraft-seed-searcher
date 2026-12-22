@@ -1,0 +1,112 @@
+{
+  "phase": "remaining_powers",
+  "serverSha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "logSha256": "e17a3699d7a0a80f78e8147fcb8f45818f15de95b4ce3e3f8d400d85ec5fb8bd",
+  "bundleSha256": "7c79b9598d7efa361e7427aa2c227c2e2f871019b0cff35c3b0579db7c2417bf",
+  "receipt": {
+    "probe": "native-remaining-powers-v1",
+    "status": "PASS",
+    "cases": [
+      {
+        "id": "tier4_control",
+        "hits": [
+          {
+            "damage": 7,
+            "targetRawHealth": 13,
+            "cause": "entityAttack",
+            "onGround": true,
+            "falling": false,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": 0,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": true,
+          "falling": false,
+          "velocityY": 0
+        },
+        "attackAccepted": true,
+        "criticalConsumed": false,
+        "slownessApplied": false,
+        "healthAfter": 13,
+        "fireTicks": 0
+      },
+      {
+        "id": "tier5_flame",
+        "hits": [
+          {
+            "damage": 7,
+            "targetRawHealth": 13,
+            "cause": "entityAttack",
+            "onGround": true,
+            "falling": false,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": 0,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": true,
+          "falling": false,
+          "velocityY": 0
+        },
+        "attackAccepted": true,
+        "criticalConsumed": false,
+        "slownessApplied": false,
+        "healthAfter": 13,
+        "fireTicks": 38,
+        "healthAfterBurn": 12
+      },
+      {
+        "id": "tier7_critical_flame",
+        "hits": [
+          {
+            "damage": 10.5,
+            "targetRawHealth": 8.5,
+            "cause": "entityAttack",
+            "onGround": false,
+            "falling": true,
+            "climbing": false,
+            "inWater": false,
+            "flying": false,
+            "gliding": false,
+            "sprinting": false,
+            "velocityY": -0.078399658203125,
+            "blindness": false
+          }
+        ],
+        "meleeEvents": 1,
+        "preAttack": {
+          "onGround": false,
+          "falling": true,
+          "velocityY": -0.078399658203125
+        },
+        "attackAccepted": true,
+        "criticalConsumed": true,
+        "slownessApplied": true,
+        "slownessDuration": 40,
+        "healthAfter": 8.5,
+        "fireTicks": 38,
+        "healthAfterBurn": 7.5
+      }
+    ],
+    "errors": [],
+    "portAndMeleeIntegrationOnly": true,
+    "clientRenderingQualified": false,
+    "privateParticleVisibilityQualified": false,
+    "installedPvpAuthorizationQualified": false,
+    "liveWorldModified": false,
+    "privateParticleApiAccepted": true
+  }
+}

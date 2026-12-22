@@ -18,8 +18,8 @@ sys.path.insert(0, str(HERE))
 from campaign_plan import generate_balanced_schedule, validate_candidate_mask
 from campaign_config import CAMPAIGN_ID, REQUIRED_CHECKS, EXPECTED_ENVELOPE_FACTS, WORKFLOW_NAMES
 
-BUDGET = Path('/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json')
-LEVEL = Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat')
+BUDGET = (Path.home() / 'Downloads/minecraft-all-systems-qualification-20261025/budget.json')
+LEVEL = (Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat')
 LEVEL_SHA = 'e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729'
 IMAGE_SHA = 'sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8'
 DEFAULT_OUTPUT = HERE / 'evidence-v1'

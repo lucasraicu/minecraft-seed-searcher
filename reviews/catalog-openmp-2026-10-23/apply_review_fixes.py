@@ -1,6 +1,6 @@
 """Narrow correctness fixes after frozen timed matrix; valid sampling code unchanged."""
 from pathlib import Path
-B=Path('/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/candidate/src/seed_search/catalog')
+B=(Path.home() / 'Downloads/minecraft-catalog-openmp-20261023/candidate/src/seed_search/catalog')
 p=B/'harvest_native.py';s=p.read_text();needle="with Backend(actual['seed'], **({'threads':options['execution']['threads']} if 'execution' in options else {})) as backend:"
 assert s.count(needle)==2
 s=s.replace(needle,"with Backend(actual['seed']) as backend:",1)

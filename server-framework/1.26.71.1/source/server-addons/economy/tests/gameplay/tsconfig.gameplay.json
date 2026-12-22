@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": false,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "rootDirs": [
+      "../../src",
+      ".generated"
+    ],
+    "paths": {
+      "../core/*": [".generated/core/*"],
+      "../runtime/*": [".generated/runtime/*"],
+      "./runtime/*": [".generated/runtime/*"],
+      "./core/*": [".generated/core/*"]
+    }
+  },
+  "include": [
+    "../../src/**/*",
+    ".generated/**/*",
+    "**/*"
+  ]
+}

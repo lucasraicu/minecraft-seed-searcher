@@ -2,7 +2,7 @@
   "status": "PASS",
   "exit": 0,
   "seconds": 23.341033500037156,
-  "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+  "source": "${HOME}/Downloads/minecraft-seed-searcher",
   "files": [
     "tests/catalog/test_query_workers.py",
     "tests/catalog/test_catalog_startup.py",

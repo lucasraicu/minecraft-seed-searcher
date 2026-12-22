@@ -1,0 +1,33 @@
+{
+  "phase": "trophy_native",
+  "material": null,
+  "variant": "heads",
+  "engine": "stock",
+  "sha256": "698e77a4aa1d395a9d42abe2b2bade83065d893a424440a2aacabd737e5ca649",
+  "log": "fb8e5e7f2327c5a9bddb680d55235e69d40e1d434c66758ce9fe90c8f59a12a6",
+  "bundle": "27301ea65014b171f600b378ce0df39b6c46cea1e34c21362fce92f1a5da99ec",
+  "receipt": {
+    "probe": "trophy-native-v1",
+    "status": "PASS",
+    "checks": {
+      "tickingAreaAndSimulatedSurvival": true,
+      "fullInventoryRejected": true,
+      "validityGating": true,
+      "unknownTargetVanillaHead": true,
+      "reusedNameNoPortrait": true,
+      "legacyReceipt": true,
+      "stableAccountAfterRename": true,
+      "customObservedInInventory": true,
+      "customObservedEquippedHead": true,
+      "duplicatedReceiptRejected": true,
+      "tamperedReceiptRejected": true,
+      "originalItemSurvivesEquip": true,
+      "placedNativeOutlawHeadBlock": true,
+      "invalidPlayerRejected": true
+    },
+    "errors": [],
+    "liveWorldModified": false,
+    "clientFormsQualified": false
+  },
+  "errors": 0
+}

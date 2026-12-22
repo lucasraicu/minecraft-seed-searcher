@@ -66,5 +66,5 @@
   "qualificationScriptSha256": "b76ae68fdee23927a6f7f513cac8458366349810a742c1b99d2888054276d2de",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "liveWorldModified": false,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/grave-1"
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/grave-1"
 }

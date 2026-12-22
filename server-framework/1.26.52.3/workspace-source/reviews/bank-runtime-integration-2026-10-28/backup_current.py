@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,shutil,json,hashlib,time
 ROOT=Path(__file__).resolve().parents[2]
-SERVER=Path('/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027/server')
+SERVER=(Path.home() / 'Downloads/minecraft-framework-flat-test-20261027/server')
 BACKUP=SERVER.parent/'backup-before-bank-runtime-integration-20261028'
 CONTAINER='minecraft-framework-flat-test-20261027'
 def run(*args):return subprocess.check_output(args,text=True).strip()

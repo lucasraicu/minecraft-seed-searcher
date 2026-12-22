@@ -21,7 +21,7 @@ Written December 2 by the previous Claude Code session. Target: Bedrock Dedicate
 | **Approved mockups** (sorted by name, `final_*`) | `~/minecraft-native/1.26.60.6/claude-agent-F/1.26.60.6/source/reviews/client-polish-2026-11-30/mockups/phone/<name>.png`, with screen definitions in `screens.js` next to it |
 | Original approved mockups (teller, transfer, etc.) | repository `server-framework/1.26.60.6/source/reviews/client-polish-2026-11-30/mockups/` |
 | Mockup review page (owner) | https://claude.ai/artifact/9UwcaE3vcwgFY9LbqGtDNa |
-| Shared approval ledger (the only one) | repository `server-framework/1.26.60.6/source/reviews/client-polish-2026-11-30/native/NATIVE_APPROVAL.lraicu.json` |
+| Shared approval ledger (the only one) | repository `server-framework/1.26.60.6/source/reviews/client-polish-2026-11-30/native/NATIVE_APPROVAL.operator-local.json` |
 | Device checklist (identical in repository and candidate) | `.../client-polish-2026-11-30/CLIENT_CHECKLIST.md` |
 | Stock-menu fallback resource pack | `~/minecraft-native/1.26.60.6/claude-post-device-149/fallback-stock-ui/` (README inside) |
 
@@ -128,7 +128,7 @@ After every stage: typecheck, validate:pack, core, runtime, bank, gameplay, pack
 - **Container:** `device-current-test`, image `sha256:df504f23…`.
 - **Server folder:** `~/minecraft-native/1.26.60.6/device-town-current-170`, a copy of the flat Central Town device world with the current build's exact 18-pack release stack installed. The November 30 packs are in `old-packs-nov30/`.
 - **Permissions:** Economy's script module gets the GameTest permission in `config/0b5d4c36-…/permissions.json`.
-- **Address:** Tailscale `100.64.128.103:19142` (TCP and UDP).
+- **Address:** Tailscale `192.0.2.1:19142` (TCP and UDP).
 - **Allowlist:** ExultantSiren92. Default player permission is operator, as in the earlier device town.
 - **Boot:** clean (healthy, commissioned, no errors).
 - **Mac sleep:** `caffeinate -ims` (pid in `caffeinate.pid` there) keeps the Mac awake. Stop it with `kill $(cat …/caffeinate.pid)` after testing.

@@ -19,7 +19,7 @@ import sys
 import time
 import uuid
 
-ROOT = Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')
+ROOT = Path('${HOME}/Downloads/minecraft-seed-searcher')
 BASE = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT / 'scripts')]
 from predictor_targeted_bds import run_world, IMAGE

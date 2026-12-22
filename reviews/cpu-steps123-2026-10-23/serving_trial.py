@@ -45,7 +45,7 @@ def main():
     parser.add_argument('--clear-token',type=Path,required=True)
     args=parser.parse_args()
     started=time.perf_counter()
-    definitions=json.loads((Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')/
+    definitions=json.loads(((Path.home() / 'Downloads/minecraft-seed-searcher')/
         'reviews/pre-gpu-implementation-2026-10-22/SERVING_AFTER.json').read_text())
     store=AutomationStore(args.root); sid=store._binding()['snapshot_id']
     manifest=store.snapshot(sid)

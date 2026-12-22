@@ -28,7 +28,7 @@
       "after_sha256": "51750035f7f91d064ce65d3aeff259d0f3114d064f86385eab2f651787397f65"
     }
   ],
-  "selected_source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/after-A",
+  "selected_source": "${HOME}/Downloads/minecraft-catalog-next-20261024/after-A",
   "checkpoint": "catalog-checkpoint-delta-v1",
   "threads": 4
 }

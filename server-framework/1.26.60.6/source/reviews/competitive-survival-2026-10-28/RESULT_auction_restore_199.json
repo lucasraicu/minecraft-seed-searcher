@@ -6158,9 +6158,9 @@
     "config/default/permissions.json": "841919a906f26cdc45b693b5ec31d5df9f5117dca5ea10179d650a30f7cc0d3a",
     "server.properties": "a7bf09a1c1eb5e37bd70946e1fe95f059b282a3b8b4a5f410e38f4c56c69fac0"
   },
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-auction_restore-a9b59c19",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-auction_restore-a9b59c19",
   "clientTested": false,
-  "restoredBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-241a8b8d99",
+  "restoredBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-241a8b8d99",
   "restoredBackupManifestSha256": "340de58371493811bacc146013d0f78dd5d7524db45562cfb3e057330a7a01d7",
   "pairedCaptureResult": "reviews/competitive-survival-2026-10-28/RESULT_auction_capture_198.json"
 }

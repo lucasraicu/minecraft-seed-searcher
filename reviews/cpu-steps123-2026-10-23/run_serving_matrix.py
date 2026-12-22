@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 from experiment import BASE, run
-PYTHON='/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
+PYTHON='${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
 HERE=Path(__file__).resolve().parent
 for arm,pair in [('after',1),('before',1),('before',2),('after',2)]:
     label=f'serving-{arm}-{pair}'

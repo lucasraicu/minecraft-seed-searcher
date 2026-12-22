@@ -12,8 +12,8 @@ from stopped_native_backup import collect,restore_files,verify_backup
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parents[1]
-SCRATCH = Path('/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025')
-LEVEL = Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat')
+SCRATCH = (Path.home() / 'Downloads/minecraft-all-systems-qualification-20261025')
+LEVEL = (Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat')
 CAMPAIGN = 'combat-finance-capabilities-2026-10-26'
 APPROVAL = BASE / 'NATIVE_CAPABILITY_BUDGET_APPROVAL.json'
 SCRIPT = BASE / 'native_capability_bundle.js'
@@ -149,7 +149,7 @@ plan['itemAssetsSha256']={name:hashlib.sha256((ROOT/'server-addons/economy/econo
 if args.grave_round_trip or args.arena_checkpoint or args.arena_checkpoint_protocol or args.arena_combat or args.arena_result_recovery or args.arena_two_versus_two or args.arena_recovery_capture or args.reward_recovery_capture or args.installed_wilderness or args.combat_log_capture or args.approved_absorption:
     vendor=ROOT/'server-addons/compatibility/vendor/grave'
     plan['graveOverlaySha256']={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(vendor.rglob('*')) if p.is_file()}
-    archive=Path('/Users/lucasraicu/Downloads/server-packs/Gravestones V2.0.8.mcaddon')
+    archive=(Path.home() / 'Downloads/server-packs/Gravestones V2.0.8.mcaddon')
     plan['gravePublisherArchiveSha256']=hashlib.sha256(archive.read_bytes()).hexdigest()
     locked=json.loads((ROOT/'server-addons/economy/config/compatibility-lock.json').read_text())['archives']
     assert any(entry['file']==archive.name and entry['sha256']==plan['gravePublisherArchiveSha256'] for entry in locked), 'Grave publisher archive differs from reviewed lock'
@@ -198,7 +198,7 @@ def setup(folder, script, bank=None):
     if args.grave_round_trip or args.arena_checkpoint or args.arena_checkpoint_protocol or args.arena_combat or args.arena_result_recovery or args.arena_two_versus_two or args.arena_recovery_capture or args.reward_recovery_capture or args.installed_wilderness or args.combat_log_capture or args.approved_absorption:
         # Exact publisher data plus current owned script overlay; isolated packs
         # preserve API-version and UUID boundaries rather than mocking the grave.
-        archive=Path('/Users/lucasraicu/Downloads/server-packs/Gravestones V2.0.8.mcaddon')
+        archive=(Path.home() / 'Downloads/server-packs/Gravestones V2.0.8.mcaddon')
         with zipfile.ZipFile(archive) as source:
             for name in source.namelist():
                 pieces=Path(name).parts

@@ -16,5 +16,5 @@
   "active_bp_count": 8,
   "active_rp_count": 10,
   "candidate_logic_sha256": "e402673fd7bf1d6b938acb544727067f87243497421237170818a77b943b3184",
-  "new_lan_ip": "10.45.2.197"
+  "new_lan_ip": "192.0.2.11"
 }

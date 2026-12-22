@@ -2,7 +2,7 @@
   "version": 1,
   "readOnly": true,
   "world": "Bank Layout Test 20261029",
-  "serverRoot": "/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server",
+  "serverRoot": "${HOME}/Downloads/minecraft-framework-1.26.60.6-test-20261028/server",
   "container": "minecraft-framework-1.26.60.6-test-20261028",
   "releaseStackSha256": "77693c9aca8dec899daf0d4ebc5a51e21d8adedaf7d2e347042dbe990391d323",
   "controlHashes": {

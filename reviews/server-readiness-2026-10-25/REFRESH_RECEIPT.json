@@ -1,25 +1,25 @@
 {
   "container": "economy-mobile-test-20261024",
-  "source_root": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+  "source_root": "${HOME}/Downloads/minecraft-seed-searcher",
   "changes": [
     {
       "pack": "pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
       "relative": "items/advancements_book.json",
-      "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/advancements/items/advancements_book.json",
+      "source": "${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/advancements/items/advancements_book.json",
       "before_sha256": "882a4e2fb260d73c94858db485080a229a149637e900fef877c2d7bb121ad6d0",
       "after_sha256": "95eca6363b1680091180522a160648efb0f13944e6eebf3327de376b8d010ea9"
     },
     {
       "pack": "pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
       "relative": "scripts/main.js",
-      "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/stalkers/scripts/main.js",
+      "source": "${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/stalkers/scripts/main.js",
       "before_sha256": "704ced4b7b8bcf4e61377e23d846a72518e58d3ef69669b8dbf4214672b6eab4",
       "after_sha256": "057ba5ec0df404b6b601ac87f0b7e078964e46bd2e1b4a05661e9aed4d31469c"
     },
     {
       "pack": "pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
       "relative": "scripts/util.js",
-      "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/stalkers/scripts/util.js",
+      "source": "${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/stalkers/scripts/util.js",
       "before_sha256": "7d6a69e2f048f65683e24a6815bc846ae344e2015dd19fb03348b9da2508b8b7",
       "after_sha256": "e6683c88e37af741a6d3453ffced361d18ec98901bb5d392ddfd32df4c44bd44"
     }
@@ -41,9 +41,9 @@
     "",
     "OK",
     "Overlay build complete. 1 target(s) built.",
-    "Provenance manifest: /var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/agy_build_test_nexpoph4/output/delta-provenance-manifest.json"
+    "Provenance manifest: ${TMPDIR}/agy_build_test_nexpoph4/output/delta-provenance-manifest.json"
   ],
-  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-readiness-refresh-20261025T080946Z",
+  "backup": "${HOME}/Downloads/minecraft-economy-mobile-test-20261024/backup-before-readiness-refresh-20261025T080946Z",
   "stopped_cleanly": true,
   "installed": true,
   "restart_requested": true,
@@ -99,15 +99,15 @@
     "tailscale_backend": "Running",
     "tailscale_peers": [
       {
-        "name": "ipad-pro-12-9-gen-3.tailf1f04e.ts.net.",
+        "name": "endpoint-17.example.invalid.",
         "online": false
       },
       {
-        "name": "iphone172.tailf1f04e.ts.net.",
+        "name": "endpoint-16.example.invalid.",
         "online": true
       }
     ],
-    "hostname": "ioans-imac-pro.tailf1f04e.ts.net",
+    "hostname": "endpoint-4.example.invalid",
     "minecraft_port": 443,
     "mobile_client_join_this_task": "Not yet performed",
     "economy_new_expansion": "Specification/plan only, not implemented",

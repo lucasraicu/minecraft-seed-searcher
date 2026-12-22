@@ -14,7 +14,7 @@
 ______ test_parent_sigkill_preserves_buffer_and_conservative_reservation _______
 
 prepare = <function prepare.<locals>.create at 0x1176cf920>
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_parent_sigkill_preserves_0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-3/test_parent_sigkill_preserves_0')
 
     def test_parent_sigkill_preserves_buffer_and_conservative_reservation(prepare,tmp_path):
         root,cfg,ids=prepare()
@@ -40,12 +40,12 @@ tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/p
 >                   assert parent.poll() is None
 E                   AssertionError: assert 1 is None
 E                    +  where 1 = poll()
-E                    +    where poll = <Popen: returncode: 1 args: ['/Users/lucasraicu/Downloads/minecraft-seed-sea...>.poll
+E                    +    where poll = <Popen: returncode: 1 args: ['${HOME}/Downloads/minecraft-seed-sea...>.poll
 
 tests/catalog/test_bounded_worlds.py:128: AssertionError
 ________ test_child_rejects_profile_change_before_checkpoint_reuse[1-2] ________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_child_rejects_profile_cha0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-3/test_child_rejects_profile_cha0')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1112b8590>
 requested = 1, saved = 2
 
@@ -73,7 +73,7 @@ E         Actual message: 'Launch catalog runner with its pinned OpenMP environm
 tests/catalog/test_native_execution.py:124: AssertionError
 ______ test_child_rejects_profile_change_before_checkpoint_reuse[2-None] _______
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_child_rejects_profile_cha2')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-3/test_child_rejects_profile_cha2')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x113a37150>
 requested = 2, saved = None
 
@@ -102,7 +102,7 @@ tests/catalog/test_native_execution.py:124: AssertionError
 ________ test_http_metadata_initialization_failure_closes_owned_workers ________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1112b82f0>
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_http_metadata_initializat0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-3/test_http_metadata_initializat0')
 
     def test_http_metadata_initialization_failure_closes_owned_workers(monkeypatch,tmp_path):
         from seed_search.catalog import http_server,automation_query
@@ -118,7 +118,7 @@ tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/p
 tests/catalog/test_verified_query_index.py:61: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-argv = ['--root', '/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-3/test_http_metadata_initializat0']
+argv = ['--root', '${TMPDIR}/pytest-of-legacy-user/pytest-3/test_http_metadata_initializat0']
 
     def main(argv=None):
         parser = argparse.ArgumentParser(description=__doc__)

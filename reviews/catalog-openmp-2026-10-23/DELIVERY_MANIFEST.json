@@ -32,8 +32,8 @@
       "after_sha256": "f8eaff4efc976fc34c956441c8bd0d91d193e907be40e6e177f00b1dc94599c8"
     }
   ],
-  "reference": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/reference",
-  "timed_source": "/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/TIMED_SOURCE.json",
+  "reference": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/reference",
+  "timed_source": "${HOME}/Downloads/minecraft-catalog-openmp-20261023/TIMED_SOURCE.json",
   "native_vendor_unchanged": true,
   "live_services_restarted": false
 }

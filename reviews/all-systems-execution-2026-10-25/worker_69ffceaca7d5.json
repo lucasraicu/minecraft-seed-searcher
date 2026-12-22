@@ -33,7 +33,7 @@
           "command_index": 0,
           "exit_status": 1,
           "stdout_tail": "",
-          "stderr_tail": "Traceback (most recent call last):\n  File \"/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5/workspace/reviews/all-systems-execution-2026-10-25/worker_check.py\", line 119, in <module>\n    if __name__=='__main__':raise SystemExit(main())\n                                             ~~~~^^\n  File \"/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5/workspace/reviews/all-systems-execution-2026-10-25/worker_check.py\", line 117, in main\n    return runtime_check(action)\n  File \"/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5/workspace/reviews/all-systems-execution-2026-10-25/worker_check.py\", line 42, in runtime_check\n    shutil.copyfileobj(src,out)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/shutil.py\", line 204, in copyfileobj\n    fdst_write(buf)\n    ~~~~~~~~~~^^^^^\nOSError: [Errno 27] File too large\n"
+          "stderr_tail": "Traceback (most recent call last):\n  File \"${HOME}/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5/workspace/reviews/all-systems-execution-2026-10-25/worker_check.py\", line 119, in <module>\n    if __name__=='__main__':raise SystemExit(main())\n                                             ~~~~^^\n  File \"${HOME}/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5/workspace/reviews/all-systems-execution-2026-10-25/worker_check.py\", line 117, in main\n    return runtime_check(action)\n  File \"${HOME}/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5/workspace/reviews/all-systems-execution-2026-10-25/worker_check.py\", line 42, in runtime_check\n    shutil.copyfileobj(src,out)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/shutil.py\", line 204, in copyfileobj\n    fdst_write(buf)\n    ~~~~~~~~~~^^^^^\nOSError: [Errno 27] File too large\n"
         }
       ],
       "started": 1792953520.8671958,
@@ -45,7 +45,7 @@
       "peak_process_tree_rss_bytes": 64319488
     }
   },
-  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5",
+  "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/69ffceaca7d5",
   "needs_codex_review": true,
   "integration_status": "not_integrated"
 }

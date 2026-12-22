@@ -1,0 +1,195 @@
+{
+  "receipt": {
+    "status": "FAIL",
+    "errors": [
+      "Outsider sheared claimed sheep"
+    ],
+    "responses": {
+      "qualification:claims_ack": {
+        "status": "PASS",
+        "phase": "capture",
+        "fixtureMode": "production_confirmation_not_ui",
+        "errors": [],
+        "usage": "scriptevent qualification:claims capture|restore",
+        "evidence": {
+          "storageReady": true,
+          "storageFrozen": false,
+          "head": {
+            "schema": 2,
+            "generation": 0,
+            "chunkCount": 1,
+            "legacyBackupPresent": false
+          },
+          "bounded": {
+            "ok": true,
+            "samples": {
+              "s64": {
+                "x": 64,
+                "z": 64
+              },
+              "s65": {
+                "x": 64,
+                "z": 64
+              },
+              "s128x32": {
+                "x": 64,
+                "z": 32
+              },
+              "s16x200": {
+                "x": 16,
+                "z": 64
+              },
+              "sPlot": {
+                "x": 64,
+                "z": 64
+              }
+            }
+          },
+          "claim": {
+            "id": 1,
+            "baseId": 1,
+            "owner": "CTPlot",
+            "ownerId": "-12884901886",
+            "dimension": "minecraft:overworld",
+            "min": {
+              "x": 160,
+              "z": 160
+            },
+            "max": {
+              "x": 223,
+              "z": 223
+            },
+            "sizeX": 64,
+            "sizeZ": 64
+          },
+          "edges": {
+            "ok": true,
+            "insidePassed": 11,
+            "insideTotal": 11,
+            "outsidePassed": 9,
+            "outsideTotal": 9
+          },
+          "oversizeLegacy": {
+            "capturedCount": 0,
+            "retainedCount": 0,
+            "currentOversizeCount": 0,
+            "retainedAll": true
+          },
+          "players": {
+            "owner": "CTPlot",
+            "outsider": "CTGuest",
+            "ownerRecord": true,
+            "outsiderRecord": true,
+            "online": [
+              "CTGuest",
+              "CTPlot"
+            ]
+          },
+          "totalClaims": 1,
+          "bothOversizesRejected": true
+        }
+      },
+      "qualification:progress_ack": {
+        "status": "PASS",
+        "action": "capture",
+        "playerName": "CTProgress",
+        "evidence": {
+          "playerId": "-12884901887",
+          "recordKey": "ba2:p:-12884901887",
+          "recordAvailable": true,
+          "advId": "minecraft:story/mine_stone",
+          "method": "awardCriterion",
+          "criterion": "get_stone",
+          "firstAwarded": true,
+          "duplicateRejected": true,
+          "completionCount": 1,
+          "completionSources": [
+            "criteria"
+          ],
+          "isDone": true,
+          "doneAt": 1797912651027,
+          "dirtyAfterSave": false,
+          "persistedHasRecord": true,
+          "persistedMatches": true,
+          "backupKey": "qualification:progress_backup",
+          "backupPersisted": true
+        },
+        "errors": []
+      }
+    },
+    "placements": {
+      "CTPlot-164": {
+        "used": true,
+        "amount": 3,
+        "block": "minecraft:red_concrete"
+      },
+      "CTGuest-159": {
+        "used": true,
+        "amount": 3,
+        "block": "minecraft:red_concrete"
+      },
+      "CTGuest-161": {
+        "used": true,
+        "amount": 4,
+        "block": "minecraft:air"
+      }
+    },
+    "phase": "capture",
+    "owner": {
+      "saved": "-12884901886",
+      "actor": "-12884901886"
+    },
+    "stands": {
+      "outside": {
+        "used": false,
+        "item": "minecraft:iron_chestplate"
+      },
+      "inside": {
+        "used": false,
+        "item": "minecraft:iron_chestplate"
+      },
+      "wildernessWitness": false
+    },
+    "sheep": {
+      "outside": {
+        "used": true,
+        "damage": 1,
+        "sheared": true,
+        "location": {
+          "z": 163.5,
+          "y": 80,
+          "x": 159.5
+        }
+      },
+      "inside": {
+        "used": true,
+        "damage": 1,
+        "sheared": true,
+        "location": {
+          "z": 163.5,
+          "y": 80,
+          "x": 161.5
+        }
+      },
+      "owner": {
+        "used": true,
+        "damage": 1,
+        "sheared": true,
+        "location": {
+          "z": 163.5,
+          "y": 80,
+          "x": 161.5
+        }
+      }
+    }
+  },
+  "engine": "stock",
+  "serverSha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "logSha256": "35c04d8f4af95cf2f4ac4ba1b31cb5e2a520d5aca6c66fe4171b4e14fe737da7",
+  "packageSha256": "287488aee048b2b3553bd0f6695457763cdcc8271bb53a374425874b9bbd8902",
+  "fixtures": {
+    "rc_driver.js": "5a2093f268745f56d10d10ed9a36c0e6bb42c09851aa801256b9f1753d0a1029",
+    "claim_fixture.js": "ed7138eafbb7c51782b7ad8f22a912dd8bf850cffc936a70845e2b8ab142866d",
+    "advancement_fixture.js": "b5b141da1c88da2da501f8251d160c929a02b89e19c7732dbe066c3af70a8c06"
+  }
+}

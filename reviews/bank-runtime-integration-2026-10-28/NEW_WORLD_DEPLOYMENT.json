@@ -1,12 +1,12 @@
 {
   "container": "minecraft-civic-flat-test-20261028",
-  "root": "/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028",
+  "root": "${HOME}/Downloads/minecraft-civic-flat-test-20261028",
   "oldContainer": "minecraft-framework-flat-test-20261027",
   "oldCleanStopExit": 0,
   "newBlankFlatWorld": true,
   "status": "RUNNING_VERIFIED_FOR_MANUAL_TESTING",
   "connectionUnchanged": {
-    "address": "ioans-imac-pro.tailf1f04e.ts.net",
+    "address": "endpoint-4.example.invalid",
     "port": 443,
     "requiresTailscale": true
   },

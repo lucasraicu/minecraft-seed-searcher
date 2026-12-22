@@ -2,7 +2,7 @@
   "objective": "Approved A\u2013E catalog roadmap",
   "stage": "COMPLETE: approved A-E roadmap delivered and verified",
   "approval": "I approve",
-  "base": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024",
+  "base": "${HOME}/Downloads/minecraft-catalog-next-20261024",
   "caps": {
     "A": 1200,
     "B": 1320,
@@ -23,7 +23,7 @@
     "sparse": 19.418734361665113,
     "dense": 13.73543975376126
   },
-  "selected_source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/after-D",
+  "selected_source": "${HOME}/Downloads/minecraft-catalog-next-20261024/after-D",
   "source_review": "9b4b7c0f2e29 failed permission_denied/empty, not counted",
   "A_primary_checks": 185,
   "B_continuous_fresh_seconds": 311.2148384900065,
@@ -36,7 +36,7 @@
   "amendment_review": "fa94f3c3240b succeeded/High/exit0/denied[]",
   "experiments_running": false,
   "C_focused_checks": 55,
-  "C_source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/candidate-C",
+  "C_source": "${HOME}/Downloads/minecraft-catalog-next-20261024/candidate-C",
   "C_failure": "First replay preflight correctly rejected historical config under new source; saved receipt evidence now read without repinning",
   "C": {
     "status": "PASS",
@@ -65,7 +65,7 @@
   },
   "C_primary_checks": 192,
   "B_spent_seconds": 457.56265373399947,
-  "B_ready_fixture": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/B-C-starting24",
+  "B_ready_fixture": "${HOME}/Downloads/minecraft-catalog-next-20261024/B-C-starting24",
   "B_preflight": "743.448381 projected vs742.437346 remaining; stopped before matrix",
   "amendment2": "APPROVED: B1320 seconds only; prior457.562654 spend retained",
   "D_additional_review": "9b13550c8d4c succeeded/High/exit0/denied[]; D_DESIGN_REVIEW.md reconciles risks; no worker edits/checks",
@@ -175,7 +175,7 @@
     },
     "query_p95_regression_percent": -39.33631372674588,
     "default_world_workers": 1,
-    "source": "/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024/candidate-D"
+    "source": "${HOME}/Downloads/minecraft-catalog-next-20261024/candidate-D"
   },
   "status": "complete",
   "D_primary_checks": 203,

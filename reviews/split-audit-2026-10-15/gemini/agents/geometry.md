@@ -20,9 +20,9 @@ However, the audit identified **one High-severity algorithmic divergence** in th
 
 | Finding ID | Severity | Title | Target File & Line Anchor | Status |
 | :--- | :---: | :--- | :--- | :---: |
-| **G-GEO-01** | **High** | Optional structure evaluation boundary drift during representative selection in Python oracle | [`src/seed_search/realm/dynamic.py#L82-L115`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L82-L115)<br>[`src/seed_search/realm/blueprint.py#L526`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526) | Verified / Confirmed |
-| **G-GEO-02** | **Medium** | Replay provider masks candidate selection divergence by bypassing equivalence cell solver | [`src/seed_search/realm/native_batch.py#L326`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L326)<br>[`src/seed_search/realm/blueprint.py#L483-L518`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L518) | Verified / Confirmed |
-| **G-GEO-03** | **Low** | Documentation contradiction in `README.md` for dynamic Bastion milestone and Shipwreck surplus | [`README.md#L16`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/README.md#L16) | Verified / Confirmed |
+| **G-GEO-01** | **High** | Optional structure evaluation boundary drift during representative selection in Python oracle | [`src/seed_search/realm/dynamic.py#L82-L115`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L82-L115)<br>[`src/seed_search/realm/blueprint.py#L526`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526) | Verified / Confirmed |
+| **G-GEO-02** | **Medium** | Replay provider masks candidate selection divergence by bypassing equivalence cell solver | [`src/seed_search/realm/native_batch.py#L326`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L326)<br>[`src/seed_search/realm/blueprint.py#L483-L518`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L518) | Verified / Confirmed |
+| **G-GEO-03** | **Low** | Documentation contradiction in `README.md` for dynamic Bastion milestone and Shipwreck surplus | [`README.md#L16`](file://${HOME}/Downloads/minecraft-seed-searcher/README.md#L16) | Verified / Confirmed |
 
 ---
 
@@ -34,29 +34,29 @@ However, the audit identified **one High-severity algorithmic divergence** in th
 
 - **Severity:** High
 - **Target File & Verbatim Anchors:**
-  - [`src/seed_search/realm/dynamic.py#L81-L82`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L81-L82):
+  - [`src/seed_search/realm/dynamic.py#L81-L82`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L81-L82):
     ```python
     for name,points in inventories.items():
         if name in OPTIONAL_NAMES:continue
     ```
-  - [`src/seed_search/realm/dynamic.py#L92-L95`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L92-L95):
+  - [`src/seed_search/realm/dynamic.py#L92-L95`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L92-L95):
     ```python
     center=(cx,cz);ow=overworld_bounds(center);nb=nether_bounds(center)
     counts={name:sum(contains(point,nb if name in NETHER_NAMES else ow)
                      for point in points) for name,points in inventories.items()}
     ```
-  - [`src/seed_search/realm/dynamic.py#L112-L115`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L112-L115):
+  - [`src/seed_search/realm/dynamic.py#L112-L115`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L112-L115):
     ```python
     snapped=tuple(axes)
     radial=sum(w*math.hypot(x-snapped[0],z-snapped[1]) for x,z,w in captured)/weight if weight else 0.
     density=sum(weights[name]*counts.get(name,0) for name in DENSITY_NAMES)
     rows.append(Candidate(snapped,density,counts,deficits,radial))
     ```
-  - [`src/seed_search/realm/blueprint.py#L526`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526):
+  - [`src/seed_search/realm/blueprint.py#L526`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L526):
     ```python
     score=dynamic_score(item.counts,palette_index.luxuries(center),hub_bonus(structures,center))
     ```
-  - Contrast with C implementation in [`native/blueprint_dynamic.inc#L440-L454`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L440-L454):
+  - Contrast with C implementation in [`native/blueprint_dynamic.inc#L440-L454`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L440-L454):
     ```c
     x=xx;z=zz;
     ...
@@ -98,7 +98,7 @@ DIVERGENCE DETECTED!
 - Actual behavior: Python uses frozen unsnapped counts from `item.counts`.
 
 #### Minimal Unapplied Fix
-In [`src/seed_search/realm/blueprint.py#L522-L527`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L522-L527):
+In [`src/seed_search/realm/blueprint.py#L522-L527`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L522-L527):
 ```diff
 --- a/src/seed_search/realm/blueprint.py
 +++ b/src/seed_search/realm/blueprint.py
@@ -120,11 +120,11 @@ In [`src/seed_search/realm/blueprint.py#L522-L527`](file:///Users/lucasraicu/Dow
 
 - **Severity:** Medium
 - **Target File & Verbatim Anchors:**
-  - [`src/seed_search/realm/native_batch.py#L326`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L326):
+  - [`src/seed_search/realm/native_batch.py#L326`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L326):
     ```python
     self.dynamic_center=(int(result.anchors[0].x),int(result.anchors[0].z)) if dynamic_policy(prototype.cfg) and result.nanchors else None
     ```
-  - [`src/seed_search/realm/blueprint.py#L483-L485`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L485):
+  - [`src/seed_search/realm/blueprint.py#L483-L485`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L483-L485):
     ```python
     replay_center=getattr(backend,'dynamic_center',None)
     if getattr(backend,'dynamic_no_anchor',False):eligible=[]
@@ -132,11 +132,11 @@ In [`src/seed_search/realm/blueprint.py#L522-L527`](file:///Users/lucasraicu/Dow
         ...
     else:eligible=[type('Selected',(),{'center':tuple(replay_center)})()]
     ```
-  - [`tests/test_dynamic_baseline.py#L31`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/tests/test_dynamic_baseline.py#L31):
+  - [`tests/test_dynamic_baseline.py#L31`](file://${HOME}/Downloads/minecraft-seed-searcher/tests/test_dynamic_baseline.py#L31):
     ```python
     if name in ('swamp_hut','igloo','trail_ruins','ocean_ruin','buried_treasure'):return [],[]
     ```
-  - [`native/blueprint_dynamic.inc#L221`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L221):
+  - [`native/blueprint_dynamic.inc#L221`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L221):
     ```c
     if(w->fixture)return 0;
     ```
@@ -159,16 +159,16 @@ In `native_batch.py` or integration tests, execute candidate selection on the co
 
 - **Severity:** Low (Documentation & Specification Alignment)
 - **Target File & Verbatim Anchor:**
-  - [`README.md#L16`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/README.md#L16):
+  - [`README.md#L16`](file://${HOME}/Downloads/minecraft-seed-searcher/README.md#L16):
     ```markdown
     The active score awards **50 points each for a second Mansion and a second distinct predicted Stronghold**, **30 for a second qualifying Monument**, **20 per Bastion above three**, and **5 per qualifying Shipwreck above five**.
     ```
   - Contrast with active code:
-    - Bastion in C ([`native/blueprint_batch.inc#L262`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L262)): `(n[11]>=3?20:0)`
-    - Bastion in Python ([`src/seed_search/realm/blueprint.py#L449`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L449)): `sum(20*(n(name)>=3) for name in ('desert_pyramid','jungle_temple','outpost','fortress','bastion'))`
-    - Shipwreck in C ([`native/blueprint_batch.inc#L263`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L263)): `(n[8]>6?(n[8]-6)*5:0)`
-    - Shipwreck in Python ([`src/seed_search/realm/blueprint.py#L450`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L450)): `max(0,n('shipwreck')-6)*5`
-  - Approved Specification ([`MASTER_SEED_BLUEPRINT.md#L182, L193, L197-L198`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L182)):
+    - Bastion in C ([`native/blueprint_batch.inc#L262`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L262)): `(n[11]>=3?20:0)`
+    - Bastion in Python ([`src/seed_search/realm/blueprint.py#L449`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L449)): `sum(20*(n(name)>=3) for name in ('desert_pyramid','jungle_temple','outpost','fortress','bastion'))`
+    - Shipwreck in C ([`native/blueprint_batch.inc#L263`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L263)): `(n[8]>6?(n[8]-6)*5:0)`
+    - Shipwreck in Python ([`src/seed_search/realm/blueprint.py#L450`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L450)): `max(0,n('shipwreck')-6)*5`
+  - Approved Specification ([`MASTER_SEED_BLUEPRINT.md#L182, L193, L197-L198`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L182)):
     - Line 182: `3rd Bastion Remnant inside borders (one-time milestone; not linear): +20 pts`
     - Line 193: `Shipwrecks above 6: +5 pts each (linear surplus)`
     - Line 197-198: Explicit User Decision Record confirming milestones are one-time increments, not linear.
@@ -201,7 +201,7 @@ Testing Shipwreck scoring:
 ```
 
 #### Minimal Unapplied Fix
-In [`README.md#L16`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/README.md#L16):
+In [`README.md#L16`](file://${HOME}/Downloads/minecraft-seed-searcher/README.md#L16):
 ```diff
 --- a/README.md
 +++ b/README.md
@@ -244,7 +244,7 @@ The world-aligned biome lattice evaluates samples at spacing 64:
   Each point generates 2 events ($8*(n - 416) + 1$ and $8*(n + 416) + 1$) $\implies 17 \times 2 = 34$ raw Nether lattice events.
 - **Total raw lattice events per axis:** $126 + 34 = 160$.
 
-Audited in [`reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task1_events.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task1_events.py):
+Audited in [`reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task1_events.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task1_events.py):
 - Exactly 160 raw lattice events are generated in C (`native/blueprint_dynamic.inc:386-393`) and Python (`dynamic.py:58-59`).
 - Every raw event coordinate satisfies $E \equiv 1 \pmod{64}$ (since $-831 \equiv 833 \equiv -3327 \equiv 3329 \equiv 1 \pmod{64}$).
 - When clipped to the center search domain $(-1168, 1168]$, exactly 82 events survive, collapsing to 37 unique coordinates due to window width alignment ($1664 = 26 \times 64$).
@@ -264,7 +264,7 @@ Audited in [`reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task1_events
 2. **Invariance Guarantee:**
    Because all mandatory structure coordinates (Stronghold, Mansion, Outpost, Fortress, Bastion, etc.) and all 160 raw lattice coordinates are included in $ex$ and $ez$, **no mandatory structure or lattice point crosses into or out of the window for any integer coordinate within the cell**.
 3. **Prefix Table Alignment:**
-   Tested in [`probe_task2_invariance.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task2_invariance.py) and [`probe_task2_nether.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task2_nether.py):
+   Tested in [`probe_task2_invariance.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task2_invariance.py) and [`probe_task2_nether.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task2_nether.py):
    - Overworld prefix transitions for `x0` and `x1` match the raw lattice events with symmetric difference $\emptyset$.
    - Nether prefix transitions for `x0` and `x1` match the Nether lattice events with symmetric difference $\emptyset$.
    - Biome palette qualification evaluated at any point in the cell applies uniformly across the entire cell.
@@ -273,7 +273,7 @@ Audited in [`reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task1_events
 
 ### 3.3 Conservative Raw Preflight Culling and Union Bounding Box
 
-Audited [`native/blueprint_dynamic.inc#L241-L302`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L241-L302):
+Audited [`native/blueprint_dynamic.inc#L241-L302`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L241-L302):
 1. **Nether Raw Slabs:**
    `nb_dynamic_raw_bounds` collects raw Fortress and Bastion starts in $[-562, 562)^2$. It tests all cells with step-8 aligned centers against `fort_goal` and `bast_goal`.
 2. **Union Bounding Box Soundness:**
@@ -292,7 +292,7 @@ Audited [`native/blueprint_dynamic.inc#L241-L302`](file:///Users/lucasraicu/Down
 
 ### 3.4 Comprehensive Scoring Matrix, Optional Bonuses, and Deficit Tiers
 
-Audited in [`probe_scoring_matrix.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_scoring_matrix.py):
+Audited in [`probe_scoring_matrix.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_scoring_matrix.py):
 The active scoring engine in `native/blueprint_batch.inc:257-275` and `src/seed_search/realm/blueprint.py:443-456` matches the approved Revision 4.3 specification across all 27 audited test cases:
 
 ```
@@ -323,7 +323,7 @@ The active scoring engine in `native/blueprint_batch.inc:257-275` and `src/seed_
 
 ### 3.5 4-Level Leaderboard Sort Order Parity
 
-Audited [`src/seed_search/realm/leaderboard.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/leaderboard.py) vs [`native/blueprint_dynamic.inc#L6-L17`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L6-L17) vs [`src/seed_search/realm/blueprint.py#L527`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L527):
+Audited [`src/seed_search/realm/leaderboard.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/leaderboard.py) vs [`native/blueprint_dynamic.inc#L6-L17`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L6-L17) vs [`src/seed_search/realm/blueprint.py#L527`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L527):
 
 1. **Level 1 (Deficit Tier ASC):**
    `ranking_tier = deficits` (0, 1, or 2 misses). C checks `a->deficits < b->deficits`.
@@ -344,11 +344,11 @@ Database view `candidate_leaderboard_view` strictly orders by `ranking_tier, unm
 
 All probe scripts reside in `reviews/split-audit-2026-10-15/gemini/probes/geo/` and are executable via `./.venv/bin/python`:
 
-1. [`probe_task1_events.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task1_events.py): Enumerates all 160 raw lattice events, partitions domain boundaries, and verifies $64k+1$ lattice alignment.
-2. [`probe_nether_equiv.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_nether_equiv.py): Tests integer inequality $8(P_X - 416) < x \le 8(P_X + 416)$ against rational bounds for all $x \in [-1168, 1168]$.
-3. [`probe_task2_invariance.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task2_invariance.py): Proves Overworld biome prefix transitions match raw lattice events with zero symmetric difference.
-4. [`probe_task2_nether.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task2_nether.py): Proves Nether biome prefix transitions match raw Nether lattice events with zero symmetric difference.
-5. [`probe_task3_optional_drift.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task3_optional_drift.py): Demonstrates G-GEO-01 divergence between unsnapped candidate selection and snapped scoring.
-6. [`probe_task5_scoring.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task5_scoring.py): Proves G-GEO-03 discrepancy in `README.md` for Bastion and Shipwreck thresholds.
-7. [`probe_scoring_matrix.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_scoring_matrix.py): Runs 27 test cases comparing C formula against Python `dynamic_score`.
-8. [`run_all_probes.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/run_all_probes.py): Master test runner executing all probes.
+1. [`probe_task1_events.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task1_events.py): Enumerates all 160 raw lattice events, partitions domain boundaries, and verifies $64k+1$ lattice alignment.
+2. [`probe_nether_equiv.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_nether_equiv.py): Tests integer inequality $8(P_X - 416) < x \le 8(P_X + 416)$ against rational bounds for all $x \in [-1168, 1168]$.
+3. [`probe_task2_invariance.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task2_invariance.py): Proves Overworld biome prefix transitions match raw lattice events with zero symmetric difference.
+4. [`probe_task2_nether.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task2_nether.py): Proves Nether biome prefix transitions match raw Nether lattice events with zero symmetric difference.
+5. [`probe_task3_optional_drift.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task3_optional_drift.py): Demonstrates G-GEO-01 divergence between unsnapped candidate selection and snapped scoring.
+6. [`probe_task5_scoring.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_task5_scoring.py): Proves G-GEO-03 discrepancy in `README.md` for Bastion and Shipwreck thresholds.
+7. [`probe_scoring_matrix.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/probe_scoring_matrix.py): Runs 27 test cases comparing C formula against Python `dynamic_score`.
+8. [`run_all_probes.py`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/probes/geo/run_all_probes.py): Master test runner executing all probes.

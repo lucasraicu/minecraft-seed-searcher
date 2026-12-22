@@ -1,6 +1,6 @@
 {
   "phase": "after",
-  "source": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+  "source": "${HOME}/Downloads/minecraft-seed-searcher",
   "cold_definition": "fresh service/result/index caches; OS file cache not flushed",
   "cases": [
     {

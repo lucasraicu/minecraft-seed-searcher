@@ -3,7 +3,7 @@
   "old_v3_config_validation_error": "Centroid weights differ from the blueprint",
   "old_and_new_screening_revision": "dynamic-envelope-2048-v3",
   "web_default": {
-    "path": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-mansion-bound-2026-10-16",
+    "path": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-mansion-bound-2026-10-16",
     "source_mismatches": [
       "native/blueprint_batch.inc",
       "native/blueprint_dynamic.inc",
@@ -21,7 +21,7 @@
     "error": "RuntimeError: Native/direct dynamic record parity failure at anchor 0"
   },
   "current": {
-    "path": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native",
+    "path": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native",
     "source_mismatches": [],
     "init": "accepted",
     "fixture_score": 479

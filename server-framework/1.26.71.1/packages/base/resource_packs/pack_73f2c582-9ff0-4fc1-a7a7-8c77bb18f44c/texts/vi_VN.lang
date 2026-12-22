@@ -1,0 +1,11 @@
+vcmc.book.intro=§lBẮT ĐẦU NHANH VCMC§r\nSao chép lệnh xác minh do ứng dụng cung cấp rồi dán vào chat.\n\nTên trong VCMC và Minecraft phải giống hệt nhau.
+vcmc.book.user.main=§l§1/vcmc:menu§r\nMở menu thoại.\n\n§1/vcmc:verify <mã>§r\nLiên kết Minecraft với ứng dụng.\n\n§1/vcmc:book [user|admin]§r\nNhận lại hướng dẫn.
+vcmc.book.user.audio=§lÂM THANH CÁ NHÂN§r\n§1/vcmc:m§r tắt mic.\n\n§1/vcmc:d§r tắt hoặc bật âm thanh nghe.
+vcmc.book.user.groups=§lNHÓM THOẠI§r\n§1/vcmc:groups§r quản lý nhóm.\n\n§1/vcmc:groups-settings§r đổi cài đặt nhóm của bạn.
+vcmc.book.admin.main=§l§1/vcmc:menu§r\nMenu thoại.\n\n§l§1/vcmc:admin§r\nCài đặt máy chủ.\n\n§1/vcmc:verify§r liên kết ứng dụng.\n§1/vcmc:book§r nhận lại sách.
+vcmc.book.admin.user=§lLỆNH NGƯỜI CHƠI§r\n§1/vcmc:m§r tắt mic\n§1/vcmc:d§r tắt nghe\n§1/vcmc:groups§r quản lý nhóm\n§1/vcmc:groups-settings§r chỉnh nhóm.
+vcmc.book.admin.moderation=§lKIỂM DUYỆT§r\n§1/vcmc:mute§r buộc tắt mic.\n§1/vcmc:deafen§r buộc tắt nghe.\n§1/vcmc:groups-admin§r quản lý mọi nhóm.
+vcmc.book.admin.voice=§lTHOẠI MÁY CHỦ§r\n§1/vcmc:stt§r điều khiển chuyển giọng nói.\n\n§1/vcmc:megaphone§r điều khiển loa toàn cục.
+vcmc.book.admin.effects=§lHIỆU ỨNG GIỌNG§r\n§1/vcmc:sfx§r quản lý hiệu ứng.\n\n§1/vcmc:sfx-player§r gán hoặc xóa hiệu ứng.
+vcmc.book.admin.policy=§lCHÍNH SÁCH THOẠI§r\n§1/vcmc:force-volume§r ép âm lượng.\n\n§1/vcmc:force-distance§r ép khoảng nghe.
+vcmc.book.footer=§lTHÔNG TIN THÊM§r\nXem tài liệu VCMC để biết cú pháp và ví dụ đầy đủ.\n\nChỉ bỏ §1vcmc:§r khi không có tiện ích khác dùng cùng lệnh.

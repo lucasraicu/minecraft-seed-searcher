@@ -1,9 +1,9 @@
 [core_check] Starting validation...
-[core_check] tsconfig: /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tsconfig.core.json
+[core_check] tsconfig: ${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tsconfig.core.json
 [core_check] Running strict TypeScript type checking...
 [core_check] TypeScript strict type check PASSED (0 errors).
 [core_check] Compiling with esbuild...
-[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated
+[core_check] Compilation succeeded -> ${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated
 [core_check] Running unit tests...
 [core_check] Found 9 test files:
   - bank_safety_test.js
@@ -56,7 +56,7 @@
   code: 'ERR_TEST_FAILURE',
   failureType: 'testCodeFailure',
   cause: AssertionError [ERR_ASSERTION]: Missing expected exception.
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:212:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:212:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -72,7 +72,7 @@
 }
   ✖ rejects an oversized record even when it follows a completed shard (1.707112ms)
     AssertionError [ERR_ASSERTION]: Missing expected exception.
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:212:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:212:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)

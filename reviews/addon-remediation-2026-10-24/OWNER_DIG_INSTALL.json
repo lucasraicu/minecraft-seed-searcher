@@ -1,7 +1,7 @@
 {
   "scope": "Disposable mobile BDS only",
   "installed_at": "20261025T000129Z",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/backup-before-owner-dig-20261025T000129Z",
+  "backup": "${HOME}/Downloads/minecraft-economy-mobile-test-20261024/backup-before-owner-dig-20261025T000129Z",
   "script_sha256": "37101e56da86339a7e21fdb74515e1353c469bf57e26f3d0a05015051c045290",
   "behavior": "Owner mining releases stored contents via publisher transformation and clears marker to air without decorative grave drop; delayed repair events ignored during retrieval; other players remain denied",
   "keys": "Reusable inventory lock and keep-on-death retained",

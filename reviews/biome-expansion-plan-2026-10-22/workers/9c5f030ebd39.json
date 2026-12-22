@@ -13,7 +13,7 @@
     "error": "Context files exceed 30,000 bytes; select narrower context",
     "completed": 1792664945.802761
   },
-  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/9c5f030ebd39",
+  "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/9c5f030ebd39",
   "needs_codex_review": true,
   "integration_status": "not_integrated"
 }

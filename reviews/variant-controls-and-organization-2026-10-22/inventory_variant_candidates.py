@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'src'))
 from seed_search.catalog.store import AutomationStore
 from seed_search.catalog.registry import digest
-root=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/spawn-correction-approved-20261021/catalog')
+root=(Path.home() / '.local/share/antigravity-worker-mcp/spawn-correction-approved-20261021/catalog')
 store=AutomationStore(root);manifest=store.snapshot();started=time.monotonic();worlds=[]
 for entry in manifest['worlds']:
  if time.monotonic()-started>120:raise TimeoutError('Read-only inventory exceeded120s')

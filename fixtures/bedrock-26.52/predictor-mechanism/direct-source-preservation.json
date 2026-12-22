@@ -13,7 +13,7 @@
       "level.dat": "dc4b590270058b61706fb867b98585bc3f2ff76adba0e0c8ccc19afe712022dc"
     },
     "seed": "-3509659830737203357",
-    "source": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-resolution-20261020/lifecycle/dirty_restore-0/worlds/world/worlds/spawn_audit",
+    "source": "${HOME}/.local/share/antigravity-worker-mcp/predictor-resolution-20261020/lifecycle/dirty_restore-0/worlds/world/worlds/spawn_audit",
     "unchanged": true
   },
   {
@@ -30,7 +30,7 @@
       "level.dat": "233792f4e80f2c3af41bf469052ec1b67fe05927e636d959469f119db3f8254e"
     },
     "seed": "-9103892851552028103",
-    "source": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-resolution-20261020/lifecycle/dirty_restore-1/worlds/world/worlds/spawn_audit",
+    "source": "${HOME}/.local/share/antigravity-worker-mcp/predictor-resolution-20261020/lifecycle/dirty_restore-1/worlds/world/worlds/spawn_audit",
     "unchanged": true
   }
 ]

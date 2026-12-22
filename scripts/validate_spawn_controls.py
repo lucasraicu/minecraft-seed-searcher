@@ -15,7 +15,7 @@ import types
 import uuid
 
 ROOT=Path(__file__).resolve().parents[1]
-DOCKER='/Users/lucasraicu/.docker/bin/docker'
+DOCKER='docker'
 IMAGE='bedrock-verification-poc:1.26.52.3'
 IMAGE_ID='sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8'
 

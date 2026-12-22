@@ -2777,7 +2777,7 @@
     "resource_packs/vanilla_base/manifest.json": "652bf7cbd39e0f902ab9796256e5e37a1e8e50482ae3f89bf2b4b3bff6ffb4f6",
     "config/default/permissions.json": "0bd3ca5bf813803707768428a432b8637b41664639e68791ee21871079a92c3a"
   },
-  "backupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-f341edb33e",
+  "backupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-f341edb33e",
   "backupManifestSha256": "dc3f7c115ae9ee883531cd06d42fd786eb7cc256195348938cdd478482d139c7",
   "qualificationLimits": [
     "Stopped exact native Grave/economy test pack fixture, not final whole release",

@@ -9,9 +9,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-ROOT = Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')
-FIXED_PYTHON = '/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
-CATALOG_ROOT = '/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog'
+ROOT = (Path.home() / 'Downloads/minecraft-seed-searcher')
+FIXED_PYTHON = '${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
+CATALOG_ROOT = '${HOME}/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog'
 ROLLBACK_DIR = ROOT / 'reviews/remaining-audit-work-2026-10-23/rollback_packages'
 RECEIPTS_DIR = ROOT / 'reviews/remaining-audit-work-2026-10-23/rollout_receipts'
 RECEIPTS_DIR.mkdir(parents=True, exist_ok=True)

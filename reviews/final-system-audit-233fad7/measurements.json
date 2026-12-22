@@ -1,7 +1,7 @@
 {
   "commit": "233fad7",
   "build": {
-    "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/native/_blueprint_batch.cpython-313-darwin.so",
+    "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/native/_blueprint_batch.cpython-313-darwin.so",
     "extension_sha256": "a9504bad3d26bfab4b8b27271fb0a785ae312b9a2bbc5a768128bd1dc5e1b536",
     "inputs": {
       "scripts/build_blueprint_batch.py": "33fc257e14d835c3e89d77ec02ac751752f13a5c3deee7fa5f85cfc5b6661231",
@@ -58,16 +58,16 @@
       "-flto",
       "-Xpreprocessor",
       "-fopenmp",
-      "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\"",
-      "-fprofile-instr-use=/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/prof/trained.profdata"
+      "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\"",
+      "-fprofile-instr-use=${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/prof/trained.profdata"
     ],
     "openmp": true,
-    "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+    "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
     "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
     "links": [
       "-flto",
-      "-Wl,-rpath,/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib",
-      "-fprofile-instr-use=/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/prof/trained.profdata"
+      "-Wl,-rpath,${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib",
+      "-fprofile-instr-use=${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-1664/prof/trained.profdata"
     ],
     "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)",
     "configured_cc": "clang",

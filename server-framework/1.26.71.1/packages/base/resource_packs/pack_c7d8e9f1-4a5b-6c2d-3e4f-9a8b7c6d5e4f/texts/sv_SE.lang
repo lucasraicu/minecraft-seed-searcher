@@ -1,0 +1,979 @@
+## ============================================================================
+## BedrockAdvancements: English (en_US) Language File
+## ============================================================================
+##
+## TRANSLATORS: To create a translation, copy this file and rename it to your
+## locale code (e.g. fr_FR.lang, de_DE.lang, es_ES.lang, ja_JP.lang).
+##
+## Translate ONLY the values (text after the = sign). Do NOT change key names.
+##
+## Do NOT translate any of the following:
+##   - Formatting codes: §e §r §c §l §6 §7 §8 §a §b §d §5 §f etc.
+##   - Newlines: \n
+##   - Parameters: %1 %2 %3 %1$s (these are replaced at runtime)
+##   - The word CONFIRM in the global reset dialog: it must stay as CONFIRM
+##
+## Save this file as UTF-8 (no BOM).
+##
+## Translated by: Rob 'myGen' Hall
+## URL: https://bedrockadvancements.com
+## ============================================================================
+
+## Accessibility / About
+accessibility.screenName.achievements=Achievements
+accessibility.tabName.about=Om
+accessibility.about.creator=Skapad av: myGen
+accessibility.about.discord=Gå med i min Discord! @ discord.mygen.co.uk
+
+## Achievements (Bedrock Edition)
+## These are legacy Bedrock Edition achievements, listed alphabetically.
+## Keys use achievement.<id> for the name and achievement.<id>.desc for the description.
+achievement.ahoy=Ahoj!
+achievement.ahoy.desc=Hitta ett skeppsvrak
+achievement.alternativeFuel=Alternativt bränsle
+achievement.alternativeFuel.desc=Driv en smältugn med ett kelpblock
+achievement.acquireIron=Medan järnet är varmt
+achievement.acquireIron.desc=Smält en järntacka
+achievement.archer=Bågskytt
+achievement.archer.desc=Döda en creeper med pilar.
+achievement.artificialSelection=Artificiellt urval
+achievement.artificialSelection.desc=Föd upp en mula från en häst och en åsna.
+achievement.atlantis=Atlantis?
+achievement.atlantis.desc=Hitta en undervattensruin
+achievement.bakeCake=Baka kaka
+achievement.bakeCake.desc=Baka en tårta med: vete, socker, mjölk och ägg.
+achievement.beamMeUp=Beama upp mig
+achievement.beamMeUp.desc=Teleportera över 100 meter från ett enda kast med en Enderpärla.
+achievement.beeOurGuest=Bilateral vapenvila
+achievement.beeOurGuest.desc=Använd en lägereld för att samla honung från en bikupa med en flaska utan att reta upp bina.
+achievement.birthdaySong=Har den äran
+achievement.birthdaySong.desc=Få en Allay att tappa en tårta vid ett notblock
+achievement.blaze_rod=In i elden
+achievement.blaze_rod.desc=Separera en brännare från dess stav
+achievement.bodyGuard=Livvakt
+achievement.bodyGuard.desc=Skapa en järngolem
+achievement.bookcase=Bibliotekarie
+achievement.bookcase.desc=Bygg bokhyllor som förbättrar ditt förtrollningsbord
+achievement.breedCow=Återbefolkning
+achievement.breedCow.desc=Para två kor med hjälp av vete
+achievement.buildBetterPickaxe=Dags för en uppgradering
+achievement.buildBetterPickaxe.desc=Tillverka en bättre hacka
+achievement.buildFurnace=Grillfest
+achievement.buildFurnace.desc=Bygg en ugn av åtta kullersten.
+achievement.buildHoe=Dags att odla!
+achievement.buildHoe.desc=Tillverka en hacka.
+achievement.buildPickaxe=Dags att gräva!
+achievement.buildPickaxe.desc=Gör en hacka av plankor och pinnar
+achievement.buildSword=Dags att slå till!
+achievement.buildSword.desc=Gör ett svärd av plankor och pinnar
+achievement.buildWorkBench=Bänktillverkning
+achievement.buildWorkBench.desc=Tillverka ett arbetsverktyg med fyra träplankor.
+achievement.bullseye=Mitt i prick
+achievement.bullseye.desc=Träffa prick på ett målblock
+achievement.buyLowSellHigh=Köp lågt, sälj högt
+achievement.buyLowSellHigh.desc=Handla för bästa möjliga pris.
+achievement.camouflage=Kamouflage
+achievement.camouflage.desc=Döda en varelse medan du bär samma typ av varelsehuvud.
+achievement.carefulRestoration=Noggrann restaurering
+achievement.carefulRestoration.desc=Tillverka en dekorerad keramikkruka av 4 keramikskärvor
+achievement.castaway=Skeppsbrutna
+achievement.castaway.desc=Ät inget annat än torkad kelp i tre dagar i spelet
+achievement.cavesAndCliffs=Grottor och klippor
+achievement.cavesAndCliffs.desc=Fritt fall från toppen av världen (byggnadsgräns) till botten av världen och överlev.
+achievement.cheatingDeath=Lura döden
+achievement.cheatingDeath.desc=Använd odödlighetens totem för att lura döden
+achievement.chestfulOfCobblestone=En kista full av kullersten
+achievement.chestfulOfCobblestone.desc=Bryt 1 728 kullersten och placera dem i en kista.
+achievement.cookFish=Fina fisken
+achievement.cookFish.desc=Fånga och laga en fisk!
+achievement.coverMeInDebris=Täck mig med spillror
+achievement.coverMeInDebris.desc=Bär en hel uppsättning Netherite-rustning
+achievement.craftersCraftingCrafters=Tillverkare tillverkar tillverkare
+achievement.craftersCraftingCrafters.desc=Var nära en tillverkare när den tillverkar en tillverkare
+achievement.diamonds=DIAMANTER!
+achievement.diamonds.desc=Använd dina järnverktyg för att skaffa diamanter
+achievement.diamondsToYou=Diamanter åt dig!
+achievement.diamondsToYou.desc=Kasta diamanter på en annan spelare.
+achievement.disenchanted=Avförtrollad
+achievement.disenchanted.desc=Använd en slipsten för att få erfarenhet från ett förtrollat föremål.
+achievement.dispenseWithThis=Dispensera med detta
+achievement.dispenseWithThis.desc=Bygg en dispenser.
+achievement.doABarrelRoll=Gör en tunna!
+achievement.doABarrelRoll.desc=Använd Riptide för att ge dig själv ett lyft
+achievement.drySpell=Torrperiod
+achievement.drySpell.desc=Torka en svamp i en ugn
+achievement.echolocation=Ekolokalisering
+achievement.echolocation.desc=Mata en delfin med fisk för att få den att leda dig till skatt
+achievement.enchantments=Förtrollare
+achievement.enchantments.desc=Bygg ett förtrollningsbord.
+achievement.exploreAllBiomes=Äventyrsdags
+achievement.exploreAllBiomes.desc=Upptäck 17 biom.
+achievement.feelingIll=Känner sig sjuk
+achievement.feelingIll.desc=Besegra en Evoker
+achievement.feelsLikeHome=Precis som hemma
+achievement.feelsLikeHome.desc=Ta en lång ridtur på en vandrare över en lavasjö i övervärlden
+achievement.flyPig=När grisar kan flyga
+achievement.flyPig.desc=Använd en sadel för att rida på en gris, och låt sedan grisen ta skada av fallskada medan du rider på den.
+achievement.freeDiver=Fridykare
+achievement.freeDiver.desc=Stanna under vattnet i 2 minuter
+achievement.freightStation=Fraktstation
+achievement.freightStation.desc=Använd en tratt för att flytta ett föremål från en kistvagn till en kista.
+achievement.fruitOnTheLoom=Frukt på vävstolen
+achievement.fruitOnTheLoom.desc=Gör en banderoll med en förtrollad äppelstencil
+achievement.fullBeacon=Beaconatorn
+achievement.fullBeacon.desc=Skapa och ge full kraft till en fyr
+achievement.ghast=Åter till avsändaren
+achievement.ghast.desc=Besegra en ghast med ett eldklot
+achievement.greatViewFromUpHere=Fin utsikt här uppifrån
+achievement.greatViewFromUpHere.desc=Levitera uppåt 50 block med hjälp av attacker från en Shulker
+achievement.haveAShearfulDay=Ha en saxig dag
+achievement.haveAShearfulDay.desc=Använd en sax för att få ull från ett får.
+achievement.heartTransplanter=Hjärttransplantation
+achievement.heartTransplanter.desc=Placera ett knarrhjärta mellan två bleka ekstamsblock i samma riktning
+achievement.hotTouristDestination=Hett turistmål
+achievement.hotTouristDestination.desc=Hett turistmål
+achievement.imAMarineBiologist=Jag är en marinbiolog
+achievement.imAMarineBiologist.desc=Samla en fisk i en hink
+achievement.inception=Inception
+achievement.inception.desc=Tryck en kolv med en kolv, dra sedan tillbaka den ursprungliga kolven med den kolven.
+achievement.ironBelly=Järnmage
+achievement.ironBelly.desc=Stoppa svält med ruttet kött.
+achievement.ironMan=Järnmannen
+achievement.ironMan.desc=Bär en hel järnrustning.
+achievement.itsASign=Det är en skylt!
+achievement.itsASign.desc=Tillverka och placera en ekskylt.
+achievement.itSpreads=Det sprider sig
+achievement.itSpreads.desc=Döda en varelse bredvid en katalysator
+achievement.iveGotABadFeeling=Jag har en dålig känsla om detta
+achievement.iveGotABadFeeling.desc=Döda en plundrarekapten.
+achievement.killCow=Kovältare
+achievement.killCow.desc=”Skörda” lite läder
+achievement.killEnemy=Monsterjägare
+achievement.killEnemy.desc=Anfall och krossa ett monster
+achievement.killTheBeast=Döda odjuret!
+achievement.killTheBeast.desc=Besegra en Ravager.
+achievement.killWither=Början.
+achievement.killWither.desc=Döda Wither
+achievement.leaderOfThePack=Ledare för flocken
+achievement.leaderOfThePack.desc=Bli vän med fem vargar.
+achievement.letItGo=Släpp det!
+achievement.letItGo.desc=Använd Frost Walker-stövlar för att gå på minst 1 block på fruset vatten i ett djupt hav
+achievement.lionHunter=Lejonjägare
+achievement.lionHunter.desc=Vinn förtroendet hos en ozelot.
+achievement.makeBread=Brödföda
+achievement.makeBread.desc=Förvandla vete till bröd
+achievement.mapRoom=Kartrum
+achievement.mapRoom.desc=Placera 9 helt utforskade, intilliggande kartor i 9 föremålsramar i en 3x3 kvadrat.
+achievement.masterTrader=Mästerhandlare
+achievement.masterTrader.desc=Handla för 1 000 smaragder.
+achievement.meGold=Mitt guld!
+achievement.meGold.desc=Gräv upp en begravd skatt
+achievement.mineWood=Ta i trä
+achievement.mineWood.desc=Slå på ett träd tills ett träblock poppar ut.
+achievement.moarTools=FLER verktyg
+achievement.moarTools.desc=Tillverka en av varje typ av verktyg.
+achievement.mobKabob=Allt på ett spett
+achievement.mobKabob.desc=Träffa fem varelser med en framåtriktad attack från ett spjut
+achievement.uhOh=Ojdå
+achievement.uhOh.desc=Få en svavelkub att absorbera ett dynamitblock
+achievement.moskstraumen=Moskstraumen
+achievement.moskstraumen.desc=Aktivera en ledare
+achievement.onARail=Som på räls
+achievement.onARail.desc=Res med gruvvagn till en punkt minst 500 m i en enda riktning från där du började.
+achievement.onePickleTwoPickle=En gurka, två gurka, havsgurka, fyra
+achievement.onePickleTwoPickle.desc=Placera fyra havsgurkor i en grupp
+achievement.ooohShiny=Oooh, glänsande!
+achievement.ooohShiny.desc=Distrahera en Piglin med guld
+achievement.openInventory=Öppna förråd
+achievement.openInventory.desc=Öppna ditt förråd.
+achievement.organizationalWizard=Organisationsguide
+achievement.organizationalWizard.desc=Namnge en Shulkerlåda med ett städ
+achievement.overkill=Övervåld
+achievement.overkill.desc=Åsamka nio hjärtans skada med en enda träff
+achievement.overOverkill=Grovt övervåld
+achievement.overOverkill.desc=Utdela 50 hjärtan i skada med en enda träff från en stridsklubba
+achievement.overpowered=Kraftfylld
+achievement.overpowered.desc=Ät ett förtrollat guldäpple
+achievement.passingTheTime=Tiden går
+achievement.passingTheTime.desc=Spela i 100 dagar.
+achievement.plantingThePast=Frön från förr
+achievement.plantingThePast.desc=Plantera ett frö från en sniffare
+achievement.plethoraOfCats=Överflöd av katter
+achievement.plethoraOfCats.desc=Bli vän med tjugo herrelösa katter.
+achievement.porkChop=Fläskkarré
+achievement.porkChop.desc=Tillaga och ät en fläskkarré.
+achievement.portal=In i Nether
+achievement.portal.desc=Bygg en Netherportal.
+achievement.potion=Lokalt bryggeri
+achievement.potion.desc=Brygg en brygd
+achievement.potPlanter=Krukplanterare
+achievement.potPlanter.desc=Tillverka och placera en blomkruka.
+achievement.rabbitSeason=Kaninsäsong
+achievement.rabbitSeason.desc=Tillaga och ät kaninkött
+achievement.rainbowCollection=Regnbågssamling
+achievement.rainbowCollection.desc=Samla alla 16 färger av ull.
+achievement.renewableEnergy=Förnybar energi
+achievement.renewableEnergy.desc=Smält trästammar med träkol för att göra mer träkol.
+achievement.revaulting=Kassaskåpsknäckare
+achievement.revaulting.desc=Lås upp ett oroväckande kassaskåp med en oroväckande utmaningsnyckel
+achievement.saddleUp=Sadla upp
+achievement.saddleUp.desc=Täm en häst.
+achievement.sailTheSevenSeas=Segla de sju haven
+achievement.sailTheSevenSeas.desc=Besök alla havsbiom
+achievement.sleepWithTheFishes=Sov med fiskarna
+achievement.sleepWithTheFishes.desc=Tillbringa en dag under vattnet.
+achievement.smeltEverything=Smält allt!
+achievement.smeltEverything.desc=Anslut 3 kistor till en ugn med 3 trattar.
+achievement.smithingWithStyle=Smide med stil
+achievement.smithingWithStyle.desc=Tillämpa dessa smidesmallar minst en gång: spiraformad, trynformad, vägvisande, revbensrandig, osalig, vaktande, ljudlös och tidvattenvågsprydd
+achievement.sneak100=Smyga 100
+achievement.sneak100.desc=Smyg bredvid en Sculk-sensor utan att utlösa den
+achievement.snipeSkeleton=Långbåge
+achievement.snipeSkeleton.desc=Döda ett skelett med en pil från mer än 50 meters avstånd
+achievement.soIGotThatGoingForMe=Så det har jag åtminstone
+achievement.soIGotThatGoingForMe.desc=Led en karavan med minst 5 lamor
+achievement.soundOfMusic=Musikens klang
+achievement.soundOfMusic.desc=Få liv i ängarna med musiken från en jukebox
+achievement.soundTheAlarm=Slå larm!
+achievement.soundTheAlarm.desc=Ring klockan i en by efter att en bybo har skadats.
+achievement.spawnWither=Början?
+achievement.spawnWither.desc=Spawna Wither
+achievement.starTrader=Skyhöga priser
+achievement.starTrader.desc=Byteshandla med en bybo vid höjdgränsen för att bygga
+achievement.stayHydrated=Två liter om dagen!
+achievement.stayHydrated.desc=Placera en uttorkad ghast i vatten
+achievement.stayinFrosty=Håll dig sval
+achievement.stayinFrosty.desc=Simma i lava medan du har eldmotstånd.
+achievement.stickySituation=I klistret
+achievement.stickySituation.desc=Glid ner för ett honungsblock för att bromsa ditt fall.
+achievement.superFuel=Superbränsle
+achievement.superFuel.desc=Driva en ugn med lava
+achievement.tasteOfYourOwnMedicine=Smaka på din egen medicin
+achievement.tasteOfYourOwnMedicine.desc=Förgifta en häxa med en kastdryck.
+achievement.theDeepEnd=Djupa änden
+achievement.theDeepEnd.desc=Besegra en äldre väktare
+achievement.theEnd=Slutet?
+achievement.theEnd.desc=Gå in i en Endportal
+achievement.theEnd2=End.
+achievement.theEnd2.desc=Döda Enderdraken
+achievement.theEnd3=Slutet... igen...
+achievement.theEnd3.desc=Återuppliva Enderdraken
+achievement.theHaggler=Pruttaren
+achievement.theHaggler.desc=Skaffa eller spendera 30 smaragder genom att handla med bybor eller med kringvandrande köpman.
+achievement.theHealingPowerOfFriendship=Vänskapens läkande kraft!
+achievement.theHealingPowerOfFriendship.desc=Samarbeta med en axolotl och vinn en strid
+achievement.tieDyeOutfit=Batikdräkt
+achievement.tieDyeOutfit.desc=Använd en kittel för att färga alla 4 unika delar av läderrustning.
+achievement.timeForStew=Dags för gryta
+achievement.timeForStew.desc=Ge någon en misstänksam gryta.
+achievement.topOfTheWorld=Världens topp
+achievement.topOfTheWorld.desc=Placera byggnadsställning till världsgränsen.
+achievement.totalBeelocation=Flyttning utan bieffekter
+achievement.totalBeelocation.desc=Flytta och placera ett bikupa med 3 bin inuti med silkesberöring.
+achievement.trampoline=Studsmatta
+achievement.trampoline.desc=Studsa 30 block uppåt från ett slemblock.
+achievement.treasureHunter=Skattjägare
+achievement.treasureHunter.desc=Skaffa en karta från en kartograf-bybo och gå sedan in i den avslöjade strukturen
+achievement.waxOnWaxOff=Vaxa på, vaxa av
+achievement.waxOnWaxOff.desc=Applicera och ta bort vax från alla kopparblock!!!
+achievement.wereBeingAttacked=Vi blir attackerade!
+achievement.wereBeingAttacked.desc=Utlös en plundrare-räd.
+achievement.whateverFloatsYourGoat=Ingen get på havet!
+achievement.whateverFloatsYourGoat.desc=Sätt dig i en svävande båt med en get
+achievement.whereHaveYouBeen=Var har du varit?
+achievement.whereHaveYouBeen.desc=Ta emot en present från en tämjd katt på morgonen.
+achievement.whoNeedsRockets=Vem behöver raketer?
+achievement.whoNeedsRockets.desc=Använd en vindladdning för att skicka upp dig 8 block i luften
+achievement.withOurPowersCombined=Med våra förenade krafter!
+achievement.withOurPowersCombined.desc=Ha alla 3 grodljus i ditt förråd
+achievement.youNeedAMint=Du behöver en mintpastill
+achievement.youNeedAMint.desc=Samla drakandedräkt i en glasflaska
+achievement.zombieDoctor=Zombiedoktor
+achievement.zombieDoctor.desc=Bota en zombiebybo.
+achievement.zoologist=Zoolog
+achievement.zoologist.desc=Föd upp två pandor med bambu.
+achievement.unknown=???
+achievement.uninitScore=--
+
+## Biomes
+## Bedrock does not expose biome translations to addons, so we must define our own.
+biome.minecraft.ice_plains=Snöiga slätter
+biome.minecraft.ice_plains_spikes=Isspikar
+biome.minecraft.cold_taiga=Snöig tajga
+biome.minecraft.grove=Skogsdunge
+biome.minecraft.snowy_slopes=Snöiga sluttningar
+biome.minecraft.jagged_peaks=Spetsiga bergstoppar
+biome.minecraft.frozen_peaks=Isiga bergstoppar
+biome.minecraft.extreme_hills=Vindpinade kullar
+biome.minecraft.extreme_hills_plus_trees=Vindpinad skog
+biome.minecraft.extreme_hills_mutated=Vindpinade grusiga kullar
+biome.minecraft.taiga=Tajga
+biome.minecraft.mega_taiga=Urskog med tallar
+biome.minecraft.redwood_taiga_mutated=Urskog med granar
+biome.minecraft.stone_beach=Stenig kust
+biome.minecraft.plains=Slätter
+biome.minecraft.sunflower_plains=Solrosslätter
+biome.minecraft.forest=Skog
+biome.minecraft.flower_forest=Blomskog
+biome.minecraft.birch_forest=Björkskog
+biome.minecraft.birch_forest_mutated=Urskog med björkar
+biome.minecraft.roofed_forest=Mörk skog
+biome.minecraft.swampland=Träsk
+biome.minecraft.mangrove_swamp=Mangroveträsk
+biome.minecraft.jungle=Djungel
+biome.minecraft.jungle_edge=Gles djungel
+biome.minecraft.bamboo_jungle=Bambudjungel
+biome.minecraft.pale_garden=Blek trädgård
+biome.minecraft.beach=Strand
+biome.minecraft.mushroom_island=Svampslätter
+biome.minecraft.meadow=Äng
+biome.minecraft.cherry_grove=Körsbärslund
+biome.minecraft.stony_peaks=Steniga bergstoppar
+biome.minecraft.desert=Öken
+biome.minecraft.savanna=Savann
+biome.minecraft.savanna_plateau=Savannplatå
+biome.minecraft.savanna_mutated=Vindpinad savann
+biome.minecraft.mesa=Stenöken
+biome.minecraft.mesa_plateau_stone=Trädbevuxen stenöken
+biome.minecraft.mesa_bryce=Eroderad stenöken
+biome.minecraft.river=Å
+biome.minecraft.frozen_river=Frusen å
+biome.minecraft.cold_beach=Snöig strand
+biome.minecraft.ocean=Hav
+biome.minecraft.deep_ocean=Djupt hav
+biome.minecraft.frozen_ocean=Fruset hav
+biome.minecraft.deep_frozen_ocean=Djupt fruset hav
+biome.minecraft.cold_ocean=Kallt hav
+biome.minecraft.deep_cold_ocean=Djupt kallt hav
+biome.minecraft.lukewarm_ocean=Ljummet hav
+biome.minecraft.deep_lukewarm_ocean=Djupt ljummet hav
+biome.minecraft.warm_ocean=Varmt hav
+biome.minecraft.deep_dark=Djupa mörkret
+biome.minecraft.dripstone_caves=Droppstensgrottor
+biome.minecraft.lush_caves=Frodiga grottor
+biome.minecraft.sulfur_caves=Svavelgrottor
+biome.minecraft.nether_wastes=Netherödemark
+biome.minecraft.soulsand_valley=Själsandsdal
+biome.minecraft.crimson_forest=Karmosinskog
+biome.minecraft.warped_forest=Förvrängd skog
+biome.minecraft.basalt_deltas=Basaltdeltan
+biome.minecraft.the_end=End
+
+## Vanilla Advancements - Minecraft
+advancement.minecraft.root.title=Minecraft
+advancement.minecraft.root.desc=Spelets hjärta och berättelse
+advancement.minecraft.stone_age.title=Stenåldern
+advancement.minecraft.stone_age.desc=Bryt sten med din nya hacka
+advancement.minecraft.getting_an_upgrade.title=Dags för en uppgradering
+advancement.minecraft.getting_an_upgrade.desc=Tillverka en bättre hacka
+advancement.minecraft.acquire_hardware.title=Medan järnet är varmt
+advancement.minecraft.acquire_hardware.desc=Smält en järntacka
+advancement.minecraft.isnt_it_iron_pick.title=Ge järnet
+advancement.minecraft.isnt_it_iron_pick.desc=Uppgradera din hacka
+advancement.minecraft.hot_stuff.title=Heta saker
+advancement.minecraft.hot_stuff.desc=Fyll en hink med lava
+advancement.minecraft.suit_up.title=Dags att rusta sig
+advancement.minecraft.suit_up.desc=Skydda dig själv med en järnrustningsdel
+advancement.minecraft.diamonds.title=Diamanter!
+advancement.minecraft.diamonds.desc=Skaffa diamanter
+advancement.minecraft.ice_bucket_challenge.title=Ishinksutmaningen
+advancement.minecraft.ice_bucket_challenge.desc=Skaffa ett obsidianblock
+advancement.minecraft.not_today_thank_you.title=Inte i dag, tack
+advancement.minecraft.not_today_thank_you.desc=Blockera en projektil med en sköld
+advancement.minecraft.enchanter.title=Förtrollare
+advancement.minecraft.enchanter.desc=Förtrolla ett föremål i ett förtrollningsbord
+advancement.minecraft.cover_me_with_diamonds.title=Täck mig med diamanter
+advancement.minecraft.cover_me_with_diamonds.desc=Diamantrustning räddar liv
+advancement.minecraft.we_need_to_go_deeper.title=Vi måste gå djupare
+advancement.minecraft.we_need_to_go_deeper.desc=Bygg, tänd och gå in i en Netherportal
+advancement.minecraft.eye_spy.title=Ett vägledande öga
+advancement.minecraft.eye_spy.desc=Följ ett enderöga
+advancement.minecraft.zombie_doctor.title=Zombiedoktor
+advancement.minecraft.zombie_doctor.desc=Försvaga och bota sedan en zombiebybo
+advancement.minecraft.the_end.title=Slutet?
+advancement.minecraft.the_end.desc=Kliv in i Endportalen
+
+## Vanilla Advancements - Nether
+advancement.nether.root.title=Nether
+advancement.nether.root.desc=Ta med sommarkläder
+advancement.nether.this_boat_has_legs.title=Den här båten har ben
+advancement.nether.this_boat_has_legs.desc=Rid på en vandrare med en förvrängd svamp på pinne
+advancement.nether.oh_shiny.title=Åh, så glänsande
+advancement.nether.oh_shiny.desc=Distrahera piglins med guld
+advancement.nether.who_is_cutting_onions.title=Vem är det som hackar lök?
+advancement.nether.who_is_cutting_onions.desc=Skaffa gråtande obsidian
+advancement.nether.a_terrible_fortress.title=En förskräcklig fästning
+advancement.nether.a_terrible_fortress.desc=Bryt dig in i en Netherfästning
+advancement.nether.subspace_bubble.title=Subrymdsbubbla
+advancement.nether.subspace_bubble.desc=Använd Nether för att färdas 7 km i Övervärlden
+advancement.nether.hidden_in_the_depths.title=Dolt i djupet
+advancement.nether.hidden_in_the_depths.desc=Skaffa forntida spillror
+advancement.nether.those_were_the_days.title=Det var tider, det
+advancement.nether.those_were_the_days.desc=Gå in i resterna av en befästning
+advancement.nether.return_to_sender.title=Åter till avsändaren
+advancement.nether.return_to_sender.desc=Döda en ghast med ett eldklot
+advancement.nether.hot_tourist_destinations.title=Heta turistmål
+advancement.nether.hot_tourist_destinations.desc=Utforska alla biomer i Nether
+advancement.nether.feels_like_home.title=Precis som hemma
+advancement.nether.feels_like_home.desc=Ta en lång ridtur på en vandrare över en lavasjö i övervärlden
+advancement.nether.not_quite_nine_lives.title=Inte riktigt "nio" liv
+advancement.nether.not_quite_nine_lives.desc=Ladda ett återuppståndelseankare fullt ut
+advancement.nether.into_fire.title=In i elden
+advancement.nether.into_fire.desc=Få en stav från en brännare
+advancement.nether.spooky_scary_skeleton.title=Läskigt skrämmande skelett
+advancement.nether.spooky_scary_skeleton.desc=Få en skalle från ett witherskelett
+advancement.nether.cover_me_in_debris.title=Täck mig med spillror
+advancement.nether.cover_me_in_debris.desc=Skaffa en fullständig netheritrustning
+advancement.nether.war_pigs.title=Krigsgrisar
+advancement.nether.war_pigs.desc=Plundra en kista i resterna av en befästning
+advancement.nether.uneasy_alliance.title=Obehaglig allians
+advancement.nether.uneasy_alliance.desc=Rädda en ghast från Nether, ta med den hem till övervärlden... och döda den sedan
+advancement.nether.local_brewery.title=Lokalt bryggeri
+advancement.nether.local_brewery.desc=Brygg en brygd
+advancement.nether.withering_heights.title=Svindlande höjder
+advancement.nether.withering_heights.desc=Skapa Wither
+advancement.nether.a_furious_cocktail.title=En intensiv cocktail
+advancement.nether.a_furious_cocktail.desc=Ha alla brygdeffekter på dig samtidigt
+advancement.nether.bring_home_the_beacon.title=Ta hem fyren
+advancement.nether.bring_home_the_beacon.desc=Skapa och placera en fyr
+advancement.nether.how_did_we_get_here.title=Hur kom vi hit?
+advancement.nether.how_did_we_get_here.desc=Ha alla statuseffekter på dig samtidigt
+advancement.nether.beaconator.title=Fyrare
+advancement.nether.beaconator.desc=Fullända en fyr till full styrka
+
+## Vanilla Advancements - The End
+advancement.the_end.root.title=End
+advancement.the_end.root.desc=Slutet eller början?
+advancement.the_end.free_the_end.title=Rädda End
+advancement.the_end.free_the_end.desc=Lycka till
+advancement.the_end.you_need_a_mint.title=Du behöver en mintpastill
+advancement.the_end.you_need_a_mint.desc=Samla in drakeld i en glasflaska
+advancement.the_end.the_end_again.title=Slutet... igen...
+advancement.the_end.the_end_again.desc=Återuppliva Enderdraken
+advancement.the_end.remote_getaway.title=Tillflyktsort
+advancement.the_end.remote_getaway.desc=Rym ifrån ön
+advancement.the_end.the_next_generation.title=Den nästa generationen
+advancement.the_end.the_next_generation.desc=Håll i drakägget
+advancement.the_end.the_city_at_the_end_of_the_game.title=Staden i slutet på spelet
+advancement.the_end.the_city_at_the_end_of_the_game.desc=Gå in, vad kan hända?
+advancement.the_end.great_view_from_up_here.title=Fin utsikt här uppifrån
+advancement.the_end.great_view_from_up_here.desc=Levitera uppåt 50 block med hjälp av attacker från en Shulker
+advancement.the_end.skys_the_limit.title=Upp i det blå
+advancement.the_end.skys_the_limit.desc=Hitta elytra
+
+## Vanilla Advancements - Husbandry
+advancement.husbandry.root.title=Lantbruk
+advancement.husbandry.root.desc=Världen är full av vänner och mat
+advancement.husbandry.fishy_business.title=Fiskefeber
+advancement.husbandry.fishy_business.desc=Fånga en fisk
+advancement.husbandry.the_parrots_and_the_bats.title=Papegojor och fladdermöss
+advancement.husbandry.the_parrots_and_the_bats.desc=Få två djur att para sig med varandra
+advancement.husbandry.total_beelocation.title=Flyttning utan bieffekter
+advancement.husbandry.total_beelocation.desc=Flytta ett bikupa med 3 bin inuti med silkesberöring
+advancement.husbandry.best_friends_forever.title=Bästa vänner för alltid
+advancement.husbandry.best_friends_forever.desc=Tämj ett djur
+advancement.husbandry.whatever_floats_your_goat.title=Ingen get på havet!
+advancement.husbandry.whatever_floats_your_goat.desc=Sätt dig i en svävande båt med en get
+advancement.husbandry.bee_our_guest.title=Bilateral vapenvila
+advancement.husbandry.bee_our_guest.desc=Använd en lägereld för att samla upp honung från en bikupa i en glasflaska utan att reta upp bina
+advancement.husbandry.glow_and_behold.title=Skyltbelysning!
+advancement.husbandry.glow_and_behold.desc=Få texten på en valfri typ av skylt att lysa
+advancement.husbandry.youve_got_a_friend_in_me.title=Jag är din bäste vän
+advancement.husbandry.youve_got_a_friend_in_me.desc=Få en hjälpande ande att leverera föremål till dig
+advancement.husbandry.bukkit_bukkit.title=Små grodorna
+advancement.husbandry.bukkit_bukkit.desc=Fånga ett grodyngel i en hink
+advancement.husbandry.stay_hydrated.title=Två liter om dagen!
+advancement.husbandry.stay_hydrated.desc=Placera en uttorkad ghast i vatten
+advancement.husbandry.a_seedy_place.title=Grunden för all växtlighet
+advancement.husbandry.a_seedy_place.desc=Plantera ett frö och låt det växa
+advancement.husbandry.smells_interesting.title=En intressant lukt
+advancement.husbandry.smells_interesting.desc=Hitta ett sniffarägg
+advancement.husbandry.tactical_fishing.title=Taktiskt fiske
+advancement.husbandry.tactical_fishing.desc=Fånga en fisk... utan ett fiskespö!
+advancement.husbandry.two_by_two.title=Två och två
+advancement.husbandry.two_by_two.desc=Föd upp alla djur!
+advancement.husbandry.shear_brilliance.title=Klipp, klipp!
+advancement.husbandry.shear_brilliance.desc=Ta bort rustningen från en varg med en sax
+advancement.husbandry.uh_oh.title=Ojdå
+advancement.husbandry.uh_oh.desc=Få en svavelkub att absorbera ett dynamitblock
+advancement.husbandry.good_as_new.title=Så gott som ny
+advancement.husbandry.good_as_new.desc=Reparera en skadad vargrustning med bältedjurssköld
+advancement.husbandry.a_complete_catalogue.title=En komplett kat(t)alog
+advancement.husbandry.a_complete_catalogue.desc=Tämj alla kattvarianter!
+advancement.husbandry.the_whole_pack.title=Hela flocken
+advancement.husbandry.the_whole_pack.desc=Tämj alla vargvarianter
+advancement.husbandry.wax_on.title=Vaxa på
+advancement.husbandry.wax_on.desc=Vaxa ett kopparblock med en vaxkaka!
+advancement.husbandry.serious_dedication.title=Allvarlig hängivenhet
+advancement.husbandry.serious_dedication.desc=Använd en netherittacka för att uppgradera en flåhacka och omvärdera sedan dina livsval
+advancement.husbandry.birthday_song.title=Har den äran
+advancement.husbandry.birthday_song.desc=Få en hjälpande ande att lämna en tårta på ett notblock
+advancement.husbandry.little_sniffs.title=Små sniff
+advancement.husbandry.little_sniffs.desc=Mata en sniffarunge
+advancement.husbandry.when_the_squad_hops_into_town.title=När gänget hoppar in i stan
+advancement.husbandry.when_the_squad_hops_into_town.desc=Håll varenda grodvariant kopplad
+advancement.husbandry.a_balanced_diet.title=En balanserad diet
+advancement.husbandry.a_balanced_diet.desc=Ät allting som går att äta, även om det inte är bra för dig
+advancement.husbandry.the_cutest_predator.title=Det gulligaste rovdjuret
+advancement.husbandry.the_cutest_predator.desc=Fånga en axolotl i en hink
+advancement.husbandry.the_healing_power_of_friendship.title=Vänskapens läkande kraft!
+advancement.husbandry.the_healing_power_of_friendship.desc=Samarbeta med en axolotl och vinn en strid
+advancement.husbandry.wax_off.title=Vaxa av
+advancement.husbandry.wax_off.desc=Skrapa bort vax från ett kopparblock!
+advancement.husbandry.with_our_powers_combined.title=Med våra förenade krafter!
+advancement.husbandry.with_our_powers_combined.desc=Ha alla grodljus i ditt förråd
+advancement.husbandry.planting_the_past.title=Frön från förr
+advancement.husbandry.planting_the_past.desc=Plantera ett frö från en sniffare
+
+## Vanilla Advancements - Adventure
+advancement.adventure.root.title=Äventyr
+advancement.adventure.root.desc=Äventyr, utforskning och strider
+advancement.adventure.surge_protector.title=Överspänningsskydd
+advancement.adventure.surge_protector.desc=Skydda en bybo från en oönskad chock utan att starta en brand
+advancement.adventure.minecraft_trials_edition.title=Minecraft: Utmaningsutgåvan
+advancement.adventure.minecraft_trials_edition.desc=Kliv in i en utmaningskammare
+advancement.adventure.heart_transplanter.title=Hjärttransplantation
+advancement.adventure.heart_transplanter.desc=Placera ett knarrhjärta mellan två bleka ekstamsblock i samma riktning
+advancement.adventure.sneak_100.title=Smyga 100
+advancement.adventure.sneak_100.desc=Smyg nära en sculksensor eller vakt så att du inte blir upptäckt
+advancement.adventure.isnt_it_scute.title=Borsta, borsta!
+advancement.adventure.isnt_it_scute.desc=Få hornplåtar från ett bältdjur med en borste
+advancement.adventure.monster_hunter.title=Monsterjägare
+advancement.adventure.monster_hunter.desc=Döda en fientlig varelse
+advancement.adventure.is_it_a_bird.title=Är det en fågel?
+advancement.adventure.is_it_a_bird.desc=Titta på en papegoja genom en kikare
+advancement.adventure.respecting_the_remnants.title=Respekt för kvarlevorna
+advancement.adventure.respecting_the_remnants.desc=Borsta ett misstänksamt block för att få en keramikskärva
+advancement.adventure.caves_and_cliffs.title=Grottor och klippor
+advancement.adventure.caves_and_cliffs.desc=Överlev ett fritt fall från toppen av världen (höjdgränsen för att bygga) till botten av världen
+advancement.adventure.country_lode_take_me_home.title=Led mig hem, magnetit
+advancement.adventure.country_lode_take_me_home.desc=Använd en kompass på magnetit
+advancement.adventure.voluntary_exile.title=Frivillig exil
+advancement.adventure.voluntary_exile.desc=Döda kaptenen i en räd.\nÖverväg att hålla dig borta från byar ett tag...
+advancement.adventure.sweet_dreams.title=Dröm sött
+advancement.adventure.sweet_dreams.desc=Sov i en säng för att ändra din återuppståndelsepunkt
+advancement.adventure.crafting_a_new_look.title=Skapa en ny stil
+advancement.adventure.crafting_a_new_look.desc=Tillverka en kantad rustning vid ett smidesbord
+advancement.adventure.what_a_deal.title=Vilket kap!
+advancement.adventure.what_a_deal.desc=Byteshandla med en bybo
+advancement.adventure.sticky_situation.title=I klistret
+advancement.adventure.sticky_situation.desc=Hoppa in i sidan på ett honungsblock för att dämpa ditt fall
+advancement.adventure.crafters_crafting_crafters.title=Tillverkare tillverkar tillverkare
+advancement.adventure.crafters_crafting_crafters.desc=Var nära en tillverkare när den tillverkar en tillverkare
+advancement.adventure.ol_betsy.title=Gamla Bettan
+advancement.adventure.ol_betsy.desc=Avfyra ett armborst
+advancement.adventure.the_power_of_books.title=Böckernas kraft
+advancement.adventure.the_power_of_books.desc=Läs av redstonesignalen från en mejslad bokhylla med hjälp av en jämförare
+advancement.adventure.who_needs_rockets.title=Vem behöver raketer?
+advancement.adventure.who_needs_rockets.desc=Använd en vindladdning för att skjuta upp dig själv 8 block
+advancement.adventure.over_overkill.title=Grovt övervåld
+advancement.adventure.over_overkill.desc=Utdela 50 hjärtan i skada med en enda träff från en stridsklubba
+advancement.adventure.blowback.title=Vilken blåsning
+advancement.adventure.blowback.desc=Döda ett vindväsen med en blockerad vindattack från ett vindväsen
+advancement.adventure.lighten_up.title=Upplysande
+advancement.adventure.lighten_up.desc=Skrapa en kopparlampa med en yxa för att få den att lysa starkare
+advancement.adventure.under_lock_and_key.title=Bakom lås och bom
+advancement.adventure.under_lock_and_key.desc=Lås upp ett kassaskåp med en utmaningsnyckel
+advancement.adventure.postmortal.title=Post mortem
+advancement.adventure.postmortal.desc=Använd en odödlighetstotem för att lura döden
+advancement.adventure.a_throwaway_joke.title=Kast med liten treudd
+advancement.adventure.a_throwaway_joke.desc=Kasta en treudd på någonting.\nOBS: Det är inte en bra idé att kasta bort ditt enda vapen.
+advancement.adventure.take_aim.title=Sikta
+advancement.adventure.take_aim.desc=Skjut på någonting med en pil
+advancement.adventure.it_spreads.title=Det sprider sig
+advancement.adventure.it_spreads.desc=Döda en varelse i närheten av en sculkkatalysator
+advancement.adventure.monsters_hunted.title=Monsterjakt
+advancement.adventure.monsters_hunted.desc=Döda en av varje fientlig varelse
+advancement.adventure.mob_kabob.title=Allt på ett spett
+advancement.adventure.mob_kabob.desc=Träffa fem varelser med en framåtriktad attack från ett spjut
+advancement.adventure.is_it_a_balloon.title=Är det en ballong?
+advancement.adventure.is_it_a_balloon.desc=Titta på en ghast genom en kikare
+advancement.adventure.careful_restoration.title=Noggrann restaurering
+advancement.adventure.careful_restoration.desc=Tillverka en dekorerad keramikkruka av 4 keramikskärvor
+advancement.adventure.hero_of_the_village.title=Byns hjälte
+advancement.adventure.hero_of_the_village.desc=Försvara en by mot en räd
+advancement.adventure.light_as_a_rabbit.title=Som haren på skaren
+advancement.adventure.light_as_a_rabbit.desc=Gå på pudersnö... utan att sjunka ned i den
+advancement.adventure.adventuring_time.title=Äventyrsdags
+advancement.adventure.adventuring_time.desc=Upptäck varje biom
+advancement.adventure.sound_of_music.title=Musikens klang
+advancement.adventure.sound_of_music.desc=Få liv i ängarna med musiken från en jukebox
+advancement.adventure.smithing_with_style.title=Smide med stil
+advancement.adventure.smithing_with_style.desc=Tillämpa dessa smidesmallar minst en gång: spiraformad, trynformad, vägvisande, revbensrandig, osalig, vaktande, ljudlös och tidvattenvågsprydd
+advancement.adventure.hired_help.title=Anlitad hjälp
+advancement.adventure.hired_help.desc=Skapa en järngolem för att hjälpa till att försvara en by
+advancement.adventure.star_trader.title=Skyhöga priser
+advancement.adventure.star_trader.desc=Byteshandla med en bybo vid höjdgränsen för att bygga
+advancement.adventure.two_birds_one_arrow.title=Två flugor i en smäll
+advancement.adventure.two_birds_one_arrow.desc=Döda två fantomer med en genomträngande pil
+advancement.adventure.whos_the_pillager_now.title=Vem är plundraren nu?
+advancement.adventure.whos_the_pillager_now.desc=Låt en plundrare få smaka på sin egen medicin
+advancement.adventure.arbalistic.title=Armborstskytt
+advancement.adventure.arbalistic.desc=Döda fem unika varelser med ett skott från ett armborst
+advancement.adventure.revaulting.title=Kassaskåpsknäckare
+advancement.adventure.revaulting.desc=Lås upp ett oroväckande kassaskåp med en oroväckande utmaningsnyckel
+advancement.adventure.very_very_frightening.title=Riktigt, riktigt skrämmande
+advancement.adventure.very_very_frightening.desc=Träffa en bybo med blixten
+advancement.adventure.sniper_duel.title=Prickskytteduell
+advancement.adventure.sniper_duel.desc=Döda ett skelett på minst 50 meters avstånd
+advancement.adventure.bullseye.title=Mitt i prick
+advancement.adventure.bullseye.desc=Träffa mitt i prick på ett måltavleblock på minst 30 meters avstånd
+advancement.adventure.is_it_a_plane.title=Är det ett flygplan?
+advancement.adventure.is_it_a_plane.desc=Titta på enderdraken genom en kikare
+
+## Variant Names (wolf, cat, frog variants for progress messages)
+ba.variant.wolf.pale=Blek
+ba.variant.wolf.ashen=Askgrå
+ba.variant.wolf.black=Svart
+ba.variant.wolf.chestnut=Kastanjebrun
+ba.variant.wolf.rusty=Rostig
+ba.variant.wolf.snowy=Snöig
+ba.variant.wolf.spotted=Fläckig
+ba.variant.wolf.striped=Randig
+ba.variant.wolf.woods=Skog
+ba.variant.cat.white=Vit
+ba.variant.cat.tuxedo=Smoking
+ba.variant.cat.red=Röd
+ba.variant.cat.siamese=Siames
+ba.variant.cat.british_shorthair=Brittisk korthår
+ba.variant.cat.calico=Kaliko
+ba.variant.cat.persian=Perser
+ba.variant.cat.ragdoll=Ragdoll
+ba.variant.cat.tabby=Strimmig
+ba.variant.cat.black=Svart
+ba.variant.cat.jellie=Jellie
+ba.variant.frog.temperate=Tempererad
+ba.variant.frog.cold=Kall
+ba.variant.frog.warm=Varm
+ba.variant.unknown=Okänd variant
+
+## Custom Items & Blocks
+item.ba:advancements_book.name=Framstegsbok
+tile.ba:advancement_lectern.name=Framstegsläsepult
+
+## Tab Titles (shown on the advancement UI frame)
+ba.tab.minecraft=Minecraft
+ba.tab.nether=Nether
+ba.tab.the_end=End
+ba.tab.adventure=Äventyr
+ba.tab.husbandry=Lantbruk
+ba.tab.achievements=Achievements
+ba.tab.about=Om
+
+## Category Info
+ba.category.minecraft.title=Minecraft
+ba.category.minecraft.desc=Spelets hjärta
+ba.category.nether.title=Nether
+ba.category.nether.desc=Ta med sommarkläder
+ba.category.the_end.title=End
+ba.category.the_end.desc=Slutet eller början?
+ba.category.adventure.title=Äventyr
+ba.category.adventure.desc=Äventyr, utforskning och strider
+ba.category.husbandry.title=Lantbruk
+ba.category.husbandry.desc=Världen är full av vänner och mat
+ba.category.achievements.title=Achievements
+ba.category.achievements.desc=Bedrock Edition achievements
+
+## Achievement Subcategories
+ba.achievements.subcategory.getting_started=Komma igång
+ba.achievements.subcategory.exploring=Utforska din värld
+ba.achievements.subcategory.mining=Gruvdrift
+ba.achievements.subcategory.farming=Jordbruk & Lantbruk
+ba.achievements.subcategory.culinary=Kulinariska bedrifter
+ba.achievements.subcategory.building=Bygga & Dekorera
+ba.achievements.subcategory.village=By & Plundring
+ba.achievements.subcategory.magic=Känns som magi
+ba.achievements.subcategory.redstone=Redstone
+ba.achievements.subcategory.aquatic=Akvatiskt
+ba.achievements.subcategory.zoology=Zoologi
+ba.achievements.subcategory.gear=Utrusta dig
+ba.achievements.subcategory.combat=Strid
+ba.achievements.subcategory.nether=Nether
+ba.achievements.subcategory.the_end=End
+ba.achievements.subcategory.other=Övrigt
+
+## Toast Notifications
+ba.toast.goal=§eMål uppnått!
+ba.toast.challenge=§dUtmaning genomförd!
+ba.toast.achievement=§bAchievement upplåst
+ba.toast.advancement=§eFramsteg gjordes!
+
+## Broadcast & Progress Messages
+## %1 = player name, %2 = advancement name (in brackets)
+## ba.progress: %1 = category, %2 = current count, %3 = total count, %4 = percentage
+ba.broadcast.goal=§f%1 har nått målet §a[%2]
+ba.broadcast.challenge=§f%1 har genomfört utmaningen §5[%2]
+ba.broadcast.achievement=§f%1 har upplåst achievement §b[%2]
+ba.broadcast.advancement=§f%1 har gjort framsteget §a[%2]
+ba.progress=§7[§e%1§7] §fFramsteg: §a%2§7/§a%3 §7(§f%4§7)
+
+## Progress Detail View
+ba.progress.title=§l§eFramstegsöversikt
+ba.progress.select=§7Välj ett framsteg för att se vad du fortfarande behöver:
+ba.progress.close=Stäng
+ba.progress.back_to_list=§e< Tillbaka till listan
+ba.progress.summary=%1 av %2 slutförda
+ba.progress.completed=Slutförda
+ba.progress.remaining=Återstående
+ba.progress.no_progress=§7Du har inte påbörjat några flerstegsframsteg ännu.\n\n§8Utforska biom, ät mat, tämj djur och jaga monster för att börja spåra!
+
+## Admin UI - Main Menu
+ba.admin.menu.title=§l§6Adminmeny
+ba.admin.menu.body=§7Adminkontroller för BedrockAdvancements
+ba.admin.menu.view_advancements=§eVisa framsteg\n§r§8Visa spelarframstegsdata
+ba.admin.menu.grant_advancement=§aBevilja framsteg\n§r§8Bevilja manuellt till en spelare
+ba.admin.menu.statistics=§bFramstegsstatistik\n§r§8Visa global framstegsstatistik
+ba.admin.menu.debug_enable=§aAktivera felsökning\n§r§8Växla felsökningsläge
+ba.admin.menu.debug_disable=§cInaktivera felsökning\n§r§8Växla felsökningsläge
+ba.admin.menu.achievements_enable=§aAktivera Achievements\n§r§8Växla Bedrock achievements
+ba.admin.menu.achievements_disable=§cInaktivera Achievements\n§r§8Växla Bedrock achievements
+ba.admin.menu.creative_enable=§aAktivera Creative-beviljande\n§r§8Blockera beviljande i Creative-läge
+ba.admin.menu.creative_disable=§cInaktivera Creative-beviljande\n§r§8Blockera beviljande i Creative-läge
+ba.admin.menu.floating_text=§dFlytande textalternativ\n§r§8Läsepultvisningsinställningar
+ba.admin.menu.reset=§cÅterställ alla framsteg\n§r§8Rensa all framstegsdata
+
+## Admin UI - View Advancements
+## %1 = player name, %2 = category name, %3 = count
+ba.admin.view.title=§l§eVisa spelarframsteg
+ba.admin.view.no_data_title=§l§eIngen data tillgänglig
+ba.admin.view.no_data_body=§cInga spelare har för närvarande någon framstegsdata.\n\n§7Spelare måste tjäna minst ett framsteg innan de visas i denna lista.
+ba.admin.view.select_player=§7Välj en spelare för att visa deras framsteg:
+ba.admin.view.invalid_player=§cOgiltigt spelarval.
+ba.admin.view.player_title=§l§e%1s framsteg
+ba.admin.view.no_data=§cIngen framstegsdata hittades för denna spelare.
+ba.admin.view.total=§7Totalt antal framsteg: §e%1\n\n
+ba.admin.view.select_category=§7Välj en kategori för att visa framsteg:\n\n
+ba.admin.view.category_button=§e%1\n§r§8%2/%3 upplåsta
+ba.admin.view.reset_player_button=§c⚠ Återställ alla framsteg\n§r§8Ta bort alla framsteg från denna spelare
+ba.admin.view.category_title=§l§e%1 - %2
+ba.admin.view.category_desc=§7%1\n\n
+ba.admin.view.unlocked_count=§7Upplåsta: §e%1§7/§e%2\n\n
+ba.admin.view.no_unlocked=§cInga framsteg upplåsta i denna kategori ännu.\n
+ba.admin.view.click_to_revoke=§7Klicka på ett framsteg för att återkalla det:\n\n
+ba.admin.view.unknown_date=Okänt datum
+ba.admin.view.adv_button=§f%1\n§r§8%2
+
+## Admin UI - Grant Advancement
+## %1 = player name, %2 = advancement description, %3 = player name (confirm dialog)
+ba.admin.grant.title=§l§aBevilja framsteg
+ba.admin.grant.no_players=§cInga spelare är för närvarande online.
+ba.admin.grant.select_player=§7Välj en spelare att bevilja ett framsteg till:
+ba.admin.grant.invalid_player=§cOgiltigt spelarval.
+ba.admin.grant.category_title=§l§aBevilja till %1
+ba.admin.grant.category_body=§7Välj en kategori:\n\n
+ba.admin.grant.category_button=§e%1\n§r§8%2 återstående
+ba.admin.grant.list_title=§l§aBevilja - %1
+ba.admin.grant.all_unlocked=§a%1 har redan upplåst alla framsteg i denna kategori!
+ba.admin.grant.select_adv=§7Välj ett framsteg att bevilja till §e%1§7:\n\n§8%2 låsta framsteg\n
+ba.admin.grant.adv_button=§f%1\n§r§8%2
+ba.admin.grant.confirm_title=§l§aBekräfta beviljande
+ba.admin.grant.confirm_body=§7Bevilja framsteget:\n\n§e%1\n§8%2\n\n§7till §e%3§7?\n\n§7Detta kommer att utlösa hela framstegsflödet\n§7(toast, broadcast, Discord, XP-belöning).
+ba.admin.grant.confirm_button=§aBevilja framsteg
+ba.admin.grant.success=§aBeviljade §e%1§a till §e%2
+ba.admin.grant.failed=§cMisslyckades med att bevilja §e%1§c till §e%2§c — de kanske redan har det.
+
+## Admin UI - Revoke
+## %1 = advancement name, %2 = player name
+ba.admin.revoke.title=§l§cÅterkalla framsteg
+ba.admin.revoke.body=§7Är du säker på att du vill återkalla framsteget:\n\n§e%1\n\n§7från §e%2§7?\n\n§cDenna åtgärd kan inte ångras.
+ba.admin.revoke.button=§cÅterkalla framsteg
+ba.admin.revoke.success=§aÅterkallade framsteget §e%1§a från §e%2
+
+## Admin UI - Reset Player
+## %1 = player name
+ba.admin.reset_player.title=§l§c⚠ Återställ alla framsteg
+ba.admin.reset_player.body=§7Är du säker på att du vill återställa §eALLA §7framsteg för:\n\n§e%1\n\n§cDetta kommer att ta bort all framstegsdata för denna spelare!\n§cDenna åtgärd kan inte ångras.
+ba.admin.reset_player.button=Återställ alla framsteg
+ba.admin.reset_player.success=§aÅterställde alla framsteg för §e%1
+
+## Admin UI - Statistics
+## %1 = category/advancement name, %2 = stat value
+ba.admin.stats.title=§l§bFramstegsstatistik
+ba.admin.stats.body=§7Välj en kategori för att visa framstegsstatistik:\n\n
+ba.admin.stats.category_button=§e%1\n§r§8%2
+ba.admin.stats.category_title=§l§b%1 statistik
+ba.admin.stats.category_body=§7Välj ett framsteg för att visa detaljerad statistik:\n\n
+ba.admin.stats.adv_button=§f%1\n§r§8%2
+ba.admin.stats.detail_title=§l§b%1
+ba.admin.stats.detail_desc=§7%1\n\n
+ba.admin.stats.detail_separator=§7━━━━━━━━━━━━━━━━━━━━\n\n
+ba.admin.stats.total_players=§7Totalt antal spelare: §e%1\n
+ba.admin.stats.players_unlocked=§7Spelare som upplåst: §e%1\n
+ba.admin.stats.unlock_rate=§7Upplåsningsgrad: §e%1%\n\n
+ba.admin.stats.first_player=§7Första spelare: §e%1\n
+ba.admin.stats.first_unlock=§7Första upplåsning: §e%1\n\n
+ba.admin.stats.players_list=§7Spelare som upplåst detta:\n
+ba.admin.stats.player_entry=§e%1. §f%2\n
+ba.admin.stats.and_more=§7...och %1 till\n
+ba.admin.stats.no_players=§7Inga spelare har upplåst detta framsteg ännu.\n
+
+## Admin UI - Global Reset
+## The user must type CONFIRM exactly to proceed. Do NOT translate "CONFIRM".
+## %1 = user input (failed dialog) or deleted count (result)
+ba.admin.global_reset.title=§l§c⚠ ÅTERSTÄLL ALLA FRAMSTEG
+ba.admin.global_reset.body=§7Detta kommer §cPERMANENT RADERA §7all framstegsdata för §cALLA SPELARE §7i denna värld!\n\n§cDenna åtgärd kan inte ångras!\n\n§7För att bekräfta, skriv §eCONFIRM §7i rutan nedan:
+ba.admin.global_reset.placeholder=Skriv CONFIRM här
+ba.admin.global_reset.complete_title=§l§aÅterställning klar
+ba.admin.global_reset.complete_body=§aAll framstegsdata har raderats permanent från världen.\n\n§7Alla spelares framsteg har återställts.
+ba.admin.global_reset.failed_title=§l§cBekräftelse misslyckades
+ba.admin.global_reset.failed_body=§cDu skrev: §e%1\n\n§7Du måste skriva §eCONFIRM§7 exakt för att fortsätta.\n\n§7Återställning avbruten.
+ba.admin.global_reset.result=§aÅterställning klar: §e%1§a dataposter raderade (framsteg + spårning).
+
+## Admin UI - Floating Text
+## %1 = display mode or position value
+ba.admin.ft.title=§l§dFlytande text-alternativ
+ba.admin.ft.body=§7Konfigurera flytande text som visas ovanför framstegsläspultar.\n\n
+ba.admin.ft.toggle_enable=§aAktivera flytande text\n§r§8Visa text ovanför läspultar
+ba.admin.ft.toggle_disable=§cInaktivera flytande text\n§r§8Visa text ovanför läspultar
+ba.admin.ft.ray_enable=§aAktivera väggocklusion\n§r§8Dölj text bakom väggar
+ba.admin.ft.ray_disable=§cInaktivera väggocklusion\n§r§8Dölj text bakom väggar
+ba.admin.ft.mode_button=§eVisningsläge: §f%1\n§r§8Växla: Minimal / Normal
+ba.admin.ft.position_button=§ePosition: §f%1\n§r§8Växla: Ovanför / Under läspult
+ba.admin.ft.status_enabled=§7Flytande text §aaktiverad
+ba.admin.ft.status_disabled=§7Flytande text §cinaktiverad
+ba.admin.ft.ray_enabled=§7Väggocklusion §aaktiverad
+ba.admin.ft.ray_disabled=§7Väggocklusion §cinaktiverad
+ba.admin.ft.mode_set=§7Visningsläge inställt på §e%1
+ba.admin.ft.position_set=§7Textposition inställd på §e%1
+
+## Admin UI - Toggles
+ba.admin.toggle.debug_enabled=§7Felsökning aktiverad
+ba.admin.toggle.debug_disabled=§7Felsökning inaktiverad
+ba.admin.toggle.ach_enabled=§7Bedrock-achievements aktiverade
+ba.admin.toggle.ach_disabled=§7Bedrock-achievements inaktiverade
+ba.admin.toggle.ach_stop=§8Achievement-utlösare kommer att stoppas vid nästa världsomstart för bästa prestanda
+ba.admin.toggle.ach_start=§8Ladda om världen för att starta achievement-utlösare
+ba.admin.toggle.creative_enabled=§7Kreativt läge-tilldelning §aaktiverad
+ba.admin.toggle.creative_enabled_desc=§8Spelare i Kreativt läge kan nu få framsteg
+ba.admin.toggle.creative_disabled=§7Kreativt läge-tilldelning §cinaktiverad
+ba.admin.toggle.creative_disabled_desc=§8Spelare i Kreativt läge kan inte få framsteg
+
+## Common Navigation
+ba.admin.back=Tillbaka
+ba.admin.back_menu=Tillbaka till adminmeny
+ba.admin.back_players=Tillbaka till spelarval
+ba.admin.back_categories=Tillbaka till kategorier
+ba.admin.back_advancements=Tillbaka till framsteg
+ba.admin.cancel=Avbryt
+
+## BedrockAdvancements 2.0
+ba.gui.advancements=Framsteg
+ba.toast.task=§eFramsteg uppnått!
+ba.gui.empty=§7Inget att se här ännu. Gå och utforska!
+ba.details.tab=Flik: %1
+ba.details.frame.task=Framsteg
+ba.details.frame.goal=Mål
+ba.details.frame.challenge=Utmaning
+ba.details.completed=Slutfört den %1
+ba.details.progress=Framsteg: %1/%2
+ba.details.not_completed=Inte slutfört ännu
+ba.details.reward_xp=Belöning: %1 erfarenhet
+ba.details.back=Tillbaka
+ba.details.close=Stäng
+ba.book.menu.title=§lBok över framsteg
+ba.book.dd.advancements=Framsteg
+ba.book.dd.advancements.tip=Öppna framstegsskärmen
+ba.book.dd.in_progress=Pågående
+ba.book.dd.in_progress.tip=Vad du fortfarande behöver göra
+ba.book.dd.admin=Adminmeny
+ba.book.dd.admin.tip=Spelare, statistik och inställningar
+ba.lectern.placed=§7Du placerade din §5Bok över framsteg§7 på läspulten.
+ba.admin.menu.settings=§bInställningar\n§r§8Världsalternativ för framsteg
+ba.settings.title=§lFramstegsinställningar
+ba.settings.builtinTabs=Inbyggda flikar (Java-framsteg och achievements)
+ba.settings.builtinTabs.auto_shown=Automatiskt: visas
+ba.settings.builtinTabs.auto_hidden=Automatiskt: dolda av %1
+ba.settings.builtinTabs.show=Visa alltid
+ba.settings.builtinTabs.hide=Dölj alltid
+ba.settings.javaAdvancements=Java-framstegsflikar
+ba.settings.achievements=Bedrock-prestationsfliken
+ba.settings.creativeProgress=Spelare i kreativt läge tjänar framsteg
+ba.settings.announce=Meddela framsteg i chatten
+ba.settings.toasts=Visa framstegsmeddelanden
+ba.settings.xpRewards=Ge erfarenhetsbelöningar
+ba.settings.revealAll=Visa alla framsteg (inga dolda eller låsta)
+ba.settings.discord=Posta framsteg till Discord (BedrockRelay)
+ba.settings.floatingText=Svävande text ovanför framstegsläspultar
+ba.settings.floatingTextRaycast=Dölj läspultstext bakom väggar
+ba.settings.debug=Felsökningsloggning
+ba.settings.floatingTextMode=Läspultstext
+ba.settings.floatingTextPosition=Läspultstextposition
+ba.settings.mode.normal=Namn och framsteg
+ba.settings.mode.minimal=Endast namn
+ba.settings.position.above=Ovanför läspulten
+ba.settings.position.below=Under läspulten
+ba.settings.save=Spara
+ba.settings.saved=§7Framstegsinställningar sparade
+
+## BedrockAdvancements 2.0
+ba.lectern.not_yours=§cDenna framstegspulpet tillhör %1
+
+## BedrockAdvancements 2.0
+ba.details.frame.achievement=Prestation
+
+## From Minecraft's own translations
+ba.admin.dd.player=Spelare
+
+## BedrockAdvancements 2.0
+ba.admin.dd.summary=§7%1 spelare · %2 framsteg i %3 flikar
+ba.admin.dd.players=Spelare
+ba.admin.dd.players.tip=Se, tilldela och återkalla en spelares framsteg
+ba.admin.dd.statistics=Statistik
+ba.admin.dd.statistics.tip=Vem har upplåst vad
+ba.admin.dd.settings=Inställningar
+ba.admin.dd.settings.tip=Världsinställningar, sparas när du ändrar dem
+ba.admin.dd.reset=Återställ allt
+ba.admin.dd.reset.tip=Radera alla spelares framsteg
+ba.admin.dd.back=Tillbaka
+ba.admin.dd.player_status=§e%1 §r(%2§r): §e%3 §rframsteg
+ba.admin.dd.online=§aonline
+ba.admin.dd.offline=§7offline
+ba.admin.dd.tab_button=%1 (%2/%3)
+ba.admin.dd.tab_off=%1 (av)
+ba.admin.dd.reset_player=Återställ denna spelare
+ba.admin.dd.player_tab_title=%1: %2
+ba.admin.dd.player_tab_help=§7Växla framsteg på eller av, och tillämpa sedan ändringarna.
+ba.admin.dd.done_on=Upplåst %1
+ba.admin.dd.apply=Tillämpa %1 ändringar
+ba.admin.dd.apply_none=Inga ändringar ännu
+ba.admin.dd.apply_title=Tillämpa ändringar
+ba.admin.dd.apply_body=Tilldela §e%1 §roch återkalla §e%2 §rframsteg för §e%3§r?\n\n§7Tilldelning kör hela flödet: toast, chatt, Discord och belöningar.
+ba.admin.dd.apply_yes=Tillämpa
+ba.admin.dd.applied=§aTilldelade §e%1 §aoch återkallade §e%2 §aframsteg för §e%3§a.
+ba.admin.dd.tab=Flik
+ba.admin.dd.stats_pick=§7Välj ett framsteg nedan för dess detaljer.
+ba.admin.dd.stats_button=%1 (%2/%3)
+ba.admin.dd.stats_detail_title=§l§b%1§r\n
+ba.admin.dd.settings_help=§7Ändringar sparas så snart du gör dem.
+ba.admin.dd.reset_all_button=Återställ allt
+ba.admin.dd.page=§7Sida %1 av %2
+ba.admin.dd.prev=Föregående sida
+ba.admin.dd.next=Nästa sida
+
+## BedrockAdvancements 2.0
+ba.admin.dd.about=Om
+ba.admin.dd.about.tip=Version, utgåva, medverkande och länkar
+ba.admin.dd.about_title=Om BedrockAdvancements
+ba.admin.dd.about_version=§7Version §f%1
+ba.admin.dd.about_edition=§7Utgåva §f%1
+ba.admin.dd.about_standard=Standard
+ba.admin.dd.about_beta=Beta
+ba.admin.dd.about_exact_structures=§aExakt strukturdetektering är på (Betafunktioner)
+ba.admin.dd.about_exact_crafting=§aExakt tillverkningsdetektering är på (Betafunktioner)
+ba.admin.dd.about_credits=Medverkande
+ba.admin.dd.about_website=§7Webbplats §fbedrockadvancements.com
+ba.admin.dd.about_translate=§7Hjälp till att översätta till ditt språk på §fbedrockadvancements.com/translate
+
+## From Minecraft's own translations
+biome.minecraft.dappled_forest=Brokig skog
+
+## BedrockAdvancements 2.0
+ba.book.dd.summary=§7%1 av %2 framsteg gjorda
+ba.book.dd.toasts=Visa mina framstegsmeddelanden
+ba.book.dd.toasts.tip=Endast för dig: alla andra behåller sina
+
+## BedrockAdvancements 2.0
+ba.settings.debugOutput=Felsökningsutdata
+ba.settings.debugOutput.console=Innehållslogg
+ba.settings.debugOutput.chat=Administratörschatt
+ba.settings.debugOutput.both=Innehållslogg och administratörschatt

@@ -1,7 +1,7 @@
 # Rule Reconciliation — Final Unified Policies
 
 Prepared: 2026-10-26
-Workspace: `/Users/lucasraicu/Downloads/minecraft-seed-searcher`
+Workspace: `${HOME}/Downloads/minecraft-seed-searcher`
 
 This document details the active approved product rules and records retired historical contradictions across all economy, lottery, combat, and bank subsystems.
 

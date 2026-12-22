@@ -5,7 +5,7 @@ from pathlib import Path
 import datetime,hashlib,json,subprocess
 OUT=Path(__file__).resolve().parent
 BASE=OUT.parents[2]
-SERVER=Path('/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server')
+SERVER=(Path.home() / 'Downloads/minecraft-framework-1.26.60.6-test-20261028/server')
 NAME='minecraft-framework-1.26.60.6-test-20261028'
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def hashes(folder):

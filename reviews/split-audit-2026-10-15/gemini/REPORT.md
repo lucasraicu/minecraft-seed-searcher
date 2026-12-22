@@ -3,7 +3,7 @@
 **Baseline Commit:** `54b7d631b8bdb481894980a31be16aaa02901b18`  
 **Target Specification:** Bedrock 26.52 / BDS 1.26.52.3 / Cubiomes `MC_26_50` (`dynamic-envelope-1664-v1`)  
 **Runtime Environment:** macOS Darwin 24.6.0 (x86_64), Apple clang version 17.0.0, Python 3.13.15, pytest 9.1.1  
-**Audit Package Location:** [`reviews/split-audit-2026-10-15/gemini/`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/)  
+**Audit Package Location:** [`reviews/split-audit-2026-10-15/gemini/`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/)  
 **Audit Date:** October 15, 2026  
 **Status:** Completed & Adversarially Verified (Handoff to Codex)  
 
@@ -11,7 +11,7 @@
 
 ## 1. Executive Summary & Verdict
 
-This report presents the consolidated findings of the independent Gemini split audit of `dynamic-envelope-1664-v1`, conducted pursuant to [`GEMINI_PLAN.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/GEMINI_PLAN.md) and [`CODEX_REVIEW.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/CODEX_REVIEW.md).
+This report presents the consolidated findings of the independent Gemini split audit of `dynamic-envelope-1664-v1`, conducted pursuant to [`GEMINI_PLAN.md`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/GEMINI_PLAN.md) and [`CODEX_REVIEW.md`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/CODEX_REVIEW.md).
 
 The audit operated in two phases:
 1. **Phase 1 (Independent Discovery):** Four domain-specialized subagents (`G-GEO`, `G-MEM`, `G-FFI`, `G-STORE`) independently audited geometry, memory safety, CFFI evidence boundaries, and storage/web control planes without access to prior audit conclusions.
@@ -149,7 +149,7 @@ The delayed-generator proposal from the prior audit was independently evaluated 
 
 ## 4. Package Manifest & Audit Artifacts
 
-All audit artifacts have been generated and preserved under [`reviews/split-audit-2026-10-15/gemini/`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/):
+All audit artifacts have been generated and preserved under [`reviews/split-audit-2026-10-15/gemini/`](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/split-audit-2026-10-15/gemini/):
 
 ```text
 reviews/split-audit-2026-10-15/gemini/

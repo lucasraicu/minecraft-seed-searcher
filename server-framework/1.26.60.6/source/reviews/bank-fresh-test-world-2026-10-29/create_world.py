@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,json,hashlib,shutil,sys,struct,time
 R=Path(__file__).resolve().parent;SOURCE=R.parents[1]
-S=Path('/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server')
+S=(Path.home() / 'Downloads/minecraft-framework-1.26.60.6-test-20261028/server')
 N='minecraft-framework-1.26.60.6-test-20261028';WORLD='Bank Layout Test 20261029';W=S/'worlds'/WORLD
 B=S.parent/'backup-before-fresh-bank-world-20261029'
 def run(*a):return subprocess.check_output(a,text=True).strip()
@@ -12,7 +12,7 @@ props=(S/'server.properties').read_text();old=dict(line.split('=',1) for line in
 active={n:(S/'worlds'/old/n).read_bytes() for n in ['world_behavior_packs.json','world_resource_packs.json']}
 sys.path.insert(0,str(SOURCE/'server-addons/economy/tools/packaging'))
 from nbt_codec import NBTReader,NBTWriter
-meta=Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat').read_bytes()
+meta=(Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat').read_bytes()
 name,tags=NBTReader(meta[8:]).parse_root()
 tags.update({'Generator':(3,2),'LevelName':(8,WORLD),'SpawnX':(3,16),'SpawnY':(3,5),'SpawnZ':(3,38),'RandomSeed':(4,12345),'commandsEnabled':(1,1),'GameType':(3,1),'ForceGameType':(1,1),'Time':(4,6000),'currentTick':(4,0),'dodaylightcycle':(1,0),'doweathercycle':(1,0),'rainLevel':(5,0.0),'rainTime':(3,0),'lightningLevel':(5,0.0),'lightningTime':(3,0),'keepinventory':(1,1)})
 console('say Creating your fresh bank test world. Reconnect shortly using the same server address.')

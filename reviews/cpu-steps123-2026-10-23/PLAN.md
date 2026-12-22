@@ -38,7 +38,7 @@ an isolated checkout including relevant uncommitted files. Use the verified fixe
 Python/SQLite runtime and explicitly bound native binaries; establish child import
 paths without changing primary dependencies. Reuse the verified catalog-copy and
 prior receipts only after hashes/source identities match. Large evidence belongs in
-`/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023/`; concise plans/reports,
+`${HOME}/Downloads/minecraft-cpu-steps123-20261023/`; concise plans/reports,
 tests and reusable harness code remain in the repository.
 
 Independent benchmark ledgers: step1 full-record baseline/replay750s (user explicitly

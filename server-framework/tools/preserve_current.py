@@ -5,7 +5,7 @@ import hashlib,json,shutil,subprocess,datetime
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'server-framework/1.26.52.3'
 SOURCE=OUT/'workspace-source'
-SERVER=Path('/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028/server')
+SERVER=(Path.home() / 'Downloads/minecraft-civic-creative-test-20261028/server')
 REVIEW_DIRS=[
  'addon-remediation-2026-10-24','addon-system-audit-2026-10-24','advancement-toast-duration-2026-10-28',
  'all-systems-execution-2026-10-25','bank-asset-deployment-2026-10-25','bank-runtime-integration-2026-10-28',
@@ -45,7 +45,7 @@ for name in ['Dockerfile','entrypoint.sh','poc-server.properties']:
 
 archives=OUT/'original-addon-archives';archives.mkdir()
 originals={}
-for p in sorted(Path('/Users/lucasraicu/Downloads/server-packs').iterdir()):
+for p in sorted((Path.home() / 'Downloads/server-packs').iterdir()):
  if p.is_file() and p.suffix in {'.mcaddon','.mcpack','.zip'}:
   shutil.copy2(p,archives/p.name);originals[p.name]=sha(p);assert sha(archives/p.name)==originals[p.name]
 

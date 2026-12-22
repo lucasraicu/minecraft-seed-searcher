@@ -6,7 +6,7 @@ from pathlib import Path
 import argparse,hashlib,importlib.metadata,importlib.util,json,re,shutil,struct,tempfile
 OUT=Path(__file__).resolve().parent
 SOURCE=OUT.parents[1]
-SCRATCH=Path('/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025')
+SCRATCH=(Path.home() / 'Downloads/minecraft-all-systems-qualification-20261025')
 def load(name,path):
  spec=importlib.util.spec_from_file_location(name,path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 codec=load('map_audit_nbt',SOURCE/'server-addons/economy/tools/packaging/nbt_codec.py')

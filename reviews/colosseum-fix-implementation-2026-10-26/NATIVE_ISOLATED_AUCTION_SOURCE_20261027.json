@@ -84,7 +84,7 @@
   },
   "status": "PASS",
   "result": "NATIVE_ISOLATED_AUCTION_CAPTURE_PASS_20261027.json",
-  "backupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-c64c976756",
+  "backupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-c64c976756",
   "backupManifestSha256": "151ea90e52e222d57534ae96024d9b118365b25224b34d0b4c2c2710c899bfeb",
   "qualificationLimits": [
     "Vanilla rewards fixture; no client rendering or authenticated input proof",

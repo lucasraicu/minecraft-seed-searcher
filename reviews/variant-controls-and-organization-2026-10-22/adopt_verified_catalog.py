@@ -2,7 +2,7 @@
 import json,os,signal,subprocess,time,urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];R=Path(__file__).resolve().parent
-BASE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022');target=BASE/'catalog'
+BASE=(Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022');target=BASE/'catalog'
 assert json.loads((R/'FINAL_SUCCESSOR_AUDIT.json').read_text())['status']=='PASS'
 assert json.loads((R/'UI_VERIFICATION.json').read_text())['ok']
 assert json.loads((R/'FINAL_ORGANIZATION_VERIFICATION.json').read_text())['ok']
@@ -28,5 +28,5 @@ for _ in range(60):
 else:raise RuntimeError('Public startup readiness timeout')
 for fid in ['structure.igloo_with_basement','structure.bastion_treasure']:assert next(x for x in d['registry_v3']['features'] if x['id']==fid)['available']
 assert command(91321)==personal and command(17880)==vite
-out=dict(ok=True,pid=p.pid,root=str(target),port=3001,personal_pid=91321,vite_pid=17880,rollback_root='/Users/lucasraicu/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected')
+out=dict(ok=True,pid=p.pid,root=str(target),port=3001,personal_pid=91321,vite_pid=17880,rollback_root='${HOME}/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected')
 (R/'ADOPTION.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out))

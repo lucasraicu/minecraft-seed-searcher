@@ -2770,7 +2770,7 @@
     "resource_packs/vanilla_base/manifest.json": "652bf7cbd39e0f902ab9796256e5e37a1e8e50482ae3f89bf2b4b3bff6ffb4f6",
     "config/default/permissions.json": "0bd3ca5bf813803707768428a432b8637b41664639e68791ee21871079a92c3a"
   },
-  "backupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-f543e4ee09",
+  "backupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-f543e4ee09",
   "backupManifestSha256": "d190761ea7028d9efc469c3009bdd87a7a44d6100b5778a60b33b67ca37b3d9b",
   "result": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_ARENA_STOPPED_RESTORE_PASS_20261027.json",
   "qualificationLimits": [

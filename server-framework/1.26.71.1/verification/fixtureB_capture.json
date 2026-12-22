@@ -1,0 +1,144 @@
+{
+  "receipt": {
+    "status": "PASS",
+    "errors": [],
+    "responses": {
+      "qualification:claims_ack": {
+        "status": "PASS",
+        "phase": "capture",
+        "fixtureMode": "saved_fixture_not_ui",
+        "errors": [],
+        "usage": "scriptevent qualification:claims capture|restore",
+        "evidence": {
+          "storageReady": true,
+          "storageFrozen": false,
+          "head": {
+            "schema": 2,
+            "generation": 1,
+            "chunkCount": 1,
+            "legacyBackupPresent": false
+          },
+          "bounded": {
+            "ok": true,
+            "samples": {
+              "s64": {
+                "x": 64,
+                "z": 64
+              },
+              "s65": {
+                "x": 64,
+                "z": 64
+              },
+              "s128x32": {
+                "x": 64,
+                "z": 32
+              },
+              "s16x200": {
+                "x": 16,
+                "z": 64
+              },
+              "sPlot": {
+                "x": 64,
+                "z": 64
+              }
+            }
+          },
+          "claim": {
+            "id": 1,
+            "baseId": 1,
+            "owner": "CTPlot",
+            "dimension": "minecraft:overworld",
+            "min": {
+              "x": 160,
+              "z": 160
+            },
+            "max": {
+              "x": 223,
+              "z": 223
+            },
+            "sizeX": 64,
+            "sizeZ": 64
+          },
+          "edges": {
+            "ok": true,
+            "insidePassed": 11,
+            "insideTotal": 11,
+            "outsidePassed": 7,
+            "outsideTotal": 7
+          },
+          "oversizeLegacy": {
+            "capturedCount": 0,
+            "retainedCount": 0,
+            "currentOversizeCount": 0,
+            "retainedAll": true
+          },
+          "players": {
+            "owner": "CTPlot",
+            "outsider": "CTGuest",
+            "ownerRecord": true,
+            "outsiderRecord": true,
+            "online": [
+              "CTGuest",
+              "CTPlot"
+            ]
+          },
+          "totalClaims": 1
+        }
+      },
+      "qualification:progress_ack": {
+        "status": "PASS",
+        "action": "capture",
+        "playerName": "CTProgress",
+        "evidence": {
+          "playerId": "-12884901887",
+          "recordKey": "ba2:p:-12884901887",
+          "recordAvailable": true,
+          "advId": "minecraft:story/mine_stone",
+          "method": "awardCriterion",
+          "criterion": "get_stone",
+          "firstAwarded": true,
+          "duplicateRejected": true,
+          "completionCount": 1,
+          "completionSources": [
+            "criteria"
+          ],
+          "isDone": true,
+          "doneAt": 1797890282254,
+          "dirtyAfterSave": false,
+          "persistedHasRecord": true,
+          "persistedMatches": true,
+          "backupKey": "qualification:progress_backup",
+          "backupPersisted": true
+        },
+        "errors": []
+      }
+    },
+    "placements": {
+      "CTPlot-164": {
+        "used": true,
+        "amount": 3,
+        "block": "minecraft:red_concrete"
+      },
+      "CTGuest-159": {
+        "used": true,
+        "amount": 3,
+        "block": "minecraft:red_concrete"
+      },
+      "CTGuest-161": {
+        "used": true,
+        "amount": 4,
+        "block": "minecraft:air"
+      }
+    },
+    "phase": "capture"
+  },
+  "engine": "stock",
+  "serverSha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "logSha256": "9ff2259e6f304d8fb6790404abe703306459cedbd4370eef03a0a7b8da7fc4d7",
+  "packageSha256": "2e83e8ae5b3306686b5d8fc390fd0011c3c894d36fc6cdcaa423ab9f5dc5b51a",
+  "fixtures": {
+    "fixture_driver.js": "68edea82f70cb057423f08c6df36eb2fa8abff980cc054c693bac129669dfd4e",
+    "claim_fixture.js": "22dc027e6fd5f325fa05f61dc8af0012c452fd1a993c33be52ce4acf379ee21f",
+    "advancement_fixture.js": "b5b141da1c88da2da501f8251d160c929a02b89e19c7732dbe066c3af70a8c06"
+  }
+}

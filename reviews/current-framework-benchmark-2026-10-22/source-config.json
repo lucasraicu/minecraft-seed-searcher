@@ -11,7 +11,7 @@
     "world_settings_id": "default"
   },
   "options": {
-    "native_build": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
+    "native_build": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
     "native_pin": {
       "extension_sha256": "3fbb286e4f06a4726e3c1e7216a5aad4d30f2abc6b0bf7b97532bf085b372687",
       "policy_sha256": "4472d9225853df396bb8fb236516f46c1fbcf555547882df5913d19401eadb02",
@@ -24,7 +24,7 @@
     },
     "spawn": {
       "binary_sha256": "7763211a78bf626caaa645a19b9293af6d9cd4eec14f9a88c2039728f8a27704",
-      "executable": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/spawn-correction-approved-20261021/world-spawn-reference",
+      "executable": "${HOME}/.local/share/antigravity-worker-mcp/spawn-correction-approved-20261021/world-spawn-reference",
       "source_sha256": "72694b1420170b4582358eef577cc252c11e138daec817bbf97d4af68e645c1a"
     }
   },

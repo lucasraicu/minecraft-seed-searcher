@@ -237,7 +237,7 @@
   "phase": "screens",
   "pairedBackupPath": null,
   "restoredBackupPath": null,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-screens-6c2bf8d3",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/migration-2660-screens-6c2bf8d3",
   "clientTested": false,
   "coordinatorSha256": "1f23006527313348a2dfa88cc37fcd731b0bf9bfab1c7909f703cd69abd86377",
   "harnessSha256": "5148916134f94dbb22e714281aaf549d278bbc5ab6efd9d1dc940bdc620829bc",

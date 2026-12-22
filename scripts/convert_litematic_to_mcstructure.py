@@ -310,6 +310,6 @@ def convert_litematic(litematic_path: Path, output_mcstructure_path: Path):
 
 
 if __name__ == "__main__":
-    src = Path("/Users/lucasraicu/.gemini/antigravity/brain/7c47bce4-2c0d-43b1-8d19-954a76a23a6d/.user_uploaded/media_1792935187066_455b21cf.litematic")
-    dst = REPO_ROOT / "structures" / "nether_portal_hub.mcstructure"
-    convert_litematic(src, dst)
+    if len(sys.argv) != 3:
+        raise SystemExit("Usage: convert_litematic_to_mcstructure.py INPUT.litematic OUTPUT.mcstructure")
+    convert_litematic(Path(sys.argv[1]), Path(sys.argv[2]))

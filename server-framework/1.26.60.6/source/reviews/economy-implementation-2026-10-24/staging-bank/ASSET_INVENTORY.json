@@ -1,12 +1,12 @@
 {
   "scan_metadata": {
     "generator": "server-addons/economy/tools/inspect_environment.py",
-    "workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/c504a0a31eb2/workspace",
+    "workspace": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/c504a0a31eb2/workspace",
     "status": "COMPLETE"
   },
   "bank_structure": {
     "status": "VALID_DECHUNKED_ANALYSIS",
-    "path": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/c504a0a31eb2/workspace/server-addons/economy/economy_bp/structures/bank.mcstructure",
+    "path": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/c504a0a31eb2/workspace/server-addons/economy/economy_bp/structures/bank.mcstructure",
     "file_size_bytes": 271242,
     "sha256": "6b88ac76da283002f465f0094832d6f50b1cb070996280ca75f2f153aad3b7f3",
     "format_version": 2,
@@ -6310,12 +6310,12 @@
     },
     "node": {
       "status": "AVAILABLE",
-      "path": "/Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node",
+      "path": "${HOME}/.nvm/versions/node/v20.20.2/bin/node",
       "version": "v20.20.2"
     },
     "npm": {
       "status": "RESTRICTED_BY_SANDBOX",
-      "path": "/Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/npm",
+      "path": "${HOME}/.nvm/versions/node/v20.20.2/bin/npm",
       "note": "Worker isolated sandbox restricts filesystem access outside workspace (e.g. ~/.nvm)"
     },
     "tsc": {

@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from statistics import median
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023')
+BASE=(Path.home() / 'Downloads/minecraft-cpu-steps123-20261023')
 trials={arm:[json.loads((BASE/f'serving-{arm}-{i}.json').read_text()) for i in range(3)] for arm in ('before','after')}
 for arm,rows in trials.items():
     for trial in rows:

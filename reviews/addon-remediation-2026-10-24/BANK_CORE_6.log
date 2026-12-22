@@ -1,9 +1,9 @@
 [core_check] Starting validation...
-[core_check] tsconfig: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
+[core_check] tsconfig: ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
 [core_check] Running strict TypeScript type checking...
 [core_check] TypeScript strict type check PASSED (0 errors).
 [core_check] Compiling with esbuild...
-[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
+[core_check] Compilation succeeded -> ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
 [core_check] Running unit tests...
 [core_check] Found 7 test files:
   - engine_accounts_test.js
@@ -34,7 +34,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
   
   + 'READ_ONLY_MODE'
   - 'QUARANTINE_ERROR'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:40:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:40:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Test.start (node:internal/test_runner/test:702:17)
@@ -58,7 +58,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
     
     + 'READ_ONLY_MODE'
     - 'QUARANTINE_ERROR'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:40:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:40:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Test.start (node:internal/test_runner/test:702:17)
@@ -89,7 +89,7 @@ true !== false
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:214:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:214:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -108,7 +108,7 @@ true !== false
     
     true !== false
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:214:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:214:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -135,7 +135,7 @@ true !== false
   
   + 'READ_ONLY_MODE'
   - 'QUARANTINE_ERROR'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:297:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:297:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -156,7 +156,7 @@ true !== false
     
     + 'READ_ONLY_MODE'
     - 'QUARANTINE_ERROR'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:297:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:297:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -181,7 +181,7 @@ false !== true
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:343:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:343:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -200,7 +200,7 @@ false !== true
     
     false !== true
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:343:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_durability_repairs_test.js:343:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -252,7 +252,7 @@ false !== true
   
   + 'READ_ONLY_MODE'
   - 'QUARANTINE_ERROR'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:98:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:98:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -272,7 +272,7 @@ false !== true
     
     + 'READ_ONLY_MODE'
     - 'QUARANTINE_ERROR'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:98:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:98:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -297,7 +297,7 @@ true !== false
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:196:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:196:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -317,7 +317,7 @@ true !== false
     
     true !== false
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:196:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated/tests/core/engine_failures_test.js:196:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)

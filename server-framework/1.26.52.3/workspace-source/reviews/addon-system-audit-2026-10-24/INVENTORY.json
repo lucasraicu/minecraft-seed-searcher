@@ -498,7 +498,7 @@
       "kind": "behavior_packs",
       "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
       "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1",
       "dependencies": [
         {
           "module_name": "@minecraft/server",
@@ -518,7 +518,7 @@
       "kind": "behavior_packs",
       "name": "The land claim Addon[4.0.0]",
       "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105",
       "dependencies": [
         {
           "module_name": "@minecraft/server",
@@ -542,7 +542,7 @@
       "kind": "behavior_packs",
       "name": "BedrockWorldBorder",
       "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
       "dependencies": [
         {
           "module_name": "@minecraft/server",
@@ -566,7 +566,7 @@
       "kind": "behavior_packs",
       "name": "\u00a75VCMC \u00a79World \u00a77v2.2.4",
       "uuid": "58491bdc-4370-4c04-b34e-a363969b885f",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_58491bdc-4370-4c04-b34e-a363969b885f",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_58491bdc-4370-4c04-b34e-a363969b885f",
       "dependencies": [
         {
           "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
@@ -590,7 +590,7 @@
       "kind": "behavior_packs",
       "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
       "uuid": "657087d5-3a90-4ea6-b7dc-10ae07e31ce5",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_657087d5-3a90-4ea6-b7dc-10ae07e31ce5",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_657087d5-3a90-4ea6-b7dc-10ae07e31ce5",
       "dependencies": [
         {
           "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
@@ -610,7 +610,7 @@
       "kind": "behavior_packs",
       "name": "pack.name",
       "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
       "dependencies": [
         {
           "uuid": "1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
@@ -634,7 +634,7 @@
       "kind": "behavior_packs",
       "name": "BedrockAdvancements",
       "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
       "dependencies": [
         {
           "module_name": "@minecraft/server",
@@ -658,7 +658,7 @@
       "kind": "behavior_packs",
       "name": "Twixxel's Stalkers [3.0.1]",
       "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
       "dependencies": [
         {
           "module_name": "@minecraft/server",
@@ -682,7 +682,7 @@
       "kind": "resource_packs",
       "name": "pack.name",
       "uuid": "1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_1c6e5d47-8a9b-4f0e-2d34-5a6b7c8d9e0a",
       "dependencies": [
         {
           "uuid": "8f3b2a14-5d6e-4c7b-9a01-2e3f4a5b6c7d",
@@ -698,21 +698,21 @@
       "kind": "resource_packs",
       "name": "Clear Glass",
       "uuid": "5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_5499ad8a-8bd0-43a5-9751-c0f89a841aa4",
       "dependencies": null
     },
     {
       "kind": "resource_packs",
       "name": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
       "uuid": "73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c",
       "dependencies": []
     },
     {
       "kind": "resource_packs",
       "name": "Twixxel's Stalkers [3.0.1]",
       "uuid": "a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154",
       "dependencies": [
         {
           "uuid": "f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931",
@@ -728,7 +728,7 @@
       "kind": "resource_packs",
       "name": "BedrockWorldBorder Resources",
       "uuid": "a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_a7f3c8e2-5d91-4b3a-9c6f-2e8d4a1b7f9c",
       "dependencies": [
         {
           "uuid": "3e821d0f-d902-4ea1-ab8b-1b85ac8e8eab",
@@ -744,7 +744,7 @@
       "kind": "resource_packs",
       "name": "\u00a7l\u00a77Grave Add-On \u00a7rV2.0.8",
       "uuid": "b17af4d5-486d-480e-8d1f-f864c9a33a20",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_b17af4d5-486d-480e-8d1f-f864c9a33a20",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_b17af4d5-486d-480e-8d1f-f864c9a33a20",
       "dependencies": [
         {
           "uuid": "0db99973-12b3-4c67-abbb-90e4726e73e1",
@@ -760,7 +760,7 @@
       "kind": "resource_packs",
       "name": "BedrockAdvancements Resources",
       "uuid": "c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f",
       "dependencies": [
         {
           "uuid": "b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c",
@@ -776,7 +776,7 @@
       "kind": "resource_packs",
       "name": "The land claim Addon[4.0.0]",
       "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c99fc491-08bc-4c78-9fd3-378352949a2c",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c99fc491-08bc-4c78-9fd3-378352949a2c",
       "dependencies": [
         {
           "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
@@ -792,14 +792,14 @@
       "kind": "resource_packs",
       "name": "Brewing Potion Guide v1.4.0 DEV AV",
       "uuid": "d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33",
       "dependencies": []
     },
     {
       "kind": "resource_packs",
       "name": "Dynamic Lightning [\u00a7cv4.1\u00a7r]",
       "uuid": "f94c7e73-0928-4acf-904f-70920c796729",
-      "root": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_f94c7e73-0928-4acf-904f-70920c796729",
+      "root": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_f94c7e73-0928-4acf-904f-70920c796729",
       "dependencies": []
     }
   ],
@@ -2561,52 +2561,52 @@
   "resource_ui_files": [
     {
       "pack": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/ui/server_form.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/ui/server_form.json",
       "bytes": 35132
     },
     {
       "pack": "\u00a75VCMC \u00a7bRP \u00a77v2.2.4",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/ui/hud_screen.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_73f2c582-9ff0-4fc1-a7a7-8c77bb18f44c/ui/hud_screen.json",
       "bytes": 7113
     },
     {
       "pack": "Twixxel's Stalkers [3.0.1]",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154/ui/hud_screen.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_a4c9e6d2-1f8b-4a5c-b7e3-9d0f2a8c6154/ui/hud_screen.json",
       "bytes": 7310
     },
     {
       "pack": "BedrockAdvancements Resources",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/ba_toast.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/ba_toast.json",
       "bytes": 8258
     },
     {
       "pack": "BedrockAdvancements Resources",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/ba_screen.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/ba_screen.json",
       "bytes": 712437
     },
     {
       "pack": "BedrockAdvancements Resources",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/server_form.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/server_form.json",
       "bytes": 1706
     },
     {
       "pack": "BedrockAdvancements Resources",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/_ui_defs.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/_ui_defs.json",
       "bytes": 71
     },
     {
       "pack": "BedrockAdvancements Resources",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/hud_screen.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/ui/hud_screen.json",
       "bytes": 3431
     },
     {
       "pack": "Brewing Potion Guide v1.4.0 DEV AV",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33/ui/brewing_stand_screen.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33/ui/brewing_stand_screen.json",
       "bytes": 883
     },
     {
       "pack": "Brewing Potion Guide v1.4.0 DEV AV",
-      "path": "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33/ui/_ui_defs.json",
+      "path": "${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/resource_packs/pack_d4a9f04d-9f14-4b2c-a2a1-c7e612381c33/ui/_ui_defs.json",
       "bytes": 86
     }
   ],

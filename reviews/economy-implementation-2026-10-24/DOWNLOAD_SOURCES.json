@@ -1,6 +1,6 @@
 {
   "checked": "2026-10-24",
-  "download_folder": "/Users/lucasraicu/Downloads/server-packs",
+  "download_folder": "${HOME}/Downloads/server-packs",
   "sources": {
     "land_claim": "https://www.curseforge.com/minecraft-bedrock/scripts/the-land-claim-addon",
     "advancements": "https://bedrockadvancements.com/download",

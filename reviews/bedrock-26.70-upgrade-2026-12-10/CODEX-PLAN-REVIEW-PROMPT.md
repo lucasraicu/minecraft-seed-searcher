@@ -2,12 +2,12 @@ Review a fix plan for the Bedrock 26.70 personal seed search before anyone imple
 
 ## What to review
 
-- The plan: `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-upgrade-2026-12-10/FIX-PLAN.md`
+- The plan: `${HOME}/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-upgrade-2026-12-10/FIX-PLAN.md`
 - What it responds to (same folder):
   - `CODEX-REVIEW.md`: your earlier review, findings 1–11 and the follow-up section
   - `GEMINI-REVIEW.md`
   - your leaderboard-refresh measurement: 2.46 s per refresh, every 10 s, at `src/seed_search/realm/native_batch.py:721`
-- Worktree `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`, branch `seed-search/bedrock-26.70`, uncommitted,
+- Worktree `${HOME}/Downloads/minecraft-seed-search-26.70`, branch `seed-search/bedrock-26.70`, uncommitted,
   based on `main` at `c219719`.
 
 ## Questions to answer

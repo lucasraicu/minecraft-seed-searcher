@@ -1,0 +1,12 @@
+tile.effect99:grave.name=§7Tomba
+
+tile.effect99:wooden_grave.name=§7Tomba di legno
+tile.effect99:stone_grave.name=§7Tomba di pietra
+tile.effect99:stone_slab_grave.name=§7Tomba in lastra di pietra
+tile.effect99:stone_cross_grave.name=§7Tomba a croce di pietra
+tile.effect99:blackstone_grave.name=§7Tomba di pietra nera
+tile.effect99:golden_blackstone_grave.name=§eTomba di pietra nera dorata
+tile.effect99:golden_cross_netherite_grave.name=§gTomba di netherite con croce dorata
+tile.effect99:golden_netherite_grave.name=§6Tomba di netherite dorata
+
+item.effect99:key=§7Chiave della tomba

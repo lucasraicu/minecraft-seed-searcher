@@ -12,7 +12,7 @@ import resource
 import sys
 import time
 
-BASE = Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/predictor-engine-20261020')
+BASE = (Path.home() / '.local/share/antigravity-worker-mcp/predictor-engine-20261020')
 RUNTIME = BASE / 'integrated-runtime'
 sys.path.insert(0, str(RUNTIME / 'src'))
 from seed_search.catalog.segments import SegmentedCatalog

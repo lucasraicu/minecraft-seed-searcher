@@ -52,9 +52,9 @@ test_vendor_symlink_outside_root_rejected (test_builder_regressions.TestBuilderR
 ERROR: test_real_lock_and_vendor_integrity (test_build.TestCompatibilityLockAndVendorResolution.test_real_lock_and_vendor_integrity)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/test_build.py", line 44, in test_real_lock_and_vendor_integrity
+  File "${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/test_build.py", line 44, in test_real_lock_and_vendor_integrity
     vendor_overlays = build.inspect_vendor_overlays(vendor_dir)
-  File "/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/build.py", line 313, in inspect_vendor_overlays
+  File "${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/build.py", line 313, in inspect_vendor_overlays
     raise UnsupportedOverlayError(
     ...<2 lines>...
     )
@@ -65,4 +65,4 @@ Ran 27 tests in 0.126s
 
 FAILED (errors=1)
 Overlay build complete. 1 target(s) built.
-Provenance manifest: /var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/agy_build_test_5i1pab_a/output/delta-provenance-manifest.json
+Provenance manifest: ${TMPDIR}/agy_build_test_5i1pab_a/output/delta-provenance-manifest.json

@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Central Town \u2022 Bounty portraits data",
+    "description": "Wear or display a bank-issued trophy",
+    "uuid": "40c1220b-26ac-4906-a0a2-be920d5339c5",
+    "version": [
+      1,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      71
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "f7fc443e-9d70-4bdc-8ec5-b72fc5ab2fa7",
+      "version": [
+        1,
+        0,
+        1
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "8ba3ed25-c7b2-4a1e-89c6-23a716401a99",
+      "version": [
+        1,
+        0,
+        1
+      ]
+    }
+  ]
+}

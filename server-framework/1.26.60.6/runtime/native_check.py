@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,ast,hashlib,importlib.util,json,shutil,subprocess,sys,uuid,zipfile,io
 BASE=Path(__file__).resolve().parents[1];ROOT=BASE/'source';OUT=ROOT/'reviews/framework-1.26.60.6-qualification'
-SCRATCH=Path('/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025')
+SCRATCH=(Path.home() / 'Downloads/minecraft-all-systems-qualification-20261025')
 APPROVAL=BASE/'verification/NATIVE_APPROVAL.json';BUDGET=SCRATCH/'budget.json';CAMPAIGN='framework-1.26.60.6-migration-v1'
 parser=argparse.ArgumentParser();parser.add_argument('phase',choices=['auction_capture','auction_restore','civic','rotations','storage','remaining_powers','absorption','grave','arena','fullstack','fullstack_restore']);parser.add_argument('--execute',action='store_true');parser.add_argument('--restore',type=Path);args=parser.parse_args()
 def load(name,path):
@@ -55,7 +55,7 @@ def setup(folder,script,bank=None):
   if module['type']=='script':module['entry']='scripts/probe.js'
  m['dependencies']=[{'module_name':'@minecraft/server','version':'2.12.0-beta'},{'module_name':'@minecraft/server-ui','version':'2.4.0-beta'},{'module_name':'@minecraft/server-gametest','version':'1.0.0-beta'}]
  (bp/'manifest.json').write_text(json.dumps(m));shutil.copyfile(script,bp/'scripts/probe.js')
- world=folder/'worlds/Bedrock level';level=Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat');shutil.copyfile(level,world/'level.dat')
+ world=folder/'worlds/Bedrock level';level=(Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat');shutil.copyfile(level,world/'level.dat')
  rows={'behavior_packs':[{'pack_id':uid,'version':m['header']['version']}],'resource_packs':[]}
  if full:
   staged=json.loads((BASE/'packages/SELECTED_PACKS.json').read_text())
@@ -65,7 +65,7 @@ def setup(folder,script,bank=None):
    pack_manifest=load('migration_overlay_parser',ROOT/'server-addons/compatibility/build.py').parse_jsonc(files['manifest.json'])
    add_pack(folder,pack_manifest,files,rows)
   # Use the clean paired Creative baseline, never copy a live DB.
-  baseline=Path('/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028/backup-ready-for-client-testing')
+  baseline=(Path.home() / 'Downloads/minecraft-civic-creative-test-20261028/backup-ready-for-client-testing')
   shutil.copytree(baseline/'worlds/Civic Creative Day Test',world,dirs_exist_ok=True)
   shutil.copytree(baseline/'config',folder/'config',dirs_exist_ok=True)
  else:

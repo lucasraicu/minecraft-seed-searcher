@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys,json,copy,sqlite3
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'src'))
-B=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/storage-query-profile-20261022');sys.path.insert(0,str(B))
+B=(Path.home() / '.local/share/antigravity-worker-mcp/storage-query-profile-20261022');sys.path.insert(0,str(B))
 from common import DATA,SID,REG,request,structure
 from seed_search.catalog.store import AutomationStore
 from seed_search.catalog.query import rank_v3

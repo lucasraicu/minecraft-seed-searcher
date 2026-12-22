@@ -139,5 +139,5 @@
   "qualificationScriptSha256": "c0c5d846a44596d776256678e1c34d8f8365653d330c5073a90459745445152a",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "liveWorldModified": false,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/geometry-1"
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/geometry-1"
 }

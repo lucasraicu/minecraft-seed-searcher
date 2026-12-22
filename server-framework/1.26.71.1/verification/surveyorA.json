@@ -1,0 +1,24 @@
+{
+  "phase": "surveyor",
+  "variant": "safety",
+  "serverSha256": "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765",
+  "logSha256": "9122854fd107baab1e661c7e1a70c56db27b6f3132640de5881aa8895589dc36",
+  "bundleSha256": "62b7dd182805a4dbac7c840f6e87beaef2cb7aebda8fa99143746ceeca603965",
+  "receipt": {
+    "probe": "native-surveyor-probe-v1",
+    "status": "PASS",
+    "checks": {
+      "identityConstantsAndProtectionInstalled": true,
+      "markedSurveyorAndNativeFiltering": true,
+      "vcmcVoicePlayersFilterMarked": true,
+      "disconnectAndDepartureCleanup": true,
+      "unmarkedSameNameDistinguished": true,
+      "delayedSpawnGuards": true,
+      "zeroLeftovers": true
+    },
+    "errors": [],
+    "productionServicesTested": false,
+    "rankingTested": false,
+    "voicePluginRuntimeTested": false
+  }
+}

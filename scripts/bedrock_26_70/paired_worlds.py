@@ -35,7 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-RUNTIME = Path(os.environ.get('SEEDCHECK_RUNTIME', '/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck'))
+RUNTIME = Path(os.environ.get('SEEDCHECK_RUNTIME', Path.home() / 'Downloads/minecraft-bedrock-26.70-seedcheck'))
 CASES = ROOT / 'fixtures/bedrock-26.70/paired-check/cases.json'
 DOCKER = shutil.which('docker') or '/Applications/Docker.app/Contents/Resources/bin/docker'
 VERSIONS = {'1.26.52.3', '1.26.70.3'}

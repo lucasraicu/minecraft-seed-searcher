@@ -1,11 +1,11 @@
 """Verify live source/state immutability after all disposable profiling work."""
 from pathlib import Path
 import json,hashlib,subprocess,urllib.request
-ROOT=Path(__file__).resolve().parents[2];B=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/storage-query-profile-20261022');R=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[2];B=(Path.home() / '.local/share/antigravity-worker-mcp/storage-query-profile-20261022');R=Path(__file__).resolve().parent
 pre=json.loads((B/'PRE_STATE.json').read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 assert all(sha(p)==h for p,h in pre['live_hashes'].items()),'Live non-SQLite artifact drift'
 assert all(sha(p)==h for p,h in pre['protected_source_state'].items()),'Source/build/personal state drift'
-manifest=json.loads(Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/personal-file-hashes.json').read_text());assert all(sha(ROOT/p)==h for p,h in manifest.items()),'Protected files drift'
+manifest=json.loads((Path.home() / '.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/personal-file-hashes.json').read_text());assert all(sha(ROOT/p)==h for p,h in manifest.items()),'Protected files drift'
 assert subprocess.check_output(['ps','-p','91321,17880,22035','-o','pid=,command='],text=True)==pre['processes']
 post={}
 for port,ep in [(3000,'sweep/status'),(3001,'catalog/automation-status'),(3001,'catalog/capabilities')]:post[f'{port}/{ep}']=json.load(urllib.request.urlopen(f'http://127.0.0.1:{port}/api/'+ep,timeout=10))

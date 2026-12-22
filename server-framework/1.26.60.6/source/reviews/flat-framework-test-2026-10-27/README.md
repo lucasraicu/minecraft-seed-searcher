@@ -3,11 +3,11 @@
 User explicitly authorized deploying the current framework into a NEW flat world, then clarified the old test world/packages must stay untouched. This is a manual client test server, not production release approval or a new automated native-test campaign.
 
 Connect with Tailscale enabled on phone/iPad:
-- Address: ioans-imac-pro.tailf1f04e.ts.net
+- Address: endpoint-4.example.invalid
 - Port:443
 - World: Flat Framework Test
 - Server container: minecraft-framework-flat-test-20261027
-- Files: /Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027
+- Files: ${HOME}/Downloads/minecraft-framework-flat-test-20261027
 - Both existing allowlisted accounts configured as operators.25slots. Survival, cheats enabled,25%sleep, normal daylight cycle. GrassY3; spawn0,4,0.
 
 ## Included current framework

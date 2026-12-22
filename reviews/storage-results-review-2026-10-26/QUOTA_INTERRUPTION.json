@@ -18,12 +18,12 @@
       "cache_read_tokens": 3891397,
       "total_tokens": 239874
     },
-    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/29e4f67cf296"
+    "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/29e4f67cf296"
   },
   "instrumentation_followup": {
     "task_id": "4794d1ef6ff8",
     "state": "failed",
-    "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/4794d1ef6ff8",
+    "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/4794d1ef6ff8",
     "error": "Antigravity result rejected: quota_exhausted"
   },
   "dispatch_state": "No new dispatches after quota failure; global bridge reports operator_pause",

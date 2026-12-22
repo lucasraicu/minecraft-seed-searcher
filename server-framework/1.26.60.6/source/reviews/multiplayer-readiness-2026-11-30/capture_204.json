@@ -54,8 +54,8 @@
     "exceeded": false,
     "campaign_id": "competitive-survival-2026-10-28"
   },
-  "staging": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/p2p-capture-a9febeea6f",
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-p2p-67a2129e56",
+  "staging": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/p2p-capture-a9febeea6f",
+  "pairedBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-p2p-67a2129e56",
   "sourceBackupManifestSha256": "f271e8142082ff07b8d93602eb7fce02616bbe57b413ead2e6b3c9f3e8b9c42e",
   "probeSha256": "171e159bd0107842cc989a14c768b7af04da439a9603d9c4d3992499492d6e22"
 }

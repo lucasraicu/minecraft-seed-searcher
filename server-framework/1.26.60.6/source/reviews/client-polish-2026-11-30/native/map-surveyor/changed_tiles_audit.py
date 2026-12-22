@@ -55,7 +55,7 @@ def inspect_changed(result_path, archive_id):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('seed', type=Path, help='RESULT_map_surveyor_wall_restore_lraicu_156.json')
+    ap.add_argument('seed', type=Path, help='RESULT_map_surveyor_wall_restore_operator-local_156.json')
     ap.add_argument('changed', type=Path, help='changed-tile test result')
     args = ap.parse_args()
     before = inspect_restore(args.seed, 'wall_restore')

@@ -41,7 +41,7 @@ def main(phase, execute):
     image = config.NP.apply_to_harness(harness, config.PROFILE, grant, VERSION)
     fixture = Path(config.PROFILE['fixtures']['bankSetupLevelDat'])
     evidence = {str(p.relative_to(VERSION)): digest(p) for p in (PROBE,Path(__file__),hpath,bpath)}
-    assert config.PROFILE['id'] == 'lraicu' and digest(fixture) == config.PROFILE['fixtures']['bankSetupLevelDatSha256']
+    assert config.PROFILE['id'] == 'operator-local' and digest(fixture) == config.PROFILE['fixtures']['bankSetupLevelDatSha256']
     assert grant['maximumRuns'] == 90 and grant['scopeRunSecondsIncludingShutdown']['shelf'] == 255
     assert grant['campaignId'] == config.CAMPAIGN and grant['approved']
     allowance = grant['hiddenShelfFeasibility']

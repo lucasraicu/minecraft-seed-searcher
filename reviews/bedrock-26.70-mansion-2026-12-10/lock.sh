@@ -22,7 +22,7 @@
 # then the job group is terminated and the exit is 124), SEED_LOCK_POLL (default 20).
 # Exit codes: the command's own status; 2 usage; 124 wait or hold deadline; 125 lock infrastructure failure.
 set -u
-ROOT=${SEED_LOCK_ROOT:-/Users/lucasraicu/Downloads}
+ROOT=${SEED_LOCK_ROOT:-${HOME}/Downloads}
 LOCK=$ROOT/.seed-search-2670-heavy.lock
 SHARED=$ROOT/.seed-search-2670-shared
 POLL=${SEED_LOCK_POLL:-20}

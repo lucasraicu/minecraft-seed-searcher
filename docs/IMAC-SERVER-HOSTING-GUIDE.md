@@ -224,7 +224,7 @@ Do this once, so macOS stays idle and never throttles the server.
 
    ```sh
    sudo ufw default deny incoming
-   sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp   # use your LAN's range
+   sudo ufw allow from "${ADMIN_LAN_CIDR:?Set the trusted admin network}" to any port 22 proto tcp   # use your LAN's range
    sudo ufw allow 19144/tcp
    sudo ufw allow 19134:19143/udp
    # RakNet instead: sudo ufw allow 19132/udp && sudo ufw allow 19133/udp
@@ -643,7 +643,7 @@ same cables, switch and client throughout.
 ```sh
 brew install iperf3            # macOS client/host
 iperf3 -s -p 5201              # on the setup under test (publish TCP+UDP 5201 for Docker)
-SERVER_IP=192.168.1.51         # replace per setup
+SERVER_IP="${SERVER_IP:?Set the test server address}"         # replace per setup
 
 iperf3 -c "$SERVER_IP" -t 30            # TCP client→server
 iperf3 -c "$SERVER_IP" -t 30 -R         # TCP server→client

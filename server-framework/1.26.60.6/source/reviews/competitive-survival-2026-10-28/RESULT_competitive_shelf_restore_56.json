@@ -344,7 +344,7 @@
     "downloadLock": "DOWNLOAD_LOCK.json",
     "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
   },
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_restore-a6f3a870",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-competitive_shelf_restore-a6f3a870",
   "stagedPackHashes": {
     "behavior_packs/vanilla_1.17.10/loot_tables/chests/bastion_other.json": "a7add36b1e5170d278e91e7cc06ec1896383742a3c7729fa9792dffe1427904b",
     "behavior_packs/vanilla_1.17.10/loot_tables/chests/bastion_treasure.json": "99e8d7e57bbb3fe9acd8a7c2505ed4450a14e45f25f209c38602e9db17dc722e",
@@ -12926,6 +12926,6 @@
     "server.properties": "83c6ac1457bed3e1cb67a06be2f93e480c680a048f2b1f520044a14cb3b68dfd"
   },
   "pairedCaptureResult": "source/reviews/competitive-survival-2026-10-28/RESULT_competitive_shelf_capture_55.json",
-  "restoredBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-abc3eb4d90",
+  "restoredBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-abc3eb4d90",
   "restoredBackupManifestSha256": "4d129148ff84e7bf4fe45fbfafb9e44eb318a1f448f18464e0cec587a14c8b44"
 }

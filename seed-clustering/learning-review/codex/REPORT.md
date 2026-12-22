@@ -10,7 +10,7 @@
 
 ## 2. Evidence audit
 
-Paths start at `seed-clustering/`. Plan and Review denote `GPUBOX-RANKED-FAMILY-PLAN.md` and `GPUBOX-RANKED-FAMILY-REVIEW.md`. Python basenames below refer to `26.70/source/src/seed_search/clustering/`.
+Paths start at `seed-clustering/`. Plan and Review denote `COMPUTE-RANKED-FAMILY-PLAN.md` and `COMPUTE-RANKED-FAMILY-REVIEW.md`. Python basenames below refer to `26.70/source/src/seed_search/clustering/`.
 
 I grouped `26.70/evidence/campaigns.json` by arm and block, summed `scheduled` and `cpu_seconds`, and counted `scores` at or above each threshold. Each arm covered 24 × 8,192,000 inputs. A family shares one lower 32-bit ID across different upper halves.
 
@@ -24,7 +24,7 @@ R10’s 68/45 = 1.511× becomes **1.254× per CPU-hour** and **1.056× at 600**.
 
 Ranking may mainly lift ordinary qualifications. R10 gained 14.41 mean structure points among qualifiers but only 9.42 total points. Just 14/68 versus 11/45 reached 600 given 550. No arm reached 700. Nine observed hits divided by a **simulated** 390 families × 8,192 assumed trials gives 12.31× against B. The reported 13.6× depends on the reference rate (Plan 42–43). Aggregate rows cannot establish family recurrence, ordinal dependence or a comparable 60-billion exposure for the separate 765 replay (`26.70/README.md:13–29`, Review 30–41).
 
-**Costs.** Identical 65,536-deep cohorts gave 188,717 versus 194,513 seeds/s at 8,192 versus 16,384 per call (+3.07%). This isolates batching. Historical R10 ran at 999,988/39.802 = 25,124 IDs/s (`GPUBOX-RANK-AND-DEPTH-BENCHMARK.md:7–26,32–42`). At the proposed 100,000/s floor, pilot ranking costs 2,684 seconds versus 356 per arm sweeping. Equal CPU occupancy and sweep speed, ignoring finish, imply one-use break-even of **8.55×**. At that floor a full 2³² scan takes 11.93 hours, equivalent to 8.35 billion evaluations at 194,513/s. Measure CPU directly.
+**Costs.** Identical 65,536-deep cohorts gave 188,717 versus 194,513 seeds/s at 8,192 versus 16,384 per call (+3.07%). This isolates batching. Historical R10 ran at 999,988/39.802 = 25,124 IDs/s (`COMPUTE-RANK-AND-DEPTH-BENCHMARK.md:7–26,32–42`). At the proposed 100,000/s floor, pilot ranking costs 2,684 seconds versus 356 per arm sweeping. Equal CPU occupancy and sweep speed, ignoring finish, imply one-use break-even of **8.55×**. At that floor a full 2³² scan takes 11.93 hours, equivalent to 8.35 billion evaluations at 194,513/s. Measure CPU directly.
 
 ## 3. Model and pre-scan storage
 
@@ -51,7 +51,7 @@ Use 32 disjoint pools of previously unevaluated families. Draw 64 eligible unifo
 
 Log selection probabilities at both stages, including `(14−U)/(192−U)` for bypassed candidates. Fit conditional rates unweighted. Use inverse inclusion probabilities for population estimates on supported strata. Resample whole test pools with policies paired. Report disagreement yield, distinct winners, concentration and leave-one-pool sensitivity.
 
-Total `8,192×65,536 + 512×983,040 = 1,040,187,392`, about 89 sweep minutes plus 8.5 minutes of singleton replay at B yield and 350.27/1,468 seconds each (`GPUBOX-48-CORE-RESULTS.md:11–19`). Budget negatives, retries and polish separately. At 16,384 per receipt, 24 negatives alone require 393,216 checks, exceeding Phase 5’s 210,000 cap.
+Total `8,192×65,536 + 512×983,040 = 1,040,187,392`, about 89 sweep minutes plus 8.5 minutes of singleton replay at B yield and 350.27/1,468 seconds each (`COMPUTE-48-CORE-RESULTS.md:11–19`). Budget negatives, retries and polish separately. At 16,384 per receipt, 24 negatives alone require 393,216 checks, exceeding Phase 5’s 210,000 cap.
 
 Each held-out policy expects only `64×983,040×45/196,608,000 = 14.4` incremental ≥550 hits at B rates. **Screen only.** For 20% lift, independent Poisson planning gives `2(1.96+0.842)²/log²(1.2) ≈ 472` events per arm at 80% power, roughly 4.12 billion additional B-rate inputs combined, 5.9 sweep hours at nominal two-sided 5% significance. Resize independent confirmation for clustering, overlap, repeated tests and measured costs.
 

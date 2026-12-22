@@ -43,7 +43,7 @@
         "membershipAvailable": false
       },
       "settings_sha256": "f02ceb5d9b8e9c419b7c0d94ef7951ebb44a54d54d740cda1e8592aaee13aef5",
-      "source_report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-02/report.json"
+      "source_report": "${HOME}/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-02/report.json"
     },
     {
       "seed": "5050725658938791990",
@@ -85,7 +85,7 @@
         "membershipAvailable": false
       },
       "settings_sha256": "bf71cf1692fc6a21828361425b966542be61756fec9b1ead8487004fe72e869a",
-      "source_report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-16-repair-1/report.json"
+      "source_report": "${HOME}/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-16-repair-1/report.json"
     },
     {
       "seed": "5050725658938791990",
@@ -127,7 +127,7 @@
         "membershipAvailable": false
       },
       "settings_sha256": "bf71cf1692fc6a21828361425b966542be61756fec9b1ead8487004fe72e869a",
-      "source_report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-16-repair-1/report.json"
+      "source_report": "${HOME}/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-16-repair-1/report.json"
     },
     {
       "seed": "4027938806717471239",
@@ -166,7 +166,7 @@
         "membershipAvailable": false
       },
       "settings_sha256": "0da8eb0a75f80ddd60081b38f07ec0324f2851d7bb971477478b1805f9d95c7f",
-      "source_report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-03/report.json"
+      "source_report": "${HOME}/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-03/report.json"
     },
     {
       "seed": "2706853909057002900",
@@ -205,7 +205,7 @@
         "membershipAvailable": false
       },
       "settings_sha256": "b716c8175f5540f7204e332ba0e99c1efedd7935e16c8af0bb7cb9f0cb7c689e",
-      "source_report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-04/report.json"
+      "source_report": "${HOME}/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-04/report.json"
     },
     {
       "seed": "219044158440418215",
@@ -244,7 +244,7 @@
         "membershipAvailable": false
       },
       "settings_sha256": "4bd0c2249ba2ab5d433929742e7fb9aab5e8f4636edf387eed3b7e6740d16e1e",
-      "source_report": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-17/report.json"
+      "source_report": "${HOME}/.local/share/antigravity-worker-mcp/generalization-validation-20261020/game/world-17/report.json"
     }
   ],
   "limitations": [

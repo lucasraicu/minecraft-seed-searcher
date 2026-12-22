@@ -6,7 +6,7 @@ import signal
 import subprocess
 import time
 
-BASE = Path('/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023')
+BASE = (Path.home() / 'Downloads/minecraft-catalog-openmp-20261023')
 LIMITS = {'qualification': 900, 'fullpath': 900}
 
 

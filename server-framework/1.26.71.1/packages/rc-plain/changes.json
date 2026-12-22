@@ -1,0 +1,61 @@
+{
+  "baseSeal": "0fdeeb346422757492b225a6648d723d083334a3f00ee52084b6dd787d3fe0cd",
+  "variant": "plain",
+  "relativeToPhase5": [
+    {
+      "path": "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/manifest.json",
+      "old": "e0c1f4a6354258fcc1baa3b2c9d2108252fc8e2136d201f73f4faeb23c514d35",
+      "new": "015531e7e59756a6942d417b8c9989042ff34100ae58e5f569ba43b84c01a035"
+    },
+    {
+      "path": "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js",
+      "old": "a3b2c3ec1d90b4e29d27355d4472ebcda7f8c61c2d91a280618bc9154c9e1121",
+      "new": "c828e110ded6b8b85761c738b12c11d63ac2d9607c41067e15d71a991776cb7d"
+    },
+    {
+      "path": "behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/manifest.json",
+      "old": "a30517f4a2fcec993608bb56aec3eabcec094b981f8f15edd8148cc2b13525c8",
+      "new": "b0781fba5062c31adecbf4c22b565a16bd66d38cade93150fcc79c964cd14b40"
+    },
+    {
+      "path": "behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ct_claim_entry.js",
+      "old": null,
+      "new": "fb5f106d2757520c78a2bc10eb58c3c42ef0d05f25fcc8abf22a8dfb25537758"
+    },
+    {
+      "path": "behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c/manifest.json",
+      "old": "63e214acb0a02ec8ce251ead9106f7c42a6896924c297754f9bd51dbe4d8e6af",
+      "new": "c70ea673505f4dd98cfbdf7f725d4e11cc207d2098c8d3b46bdec31fce8043a4"
+    },
+    {
+      "path": "behavior_packs/pack_b8e4f9c2-3d6a-4f85-9c2e-7a4b8d1f6e9c/scripts/core/events.js",
+      "old": "feb938e296b203231140ff3b9e9bdd11586869943d2ea6f7a3473a0e3617733f",
+      "new": "f402f93e518faab87b97fc59b36fab7062b083962a7470704076021028fe6f4a"
+    },
+    {
+      "path": "resource_packs/pack_b17af4d5-486d-480e-8d1f-f864c9a33a20/manifest.json",
+      "old": "ee9cc7908c51d2067014db3e519387abb1d3bb861fd375a7895b24f9fe35f204",
+      "new": "f1e03cc3be2c885e534608322ac78509528fffc716ae72a37f7e31afa5840b82"
+    },
+    {
+      "path": "resource_packs/pack_c7d8e9f1-4a5b-6c2d-3e4f-9a8b7c6d5e4f/manifest.json",
+      "old": "7b352222186469298c2ea87d184abfd85ade759eca4fa117a922d67b569560bf",
+      "new": "425fde940abe39ad76e3a506eb2dd295430f7deea2126aae176bfefbe4607691"
+    },
+    {
+      "path": "resource_packs/pack_c99fc491-08bc-4c78-9fd3-378352949a2c/manifest.json",
+      "old": "5c687cff1d7f9ef04d6fa8555b09e8237766ebf8ea7f276e8b9631f6f33f0e81",
+      "new": "473b0b981d2bb61e8fe3f1b8fecec1a16479553f73fcf19f889c720f2e21df3f"
+    },
+    {
+      "path": "worlds/Central Town Device Test/world_behavior_packs.json",
+      "old": "bb0ab064ae2267a78568feff1f47ffade934dc9e0c84e86530f4fc91d904adc4",
+      "new": "188af3011a7b0c335f0bec9d140ea66e89373a77cbd084f6ee5aa6dd521f1c52"
+    },
+    {
+      "path": "worlds/Central Town Device Test/world_resource_packs.json",
+      "old": "9f311720b2871616f5496f5132f9e59ab614ff086c2ad184ca7a65c091d0b676",
+      "new": "d0bc6b07d0feb46b4d90cd8e06b9a0c90615cf8f1b16b1ff0f54c73b04bb60ef"
+    }
+  ]
+}

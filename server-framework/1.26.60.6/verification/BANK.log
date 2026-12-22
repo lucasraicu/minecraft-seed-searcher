@@ -1,4 +1,4 @@
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/bank/bank_presentation_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/bank/bank_presentation_test.ts
 [bank_check] Running test runner for: bank_presentation_test
 TAP version 13
 # Subtest: presentation upgrade aligns customer chairs/signs, preserves other state and is idempotent
@@ -25,7 +25,7 @@ ok 3 - bank break denial gives an operator a red HUD message without granting de
 # skipped 0
 # todo 0
 # duration_ms 99.62996
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/bank/bank_design_lifecycle_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/bank/bank_design_lifecycle_test.ts
 [bank_check] Running test runner for: bank_design_lifecycle_test
 TAP version 13
 # Subtest: actual five teller stations and wall services survive refresh and runtime recreation without duplicates
@@ -52,7 +52,7 @@ ok 3 - operators can inspect storage, but live bank break/place and destructive-
 # skipped 0
 # todo 0
 # duration_ms 91.36427
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/bank/bank_runtime_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/bank/bank_runtime_test.ts
 [bank_check] Running test runner for: bank_runtime_test
 TAP version 13
 # Subtest: Bank v2 native storage construction
@@ -285,7 +285,7 @@ ok 3 - Bank Runtime Commissioning & Safety Regressions
 # skipped 0
 # todo 0
 # duration_ms 984.026622
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/bank/bank_access_guard_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/bank/bank_access_guard_test.ts
 [bank_check] Running test runner for: bank_access_guard_test
 TAP version 13
 # Subtest: Bank Access Guard - 1-Tick Movement Enforcement
@@ -492,7 +492,7 @@ ok 5 - Bank Protection Bridge - Fixture Protocol & Hash Safety
 # skipped 0
 # todo 0
 # duration_ms 140.25169
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/runtime/bank_access_policy_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/runtime/bank_access_policy_test.ts
 [bank_check] Running test runner for: bank_access_policy_test
 TAP version 13
 # Subtest: Bank Access Policy - Zone Classification & Boundaries
@@ -625,7 +625,7 @@ ok 3 - Bank Access Policy - Explosion Filtering & Item Interception
 # skipped 0
 # todo 0
 # duration_ms 133.550996
-[bank_check] Compiling entry: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/runtime/tracker_compass_test.ts
+[bank_check] Compiling entry: ${HOME}/Downloads/minecraft-seed-searcher/server-framework/1.26.60.6/source/server-addons/economy/tests/runtime/tracker_compass_test.ts
 [bank_check] Running test runner for: tracker_compass_test
 TAP version 13
 # Subtest: Tracker Compass & Target Abilities Runtime Suite

@@ -10,7 +10,7 @@ biome/coarse/extension point batches, not every pipeline stage.
 Configuration preparation only (does not start harvesting):
 
 ```sh
-/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python reviews/catalog-openmp-2026-10-23/configure_profile.py --from-root /path/to/existing/catalog --root /path/to/fresh/catalog --threads 4
+${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python reviews/catalog-openmp-2026-10-23/configure_profile.py --from-root /path/to/existing/catalog --root /path/to/fresh/catalog --threads 4
 ```
 
 The destination must not exist. It receives a new source/runtime/policy-bound

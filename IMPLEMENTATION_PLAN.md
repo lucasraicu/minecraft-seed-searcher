@@ -13,7 +13,7 @@
 
 Following the completion of the 1,250-point dynamic v3 rebalance (commit `3a83220`) and the framework fixes F1–F6, the seed search engine achieves an audited screening throughput of **113,169 seeds/sec** (34 threads, AVX2/FMA) with 71/71 core integration tests passing.
 
-However, as established in [reviews/framework-audit-3a83220/REPORT.md](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-3a83220/REPORT.md), three critical structural limitations remain between theoretical seed discovery and a verified, playable multiplayer survival realm:
+However, as established in [reviews/framework-audit-3a83220/REPORT.md](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-3a83220/REPORT.md), three critical structural limitations remain between theoretical seed discovery and a verified, playable multiplayer survival realm:
 
 1. **Incomplete Structure Prediction Accuracy:** The C cubiomes finder predicts structure starts and bounding boxes, but does not simulate physical Bedrock Edition terrain carving, waterlogged structure generation, cave carvers cutting portal rooms, or jigsaw generation aborts.
 2. **Uncalibrated Player Weights:** The 1,250-point pure additive scoring model and centroid pull weights ($\mathbf{\omega}$) were derived theoretically from rarity and algebraic concavity, rather than empirical utility measured on a 15–20 player Bedrock realm.
@@ -54,7 +54,7 @@ flowchart TD
 ## Pillar 1: Incomplete Structure Prediction Accuracy
 
 ### 1.1 Context & Problem Statement
-In [src/seed_search/realm/capabilities.py](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/capabilities.py#L19-L35), the searcher explicitly flags:
+In [src/seed_search/realm/capabilities.py](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/capabilities.py#L19-L35), the searcher explicitly flags:
 - `stronghold.enumerator_completeness`: *'incomplete; known reference misses'*
 - `ancient_city` & `bastion`: *'candidate/viability disagreement in frozen reference fixture'*
 - `terrain.natural_ground_provenance`: *'PARTIAL; structures/waterlogging/ice not fully validated'*
@@ -110,7 +110,7 @@ flowchart LR
 The current centroid weights are:
 $$\mathbf{\omega} = [\text{stronghold: } 3, \text{village: } 2, \text{mansion: } 2, \text{ancient\_city: } 2, \text{temples: } 2, \text{trial: } 1, \text{outpost: } 1, \text{monument: } 1, \text{ports/ships/mines: } 0]$$
 
-While [CENTER_WEIGHT_RESEARCH.md](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/CENTER_WEIGHT_RESEARCH.md) established that these weights are a coherent provisional policy, it revealed critical empirical disconnects:
+While [CENTER_WEIGHT_RESEARCH.md](file://${HOME}/Downloads/minecraft-seed-searcher/CENTER_WEIGHT_RESEARCH.md) established that these weights are a coherent provisional policy, it revealed critical empirical disconnects:
 - **Trophy vs. Daily Commute Disparity:** A second Woodland Mansion (+45 pts) or two basement igloos (+50 pts) can outscore a 800-meter improvement in village proximity (+15 pts), even though players visit a mansion once on Day 30 and visit the village daily.
 - **Euclidean vs. Squared Distance Disconnect:** The center-finding algorithm minimizes weighted *squared* Euclidean distance $\sum w_i \|\mathbf{x} - \mathbf{p}_i\|^2$, whereas player commute cost scales *linearly* with travel distance $\|\mathbf{x} - \mathbf{p}_i\|$ (or Manhattan distance along Nether highways).
 - **No Player Feedback Loop:** The 1,250 points have never been calibrated against blinded rankings from experienced Bedrock survival community leaders.
@@ -173,10 +173,10 @@ We fit $\mathbf{\beta}$ via constrained convex optimization with:
 In Stage 1 (the native search sweep), evaluating $113,000$ seeds/sec requires minimal work per seed. The searcher discovers continuous 2D event cells and evaluates only the **snapped centroid representative**:
 $$C^* = \left( \left\lfloor \frac{S_x}{W} + 0.5 \right\rfloor_{\text{snap}}, \left\lfloor \frac{S_z}{W} + 0.5 \right\rfloor_{\text{snap}} \right) \in S_{\text{safe}}$$
 
-However, as proven in [reviews/framework-audit-3a83220/REPORT.md](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/framework-audit-3a83220/REPORT.md#L65-L81):
+However, as proven in [reviews/framework-audit-3a83220/REPORT.md](file://${HOME}/Downloads/minecraft-seed-searcher/reviews/framework-audit-3a83220/REPORT.md#L65-L81):
 - Mandatory structures are invariant across an event cell, but **optional structures and radial distance bonuses vary continuously within the cell**.
 - A centroid representative can score **90 pts**, while another chunk-aligned center in the same cell captures an extra witch hut or basement igloo, scoring **105 pts**!
-- Codex added [scripts/refine_candidate_centers.py](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/refine_candidate_centers.py) which tests a 16-block (15,129 points) or 8-block (60,025 points) grid. However, running this via Python CLI takes $\approx 1.8\text{ seconds}$ per seed, making it unsuitable for inline candidate filtering.
+- Codex added [scripts/refine_candidate_centers.py](file://${HOME}/Downloads/minecraft-seed-searcher/scripts/refine_candidate_centers.py) which tests a 16-block (15,129 points) or 8-block (60,025 points) grid. However, running this via Python CLI takes $\approx 1.8\text{ seconds}$ per seed, making it unsuitable for inline candidate filtering.
 
 ### 3.2 Engineering Solution: Native-Accelerated Center Refinement
 

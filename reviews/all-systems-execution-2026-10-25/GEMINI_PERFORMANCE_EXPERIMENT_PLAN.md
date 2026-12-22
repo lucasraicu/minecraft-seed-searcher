@@ -180,7 +180,7 @@ No pass may be inferred from one16-account run or from pooled medians. If a mask
 ## 8. Resource limits and existing commands
 
 Existing shared native budget file:
-`/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json`
+`${HOME}/Downloads/minecraft-all-systems-qualification-20261025/budget.json`
 At plan preparation:1153.39 of1800seconds used;646.61seconds remain. Re-read before execution. That remaining allowance is INSUFFICIENT for this full factorial and confirmation campaign.
 
 Proposed full campaign ceiling for review:19,800seconds TOTAL cumulative native budget, including existing usage. This is a proposed resource amendment, NOT an approval and NOT permission to edit/reset the budget file automatically. Worst-case planned131runs (96screen+24confirmation+5load+6fault) reserving130charged-seconds each is17,030seconds, plus existing1153.39 =18,183.39seconds, leaving1616.61seconds for repeat/overhead contingency under19,800. Per-run execution hard limit stays120seconds;130 is a scheduling reservation for observed startup/shutdown accounting overhead, not permission to extend a run. Stop early enough to preserve the remaining reservation.

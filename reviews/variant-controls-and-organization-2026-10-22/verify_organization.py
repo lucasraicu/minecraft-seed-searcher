@@ -26,7 +26,7 @@ for rel,h in inv.items():
  if not p.exists() or sha(p)!=h:changed.append(rel)
 allowed={x['source'] for x in moves}|{'CODEX_HANDOFF.md','REPO_ORGANIZATION_PLAN.md','PUBLIC_CATALOG_SYSTEM_SPEC.md','docs/PROJECT_STATUS.md','docs/catalog/v1/README.md'}
 assert set(changed)<=allowed,changed
-b=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022')
+b=(Path.home() / '.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022')
 protected=json.loads((b/'personal-file-hashes.json').read_text());bad=[p for p,h in protected.items() if not (ROOT/p).exists() or sha(ROOT/p)!=h];assert not bad,bad
 baseline=json.loads((b/'baseline-hashes.json').read_text());native={p:h for p,h in baseline.items() if p.startswith(('native/','vendor/'))};bad=[p for p,h in native.items() if sha(ROOT/p)!=h];assert not bad,bad
 out=dict(ok=True,index_links_checked=links,document_moves=len(moves),root_markdown=len(list(ROOT.glob('*.md'))),deleted_payloads=0,preexisting_payload_changes=changed,protected_files=len(protected),native_files=len(native))

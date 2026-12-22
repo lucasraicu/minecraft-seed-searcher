@@ -121,7 +121,7 @@ The [live smoke check](ADOPTED_SMOKE.json) passed after adoption: current query
 **0/600 seconds consumed, no jobs and no campaigns**.
 
 Serving root:
-`/Users/lucasraicu/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected`
+`${HOME}/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected`
 
 Snapshot: `9637bc21753fa249775f0b11e84ec7a9a92d3872d7982f8e3dfd9a2be4859421`
 

@@ -861,9 +861,9 @@
   "cells with one C prediction per table": 3629
  },
  "sources": {
-  "ledger": "/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/budget-ledger.json",
+  "ledger": "${HOME}/Downloads/minecraft-bedrock-26.70-seedcheck/budget-ledger.json",
   "ledger_sha256": "cf760097384ccad89c7578ae5f8c8add0ad769f09863ba890c5f10626f13f4bc",
-  "new_checkout": "/Users/lucasraicu/Downloads/minecraft-seed-search-26.70",
+  "new_checkout": "${HOME}/Downloads/minecraft-seed-search-26.70",
   "new_profile": "bedrock-26.70",
   "old_checkout": "/private/tmp/claude-502/s/647843118356/scratchpad/t52",
   "old_profile": "bedrock-26.52"

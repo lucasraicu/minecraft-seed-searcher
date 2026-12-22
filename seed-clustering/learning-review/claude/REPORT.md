@@ -21,7 +21,7 @@ Labels: **[M]** measured, **[D]** mathematical deduction, **[S]** simulation, **
 
 - **Ranked seeds cost more.** R10 used 1.205× the CPU per seed [M], so lift must exceed cost.
 - **The tail thins.** The exponent that best suits a threshold is its local tail slope [D]: 0.028 at 550 and 0.035 at 600 [M], then roughly 0.05 at 700 and 0.06 at 766 [X]. The plan's θ = 0.03 is therefore a 550-tuned key.
-- **Leftover family variation is unsettled.** Let φ be the squared coefficient of variation of family rates that rank does not explain. Same-family pairs were 13 against 3.4 expected in B, and 4 against 5.5 in R10 (families × depth inferred as 24,000 × 8,192). The [review's](../../GPUBOX-RANKED-FAMILY-REVIEW.md) 25 against 18.59 gives φ ≈ 0.34, with a 95% range of −0.13 to 0.99.
+- **Leftover family variation is unsettled.** Let φ be the squared coefficient of variation of family rates that rank does not explain. Same-family pairs were 13 against 3.4 expected in B, and 4 against 5.5 in R10 (families × depth inferred as 24,000 × 8,192). The [review's](../../COMPUTE-RANKED-FAMILY-REVIEW.md) 25 against 18.59 gives φ ≈ 0.34, with a 95% range of −0.13 to 0.99.
 
 **Gaps.** Block aggregates contain no family IDs, so they cannot estimate φ or calibrate rank. No arm reached 700, so nothing here measures yield at 766.
 
@@ -146,4 +146,4 @@ Progressive is the default because its downside was small: about 3% below fixed 
 
 - The lead recomputed the tail slopes, gate pass rates, sample sizes, sequential rules, scan gain, ledger and stage-two simulation. The toy model (97%, 5%) and strategy simulation (338, 195, 190, 129) come from single specialists and were not reproduced. The toy model guessed some structure parameters; trust direction, not magnitude.
 - PLAN changed during the review. Findings were reconciled to the cited version.
-- Not accessed: `positives.jsonl.gz` (not a named input), the private archives, gpubox and other teams' reports. No seeds were evaluated and no repository code was run. Calculations were in memory; the tool harness kept output logs outside the repository.
+- Not accessed: `positives.jsonl.gz` (not a named input), the private archives, compute-host and other teams' reports. No seeds were evaluated and no repository code was run. Calculations were in memory; the tool harness kept output logs outside the repository.

@@ -57,7 +57,7 @@
     "tests/catalog/test_store.py": "8bd400748a43eb1cede4d59ce89983885490646972ec3146c49c40f5f4be7d25",
     "scripts/catalog_reference.py": "4c57147a4d3fb47fd3a64bd7b83cf1ea056848264ba459beeab16ac663785921"
   },
-  "run_artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/phase3-reference-20261020",
+  "run_artifacts": "${HOME}/.local/share/antigravity-worker-mcp/phase3-reference-20261020",
   "scope": "Completed CPU reference only; larger validation plan prepared, no100worldrun/GPU/customengine/publicdeployment",
   "known_limitations": [
     "Research model/version labels only; no generated-world correctness claim",

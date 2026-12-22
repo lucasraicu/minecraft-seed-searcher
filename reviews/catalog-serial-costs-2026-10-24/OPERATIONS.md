@@ -1,6 +1,6 @@
 # Delivered serial-cost profile
 
-Prepared paused root: `/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/profiles/native-4` (four native threads, quantum1024).
+Prepared paused root: `${HOME}/Downloads/minecraft-catalog-serial-20261024/profiles/native-4` (four native threads, quantum1024).
 No job/campaign scheduled; live root unchanged. Historical configs are not repinned.
 Launch a future authorized runner with KMP_BLOCKTIME=0 and OMP_MAX_ACTIVE_LEVELS=1
 before native imports; keep numerical libraries at1thread. Existing helper:

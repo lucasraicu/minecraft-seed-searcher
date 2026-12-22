@@ -29,7 +29,7 @@ APPROVED_CAMPAIGN_ID = "storage-native-profiling-2026-10-26"
 APPROVED_CAMPAIGN_CAP_SEC = 6000.0
 PRIOR_AUTOMATED_USAGE_SEC = 1382.89
 PRIOR_USAGE_SEC = 1382.89
-APPROVED_CAMPAIGN_BUDGET_FILE = "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json"
+APPROVED_CAMPAIGN_BUDGET_FILE = "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/budget.json"
 SUBPROCESS_TIMEOUT_SEC = 20.0
 
 

@@ -1,0 +1,102 @@
+{
+  "shippedGrave": "c828e110ded6b8b85761c738b12c11d63ac2d9607c41067e15d71a991776cb7d",
+  "fixture": "07e395901f89ce6063d05d404e0efabf1d56946b4dfd18bb82c72a4011c60f1c",
+  "runner": "cb5268569d8ac6b301ab729656556ba4836f9d1d900613980d5da41a9d0b319b",
+  "inventory": "e35a449b9a692e1a741e6984f3c9b528372b5885c393079b5fafab0485efe761",
+  "cases": [
+    {
+      "label": "acceptArenacasual1v1",
+      "result": "b5994d507d5985c9dfef700f48915a2c92a5a31c5dbb2b18bc4bf6b8517ff458",
+      "log": "1b2c3d56e94eb22591e3b157683525e5c4db2ea139d51120da559dd7205e2bbe",
+      "exercisedScript": "8c22766665c00e959fa8205b98b22e0d3941dd3e81773e0b7e27f44dba77e25c",
+      "bundle": "569e662c1f1699b15f01acdbc58bc916ef26b791bc126503cb18a3db53e6fe2f",
+      "checks": {
+        "nativeLandClaimCivicArenaInsideTown": true,
+        "nativeColosseumPositiveDamageInCivicTown": true,
+        "nativeArenaFormatCasePassed": true,
+        "nativeStoppedPairedCapture": true
+      },
+      "pairedBackup": "0c9d750bef82aee6483a2059a690d70571a42cce3fd1385cb73f47446713972c",
+      "restored": null
+    },
+    {
+      "label": "acceptArenacasual2v2",
+      "result": "e03e496e5f844b48afd599d8b8c860404268b3e1652b43f0e71444311c96d322",
+      "log": "7706b959629ceeaa67bccb64d83ace98189c0e46e14869a02cd71102012e8882",
+      "exercisedScript": "8c22766665c00e959fa8205b98b22e0d3941dd3e81773e0b7e27f44dba77e25c",
+      "bundle": "bed522dbe8e4ece8948fabd449d507e2a24434dd83b8d317f63fe34632d0510b",
+      "checks": {
+        "nativeLandClaimCivicArenaInsideTown": true,
+        "nativeColosseumPositiveDamageInCivicTown": true,
+        "nativeArenaFormatCasePassed": true,
+        "nativeStoppedPairedCapture": true
+      },
+      "pairedBackup": "32d626e2a7a28327e3fc3d93b4185d782fa3297c836e9eb18ac991c52ab5160b",
+      "restored": "0c9d750bef82aee6483a2059a690d70571a42cce3fd1385cb73f47446713972c"
+    },
+    {
+      "label": "acceptArenaranked1v1",
+      "result": "a206a67088aa3f3a60f3a48f391891bf36910237c5f6bb7a46b33a3782ff165a",
+      "log": "0ebfebc935db64366a0b10de038b55591081d9ff05761cfba1f9420471ac223f",
+      "exercisedScript": "8c22766665c00e959fa8205b98b22e0d3941dd3e81773e0b7e27f44dba77e25c",
+      "bundle": "0c8731628f7ce1f8d1eb2df587a995081818d173b51d88c7ea81825ad94602ed",
+      "checks": {
+        "nativeLandClaimCivicArenaInsideTown": true,
+        "nativeColosseumPositiveDamageInCivicTown": true,
+        "nativeArenaFormatCasePassed": true,
+        "nativeStoppedPairedCapture": true
+      },
+      "pairedBackup": "4d68c92f2751a49035b1c1b59d108eead0df5761e4cde8c9e0dc96d6a5212763",
+      "restored": "32d626e2a7a28327e3fc3d93b4185d782fa3297c836e9eb18ac991c52ab5160b"
+    },
+    {
+      "label": "acceptArenaranked2v2",
+      "result": "fef8d4b2804b13608ed4bf9bdaf0f608117319b63b87cdfed37f7bb918e27d1d",
+      "log": "215944758245261f5bf906bab6d29416585bc39a87c64a14de864bd0713c1db7",
+      "exercisedScript": "8c22766665c00e959fa8205b98b22e0d3941dd3e81773e0b7e27f44dba77e25c",
+      "bundle": "5f84bdb42aa54e2813a0e4e4cebb594ef4dd98050f7784f3f7dab141497dc459",
+      "checks": {
+        "nativeLandClaimCivicArenaInsideTown": true,
+        "nativeColosseumPositiveDamageInCivicTown": true,
+        "nativeArenaFormatCasePassed": true,
+        "nativeStoppedPairedCapture": true
+      },
+      "pairedBackup": "806bf1ecf8028261b001d7c9aac3e54f563909ed68103db70d8c1d9bfec990a7",
+      "restored": "4d68c92f2751a49035b1c1b59d108eead0df5761e4cde8c9e0dc96d6a5212763"
+    },
+    {
+      "label": "acceptArenaffa",
+      "result": "7857272be23eee61c6f108b4f2dbd97c95492ebcf7bda56c78a75dc1df8d54ac",
+      "log": "41f136639355abeec7c0c22f721ac889bb8ced4169a9c68e336aa39ea30db26d",
+      "exercisedScript": "8c22766665c00e959fa8205b98b22e0d3941dd3e81773e0b7e27f44dba77e25c",
+      "bundle": "721b7f102cfd746d0729c150dd92ab88fdb7c6fc7577b6ba77a90839db2e6e98",
+      "checks": {
+        "nativeLandClaimCivicArenaInsideTown": true,
+        "nativeColosseumPositiveDamageInCivicTown": true,
+        "nativeArenaFormatCasePassed": true,
+        "nativeStoppedPairedCapture": true
+      },
+      "pairedBackup": "6d0778db7637443dbe8c9d618955ce93bc9a184423b400e4c2f49ab5559117ef",
+      "restored": "806bf1ecf8028261b001d7c9aac3e54f563909ed68103db70d8c1d9bfec990a7"
+    },
+    {
+      "label": "acceptArenarestore",
+      "result": "8d6797995c7ee5e8428e8aba3baef3d78331f49e804acd02baf00ac5e4c644e4",
+      "log": "d23da0658b89bb06f162b2ddb775998cb0c694751779a664218e82dc5de494d5",
+      "exercisedScript": "8c22766665c00e959fa8205b98b22e0d3941dd3e81773e0b7e27f44dba77e25c",
+      "bundle": "b8b1838d48ebb4f38438f4d3afd5f7f41067b942166f59787bf59a50e2195ceb",
+      "checks": {
+        "nativeLandClaimCivicArenaInsideTown": true,
+        "nativeAllFiveArenaFormats": true,
+        "nativeArenaPositiveDamageAllFormats": true,
+        "nativeArenaAbsorptionAndTotem": true,
+        "nativeArenaGraveXpEntranceAndPersonalSpawn": true,
+        "nativePracticeSafeExitVitalsAndGear": true,
+        "nativeArenaRosterBoundaryAndSharedReservation": true,
+        "nativePracticeStoppedReturnRecovery": true
+      },
+      "pairedBackup": null,
+      "restored": "6d0778db7637443dbe8c9d618955ce93bc9a184423b400e4c2f49ab5559117ef"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {world,system,mockHost,MockEntity,PlayerPermissionLevel,ScriptEventSource} from '@minecraft/server';
+import {grantBankRenovation,bankRenovationReady,allowsBankFixturePlacement,revokeBankRenovation} from '../../src/runtime/bank_renovation.js';
+import {storefrontSlots} from '../../src/runtime/storefronts.js';
+import {BANK_LAYOUT} from '../../src/runtime/layout.js';
+import {createBankRuntime} from '../../src/runtime/bank.js';
+test('placement requires real bridge ACK, exact two-cell scope, current operator/maintenance/reach and no raw shelf access',()=>{
+ mockHost.reset();const dimension='minecraft:overworld',origin={x:1000,y:70,z:100};
+ const state={cx:1016,cz:118,origin,dimension,structureHash:BANK_LAYOUT.structureHash,bounds:{min:{x:998,y:64,z:98},max:{x:1034,y:103,z:138}}};
+ world.setDynamicProperty('bedrock_econ:bank_state',JSON.stringify(state));world.setDynamicProperty('bedrock_econ:maintenance_mode',true);
+ const slot=storefrontSlots(state)[0],dim=world.getDimension(dimension);
+ for(const p of [slot.counter,slot.shelf,{...slot.shelf,y:slot.shelf.y+1},slot.approach,{...slot.approach,y:slot.approach.y+1}])mockHost.setBlock(dimension,p,'minecraft:air');
+ for(const p of [slot.counter,slot.approach])mockHost.setBlock(dimension,{...p,y:p.y-1},'minecraft:stone');
+ const player:any=new MockEntity('minecraft:player',{...slot.approach},dim);player.id='renovation_operator';player.playerPermissionLevel=PlayerPermissionLevel.Operator;player.sendMessage=()=>{};
+ let authorized=true;const guard=()=>{if(!authorized)throw Error('Session or placement changed');};
+ const bank=createBankRuntime(BANK_LAYOUT);bank.installProtection();
+ const lease=grantBankRenovation(state,player,slot.slotId,guard),request=JSON.parse(system.sentEvents.find(e=>e.id==='economy:bank_renovation')!.message);
+ const ack=(extra:any={})=>system.afterEvents.scriptEventReceive.trigger({id:'economy:bank_renovation_ack',sourceType:ScriptEventSource.Server,
+   message:JSON.stringify({version:1,nonce:lease.nonce,playerId:player.id,zoneId:request.zoneId,ready:true}),...extra});
+ assert.equal(bankRenovationReady(player.id,lease.nonce),false);assert.equal(allowsBankFixturePlacement(state,player,slot.counter,'economy:market_stall'),false);
+ ack({sourceEntity:player});assert.equal(bankRenovationReady(player.id,lease.nonce),false);ack({sourceType:ScriptEventSource.Entity});assert.equal(bankRenovationReady(player.id,lease.nonce),false);
+ ack();assert.equal(bankRenovationReady(player.id,lease.nonce),true);assert.equal(allowsBankFixturePlacement(state,player,slot.counter,'economy:market_stall'),true);
+ assert.equal(allowsBankFixturePlacement(state,player,slot.shelf,'minecraft:birch_shelf'),true);
+ assert.equal(allowsBankFixturePlacement(state,player,{...slot.counter,x:slot.counter.x+1},'economy:market_stall'),false);
+ assert.equal(allowsBankFixturePlacement(state,player,slot.counter,'minecraft:hopper'),false);
+ const event:any={player,block:dim.getBlock({...slot.counter,y:slot.counter.y-1})!,face:'Up',permutationToPlace:{type:{id:'economy:market_stall'}},cancel:false};
+ world.beforeEvents.playerPlaceBlock.trigger(event);assert.equal(event.cancel,false,'A real operator may place the fixture');
+ const other:any={...event,permutationToPlace:{type:{id:'minecraft:chest'}},cancel:false};world.beforeEvents.playerPlaceBlock.trigger(other);assert.equal(other.cancel,false);
+ player.playerPermissionLevel=PlayerPermissionLevel.Member;assert.equal(allowsBankFixturePlacement(state,player,slot.counter,'economy:market_stall'),false);player.playerPermissionLevel=PlayerPermissionLevel.Operator;
+ authorized=false;assert.equal(allowsBankFixturePlacement(state,player,slot.counter,'economy:market_stall'),false);authorized=true;
+ player.location={...slot.approach,x:slot.approach.x+20};assert.equal(allowsBankFixturePlacement(state,player,slot.counter,'economy:market_stall'),false);player.location={...slot.approach};
+ const shelf=mockHost.setBlock(dimension,slot.shelf,'minecraft:birch_shelf'),raw:any={player,block:shelf,cancel:false};world.beforeEvents.playerInteractWithBlock.trigger(raw);assert.equal(raw.cancel,true,'Operator shelf interaction cannot open raw swaps');
+ const hopper=mockHost.setBlock(dimension,{...slot.shelf,y:slot.shelf.y+1},'minecraft:hopper'),transit:any={player,block:hopper,cancel:false};world.beforeEvents.playerInteractWithBlock.trigger(transit);assert.equal(transit.cancel,true,'Operator cannot open the native display transit inventory');
+ const cart:any={typeId:'minecraft:hopper_minecart',isValid:true,dimension:{id:dimension},location:slot.counter,hasTag:(tag:string)=>tag==='economy:bank'},open:any={player,target:cart,cancel:false};world.beforeEvents.playerInteractWithEntity.trigger(open);assert.equal(open.cancel,true,'Operator cannot take real samples from extraction transit');
+ const damage:any={hurtEntity:cart,cancel:false};world.beforeEvents.entityHurt.trigger(damage);assert.equal(damage.cancel,true,'Native bank tag protects the extraction entity from damage');
+ revokeBankRenovation(player.id);assert.equal(allowsBankFixturePlacement(state,player,slot.counter,'economy:market_stall'),false);
+});

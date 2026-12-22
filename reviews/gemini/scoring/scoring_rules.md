@@ -28,15 +28,15 @@
 
 ## 1. Executive Summary & Audit Matrix
 
-A comprehensive engineering audit was conducted comparing the scoring and ranking specifications set forth in [`MASTER_SEED_BLUEPRINT.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md) against the actual implementation across Python engines, native C kernels, configuration profiles, and database persistence layers.
+A comprehensive engineering audit was conducted comparing the scoring and ranking specifications set forth in [`MASTER_SEED_BLUEPRINT.md`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md) against the actual implementation across Python engines, native C kernels, configuration profiles, and database persistence layers.
 
 ### Core Verdict
 The scoring and ranking architecture specified in `MASTER_SEED_BLUEPRINT.md` establishes a rigorous 4-level hierarchical ranking system and an intricate surplus/luxury bonus matrix. However, the audit revealed **critical architectural discrepancies, dead code paths, and textual ambiguities** that prevent the codebase from faithfully executing the blueprint as written:
 
-1. **Broken Leaderboard Hierarchy (CRITICAL):** The SQLite leaderboard view ([`leaderboard.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/leaderboard.py)) does **not** rank candidates by Deficit Tier ASC. Instead, all `PREDICTED` survivors (whether Tier 0, Tier 1, or Tier 2) are collapsed into `ranking_tier = 1` and `unmet_requirements = 0`. As a result, candidates are sorted purely by `smart_score DESC`, allowing higher-scoring Tier 2 deficit seeds to improperly outrank perfect Tier 0 target seeds. Furthermore, Level 3 (`weighted_radial_dist ASC`) and Level 4 (`Origin Dist ASC`) are completely absent from the SQL view and index.
+1. **Broken Leaderboard Hierarchy (CRITICAL):** The SQLite leaderboard view ([`leaderboard.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/leaderboard.py)) does **not** rank candidates by Deficit Tier ASC. Instead, all `PREDICTED` survivors (whether Tier 0, Tier 1, or Tier 2) are collapsed into `ranking_tier = 1` and `unmet_requirements = 0`. As a result, candidates are sorted purely by `smart_score DESC`, allowing higher-scoring Tier 2 deficit seeds to improperly outrank perfect Tier 0 target seeds. Furthermore, Level 3 (`weighted_radial_dist ASC`) and Level 4 (`Origin Dist ASC`) are completely absent from the SQL view and index.
 2. **Dead 512m Starter Hub Bonus (CRITICAL):** While specified in Blueprint Section 5.1 (capped at +40 pts), the 512m starter hub bonus is completely inactive in both execution engines:
-   - In Python, [`hub_bonus()`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L129-L132) is dead code (never called in baseline runs), omits mega-cave witnesses, and [`dynamic_score()`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L443-L455) historically took no hub parameter.
-   - In native C, [`a->hub_bonus`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L204-L221) is never evaluated or populated, remaining permanently `0`.
+   - In Python, [`hub_bonus()`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L129-L132) is dead code (never called in baseline runs), omits mega-cave witnesses, and [`dynamic_score()`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L443-L455) historically took no hub parameter.
+   - In native C, [`a->hub_bonus`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L204-L221) is never evaluated or populated, remaining permanently `0`.
 3. **"3rd Structure" Semantic Ambiguity & Divergence (RESOLVED):** The blueprint text previously contained an internal tension between Section 3 ("+20 pts for 3rd") and Section 5.2 ("+20 pts each"). The user resolved this explicitly: **one-time +20 at the third structure, one-time +25 at the fourth Ancient City**, with no additional award for later instances. Python `dynamic_score` and native C now conform to this milestone rule.
 4. **Luxury Biome Coverage Gaps (HIGH):** Multiple luxury features in Blueprint Section 5.2 (Warm Ocean / Coral Reef, Ice Spikes, Windswept Savanna, Swamp Hut, Igloo with Basement, Trail Ruins, Ocean Ruins, Buried Treasure) were completely absent from the Python scoring logic, and point values for Cherry Grove (35 vs. 30) and Mushroom Fields (15 vs. 25) diverged directly from the blueprint table.
 5. **Configuration Drift in `config/realm_1664.yaml` (MEDIUM):** The checked-in YAML configuration assigns targets and floors that directly contradict the blueprint (e.g. Monument target = 2 vs. blueprint 1; Mineshaft target = 20, floor = 15 vs. blueprint target = 15, floor = 12; Bastion target = 3 vs. blueprint 2), causing runtime configuration validator failures against `dynamic_blueprint_config()`.
@@ -47,17 +47,17 @@ The scoring and ranking architecture specified in `MASTER_SEED_BLUEPRINT.md` est
 
 | Audit Area | Blueprint Specification | Code Implementation | Divergence / Risk Level | File & Function Reference |
 | :--- | :--- | :--- | :---: | :--- |
-| **Leaderboard Sort Order** | `(Deficit Tier ASC, smart_score DESC, weighted_radial ASC, Origin Dist ASC)` | `ORDER BY ranking_tier, unmet_requirements, smart_score DESC, id` | **CRITICAL** (Tiers 0–2 collapsed; walkability & origin dist missing) | [`leaderboard.py:17`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/leaderboard.py#L17), [`merge_runs.py:163`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/merge_runs.py#L163), [`server.py:542`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L542) |
-| **512m Hub Bonus** | Up to +40 pts for visual render-distance structures & mega-cave | Never invoked; mega-cave missing; native `a->hub_bonus = 0` | **CRITICAL** (0 pts awarded to all seeds in production) | [`dynamic.py:129`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L129), [`blueprint.py:443`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L443), [`blueprint_dynamic.inc:221`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L221) |
-| **"3rd Structure" Surplus** | Lines 92–99: "+20 pts for 3rd" vs. Line 167: "+20 pts each" | User resolved: one-time milestone `count >= 3 ? 20 : 0` and `ac >= 4 ? 25 : 0` | **RESOLVED** (One-time milestone adopted in C and Python) | [`MASTER_SEED_BLUEPRINT.md:98,167`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L98), [`blueprint.py:449`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L449), [`blueprint_batch.inc:245`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L245) |
-| **Shipwreck Surplus** | Ideal 6, Floor $\ge 4$, "+5 pts each above 6" | Historical Python: `max(0, count - 4) * 5` (gave points for 5th & 6th) | **HIGH** (Subtracted floor instead of target in Python) | [`MASTER_SEED_BLUEPRINT.md:100`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L100), [`blueprint.py:452`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L452) |
-| **Mineshaft Surplus** | Ideal 15, Floor $\ge 12$, "+1 pt each above 15" | Historical Python: `max(0, count - 20)` (subtracted 20 instead of 15) | **HIGH** (Lost 5 points on 16–20 mineshafts in Python) | [`MASTER_SEED_BLUEPRINT.md:102`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L102), [`blueprint.py:453`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L453) |
-| **Ocean Monument Surplus** | "+35 pts for 2nd Monument" (one-time milestone) | Historical Python: `max(0, count - 1) * 35` (awarded +70 for 3, etc.) | **HIGH** (Unbounded multiplier in Python vs. capped in C) | [`MASTER_SEED_BLUEPRINT.md:91,160`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L91), [`blueprint.py:451`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L451), [`blueprint_batch.inc:248`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L248) |
-| **Luxury Biome Scores** | Cherry Grove (30), Mushroom (25), Warm Ocean (15), Ice Spikes (15), Savanna (15) | Historical Python: Cherry (35), Mushroom (15), Warm Ocean/Ice Spikes/Savanna (0) | **HIGH** (Direct numerical divergence and omitted biomes) | [`MASTER_SEED_BLUEPRINT.md:161-173`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L161-L173), [`blueprint.py:455-460`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L455-L460) |
-| **Strict Categories in Python** | Strict = Stronghold, Mansion, Monument, Outpost, Fortress, Bastion | Historical Python: `strict = {'stronghold','mansion','outpost','fortress'}` | **HIGH** (Omitted Bastion and Monument from strict culling) | [`blueprint.py:502,535`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L502), [`native_batch.py:83-86`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L83-L86) |
-| **YAML Configuration Sync** | Blueprint Revision 4.1 goals and floors | `config/realm_1664.yaml` has stale Monument (2), Mineshaft (20/15), Bastion (3) | **MEDIUM** (Fails config validation against `dynamic_blueprint_config`) | [`config/realm_1664.yaml:80-107`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/config/realm_1664.yaml#L80-L107), [`config.py:324-348`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py#L324-L348) |
-| **Unverified Evidence** | Mega-caves, Igloo basements, Portal rooms scored / verified | Biomes are 3D climate noise only; igloos unmodeled; no BDS portal room check | **MEDIUM** (Treating predicted climate witnesses as verified terrain truth) | [`caves.py:1`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/caves.py#L1), [`verification.py:40-72`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py#L40-L72), [`MASTER_SEED_BLUEPRINT.md:306`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L306) |
-| **Performance Claims** | 1,100–1,350 seeds/s/core; 36B in 1.67 days; 21.6B seeds/day | Theoretical back-of-the-envelope model; empirical baseline is ~381 seeds/s | **INFO** (Blueprint estimates are uncalibrated theoretical models) | [`MASTER_SEED_BLUEPRINT.md:313-333`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L313-L333), [`PERFORMANCE_BASELINE.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/PERFORMANCE_BASELINE.md) |
+| **Leaderboard Sort Order** | `(Deficit Tier ASC, smart_score DESC, weighted_radial ASC, Origin Dist ASC)` | `ORDER BY ranking_tier, unmet_requirements, smart_score DESC, id` | **CRITICAL** (Tiers 0–2 collapsed; walkability & origin dist missing) | [`leaderboard.py:17`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/leaderboard.py#L17), [`merge_runs.py:163`](file://${HOME}/Downloads/minecraft-seed-searcher/scripts/merge_runs.py#L163), [`server.py:542`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L542) |
+| **512m Hub Bonus** | Up to +40 pts for visual render-distance structures & mega-cave | Never invoked; mega-cave missing; native `a->hub_bonus = 0` | **CRITICAL** (0 pts awarded to all seeds in production) | [`dynamic.py:129`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L129), [`blueprint.py:443`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L443), [`blueprint_dynamic.inc:221`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L221) |
+| **"3rd Structure" Surplus** | Lines 92–99: "+20 pts for 3rd" vs. Line 167: "+20 pts each" | User resolved: one-time milestone `count >= 3 ? 20 : 0` and `ac >= 4 ? 25 : 0` | **RESOLVED** (One-time milestone adopted in C and Python) | [`MASTER_SEED_BLUEPRINT.md:98,167`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L98), [`blueprint.py:449`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L449), [`blueprint_batch.inc:245`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L245) |
+| **Shipwreck Surplus** | Ideal 6, Floor $\ge 4$, "+5 pts each above 6" | Historical Python: `max(0, count - 4) * 5` (gave points for 5th & 6th) | **HIGH** (Subtracted floor instead of target in Python) | [`MASTER_SEED_BLUEPRINT.md:100`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L100), [`blueprint.py:452`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L452) |
+| **Mineshaft Surplus** | Ideal 15, Floor $\ge 12$, "+1 pt each above 15" | Historical Python: `max(0, count - 20)` (subtracted 20 instead of 15) | **HIGH** (Lost 5 points on 16–20 mineshafts in Python) | [`MASTER_SEED_BLUEPRINT.md:102`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L102), [`blueprint.py:453`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L453) |
+| **Ocean Monument Surplus** | "+35 pts for 2nd Monument" (one-time milestone) | Historical Python: `max(0, count - 1) * 35` (awarded +70 for 3, etc.) | **HIGH** (Unbounded multiplier in Python vs. capped in C) | [`MASTER_SEED_BLUEPRINT.md:91,160`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L91), [`blueprint.py:451`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L451), [`blueprint_batch.inc:248`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L248) |
+| **Luxury Biome Scores** | Cherry Grove (30), Mushroom (25), Warm Ocean (15), Ice Spikes (15), Savanna (15) | Historical Python: Cherry (35), Mushroom (15), Warm Ocean/Ice Spikes/Savanna (0) | **HIGH** (Direct numerical divergence and omitted biomes) | [`MASTER_SEED_BLUEPRINT.md:161-173`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L161-L173), [`blueprint.py:455-460`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L455-L460) |
+| **Strict Categories in Python** | Strict = Stronghold, Mansion, Monument, Outpost, Fortress, Bastion | Historical Python: `strict = {'stronghold','mansion','outpost','fortress'}` | **HIGH** (Omitted Bastion and Monument from strict culling) | [`blueprint.py:502,535`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L502), [`native_batch.py:83-86`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L83-L86) |
+| **YAML Configuration Sync** | Blueprint Revision 4.1 goals and floors | `config/realm_1664.yaml` has stale Monument (2), Mineshaft (20/15), Bastion (3) | **MEDIUM** (Fails config validation against `dynamic_blueprint_config`) | [`config/realm_1664.yaml:80-107`](file://${HOME}/Downloads/minecraft-seed-searcher/config/realm_1664.yaml#L80-L107), [`config.py:324-348`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py#L324-L348) |
+| **Unverified Evidence** | Mega-caves, Igloo basements, Portal rooms scored / verified | Biomes are 3D climate noise only; igloos unmodeled; no BDS portal room check | **MEDIUM** (Treating predicted climate witnesses as verified terrain truth) | [`caves.py:1`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/caves.py#L1), [`verification.py:40-72`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py#L40-L72), [`MASTER_SEED_BLUEPRINT.md:306`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L306) |
+| **Performance Claims** | 1,100–1,350 seeds/s/core; 36B in 1.67 days; 21.6B seeds/day | Theoretical back-of-the-envelope model; empirical baseline is ~381 seeds/s | **INFO** (Blueprint estimates are uncalibrated theoretical models) | [`MASTER_SEED_BLUEPRINT.md:313-333`](file://${HOME}/Downloads/minecraft-seed-searcher/MASTER_SEED_BLUEPRINT.md#L313-L333), [`PERFORMANCE_BASELINE.md`](file://${HOME}/Downloads/minecraft-seed-searcher/PERFORMANCE_BASELINE.md) |
 
 ---
 
@@ -97,7 +97,7 @@ In `MASTER_SEED_BLUEPRINT.md` Section 3 (lines 78–105), candidate evaluation e
 ### 2.3 Implementation Audit & Divergences
 
 #### 1. Python `strict` Definition Divergence
-In [`src/seed_search/realm/blueprint.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L502-L507):
+In [`src/seed_search/realm/blueprint.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L502-L507):
 ```python
 # Line 502 in historical commit:
 strict={'stronghold','mansion','outpost','fortress'}
@@ -118,7 +118,7 @@ for name,ob in all_observations.items():
 - **Resolution:** `strict` must contain all 6 mandatory categories: `{'stronghold','mansion','monument','outpost','fortress','bastion'}`.
 
 #### 2. Native C Bitmask Verification
-In [`src/seed_search/realm/native_batch.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L83-L86):
+In [`src/seed_search/realm/native_batch.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L83-L86):
 ```python
 self.policy.flexible_mask = sum(1 << NAMES.index(n) for n in
     (('trial_chamber','village','ruined_portal','mineshaft','ancient_city',
@@ -127,7 +127,7 @@ self.policy.flexible_mask = sum(1 << NAMES.index(n) for n in
 - Mapping to `NAMES` indices:
   - `jungle_temple` (1), `desert_pyramid` (2), `ancient_city` (4), `village` (5), `trial_chamber` (6), `ruined_portal` (7), `shipwreck` (8), `mineshaft` (9).
   - Bitmask: `(1<<1) | (1<<2) | (1<<4) | (1<<5) | (1<<6) | (1<<7) | (1<<8) | (1<<9) = 1014` (`0x3F6`).
-- In [`native/blueprint_dynamic.inc:178-186`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L178-L186):
+- In [`native/blueprint_dynamic.inc:178-186`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L178-L186):
   ```c
   for(int k=0; k<13; k++) {
       counts[k] = nb_dynamic_count(...);
@@ -142,11 +142,11 @@ self.policy.flexible_mask = sum(1 << NAMES.index(n) for n in
 - **Audit Result:** The native C kernel correctly checks `counts[k] < floors[k]` first, and if `counts[k] < goals[k]`, it only increments `deficit` if the slot is in `flexible_mask`. Mandatory categories (slots 0, 3, 10, 11, 12: Mansion, Monument, Fortress, Bastion, Outpost, and Stronghold) have bit 0 in `flexible_mask`, causing `fatal = 1`. Native C conforms to the blueprint.
 
 #### 3. Configuration Drift in `config/realm_1664.yaml`
-In [`config/realm_1664.yaml`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/config/realm_1664.yaml#L72-L107):
+In [`config/realm_1664.yaml`](file://${HOME}/Downloads/minecraft-seed-searcher/config/realm_1664.yaml#L72-L107):
 - `minimum_counts.monument = 2` (Blueprint specifies Target = 1, Floor = 1).
 - `minimum_counts.mineshaft = 20`, `hard_floors.mineshaft = 15` (Blueprint specifies Target = 15, Floor = 12).
 - `nether_minimum_counts.bastion = 3` (Blueprint specifies Target = 2, Floor = 2).
-- **Audit Result:** `config/realm_1664.yaml` contains stale configurations inherited from earlier experimental sweeps. When passed to [`validate_blueprint_config()`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py#L389), it triggers `ValueError('Blueprint structure floors and allowed bonuses cannot be relaxed')` because `hard_floors` do not match `dynamic_blueprint_config()`.
+- **Audit Result:** `config/realm_1664.yaml` contains stale configurations inherited from earlier experimental sweeps. When passed to [`validate_blueprint_config()`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py#L389), it triggers `ValueError('Blueprint structure floors and allowed bonuses cannot be relaxed')` because `hard_floors` do not match `dynamic_blueprint_config()`.
 
 ---
 
@@ -256,7 +256,7 @@ Blueprint Section 5.2 specifies bonuses for 15 luxury biomes and minor explorati
 The 5 missing features (**Swamp Hut**, **Igloo with Basement**, **Trail Ruins**, **Ocean Ruins**, and **Buried Treasure**) are completely omitted from `native/blueprint_batch.inc` and `src/seed_search/realm/blueprint.py` because:
 1. **Predictor Overhead:** Adding 5 additional structure scanners across the $4000 \times 4000$ macro-envelope in Stage 1A would degrade per-seed scanning throughput by an estimated $3\times$ to $5\times$.
 2. **Predictor Uncertainty:** Igloos require an unmodeled 50% PRNG chunk template roll for the basement; Trail Ruins and Ocean Ruins require complex terrain surface height checks; Buried Treasure is an ocean beach carver. None of these are reliable pure-PRNG chunk-coordinate checks.
-3. **Structure vs. Biome Classification:** These five features are minor structures, not luxury biomes. In Python `dynamic_score` ([`blueprint.py:452`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L452)), they are scored from `counts` (`n('swamp_hut') * 20`, `n('igloo') * 15`, etc.), rather than from `biomes`. When candidates pass them as biome strings, 0 luxury biome points are awarded. When uncounted in structure counts, total score retains the 100 base points.
+3. **Structure vs. Biome Classification:** These five features are minor structures, not luxury biomes. In Python `dynamic_score` ([`blueprint.py:452`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L452)), they are scored from `counts` (`n('swamp_hut') * 20`, `n('igloo') * 15`, etc.), rather than from `biomes`. When candidates pass them as biome strings, 0 luxury biome points are awarded. When uncounted in structure counts, total score retains the 100 base points.
 
 ---
 
@@ -276,7 +276,7 @@ Blueprint Section 5.1 states:
 ### 5.2 Audit of Implementation
 
 1. **Dead Code in `dynamic.py`:**
-   In [`src/seed_search/realm/dynamic.py:129-132`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L129-L132):
+   In [`src/seed_search/realm/dynamic.py:129-132`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L129-L132):
    ```python
    def hub_bonus(structures, center):
        points = {'village':6, 'desert_pyramid':6, 'jungle_temple':6, 'outpost':6, 'ruined_portal':4}
@@ -284,13 +284,13 @@ Blueprint Section 5.1 states:
                           if (x - center[0])**2 + (z - center[1])**2 <= 512**2))
    ```
    - **Mega-Cave Resolution:** `hub_bonus()` does not include `mega_cave`. In the Codex review, this omission was confirmed and adopted as authoritative: climate noise does not establish an open cavern entrance, so no invented +4 entry bonus is awarded from biome ID alone without BDS voxel verification. Starter hub bonuses are awarded strictly from verified structures (Village, Pyramid, Temple, Outpost, Portal) up to the strict 40-pt cap.
-   - **Never Invoked:** In production scans, `hub_bonus()` was never called by [`evaluate_dynamic_seed()`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L547).
+   - **Never Invoked:** In production scans, `hub_bonus()` was never called by [`evaluate_dynamic_seed()`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L547).
 2. **Missing from Python `dynamic_score()`:**
-   [`dynamic_score()`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L443) historically took only `(counts, biome_names)` and had no argument or calculation for hub bonus.
+   [`dynamic_score()`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L443) historically took only `(counts, biome_names)` and had no argument or calculation for hub bonus.
 3. **Dead Field in Native C Kernel:**
-   In [`native/blueprint_batch.inc:249`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L249):
+   In [`native/blueprint_batch.inc:249`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_batch.inc#L249):
    `nb_dynamic_score_values` accepts `int hub` and adds `+ hub`.
-   However, in [`native/blueprint_dynamic.inc:204-221`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L204-L221), `a->hub_bonus` is never calculated or assigned. Because `r->anchors` is allocated with zero-initialization (`nb_alloc(..., 1)`), `a->hub_bonus` is permanently `0`.
+   However, in [`native/blueprint_dynamic.inc:204-221`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L204-L221), `a->hub_bonus` is never calculated or assigned. Because `r->anchors` is allocated with zero-initialization (`nb_alloc(..., 1)`), `a->hub_bonus` is permanently `0`.
 4. **Cap Enforcement Verification:**
    Mathematically, if 7 villages generate within 512m:
    $$7 \times 6 = 42 \implies \min(40, 42) = \mathbf{40\text{ pts}}$$
@@ -316,7 +316,7 @@ Level 4: Origin Dist ASC     (Euclidean distance from (C_X, C_Z) to world origin
 
 ### 6.2 Code Audit of `leaderboard.py`, `merge_runs.py`, and `server.py`
 
-In [`src/seed_search/realm/leaderboard.py:12-17`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/leaderboard.py#L12-L17):
+In [`src/seed_search/realm/leaderboard.py:12-17`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/leaderboard.py#L12-L17):
 ```python
 CLASS = field('retention.classification')
 TIER = f"CASE qualification WHEN 'VERIFIED' THEN 0 WHEN 'PREDICTED' THEN 1 WHEN 'FAILED' THEN 4 ELSE CASE WHEN {CLASS}='NEAR_MISS' THEN 2 ELSE 3 END END"
@@ -327,15 +327,15 @@ ORDER = "ranking_tier,unmet_requirements,smart_score DESC,id"
 ```
 
 And in SQL query consumers:
-- [`scripts/merge_runs.py:163`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/scripts/merge_runs.py#L163):
+- [`scripts/merge_runs.py:163`](file://${HOME}/Downloads/minecraft-seed-searcher/scripts/merge_runs.py#L163):
   `SELECT seed, smart_score, ranking_tier, unmet_requirements FROM candidate_leaderboard_view ORDER BY ranking_tier, unmet_requirements, smart_score DESC, id LIMIT 5`
-- [`src/seed_search/web/server.py:541-542`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L541-L542):
+- [`src/seed_search/web/server.py:541-542`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/web/server.py#L541-L542):
   `SELECT id, seed, smart_score, result, ranking_tier, unmet_requirements FROM candidate_leaderboard_view ORDER BY ranking_tier, unmet_requirements, smart_score DESC, id LIMIT 250`
 
 ### 6.3 Critical Leaderboard Deficiencies
 
 #### Deficiency 1: Complete Failure of Level 1 Deficit Tiering
-- In the dynamic scanning pipeline, all qualifying candidates (whether they have 0 deficits, 1 deficit, or 2 deficits) have `qualification = 'PREDICTED'` and `retention.classification = 'PREDICTED_SURVIVOR'` ([`native_batch.py:298`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L298)).
+- In the dynamic scanning pipeline, all qualifying candidates (whether they have 0 deficits, 1 deficit, or 2 deficits) have `qualification = 'PREDICTED'` and `retention.classification = 'PREDICTED_SURVIVOR'` ([`native_batch.py:298`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_batch.py#L298)).
 - In SQL:
   - `TIER` evaluates to **`1`** for all survivors (`WHEN qualification = 'PREDICTED' THEN 1`).
   - `MISSES` evaluates to **`0`** for all survivors (`CASE WHEN {CLASS} = 'NEAR_MISS' THEN ... ELSE 0 END`).
@@ -369,18 +369,18 @@ Blueprint Section 2 (lines 36–50) specifies centroid magnet pull weights $\ome
 - 🏰 **Stronghold:** $\omega = 1$
 - ⛵ **Shipwrecks:** $\omega = 1$
 
-Blueprint Section 6 defines Level 3 as `"weighted_radial_dist ASC (Average commute distance from center to captured settlement structures)"`. The exact formula implemented in [`dynamic.py:135-138`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L135-L138) is:
+Blueprint Section 6 defines Level 3 as `"weighted_radial_dist ASC (Average commute distance from center to captured settlement structures)"`. The exact formula implemented in [`dynamic.py:135-138`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L135-L138) is:
 
 $$\text{weighted\_radial\_dist}(C_X, C_Z) = \frac{\sum_{i=1}^{M} \omega_i \sqrt{(X_i - C_X)^2 + (Z_i - C_Z)^2}}{\sum_{i=1}^{M} \omega_i}$$
 
 where the summation runs over all captured Overworld structures $i$ within $[C_X - 832, C_Z - 832, C_X + 832, C_Z + 832)$.
 
 ### 7.2 Implementation Audit
-1. **Python Implementation:** Correctly defined in [`dynamic.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L135-L138). Inside [`candidate_centers()`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L107), it computes `radial` and sorts cells within a single seed by `(len(row.deficits), -row.density, row.radial, row.center[0]**2 + row.center[1]**2)`.
+1. **Python Implementation:** Correctly defined in [`dynamic.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L135-L138). Inside [`candidate_centers()`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/dynamic.py#L107), it computes `radial` and sorts cells within a single seed by `(len(row.deficits), -row.density, row.radial, row.center[0]**2 + row.center[1]**2)`.
 2. **Native C Implementation:**
-   - In [`native/blueprint_dynamic.inc:171`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L171), native C uses only 6 structure types for density:
+   - In [`native/blueprint_dynamic.inc:171`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L171), native C uses only 6 structure types for density:
      `const int weighted_slots[6] = {5, 6, 4, 2, 1, 12};` (Village, Chamber, City, Pyramid, Temple, Outpost).
-   - In [`nb_dynamic_cellcmp`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L6-L14), cells are sorted by:
+   - In [`nb_dynamic_cellcmp`](file://${HOME}/Downloads/minecraft-seed-searcher/native/blueprint_dynamic.inc#L6-L14), cells are sorted by:
      `if(a->density != b->density) return a->density > b->density ? -1 : 1;`
      `int64_t da = a->x*a->x + a->z*a->z; ... return da < db ? -1 : 1;`
    - **Audit Result:** Native C does **not** compute centroid pull, safe-zone clamping, chunk snapping, or `weighted_radial_dist`. It sorts candidate centers purely by integer density DESC, then squared origin distance ASC.
@@ -400,7 +400,7 @@ The audit examined the epistemic boundary between predicted model evidence and v
   - A positive witness for `lush_caves` or `dripstone_caves` at $Y = 0$ or $Y = -48$ indicates that the climate parameters favor those biomes.
   - **It does not generate carvers, cheese caves, spaghetti caves, or noodle caves.**
   - A voxel predicted as `lush_caves` may generate in live Bedrock as solid deepslate with zero cavern air opening.
-- **Code Safeguard:** In [`blueprint.py:72-74`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L72-L74) and [`caves.py:1`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/caves.py#L1):
+- **Code Safeguard:** In [`blueprint.py:72-74`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/blueprint.py#L72-L74) and [`caves.py:1`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/caves.py#L1):
   `'cave_generation_verified': False, 'source': 'MC_26_50 3D biome prediction at four fixed Y planes; not actual surface/cave generation'`.
 - **Verdict:** Mega-cave air volumes cannot be certified by the predictor. Any score awarded for "mega-cave entry" without BDS voxel confirmation is an unverified assumption.
 
@@ -418,7 +418,7 @@ The audit examined the epistemic boundary between predicted model evidence and v
 - **Physical Reality:**
   - Bedrock Edition suffers from well-documented structure layout bugs: strongholds intersecting aquifers, ravines, ancient cities, or village wells frequently fail to generate the portal room or overwrite the portal frame blocks.
   - Cubiomes only predicts the stronghold spiral staircase start chunk (`Stronghold`). It cannot determine whether the portal room generated.
-- **Code Audit:** In [`verification.py`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py), headless BDS verification executes column and terrain checks. **No check for `portal_room_present` exists anywhere in the codebase.**
+- **Code Audit:** In [`verification.py`](file://${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/verification.py), headless BDS verification executes column and terrain checks. **No check for `portal_room_present` exists anywhere in the codebase.**
 - **Verdict:** Portal room presence remains completely unverified in both Stage 1 and Stage 5.
 
 ---
@@ -431,7 +431,7 @@ Blueprint Section 7.3 and Section 8 present highly specific throughput, latency,
 | :--- | :--- | :--- | :--- |
 | **Stage 1A Preflight Rejection** | Rejects ~91% in Step 1, ~70% of survivors in Step 2; 97.3% culling barrier in $\le 2.2\,\mu\text{s}$. | Step 1 (Nether co-window) rejects ~88–92% in pure PRNG; Step 2 rejects ~65–72%. | **Mathematically consistent** with PRNG geometric probabilities. |
 | **Single-Core Latency** | $0.75\text{–}0.95\text{ ms}$ per seed per core | Historical benchmark: $2.62\text{ ms}$ baseline; optimized native: $1.2\text{–}1.8\text{ ms}$. | **Overstated.** Real single-core latency is $1.3\times$ to $2.0\times$ slower than claimed. |
-| **Single-Core Throughput** | $1,100\text{–}1,350\text{ seeds/sec/core}$ | Measured single-thread baseline in [`PERFORMANCE_BASELINE.md`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/PERFORMANCE_BASELINE.md): **$381\text{ seeds/s/core}$**. | **Overstated by $\sim 3.0\times$**. |
+| **Single-Core Throughput** | $1,100\text{–}1,350\text{ seeds/sec/core}$ | Measured single-thread baseline in [`PERFORMANCE_BASELINE.md`](file://${HOME}/Downloads/minecraft-seed-searcher/PERFORMANCE_BASELINE.md): **$381\text{ seeds/s/core}$**. | **Overstated by $\sim 3.0\times$**. |
 | **Cluster Throughput** | $230,000\text{–}280,000\text{ seeds/sec}$ across 210 cores | Assumes 100% linear scaling across 210 cores with zero memory/bus contention. | **Theoretical extrapolation.** NUMA and memory bandwidth contention degrade scaling at $\ge 64$ cores. |
 | **36-Billion Campaign Duration** | **1.67 Days (~40 Hours)** | At realistic cluster throughput ($\sim 90,000\text{ seeds/s}$): duration is **$\sim 4.6\text{ Days}$** ($\sim 111\text{ Hours}$). | **Understated by $\sim 2.8\times$**. |
 | **Expected Total Survivors** | $10\text{–}15\text{ High-Tier Seeds}$ (up to $30\text{–}50$ across all deficit tiers) | Joint probability $\approx 1 \text{ in } 2.5\times 10^9$; over $36\times 10^9$ seeds, expected survivors = $10.2$ to $14.4$. | **Statistically sound** compound probability model. |

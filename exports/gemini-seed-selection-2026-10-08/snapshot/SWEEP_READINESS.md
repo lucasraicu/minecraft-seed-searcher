@@ -100,13 +100,13 @@ rejected, and no sweep directory has been created. Resume uses the original iden
 Start (unstarted):
 
 ```sh
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python -m seed_search --config /Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/filter-optimization/config/sweep.yaml search --count 2000 --start-index 100 --workers 12 --readiness /Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/filter-optimization/readiness.json --output /Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/optimized-sweep-2000
+${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python -m seed_search --config ${HOME}/Downloads/minecraft-seed-searcher/runs/filter-optimization/config/sweep.yaml search --count 2000 --start-index 100 --workers 12 --readiness ${HOME}/Downloads/minecraft-seed-searcher/runs/filter-optimization/readiness.json --output ${HOME}/Downloads/minecraft-seed-searcher/runs/optimized-sweep-2000
 ```
 
 Resume after interruption:
 
 ```sh
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python -m seed_search --config /Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/filter-optimization/config/sweep.yaml resume --run /Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/optimized-sweep-2000 --workers 12
+${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python -m seed_search --config ${HOME}/Downloads/minecraft-seed-searcher/runs/filter-optimization/config/sweep.yaml resume --run ${HOME}/Downloads/minecraft-seed-searcher/runs/optimized-sweep-2000 --workers 12
 ```
 
 Recovery uses the supplied review-all config and the saved deferred seed list in

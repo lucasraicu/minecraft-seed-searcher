@@ -15,7 +15,7 @@
   "vite_proxy_correct": true,
   "automation": {
     "ok": true,
-    "catalog_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected",
+    "catalog_root": "${HOME}/.local/share/antigravity-worker-mcp/biome-expansion-approved-20261022/catalog-corrected",
     "configured": true,
     "state": "active",
     "consumed": 0.0,

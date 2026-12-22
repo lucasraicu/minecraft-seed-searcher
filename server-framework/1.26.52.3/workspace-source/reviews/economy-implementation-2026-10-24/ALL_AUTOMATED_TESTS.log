@@ -1,10 +1,10 @@
 [check] Dispatching mode: test
 [core_check] Starting validation...
-[core_check] tsconfig: /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
+[core_check] tsconfig: ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tsconfig.core.json
 [core_check] Running strict TypeScript type checking...
 [core_check] TypeScript strict type check PASSED (0 errors).
 [core_check] Compiling with esbuild...
-[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
+[core_check] Compilation succeeded -> ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/core/.generated
 [core_check] Running unit tests...
 [core_check] Found 6 test files:
   - engine_accounts_test.js
@@ -530,18 +530,18 @@ Central Bank & Player Economy — Packaging Test Suite
   [TEST 4] Mutual BP <-> RP linkage via UUIDs ... PASS
   [TEST 5] Pinned Script API dependencies in BP manifest ... FAIL
     Error: Must pin @minecraft/server-ui to 2.2.0
-file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:44
+file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:44
     throw new Error(message || 'Assertion failed');
           ^
 
 Error: Must pin @minecraft/server-ui to 2.2.0
-    at assert (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:44:11)
-    at file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:123:5
-    at runTest (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:32:5)
-    at file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:118:3
+    at assert (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:44:11)
+    at file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:123:5
+    at runTest (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:32:5)
+    at file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs:118:3
     at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
     at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
 
 Node.js v20.20.2
-[check] ERROR executing mode 'test': Command failed: /Users/lucasraicu/.nvm/versions/node/v20.20.2/bin/node /Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs
+[check] ERROR executing mode 'test': Command failed: ${HOME}/.nvm/versions/node/v20.20.2/bin/node ${HOME}/Downloads/minecraft-seed-searcher/server-addons/economy/tests/packaging/run_tests.mjs

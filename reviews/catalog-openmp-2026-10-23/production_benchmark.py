@@ -12,14 +12,14 @@ import sys
 import time
 from contextlib import nullcontext
 
-BASE = Path('/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023')
+BASE = (Path.home() / 'Downloads/minecraft-catalog-openmp-20261023')
 HERE = Path(__file__).resolve().parent
-REAL_ROOT = Path('/Users/lucasraicu/Downloads/minecraft-seed-searcher')
+REAL_ROOT = (Path.home() / 'Downloads/minecraft-seed-searcher')
 SOURCE = Path(os.environ.get('CPU_SOURCE', str(BASE/'reference')))
 # The fixed runtime's sitecustomize intentionally prepends the primary checkout.
 # Override that locator explicitly for this isolated benchmark and its children.
 sys.path.insert(0, str(SOURCE/'src'))
-LIVE = Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/'
+LIVE = Path('${HOME}/.local/share/antigravity-worker-mcp/'
             'treasure-activation-approved-20261022/catalog')
 
 
@@ -32,7 +32,7 @@ def prepare():
     from seed_search.catalog.store import AutomationStore
     store = AutomationStore(LIVE)
     manifest = store.snapshot()
-    prior = Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/'
+    prior = Path('${HOME}/.local/share/antigravity-worker-mcp/'
                  'pre-gpu-readiness-approved-20261022/catalog-copy')
     assert AutomationStore(prior)._binding()['snapshot_id'] == store._binding()['snapshot_id']
     target = BASE / 'catalog-copy'

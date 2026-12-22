@@ -1,5 +1,5 @@
 {
-  "backup": "/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027/backup-before-approved-gazebo-clear-20261028",
+  "backup": "${HOME}/Downloads/minecraft-framework-flat-test-20261027/backup-before-approved-gazebo-clear-20261028",
   "cleanExit": 0,
   "hashes": {
     "allowlist.json": "7eaaf2971207706836d0e7ded5651fa3e2f19ac021c83eec737d08a042e9c2b0",

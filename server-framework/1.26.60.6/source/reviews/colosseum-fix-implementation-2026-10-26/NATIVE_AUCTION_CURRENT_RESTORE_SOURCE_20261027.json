@@ -2750,7 +2750,7 @@
   },
   "status": "PASS",
   "result": "reviews/colosseum-fix-implementation-2026-10-26/NATIVE_AUCTION_CURRENT_RESTORE_PASS_20261027.json",
-  "backupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-436723ece0",
+  "backupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-436723ece0",
   "backupManifestSha256": "7f9c1f307878446525dec69d2be91334d4b37a515487904e3117c81fe282b4e6",
   "qualificationLimits": [
     "Actual stopped native24reward custody and uncertain claim no-write proof",

@@ -3,7 +3,7 @@
 Part of [FIX-PLAN.md](FIX-PLAN.md). Read that first for the shared rules, the identity contract, file ownership and
 the heavy-job lock.
 
-- **Worktree:** `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70-codex`, created from the plan commit.
+- **Worktree:** `${HOME}/Downloads/minecraft-seed-search-26.70-codex`, created from the plan commit.
 - **Branch:** `seed-search/bedrock-26.70-codex`
 - **Scratch:** `/private/tmp/codex-2670/`
 - **Builds:** this worktree needs its own built modules and private build. Build them there, under the heavy lock,
@@ -13,7 +13,7 @@ the heavy-job lock.
   FIX-PLAN.md. Ownership, the lock and the acceptance criteria are unchanged, and Codex reviews and commits.
   - X1 to X4 are independent and suit separate workers.
   - X5 depends on X3's regenerated fixtures.
-- **Baselines:** read-only, from `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/runs/bedrock-26.70/baseline-2026-12-10/results/`
+- **Baselines:** read-only, from `${HOME}/Downloads/minecraft-seed-search-26.70/runs/bedrock-26.70/baseline-2026-12-10/results/`
   once workstream C publishes them.
 
 ## X1. Multi-machine launch: A5 (#1, #10 shard part, #2)

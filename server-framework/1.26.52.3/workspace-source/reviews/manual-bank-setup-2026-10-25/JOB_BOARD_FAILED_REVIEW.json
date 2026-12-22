@@ -85,7 +85,7 @@
       "peak_process_tree_rss_bytes": 203055104
     }
   },
-  "artifacts": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/2e2046fcbf8a",
+  "artifacts": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/2e2046fcbf8a",
   "needs_codex_review": true,
   "integration_status": "not_integrated"
 }

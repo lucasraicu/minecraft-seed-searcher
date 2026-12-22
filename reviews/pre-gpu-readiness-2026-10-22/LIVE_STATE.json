@@ -7,7 +7,7 @@
       "processStartedAtSource": "server_module_initialization",
       "loadedServerSourceSha256": "854a31adb02556fa3427ab3e4e3a809942d339ae3f82ae913737b09c44c0659a",
       "nativeBuild": {
-        "path": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
+        "path": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
         "digest": "3fbb286e4f06a4726e3c1e7216a5aad4d30f2abc6b0bf7b97532bf085b372687",
         "loaded": false,
         "source": "selected_on_disk"
@@ -260,7 +260,7 @@
     ],
     "logs": [
       "Viewing web-sweep-20261020-143452-e5161c27: 1 durable inputs",
-      "Server initialized. Native build: /Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
+      "Server initialized. Native build: ${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
       "Host: i386 \u2022 target Bedrock 26.52 predictor"
     ],
     "candidates": []
@@ -268,7 +268,7 @@
   "3000/system/info": {
     "cpu": "i386",
     "platform": "macOS-15.8-x86_64-i386-64bit-Mach-O",
-    "nativeBuild": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
+    "nativeBuild": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-corrected-openmp-2026-10-21",
     "nativeBuildReady": true,
     "defaultBatchSize": 16384,
     "defaultThreads": 34,
@@ -3397,7 +3397,7 @@
   },
   "3001/catalog/automation-status": {
     "ok": true,
-    "catalog_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
+    "catalog_root": "${HOME}/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog",
     "configured": true,
     "state": "paused",
     "consumed": 0.0,

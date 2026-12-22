@@ -297,9 +297,9 @@
     "campaign_id": "competitive-survival-2026-10-28"
   },
   "pairedBackupManifestSha256": "a965a0295653f825aa0d7cee76d36279449543708bd169a10148328148c47b48",
-  "staging": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/p2p-town-74b02971b5",
+  "staging": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/p2p-town-74b02971b5",
   "sourceWorldSha256": "e29a365fe27c4c5524488388074b93b0870ccf1ef757314c0192f5cc6623e8fe",
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-p2p-f2de03918b",
+  "pairedBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-p2p-f2de03918b",
   "stackSha256": "d3f028d4334b6564ed860410edb95a5c92bef3445eb00710efec81e24aa36bcd",
   "probeSha256": "72bc25d9bb4eddb15e6f5f8ebf8f6586ceb5727d89cfafa93be92735b98e53b5"
 }

@@ -109,7 +109,7 @@ file preimage checks and independent review. Isolated imports must explicitly
 prepend source because fixed-runtime sitecustomize overrides PYTHONPATH.
 
 Use the fixed Python3.13.15/SQLite3.54.1 runtime and current verified OpenMP binary.
-External evidence: /Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023/.
+External evidence: ${HOME}/Downloads/minecraft-catalog-openmp-20261023/.
 Persistent new cumulative experiment ledgers (failures/setup charged, no resets):
 - qualification+tuning900s: source/corpus preparation, real native scalar/bulk/thread
   checks, reproducible component and full-pipeline pilots, trace adaptation.

@@ -3811,8 +3811,8 @@
     "behavior_packs/economy_probe/scripts/probe.js": "bedcecda6defe0d943bb5433529f9b7a10e3ec7577b630f0a3c4cbedf0382327"
   },
   "restoredFileHashes": null,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-auction_capture-1b1e1613",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-auction_capture-1b1e1613",
   "clientTested": false,
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-f6a96d6275",
+  "pairedBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-f6a96d6275",
   "pairedBackupManifestSha256": "9a7c371c132afea4891e0007a57bd49362d3f352fd2c65d9c9c84ec57d1eae9d"
 }

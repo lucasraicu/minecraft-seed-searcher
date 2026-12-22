@@ -27,7 +27,7 @@ Sources:
 ## Rules for both workstreams
 
 - **Locations:**
-  - Nothing changes on `main` (`/Users/lucasraicu/Downloads/minecraft-seed-searcher`, `c219719`) or in the Central
+  - Nothing changes on `main` (`${HOME}/Downloads/minecraft-seed-searcher`, `c219719`) or in the Central
     Town repository.
   - Each workstream edits only its own worktree and the files it owns (below). It never writes into the other
     worktree; reading is fine.
@@ -45,7 +45,7 @@ Sources:
   - On a quota or auth failure, Codex stops dispatching and records the interruption in its notes.
   - Claude uses no workers.
 - **26.70 commands** use `PYTHONPATH=src` from that worktree, `SEED_SEARCH_BEDROCK_PROFILE=26.70`, and
-  `/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python`.
+  `${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python`.
 - **26.52 comparisons** run in a separate clean process, from a scratch copy built with 26.52 pins.
 - **Heavy-job lock.** One heavy job at a time on this iMac. Heavy means any of:
   - a native build
@@ -56,7 +56,7 @@ Sources:
   To take the lock, atomically create a directory, and wait while it exists:
 
   ```sh
-  LOCK=/Users/lucasraicu/Downloads/.seed-search-2670-heavy.lock
+  LOCK=${HOME}/Downloads/.seed-search-2670-heavy.lock
   mkdir "$LOCK" 2>/dev/null && echo "<C|X> $(date '+%F %T') <job>" > "$LOCK/owner"   # fails = someone holds it: wait and retry
   # ... heavy job ...
   rm -rf "$LOCK"

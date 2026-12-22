@@ -1,5 +1,5 @@
 {
-  "backup": "/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028/backup-before-alias-refresh",
+  "backup": "${HOME}/Downloads/minecraft-civic-flat-test-20261028/backup-before-alias-refresh",
   "cleanStopExit": 0,
   "backupHashes": {
     "permissions.json": "b90fc74e72e778081ad50f360f3fa5e505cc1623ec14cd8ab433cee3156a2a10",

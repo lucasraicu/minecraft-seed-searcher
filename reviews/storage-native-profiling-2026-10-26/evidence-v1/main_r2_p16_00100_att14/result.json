@@ -613,7 +613,7 @@
   },
   "runner_sha256": "4c1c72a26013475f87a552e880f11ee203a08243070522cab16cad2ca56e2401",
   "harness_sha256": "b07c8b4cad9b1c1717889b57c025be2bc3b68e34ab8b241f1343a44502fb27e0",
-  "staging_path": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/storage-native-profiling-2026-10-26/evidence-v1/main_r2_p16_00100_att14",
+  "staging_path": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/storage-native-profiling-2026-10-26/evidence-v1/main_r2_p16_00100_att14",
   "qualificationScriptSha256": "767c133de78af2fb329a97df07baa4f00ed8b8b2c99cad1dcddcf1876b91dc12",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "safety_errors": [],

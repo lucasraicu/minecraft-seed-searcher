@@ -2,7 +2,7 @@ Before starting track X of the Mansion plan, review the plan critically. Impleme
 
 ## Read
 
-All in `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-mansion-2026-12-10/`, at
+All in `${HOME}/Downloads/minecraft-seed-search-26.70/reviews/bedrock-26.70-mansion-2026-12-10/`, at
 the head of `seed-search/bedrock-26.70`:
 - `PLAN.md`: the whole plan, including "Coordination without the user";
 - `CODEX-PROMPT.md`: your assignment;
@@ -10,7 +10,7 @@ the head of `seed-search/bedrock-26.70`:
 - `lock.sh`: the two-level heavy-job lock both tracks will use.
 
 Check the plan against the code it cites, using your worktree
-(`/Users/lucasraicu/Downloads/minecraft-seed-search-26.70-codex`, at `9470c4a`; the code is the same as
+(`${HOME}/Downloads/minecraft-seed-search-26.70-codex`, at `9470c4a`; the code is the same as
 `a7b632f`).
 
 ## Look for
@@ -54,7 +54,7 @@ Check the plan against the code it cites, using your worktree
 - **Time box:** 45 minutes.
 - **Gemini:** optional. Per AGENTS.md, you may use 1–2 Gemini High critics with a neutral prompt. Check their
   claims against the code before using them.
-- **Never write** into `/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`, `main` or Central Town.
+- **Never write** into `${HOME}/Downloads/minecraft-seed-search-26.70`, `main` or Central Town.
 - **Git:** local commits only; never push, merge, rebase, reset, stash or clean.
 
 ## Output

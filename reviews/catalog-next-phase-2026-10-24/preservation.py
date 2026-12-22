@@ -2,7 +2,7 @@ import hashlib,json,sqlite3,subprocess,urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).resolve().parent
 BASE=ROOT.parent/'minecraft-catalog-next-20261024'
-LIVE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
+LIVE=(Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
 if __name__=='__main__':
  delivery=json.loads((HERE/'A_DELIVERY_MANIFEST.json').read_text());owned={r['path'] for r in delivery['files']}
  for row in delivery['files']:assert hashlib.sha256((ROOT/row['path']).read_bytes()).hexdigest()==row['after_sha256']

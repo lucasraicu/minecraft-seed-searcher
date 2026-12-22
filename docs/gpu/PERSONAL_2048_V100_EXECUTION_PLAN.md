@@ -25,7 +25,7 @@ Codex reviewed the source and historical evidence. The AGENTS.md-required indepe
 
 ## 2. Hardware-specific target
 
-| Item | `8Socket` | `gpubox` |
+| Item | `8Socket` | `compute-host` |
 |---|---|---|
 | Reported CPU | Intel SP 8160, 2.1 GHz | Intel SP 8160, 2.1 GHz |
 | Physical cores / threads | 192 / 384 | 48 / 96 |
@@ -40,7 +40,7 @@ Use a pinned **CUDA 12.9 toolchain targeting `sm_70`**, compatible host compiler
 
 Start on one device with the 16 GB memory ceiling; later use larger buffers on 32 GB devices only if measurements justify them. Eight GPUs do not pool their VRAM automatically. Use CPU/memory affinity based on measured GPU-to-NUMA topology. Reserve CPU capacity for dispatch, storage, networking and compression; sweep worker counts rather than allocating every logical thread to OpenMP. Each GPU process must not create a full-host OpenMP pool.
 
-The equal GPU counts and unequal CPU capacity matter: `gpubox` may saturate CPU continuation sooner. Set per-host emission rates from measured continuation throughput. Begin with independent local pipelines; add cross-host continuation only if its transfer and recovery costs beat locally throttling the GPUs.
+The equal GPU counts and unequal CPU capacity matter: `compute-host` may saturate CPU continuation sooner. Set per-host emission rates from measured continuation throughput. Begin with independent local pipelines; add cross-host continuation only if its transfer and recovery costs beat locally throttling the GPUs.
 
 ## 3. What the current algorithm actually does
 
@@ -248,7 +248,7 @@ Do not run public catalog workers, public query benchmarks or server add-ons as 
 
 ## 12. Operational runbook after implementation approval
 
-1. Inventory both hosts, resolve `gpubox` disk size, select local data roots and record free-space reservations. Pin the supported CUDA/driver/compiler environment.
+1. Inventory both hosts, resolve `compute-host` disk size, select local data roots and record free-space reservations. Pin the supported CUDA/driver/compiler environment.
 2. Restore the frozen personal source/reference in an isolated workspace; build CPU and `sm_70` artifacts; check identities and CPU/GPU fixtures.
 3. Resolve the exact personal configuration and seed domain; set `catalog_root=None`, capacity100/winners50, strict floors, current refinement and bounded candidate-history policy. Write immutable run manifest and exact input budget.
 4. Select tested GPU/CPU/buffer/receipt settings from one-device qualification. Start storage/ledger first, then CPU continuation, then GPU dispatch.
@@ -265,7 +265,7 @@ Codex's source review rejects these shortcuts: treating raw placement as viabili
 
 The recommended decisions are Top50/reserve50 with safe pruning, preserved evaluated-candidate history, local durable segment writes, patched SQLite coordination, optional background standard-format compaction, and per-host measured rate control. This retains the useful “custom database” design without making a new database engine the first engineering dependency.
 
-Still needed before implementation: actual host access/inventory, `gpubox` disk capacity/type and free space, network measurements, recovery objective for complete host/disk loss, frozen personal policy/contract reconciliation, independent Gemini High critique when the same account is available, and approval of the concrete implementation/resource scope. None prevents reviewing this plan now. No fresh GPU performance or fleet qualification is claimed.
+Still needed before implementation: actual host access/inventory, `compute-host` disk capacity/type and free space, network measurements, recovery objective for complete host/disk loss, frozen personal policy/contract reconciliation, independent Gemini High critique when the same account is available, and approval of the concrete implementation/resource scope. None prevents reviewing this plan now. No fresh GPU performance or fleet qualification is claimed.
 
 ## 14. Checks performed for this planning deliverable
 

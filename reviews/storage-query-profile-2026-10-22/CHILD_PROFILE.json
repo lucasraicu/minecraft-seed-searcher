@@ -78,7 +78,7 @@
         "cumulative_seconds": 1.7594687830000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 91,
         "function": "captured",
         "primitive_calls": 26000,
@@ -105,7 +105,7 @@
         "cumulative_seconds": 2.179723225
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/models.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/models.py",
         "line": 138,
         "function": "validate_observation_v2",
         "primitive_calls": 48,
@@ -141,7 +141,7 @@
         "cumulative_seconds": 0.756815197
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 104,
         "function": "_spread",
         "primitive_calls": 1000,
@@ -168,7 +168,7 @@
         "cumulative_seconds": 0.494116602
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/geometry.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/geometry.py",
         "line": 5,
         "function": "integer",
         "primitive_calls": 2378141,
@@ -177,7 +177,7 @@
         "cumulative_seconds": 0.461422783
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 155,
         "function": "biome",
         "primitive_calls": 262144,
@@ -186,7 +186,7 @@
         "cumulative_seconds": 3.587481431
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 62,
         "function": "_int",
         "primitive_calls": 786598,
@@ -204,7 +204,7 @@
         "cumulative_seconds": 0.43483853600000005
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/models.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/models.py",
         "line": 202,
         "function": "<genexpr>",
         "primitive_calls": 1158060,
@@ -249,7 +249,7 @@
         "cumulative_seconds": 0.321765218
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
         "line": 43,
         "function": "validate_compiled_sources",
         "primitive_calls": 262443,
@@ -285,7 +285,7 @@
         "cumulative_seconds": 0.23546086800000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
         "line": 300,
         "function": "_refine_v2",
         "primitive_calls": 1,
@@ -312,7 +312,7 @@
         "cumulative_seconds": 0.192978685
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
         "line": 52,
         "function": "make_tile",
         "primitive_calls": 201,
@@ -330,7 +330,7 @@
         "cumulative_seconds": 0.177933545
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
         "line": 18,
         "function": "sample",
         "primitive_calls": 262144,
@@ -339,7 +339,7 @@
         "cumulative_seconds": 3.912782033
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
         "line": 64,
         "function": "decode_tile",
         "primitive_calls": 265,
@@ -366,7 +366,7 @@
         "cumulative_seconds": 0.15387810100000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 107,
         "function": "<lambda>",
         "primitive_calls": 1149292,
@@ -375,7 +375,7 @@
         "cumulative_seconds": 0.15386845300000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/models.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/models.py",
         "line": 200,
         "function": "<genexpr>",
         "primitive_calls": 1158060,
@@ -384,7 +384,7 @@
         "cumulative_seconds": 0.141176208
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/geometry.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/geometry.py",
         "line": 18,
         "function": "inside",
         "primitive_calls": 645466,
@@ -393,7 +393,7 @@
         "cumulative_seconds": 0.12566894
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
         "line": 31,
         "function": "native_source_fingerprint",
         "primitive_calls": 132,
@@ -411,7 +411,7 @@
         "cumulative_seconds": 0.12108869000000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
         "line": 47,
         "function": "sample",
         "primitive_calls": 262144,
@@ -438,7 +438,7 @@
         "cumulative_seconds": 0.138798847
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
         "line": 83,
         "function": "<genexpr>",
         "primitive_calls": 1085705,
@@ -447,7 +447,7 @@
         "cumulative_seconds": 0.11515797600000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
         "line": 65,
         "function": "ensure_runtime_validated",
         "primitive_calls": 262376,
@@ -456,7 +456,7 @@
         "cumulative_seconds": 0.563998528
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/accuracy.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/accuracy.py",
         "line": 21,
         "function": "integer",
         "primitive_calls": 527661,
@@ -465,7 +465,7 @@
         "cumulative_seconds": 0.099532275
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 149,
         "function": "_handle",
         "primitive_calls": 262309,
@@ -474,7 +474,7 @@
         "cumulative_seconds": 0.6616461610000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/biomes.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/biomes.py",
         "line": 64,
         "function": "canonical",
         "primitive_calls": 104336,
@@ -492,7 +492,7 @@
         "cumulative_seconds": 0.096051096
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 123,
         "function": "evaluate",
         "primitive_calls": 1000,
@@ -501,7 +501,7 @@
         "cumulative_seconds": 3.7878340010000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/calibration.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/calibration.py",
         "line": 337,
         "function": "map_count",
         "primitive_calls": 17000,
@@ -537,7 +537,7 @@
         "cumulative_seconds": 0.089071141
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
         "line": 259,
         "function": "_realm_layers_v2",
         "primitive_calls": 1,
@@ -546,7 +546,7 @@
         "cumulative_seconds": 0.899663136
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 73,
         "function": "biome_name",
         "primitive_calls": 103564,
@@ -564,7 +564,7 @@
         "cumulative_seconds": 5.991075629
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/extract.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/extract.py",
         "line": 99,
         "function": "extract_observation_v2",
         "primitive_calls": 1,
@@ -582,7 +582,7 @@
         "cumulative_seconds": 0.27120756900000004
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 33,
         "function": "__init__",
         "primitive_calls": 1,
@@ -591,7 +591,7 @@
         "cumulative_seconds": 0.117388742
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/extract.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/extract.py",
         "line": 112,
         "function": "publish",
         "primitive_calls": 45,
@@ -600,7 +600,7 @@
         "cumulative_seconds": 8.781484213
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
         "line": 86,
         "function": "sample_tile",
         "primitive_calls": 64,
@@ -609,7 +609,7 @@
         "cumulative_seconds": 4.198534058
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/ingestion.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/ingestion.py",
         "line": 82,
         "function": "verify_no_symlinks",
         "primitive_calls": 2733,
@@ -627,7 +627,7 @@
         "cumulative_seconds": 0.48961326800000005
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 191,
         "function": "visit",
         "primitive_calls": 1342,
@@ -638,7 +638,7 @@
     ],
     "top_cumulative": [
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
         "line": 62,
         "function": "_child",
         "primitive_calls": 1,
@@ -647,7 +647,7 @@
         "cumulative_seconds": 34.659686113
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
         "line": 189,
         "function": "_child_v2",
         "primitive_calls": 1,
@@ -656,7 +656,7 @@
         "cumulative_seconds": 34.515748811
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
         "line": 300,
         "function": "_refine_v2",
         "primitive_calls": 1,
@@ -665,7 +665,7 @@
         "cumulative_seconds": 17.211327693
       },
       {
-        "file": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/storage-query-profile-20261022/instrument.py",
+        "file": "${HOME}/.local/share/antigravity-worker-mcp/storage-query-profile-20261022/instrument.py",
         "line": 10,
         "function": "call",
         "primitive_calls": 15684,
@@ -674,7 +674,7 @@
         "cumulative_seconds": 10.433088018000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/extract.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/extract.py",
         "line": 99,
         "function": "extract_observation_v2",
         "primitive_calls": 1,
@@ -683,7 +683,7 @@
         "cumulative_seconds": 9.878939446
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
         "line": 216,
         "function": "checkpoint",
         "primitive_calls": 119,
@@ -692,7 +692,7 @@
         "cumulative_seconds": 9.840497207
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
         "line": 41,
         "function": "save_checkpoint",
         "primitive_calls": 119,
@@ -701,7 +701,7 @@
         "cumulative_seconds": 9.840237046
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/extract.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/extract.py",
         "line": 112,
         "function": "publish",
         "primitive_calls": 45,
@@ -737,7 +737,7 @@
         "cumulative_seconds": 7.721116526
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
         "line": 11,
         "function": "execute_one",
         "primitive_calls": 64,
@@ -746,7 +746,7 @@
         "cumulative_seconds": 7.6110683560000005
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/ingestion.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/ingestion.py",
         "line": 96,
         "function": "atomic_json",
         "primitive_calls": 312,
@@ -782,7 +782,7 @@
         "cumulative_seconds": 5.495533486
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/ingestion.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/ingestion.py",
         "line": 71,
         "function": "strict_json_dumps",
         "primitive_calls": 312,
@@ -791,7 +791,7 @@
         "cumulative_seconds": 4.888547351000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/registry.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/registry.py",
         "line": 13,
         "function": "digest",
         "primitive_calls": 3657,
@@ -800,7 +800,7 @@
         "cumulative_seconds": 4.363582615
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement.py",
         "line": 86,
         "function": "sample_tile",
         "primitive_calls": 64,
@@ -809,7 +809,7 @@
         "cumulative_seconds": 4.198534058
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 178,
         "function": "evaluate_large_realms",
         "primitive_calls": 1,
@@ -818,7 +818,7 @@
         "cumulative_seconds": 4.054000655
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/registry.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/registry.py",
         "line": 9,
         "function": "canonical_json",
         "primitive_calls": 3657,
@@ -827,7 +827,7 @@
         "cumulative_seconds": 3.9444540690000003
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
         "line": 18,
         "function": "sample",
         "primitive_calls": 262144,
@@ -836,7 +836,7 @@
         "cumulative_seconds": 3.912782033
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 191,
         "function": "visit",
         "primitive_calls": 1342,
@@ -845,7 +845,7 @@
         "cumulative_seconds": 3.854931316
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 123,
         "function": "evaluate",
         "primitive_calls": 1000,
@@ -854,7 +854,7 @@
         "cumulative_seconds": 3.7878340010000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
         "line": 47,
         "function": "sample",
         "primitive_calls": 262144,
@@ -863,7 +863,7 @@
         "cumulative_seconds": 3.706239811
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 155,
         "function": "biome",
         "primitive_calls": 262144,
@@ -872,7 +872,7 @@
         "cumulative_seconds": 3.587481431
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/models.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/models.py",
         "line": 138,
         "function": "validate_observation_v2",
         "primitive_calls": 48,
@@ -890,7 +890,7 @@
         "cumulative_seconds": 2.179723225
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_worker.py",
         "line": 32,
         "function": "__enter__",
         "primitive_calls": 64,
@@ -899,7 +899,7 @@
         "cumulative_seconds": 2.065131644
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
         "line": 31,
         "function": "native_source_fingerprint",
         "primitive_calls": 132,
@@ -917,7 +917,7 @@
         "cumulative_seconds": 1.7594687830000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 91,
         "function": "captured",
         "primitive_calls": 26000,
@@ -926,7 +926,7 @@
         "cumulative_seconds": 1.754437778
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 49,
         "function": "wrapped",
         "primitive_calls": 120,
@@ -935,7 +935,7 @@
         "cumulative_seconds": 1.390825508
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/native_identity.py",
         "line": 43,
         "function": "validate_compiled_sources",
         "primitive_calls": 262443,
@@ -953,7 +953,7 @@
         "cumulative_seconds": 1.371363837
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 389,
         "function": "dynamic_v3_blueprint_config",
         "primitive_calls": 1002,
@@ -962,7 +962,7 @@
         "cumulative_seconds": 1.074706355
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 374,
         "function": "dynamic_v2_blueprint_config",
         "primitive_calls": 1002,
@@ -971,7 +971,7 @@
         "cumulative_seconds": 1.070066632
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 346,
         "function": "dynamic_blueprint_config",
         "primitive_calls": 1002,
@@ -980,7 +980,7 @@
         "cumulative_seconds": 1.0677176000000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 314,
         "function": "marine_baseline_blueprint_config",
         "primitive_calls": 1002,
@@ -989,7 +989,7 @@
         "cumulative_seconds": 1.0608267
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 298,
         "function": "two_group_blueprint_config",
         "primitive_calls": 1002,
@@ -998,7 +998,7 @@
         "cumulative_seconds": 1.057439877
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 287,
         "function": "origin_blueprint_config",
         "primitive_calls": 1002,
@@ -1007,7 +1007,7 @@
         "cumulative_seconds": 1.054872237
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 276,
         "function": "outpost_blueprint_config",
         "primitive_calls": 1002,
@@ -1016,7 +1016,7 @@
         "cumulative_seconds": 1.0534894780000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 263,
         "function": "river_blueprint_config",
         "primitive_calls": 1002,
@@ -1025,7 +1025,7 @@
         "cumulative_seconds": 1.0515110490000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 228,
         "function": "locked_blueprint_config",
         "primitive_calls": 1002,
@@ -1034,7 +1034,7 @@
         "cumulative_seconds": 1.0493438270000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 59,
         "function": "blueprint_config",
         "primitive_calls": 1002,
@@ -1043,7 +1043,7 @@
         "cumulative_seconds": 1.0459131190000002
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 24,
         "function": "native_runtime",
         "primitive_calls": 66,
@@ -1061,7 +1061,7 @@
         "cumulative_seconds": 1.0388108550000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/realm/config.py",
         "line": 43,
         "function": "default_config",
         "primitive_calls": 1002,
@@ -1070,7 +1070,7 @@
         "cumulative_seconds": 1.038230209
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/ingestion.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/ingestion.py",
         "line": 82,
         "function": "verify_no_symlinks",
         "primitive_calls": 2733,
@@ -1088,7 +1088,7 @@
         "cumulative_seconds": 0.9205301450000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/harvest_native.py",
         "line": 259,
         "function": "_realm_layers_v2",
         "primitive_calls": 1,
@@ -1097,7 +1097,7 @@
         "cumulative_seconds": 0.899663136
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/realm_evaluation.py",
         "line": 104,
         "function": "_spread",
         "primitive_calls": 1000,
@@ -1106,7 +1106,7 @@
         "cumulative_seconds": 0.8538096660000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 177,
         "function": "biome_points",
         "primitive_calls": 101,
@@ -1124,7 +1124,7 @@
         "cumulative_seconds": 0.756815197
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_queue.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_queue.py",
         "line": 52,
         "function": "claim",
         "primitive_calls": 64,
@@ -1187,7 +1187,7 @@
         "cumulative_seconds": 0.701259845
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 62,
         "function": "_int",
         "primitive_calls": 786598,
@@ -1196,7 +1196,7 @@
         "cumulative_seconds": 0.663431816
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/backend.py",
         "line": 149,
         "function": "_handle",
         "primitive_calls": 262309,
@@ -1205,7 +1205,7 @@
         "cumulative_seconds": 0.6616461610000001
       },
       {
-        "file": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_queue.py",
+        "file": "${HOME}/Downloads/minecraft-seed-searcher/src/seed_search/catalog/refinement_queue.py",
         "line": 31,
         "function": "_read",
         "primitive_calls": 1207,

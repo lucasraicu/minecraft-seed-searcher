@@ -291,7 +291,7 @@
     "downloadLock": "DOWNLOAD_LOCK.json",
     "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
   },
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-knockout_buffer-b9a1c425",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-knockout_buffer-b9a1c425",
   "stagedPackHashes": {
     "behavior_packs/economy_probe/manifest.json": "f43ea8e161fad2a0bb3d88001db91a757ac5e85bbfb0a162f3f1ff8ce691b7b3",
     "behavior_packs/economy_probe/scripts/probe.js": "88ba6ff0829a8ddb37209abfe4670447129a463e772a7f1acd753bf2f810b09d",

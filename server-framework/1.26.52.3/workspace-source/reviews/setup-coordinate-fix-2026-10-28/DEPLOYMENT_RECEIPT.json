@@ -1,7 +1,7 @@
 {
   "status": "RUNNING_VERIFIED",
   "container": "minecraft-framework-flat-test-20261027",
-  "backup": "/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027/backup-before-setup-coordinate-fix-1.0.3",
+  "backup": "${HOME}/Downloads/minecraft-framework-flat-test-20261027/backup-before-setup-coordinate-fix-1.0.3",
   "backupFiles": 4384,
   "version": [
     1,

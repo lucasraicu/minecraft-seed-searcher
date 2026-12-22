@@ -2,7 +2,7 @@
 
 Revision 2, 2026-10-25. Feature decisions below are user-approved. The technical design and implementation plan remain proposals until final plan approval. This task edits documentation only.
 
-Companion: [implementation plan](/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/five-feature-plan-2026-10-25/IMPLEMENTATION_PLAN.md). Independent review: [critique and resolutions](/Users/lucasraicu/Downloads/minecraft-seed-searcher/reviews/five-feature-plan-2026-10-25/PLAN_CRITIQUE.md).
+Companion: [implementation plan](${HOME}/Downloads/minecraft-seed-searcher/reviews/five-feature-plan-2026-10-25/IMPLEMENTATION_PLAN.md). Independent review: [critique and resolutions](${HOME}/Downloads/minecraft-seed-searcher/reviews/five-feature-plan-2026-10-25/PLAN_CRITIQUE.md).
 
 ## 1. Confirmed decisions
 

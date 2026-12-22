@@ -1,7 +1,7 @@
 {
   "scope": "cached synthetic grid timings include raster allocation, exclude macro generation; matched compact screening cohorts predominantly reject; tests may be concurrent; not accepted-world throughput",
   "identity": {
-    "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-refinement-2026-10-16/_blueprint_batch.cpython-313-darwin.so",
+    "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/dynamic-baseline-2048/native-refinement-2026-10-16/_blueprint_batch.cpython-313-darwin.so",
     "extension_sha256": "e1f825bade5044a0018d89112ce161f6cc232529b1c1e3ea1b617b4e2284e924",
     "inputs": {
       "scripts/build_blueprint_batch.py": "8d90adc6509ea44dc5f71b7dece65cbf6dbb0db27a5b1764d65eeafdfdba762e",
@@ -61,14 +61,14 @@
       "-flto",
       "-Xpreprocessor",
       "-fopenmp",
-      "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+      "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
     ],
     "openmp": true,
-    "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+    "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
     "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
     "links": [
       "-flto",
-      "-Wl,-rpath,/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
+      "-Wl,-rpath,${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib"
     ],
     "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)",
     "configured_cc": "clang",
@@ -501,19 +501,19 @@
       "wall_seconds": 0.6100449410150759,
       "input_seeds_per_second": 107428.15093417917,
       "newly_committed": 65536,
-      "run": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792224163355091000-0"
+      "run": "${HOME}/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792224163355091000-0"
     },
     {
       "wall_seconds": 0.5741218470211606,
       "input_seeds_per_second": 114149.98460698624,
       "newly_committed": 65536,
-      "run": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792224163982354000-1"
+      "run": "${HOME}/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792224163982354000-1"
     },
     {
       "wall_seconds": 0.6646916109893937,
       "input_seeds_per_second": 98596.09917815818,
       "newly_committed": 65536,
-      "run": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792224164557282000-2"
+      "run": "${HOME}/Downloads/minecraft-seed-searcher/runs/pillar3-benchmark-1792224164557282000-2"
     }
   ],
   "kernel_median_seeds_per_second": {

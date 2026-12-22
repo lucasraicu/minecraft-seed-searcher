@@ -2,7 +2,7 @@
   "client_report": "NetherNet InitialConnection-13",
   "client_version": "1.26.52",
   "client_device": "iPad8,5",
-  "current_endpoint": "10.45.2.197:19144",
+  "current_endpoint": "192.0.2.11:19144",
   "local_http": "HTTP/1.1 404 Not Found",
   "local_tls": "TLS handshake failure, alert40, openssl exit1 inside owned container",
   "player_join_seen": false,

@@ -4,8 +4,8 @@ Latest successor: [Impeccable polish delivery](IMPECCABLE_REPORT.md), completed 
 
 October 23, 2026. **Frontend implementation and its focused verification are complete in the isolated worktree. Main-workspace integration and public deployment are not performed.** The reviewed plan was subsequently approved for implementation; the planning-only wording in PLAN.md describes the earlier planning run.
 
-- Source: `/Users/lucasraicu/Downloads/minecraft-public-ui-20261023`.
-- Evidence and archives: `/Users/lucasraicu/Downloads/minecraft-public-ui-evidence-20261023`.
+- Source: `${HOME}/Downloads/minecraft-public-ui-20261023`.
+- Evidence and archives: `${HOME}/Downloads/minecraft-public-ui-evidence-20261023`.
 - Live local public preview: <http://127.0.0.1:5175/#catalog>. This is a loopback demonstration using copied catalog data, not Internet hosting.
 - Main workspace: source files and original services remain unchanged by this frontend task. Only this review directory and the shared handoff were updated here.
 

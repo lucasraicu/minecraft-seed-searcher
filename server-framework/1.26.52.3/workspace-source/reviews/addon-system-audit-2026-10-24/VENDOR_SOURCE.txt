@@ -1,6 +1,6 @@
 Read-only source excerpts; missing excerpts do not establish absence. Original downloads untouched.
 
-FILE /Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/config.js
+FILE ${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/config.js
 /******************************************************************************
 * 🌍 NASAREMIX STUDIOS: ULTIMATE LAND CLAIM CONFIGURATION
 * 
@@ -135,7 +135,7 @@ export const PROTECTED_BLOCKS = new Set([
 \____|__  (____  /____  >(____  /  |__|    \___  >__|_|  /__/__/\_ \ /____  > |__| |____/\____ | |__|\____/____  >
         \/     \/     \/      \/               \/      \/         \/      \/                  \/               \/ 
 */
-FILE /Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js
+FILE ${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/scripts/grave.js
 import { world, EquipmentSlot, ItemStack, system, MolangVariableMap } from "@minecraft/server"
 const equipmentSlots = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand]
 
@@ -387,7 +387,7 @@ world.afterEvents.worldInitialize.subscribe(() => {
     world.getDimension('overworld').runCommand('gamerule keepinventory true')
     world.gameRules.keepInventory = true
 })
-FILE /Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js
+FILE ${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_3a50d43c-7306-4b15-8e24-7f925e365105/scripts/ui-main.js
 74:     form.button(publishButtonText);
 75:     form.button("Set Custom Messages\n§8Entry & Exit texts");
 76:     form.button("Teleport\n§8Warp to claim center");
@@ -439,7 +439,7 @@ FILE /Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-deli
 470:         case 1:
 471:             if (playerName === claim.owner) {
 
-FILE /Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js
+FILE ${HOME}/Downloads/minecraft-economy-tests-20261024/fullstack-delivery/behavior_packs/pack_f3a8c21e-9b4d-4e7f-a1c6-8d2e5f704931/scripts/config.js
 16: 	distantMinPlayerDistance: 22,
 17: 	closeStalkDistance: 18,
 18: 	proximityDespawn: 8,

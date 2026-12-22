@@ -2,9 +2,9 @@
 =================================== FAILURES ===================================
 ______________ test_web_saved_run_keeps_its_original_native_build ______________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-352/test_web_saved_run_keeps_its_o0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-352/test_web_saved_run_keeps_its_o0')
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1109269e0>
-native_build = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-352/mansion-bound-native0')
+native_build = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-352/mansion-bound-native0')
 
     def test_web_saved_run_keeps_its_original_native_build(tmp_path, monkeypatch, native_build):
         from pathlib import Path
@@ -70,7 +70,7 @@ src/seed_search/web/server.py:368: ValueError
 ________________ test_ui_values_reach_actual_machine_and_resume ________________
 
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x125a6b9a0>
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-352/test_ui_values_reach_actual_ma0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-352/test_ui_values_reach_actual_ma0')
 native_v2 = <seed_search.realm.native_batch.Prototype object at 0x125a66e90>
 
     def test_ui_values_reach_actual_machine_and_resume(monkeypatch, tmp_path, native_v2):
@@ -92,7 +92,7 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 input = None, capture_output = True, timeout = None, check = True
 popenargs = (['node', '-e', "\nconst {load,root}=require('./tests/web_test_loader.cjs');\nconst {INITIAL_CONFIG}=load(root+'/web-u...tress:3,bastion:3}, selectedBiomes:['forest','deep_dark']};\nconsole.log(JSON.stringify(buildSweepRequest(cfg)));\n"],)
-kwargs = {'cwd': PosixPath('/Users/lucasraicu/Downloads/minecraft-seed-searcher'), 'text': True, 'stdout': -1, 'stderr': -1}
+kwargs = {'cwd': PosixPath('${HOME}/Downloads/minecraft-seed-searcher'), 'text': True, 'stdout': -1, 'stderr': -1}
 
     def run(*popenargs,
             input=None, capture_output=False, timeout=None, check=False, **kwargs):
@@ -169,31 +169,31 @@ clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wun
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:1859:1: warning: unused label 'L_jigsaw' [-Wunused-label]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:1859:1: warning: unused label 'L_jigsaw' [-Wunused-label]
  1859 | L_jigsaw:
       | ^~~~~~~~~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:1764:9: warning: code will never be executed [-Wunreachable-code]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:1764:9: warning: code will never be executed [-Wunreachable-code]
  1764 |         goto L_not_viable;
       |         ^~~~~~~~~~~~~~~~~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:2419:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:2419:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
  2419 |         float largeProb = 0, clusterProb = 0;
       |         ^
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:2519:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:2519:9: warning: label followed by a declaration is a C23 extension [-Wc23-extensions]
  2519 |         uint64_t rng = chunkGenerateRnd(seed, cx, cz);
       |         ^
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:3419:5: warning: unused function 'strongholdPieceBaseRngCount' [-Wunused-function]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:3419:5: warning: unused function 'strongholdPieceBaseRngCount' [-Wunused-function]
  3419 | int strongholdPieceBaseRngCount(const Piece *p, uint8_t data)
       |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:5112:12: warning: unused function 'pv_facing_to_rot' [-Wunused-function]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/finders.c:5112:12: warning: unused function 'pv_facing_to_rot' [-Wunused-function]
  5112 | static int pv_facing_to_rot(int facing)
       |            ^~~~~~~~~~~~~~~~
 6 warnings generated.
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
 clang: warning: argument unused during compilation: '-fno-strict-overflow' [-Wunused-command-line-argument]
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/layers.c:1736:17: warning: unused variable 'ii' [-Wunused-variable]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/layers.c:1736:17: warning: unused variable 'ii' [-Wunused-variable]
  1736 |             int ii, jj;
       |                 ^~
-/Users/lucasraicu/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/layers.c:1736:21: warning: unused variable 'jj' [-Wunused-variable]
+${HOME}/Downloads/minecraft-seed-searcher/vendor/cubiomes-bedrock/layers.c:1736:21: warning: unused variable 'jj' [-Wunused-variable]
  1736 |             int ii, jj;
       |                     ^~
 2 warnings generated.

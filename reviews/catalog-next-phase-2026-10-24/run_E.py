@@ -3,7 +3,7 @@ import json,os,shutil,subprocess,sys,time,urllib.request
 from pathlib import Path
 from experiment import BASE,run
 HERE=Path(__file__).resolve().parent
-PYTHON='/Users/lucasraicu/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
+PYTHON='${HOME}/.local/share/minecraft-seed-searcher/runtime/python3.13.15-sqlite3.54.1-20261023/venv/bin/python'
 ENV=dict(os.environ,KMP_BLOCKTIME='0',OMP_MAX_ACTIVE_LEVELS='1',OPENBLAS_NUM_THREADS='1',VECLIB_MAXIMUM_THREADS='1')
 
 def prepare():

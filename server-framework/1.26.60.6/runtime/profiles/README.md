@@ -6,15 +6,15 @@ images) stays on that machine.
 
 | Profile | Machine | Image | Starting world |
 |---|---|---|---|
-| `lucasraicu-legacy` | original Mac (account `lucasraicu`) | `runtime/IMAGE.json` (unchanged; past results hash it) | `bank-layout-probe-1` level.dat |
-| `lraicu` | this Mac (account `lraicu`) | built from `runtime/portable/Dockerfile` | creative flat, seed 12345, spawn 0,4,0, Beta APIs on |
+| `operator-legacy` | original Mac (account `legacy-user`) | `runtime/IMAGE.json` (unchanged; past results hash it) | `bank-layout-probe-1` level.dat |
+| `operator-local` | this Mac (account `operator-local`) | built from `runtime/portable/Dockerfile` | creative flat, seed 12345, spawn 0,4,0, Beta APIs on |
 
 **Which profile is active:** `$NATIVE_PROFILE`, else the profile whose `match.home` is
 `$HOME`. Check with `python3 runtime/native_profile.py show`.
 
 ## Setting up a new machine
 
-1. Add `runtime/profiles/<id>.json` (copy `lraicu.json`; change `id`, `match.home`,
+1. Add `runtime/profiles/<id>.json` (copy `operator-local.json`; change `id`, `match.home`,
    `docker.bin` and the campaign).
 2. Add the campaign's approval file with `"approved": false` and the proposed budget.
    It only becomes `true` after the user approves native runs on that machine.

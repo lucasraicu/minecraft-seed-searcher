@@ -3,7 +3,7 @@ import concurrent.futures,json,os,sys,threading,time
 from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024')
+BASE=(Path.home() / 'Downloads/minecraft-catalog-next-20261024')
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE/'after-C/src'))
 

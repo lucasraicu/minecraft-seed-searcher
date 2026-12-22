@@ -8,7 +8,7 @@
         "bytes": 8772
       }
     ],
-    "original_workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/4794d1ef6ff8/workspace"
+    "original_workspace": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/4794d1ef6ff8/workspace"
   },
   "29e4f67cf296": {
     "status": "UNVALIDATED_QUOTA_FAILURE; not integrated or native-qualified",
@@ -19,6 +19,6 @@
         "bytes": 31666
       }
     ],
-    "original_workspace": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/state/jobs/29e4f67cf296/workspace"
+    "original_workspace": "${HOME}/.local/share/antigravity-worker-mcp/state/jobs/29e4f67cf296/workspace"
   }
 }

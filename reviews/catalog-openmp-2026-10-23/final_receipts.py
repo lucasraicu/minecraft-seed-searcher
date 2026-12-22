@@ -2,9 +2,9 @@
 import hashlib,json,sqlite3,subprocess,urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-catalog-openmp-20261023')
+BASE=(Path.home() / 'Downloads/minecraft-catalog-openmp-20261023')
 OUT=Path(__file__).resolve().parent
-LIVE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
+LIVE=(Path.home() / '.local/share/antigravity-worker-mcp/treasure-activation-approved-20261022/catalog')
 if __name__=='__main__':
  from seed_search.catalog.automation import configuration
  from seed_search.catalog.native_execution import validate_pin

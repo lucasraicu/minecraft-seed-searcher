@@ -70,8 +70,8 @@ Both physical structures are fully generated, verified, and stored in `structure
 
 | Asset File | Dimensions | Material Palette & Role | In-Game Command |
 | :--- | :---: | :--- | :--- |
-| [`structures/arena_colosseum.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/arena_colosseum.mcstructure) | **$43 \times 27 \times 43$** | Sand/gravel pit, stone brick barriers, deepslate stairs, double slabs, seating galleries, dual staging gates. | `/structure load arena_colosseum ~ ~ ~ 0_degrees none true false true` |
-| [`structures/bounty_board_monument.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/bounty_board_monument.mcstructure) | **$11 \times 9 \times 5$** | Fluted quartz pillars, dark oak notice board backing, 8 wanted item frames, central terminal lectern, hanging lanterns. | `/structure load bounty_board_monument ~ ~ ~ 0_degrees none true false true` |
+| [`structures/arena_colosseum.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/arena_colosseum.mcstructure) | **$43 \times 27 \times 43$** | Sand/gravel pit, stone brick barriers, deepslate stairs, double slabs, seating galleries, dual staging gates. | `/structure load arena_colosseum ~ ~ ~ 0_degrees none true false true` |
+| [`structures/bounty_board_monument.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/bounty_board_monument.mcstructure) | **$11 \times 9 \times 5$** | Fluted quartz pillars, dark oak notice board backing, 8 wanted item frames, central terminal lectern, hanging lanterns. | `/structure load bounty_board_monument ~ ~ ~ 0_degrees none true false true` |
 
 ### Gladiator Plaza Orientation & Flexible Coordinates
 The Bounty Board Monument is positioned in the **Colosseum Forecourt**, aligned directly across from the arena's grand entrance stairs ($Z-10$ from the arena perimeter).
@@ -317,8 +317,8 @@ All points, Glory Elo, coin wagers, bounty transfers, and crown transfers execut
 
 | Component | Target File | Description |
 | :--- | :--- | :--- |
-| **Monuments** | [`structures/arena_colosseum.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/arena_colosseum.mcstructure) | Converted $43 \times 27 \times 43$ Colosseum. |
-| | [`structures/bounty_board_monument.mcstructure`](file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/structures/bounty_board_monument.mcstructure) | Generated $11 \times 9 \times 5$ Bounty Board Monument. |
+| **Monuments** | [`structures/arena_colosseum.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/arena_colosseum.mcstructure) | Converted $43 \times 27 \times 43$ Colosseum. |
+| | [`structures/bounty_board_monument.mcstructure`](file://${HOME}/Downloads/minecraft-seed-searcher/structures/bounty_board_monument.mcstructure) | Generated $11 \times 9 \times 5$ Bounty Board Monument. |
 | **Config** | `server-addons/economy/config/colosseum_config.json` | Decoupled plaza/arena origin, pit bounds, gate coords, and fee values. |
 | **Bounty Core** | `server-addons/economy/src/gameplay/bounty_engine.ts` | Ledger persistence, 100-coin aggregate cap, 10% lottery tax, 9:30 PM 50% survival payoff. |
 | **Tracker Core** | `server-addons/economy/src/gameplay/bounty_tracker.ts` | 30s compass updates, 100m silent footsteps, 150m heartbeat warning, critical blood trail. |

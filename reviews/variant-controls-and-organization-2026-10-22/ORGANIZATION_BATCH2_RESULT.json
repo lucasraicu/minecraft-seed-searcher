@@ -229,49 +229,49 @@
       "after": "../proposals/Public_Catalog_Master_Plan.md"
     }
   ],
-  "backup": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz",
+  "backup": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz",
   "backup_sha256": "7b3e789b88eca32011bb5d92529f9906b7d3a5f2fa81a19a8f42bcba1f8e8326",
   "deleted": 0,
   "inverse": [
     {
       "source": "CODEX_HANDOFF.md",
       "destination": "CODEX_HANDOFF.md",
-      "restore_original_bytes_from": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
+      "restore_original_bytes_from": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
     },
     {
       "source": "docs/catalog/proposals/Public_Catalog_Master_Plan.md",
       "destination": "Public_Catalog_Master_Plan.md",
-      "restore_original_bytes_from": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
+      "restore_original_bytes_from": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
     },
     {
       "source": "docs/specs/MASTER_PLATFORM_SPECIFICATION.md",
       "destination": "MASTER_PLATFORM_SPECIFICATION.md",
-      "restore_original_bytes_from": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
+      "restore_original_bytes_from": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
     },
     {
       "source": "docs/catalog/PUBLIC_CATALOG_PLAYER_POLICY.md",
       "destination": "PUBLIC_CATALOG_PLAYER_POLICY.md",
-      "restore_original_bytes_from": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
+      "restore_original_bytes_from": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
     },
     {
       "source": "docs/specs/DUAL_HARVEST_GPU_CATALOG_ARCHITECTURE.md",
       "destination": "DUAL_HARVEST_GPU_CATALOG_ARCHITECTURE.md",
-      "restore_original_bytes_from": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
+      "restore_original_bytes_from": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
     },
     {
       "source": "PUBLIC_CATALOG_SYSTEM_SPEC.md",
       "destination": "PUBLIC_CATALOG_SYSTEM_SPEC.md",
-      "restore_original_bytes_from": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
+      "restore_original_bytes_from": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
     },
     {
       "source": "docs/PROJECT_STATUS.md",
       "destination": "docs/PROJECT_STATUS.md",
-      "restore_original_bytes_from": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
+      "restore_original_bytes_from": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
     },
     {
       "source": "docs/catalog/v1/README.md",
       "destination": "docs/catalog/v1/README.md",
-      "restore_original_bytes_from": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
+      "restore_original_bytes_from": "${HOME}/.local/share/antigravity-worker-mcp/repo-organization-proposed-20261022/batch2-reviewed-originals.tar.gz"
     }
   ]
 }

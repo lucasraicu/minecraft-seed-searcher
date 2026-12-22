@@ -58,7 +58,7 @@
     "exceeded": false,
     "campaign_id": "competitive-survival-2026-10-28"
   },
-  "pairedBackupPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-0ed34a2992",
+  "pairedBackupPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/native-paired-backup-competitive-0ed34a2992",
   "restoredBackupPath": null,
   "restoredBackupManifestSha256": null,
   "inputs": {
@@ -203,7 +203,7 @@
     "downloadLock": "DOWNLOAD_LOCK.json",
     "baseImageId": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8"
   },
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_capture-1aa750e9",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/competitive-2660-bank_setup_capture-1aa750e9",
   "stagedPackHashes": {
     "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/pack_icon.png": "bab47a00ce996c3e2e2ccaafb5a095f917a5514957669255816ab3b4958bb717",
     "behavior_packs/pack_0db99973-12b3-4c67-abbb-90e4726e73e1/manifest.json": "acc8f63d2990a826b2139c291982064ffde1cdf034f331b29dd2d4f0156b51a8",

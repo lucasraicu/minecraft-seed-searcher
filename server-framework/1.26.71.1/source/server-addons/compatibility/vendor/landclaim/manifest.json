@@ -1,0 +1,69 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "The land claim Addon[4.0.0]",
+    "description": "This addon introduces a new land claim system great for servers and realms",
+    "uuid": "3a50d43c-7306-4b15-8e24-7f925e365105",
+    "version": [
+      4,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "6bf982cf-f966-4e4e-8011-45cc0d6d3ec5",
+      "version": [
+        4,
+        0,
+        0
+      ],
+      "entry": "",
+      "language": ""
+    },
+    {
+      "type": "script",
+      "uuid": "244cee87-4ede-4604-8cbe-be452e1c86cc",
+      "version": [
+        4,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js",
+      "language": "javascript"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0-beta"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.4.0-beta"
+    },
+    {
+      "uuid": "c99fc491-08bc-4c78-9fd3-378352949a2c",
+      "version": [
+        4,
+        0,
+        0
+      ]
+    }
+  ],
+  "capabilities": [],
+  "subpacks": [],
+  "metadata": {
+    "authors": [
+      "nasa x remix - nasaremix studios"
+    ],
+    "license": "",
+    "url": ""
+  }
+}

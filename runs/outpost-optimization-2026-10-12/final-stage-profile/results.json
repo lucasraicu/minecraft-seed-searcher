@@ -7,7 +7,7 @@
   "profile_buffer_cap_bytes": 67108864,
   "outlier_threshold": "p99 lower bound >= 4x entered-call mean and >=100 calls; heuristic, not defect proof",
   "normal_identity": {
-    "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
+    "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/native/_blueprint_batch.cpython-313-darwin.so",
     "extension_sha256": "2f77131590fb6bcaf3b38eba306c8672039777e131b2728d1a48751c781396fd",
     "inputs": {
       "scripts/build_blueprint_batch.py": "79b4fb4a80404d48a7e6aae3d32fbca90f29bef37d6685722dba867f10f91779",
@@ -56,10 +56,10 @@
       "-DNB_WORK_CHUNK=16",
       "-Xpreprocessor",
       "-fopenmp",
-      "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+      "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
     ],
     "openmp": true,
-    "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+    "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
     "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
     "production_extension_replaced": false,
     "profiling": false,
@@ -136,7 +136,7 @@
     }
   },
   "profile_identity": {
-    "extension": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/profile-native/_blueprint_batch.cpython-313-darwin.so",
+    "extension": "${HOME}/Downloads/minecraft-seed-searcher/runs/outpost-optimization-2026-10-12/profile-native/_blueprint_batch.cpython-313-darwin.so",
     "extension_sha256": "2c8e601839c9dfa484f9058b683e8a386118798dde1cbe7fedca10309e39a8fc",
     "inputs": {
       "scripts/build_blueprint_batch.py": "79b4fb4a80404d48a7e6aae3d32fbca90f29bef37d6685722dba867f10f91779",
@@ -186,10 +186,10 @@
       "-DNB_WORK_CHUNK=16",
       "-Xpreprocessor",
       "-fopenmp",
-      "-DSS_OPENMP_LIBRARY=\"/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
+      "-DSS_OPENMP_LIBRARY=\"${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib\""
     ],
     "openmp": true,
-    "runtime": "/Users/lucasraicu/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
+    "runtime": "${HOME}/Downloads/minecraft-seed-searcher/runs/master-implementation-2026-10-10/openmp/install/lib/libomp.dylib",
     "runtime_sha256": "af4f16ce7fb34f8e444d328b105adead0b655768e32aadbf438972d8e79f92f6",
     "production_extension_replaced": false,
     "profiling": true,

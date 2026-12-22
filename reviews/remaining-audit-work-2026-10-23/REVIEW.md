@@ -6,7 +6,7 @@ All three tasks explicitly used `gemini-3.8-flash-high --effort high`, returned 
 - `ec1150ce1299`: public boundary, runtime and GPU/capacity proposal.
 - `c5e1ee8d75ca`: independent critique of the integrated plan.
 
-Codex inspected the actual source and local services. Raw worker responses and preflight receipts are retained under `/Users/lucasraicu/Downloads/minecraft-remaining-audit-20261023/`.
+Codex inspected the actual source and local services. Raw worker responses and preflight receipts are retained under `${HOME}/Downloads/minecraft-remaining-audit-20261023/`.
 
 | Review issue | Resolution and evidence |
 |---|---|

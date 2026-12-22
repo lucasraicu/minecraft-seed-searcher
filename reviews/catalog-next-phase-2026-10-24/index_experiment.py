@@ -1,9 +1,9 @@
 """Disposable source-bound dense-bitmap/DuckDB candidate indexes; no scorer changes."""
 import hashlib,json,os,sys,threading,time
 from pathlib import Path
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024')
+BASE=(Path.home() / 'Downloads/minecraft-catalog-next-20261024')
 INDEX=BASE/'E-index'
-ENGINE=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/engine-python')
+ENGINE=(Path.home() / '.local/share/antigravity-worker-mcp/pre-gpu-readiness-approved-20261022/engine-python')
 sys.path.insert(0,str(ENGINE))
 import numpy as np
 

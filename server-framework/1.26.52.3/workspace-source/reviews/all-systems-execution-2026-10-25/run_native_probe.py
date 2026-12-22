@@ -13,8 +13,8 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[2]
 BASE=Path(__file__).resolve().parent
 TOOLS=ROOT/'server-addons/economy/tools'
-SCRATCH=Path('/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025')
-LEVEL=Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat')
+SCRATCH=(Path.home() / 'Downloads/minecraft-all-systems-qualification-20261025')
+LEVEL=(Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat')
 sys.dont_write_bytecode=True
 
 def calc_percentiles(samples):
@@ -489,7 +489,7 @@ def main():
             (dest/'bank.mcstructure').write_bytes(structure)
             (dest/'bank_empty.mcstructure').write_bytes(structure)
         if name=='grave':
-            archive=Path('/Users/lucasraicu/Downloads/server-packs/Gravestones V2.0.8.mcaddon')
+            archive=(Path.home() / 'Downloads/server-packs/Gravestones V2.0.8.mcaddon')
             contract=json.loads((BASE/'grave_inventory_contract.json').read_text())
             assert hashlib.sha256(archive.read_bytes()).hexdigest()==contract['sourceArchiveSha256']
             with zipfile.ZipFile(archive) as z:

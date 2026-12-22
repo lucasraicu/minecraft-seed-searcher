@@ -4,7 +4,7 @@
   "targets": [
     {
       "vendor": "landclaim",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/The land claim Addon[4.0.0].mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/The land claim Addon[4.0.0].mcaddon",
       "archiveSha256": "b27af80dcb9a6b3b5d603a0308731bc5a82537c414a14e293d9e46a6d5ba0119",
       "verifiedOverlayFiles": {
         "manifest.json": "40ac4c680bc22d4608248fb59b25f935990bab1759cdd8d9eeeecd3fc4825a9f",
@@ -21,7 +21,7 @@
     },
     {
       "vendor": "worldborder",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockWorldBorder_v410.mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockWorldBorder_v410.mcaddon",
       "archiveSha256": "4ca114170e15ce22427675a56610f6437fe2423e58432df4c569d874b6280f25",
       "verifiedOverlayFiles": {
         "manifest.json": "0c1c44a5e14eb5c5fa7919186f240be76a491ea1699e7b91c8b7c4ab581190f6",
@@ -41,7 +41,7 @@
     },
     {
       "vendor": "stalkers",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Twixxel's Stalkers 3.0.1 by PnTMC [Add-on] - V26+.mcaddon",
       "archiveSha256": "a972c8e47aeeef0cfbc023bc2b70b20b47f1fed17f758d5569e30400deb59881",
       "verifiedOverlayFiles": {
         "manifest.json": "6591e8397c52d3577a027f6e7631ed944d1ed2d62390da0e239cac913ac50dc1",
@@ -53,7 +53,7 @@
     },
     {
       "vendor": "grave",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Gravestones V2.0.8.mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/Gravestones V2.0.8.mcaddon",
       "archiveSha256": "548a9aaff0265d6c975f2e95a29582c41d2efc47651dc33a9141a1b962fa57b2",
       "verifiedOverlayFiles": {
         "manifest.json": "acc8f63d2990a826b2139c291982064ffde1cdf034f331b29dd2d4f0156b51a8",
@@ -67,7 +67,7 @@
     },
     {
       "vendor": "advancements",
-      "archive": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockAdvancements-2.0.6.mcaddon",
+      "archive": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/development-compatibility-combat-log-20261027/BedrockAdvancements-2.0.6.mcaddon",
       "archiveSha256": "72492305eee1bad004b7fd5f6abdfa736add88b2af535824a2f87b5052c6ec0a",
       "verifiedOverlayFiles": {
         "items/advancements_book.json": "95eca6363b1680091180522a160648efb0f13944e6eebf3327de376b8d010ea9",

@@ -6,7 +6,7 @@ import argparse,hashlib,importlib.util,json,shutil,uuid
 OUT=Path(__file__).resolve().parent
 ROOT=OUT.parents[1]
 BASE=ROOT.parent
-SCRATCH=Path('/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025')
+SCRATCH=(Path.home() / 'Downloads/minecraft-all-systems-qualification-20261025')
 CAMPAIGN='competitive-survival-2026-10-28'
 def load(name,path):
  spec=importlib.util.spec_from_file_location(name,path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
@@ -14,7 +14,7 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--execute',action='store_true');args=parser.parse_args();script=OUT/'map_native_capability.js';grant_path=OUT/'NATIVE_APPROVAL.json';grant=json.loads(grant_path.read_text());image=json.loads((BASE/'runtime/IMAGE.json').read_text())
  harness=load('map_native_harness',ROOT/'server-addons/economy/tools/bedrock/harness.py');helper=load('map_native_backup',ROOT/'reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py')
- level=Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat')
+ level=(Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat')
  inputs={str(path):sha(path) for path in [script,Path(__file__),ROOT/'server-addons/economy/tools/bedrock/harness.py',ROOT/'reviews/colosseum-fix-implementation-2026-10-26/stopped_native_backup.py',BASE/'runtime/IMAGE.json',level]}
  if not args.execute:print(json.dumps({'scope':'map-native-capability','nativeExecution':False,'maximumRunSecondsIncludingShutdown':45,'inputs':inputs}));return
  harness.IMAGE_NAME=image['name'];harness.EXPECTED_IMAGE_PREFIX=image['id'].removeprefix('sha256:');harness.APPROVED_CAMPAIGN_ID=CAMPAIGN;harness.APPROVED_CAMPAIGN_CAP_SEC=grant['aggregateCeilingSeconds'];original=harness.setup_staging

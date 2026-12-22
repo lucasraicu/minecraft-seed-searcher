@@ -12,7 +12,7 @@ This handoff is preparation for a separate implementation run. Its existence doe
 
 ## Workspace and fixed requirements
 
-- Project: `/Users/lucasraicu/Downloads/minecraft-seed-searcher`; Intel Mac, macOS, Python virtual environment `.venv`. Check current machine/runtime rather than assuming historical measurements still apply.
+- Project: `${HOME}/Downloads/minecraft-seed-searcher`; Intel Mac, macOS, Python virtual environment `.venv`. Check current machine/runtime rather than assuming historical measurements still apply.
 - Target: **Minecraft Bedrock 26.52**, full signed 64-bit numeric seeds. Current native model is `MC_26_50`; preserve and explicitly validate/document that mapping. Do not silently switch to the latest preview or standard Java Cubiomes.
 - Overworld playable square: **3008 × 3008**. Nether playable square: **992 × 992**, centered at the chosen Overworld center divided by eight. Choose the Overworld center on the eight-block grid and on land. Square membership and proximity distance are different measurements.
 - Desired island: fully separated, buildable, preferably open/lightly wooded, preferred equivalent diameter **300–700 blocks**; enclosing water and surrounding mountains; abundant woodland on external land and slopes.
@@ -85,7 +85,7 @@ Keep `GOAL.md` and a progress file current so work survives context loss. Save t
 At true implementation completion, after all required verification, run this as the final shell command:
 
 ```sh
-python3 /Users/lucasraicu/codex_done.py "CODEX TASK COMPLETE
+python3 ${HOME}/codex_done.py "CODEX TASK COMPLETE
 Minecraft seed searcher
 Implemented and verified the Bedrock search, Chunkbase comparisons, and pilot; the algorithm is ready for a large sweep."
 ```
@@ -96,6 +96,6 @@ Do not send that implementation-complete notification after intermediate steps o
 
 Open a new Codex chat in the `minecraft-seed-searcher` project and send:
 
-> Read `/Users/lucasraicu/Downloads/minecraft-seed-searcher/SWEEP_READY_HANDOFF.md` in full. Create a persistent Goal to complete its implementation and all sweep-readiness criteria. Continue until implementation, regression verification, fresh Chunkbase comparisons and the end-to-end pilot are complete. Keep evidence and progress in project files. When fully ready, return only the tested terminal command for starting the large sweep. Leave the large sweep unstarted. If genuinely blocked, explain the blocker without claiming readiness.
+> Read `${HOME}/Downloads/minecraft-seed-searcher/SWEEP_READY_HANDOFF.md` in full. Create a persistent Goal to complete its implementation and all sweep-readiness criteria. Continue until implementation, regression verification, fresh Chunkbase comparisons and the end-to-end pilot are complete. Keep evidence and progress in project files. When fully ready, return only the tested terminal command for starting the large sweep. Leave the large sweep unstarted. If genuinely blocked, explain the blocker without claiming readiness.
 
 The implementation runs in the new chat. The terminal is used afterward to start the verified sweep. Goal lifecycle behavior is documented in [OpenAI's Goals guide](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex).

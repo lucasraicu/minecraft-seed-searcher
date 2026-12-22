@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,shutil,time,json,hashlib
 R=Path(__file__).resolve().parent
-S=Path('/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028/server')
+S=(Path.home() / 'Downloads/minecraft-framework-1.26.60.6-test-20261028/server')
 B=S.parent/'backup-before-operator-demolition-20261029'
 N='minecraft-framework-1.26.60.6-test-20261028'
 def run(*a):return subprocess.check_output(a,text=True).strip()

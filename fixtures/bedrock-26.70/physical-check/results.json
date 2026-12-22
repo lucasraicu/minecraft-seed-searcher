@@ -1,6 +1,6 @@
 {
  "cases_sha256": "e7bad055ae126ce93b551a838b2bd2e1294a7f17aaa6b07e36a33e08582c4929",
- "report": "/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/worlds/1.26.70.3/8461863610616213128-816065f425/report.json",
+ "report": "${HOME}/Downloads/minecraft-bedrock-26.70-seedcheck/worlds/1.26.70.3/8461863610616213128-816065f425/report.json",
  "status": "observed",
  "wall_seconds": 165.64,
  "skipped_requests": 4,

@@ -1,5 +1,5 @@
 {
-  "external_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/correction-plan-20261021",
+  "external_root": "${HOME}/.local/share/antigravity-worker-mcp/correction-plan-20261021",
   "files": {
     "native-final.patch": {
       "sha256": "b89eb0d6924617bd8b04611c40e39c3ad4546cde8d1a87434f2d03f4892f0519",

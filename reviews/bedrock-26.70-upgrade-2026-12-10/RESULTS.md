@@ -1,7 +1,7 @@
 # Personal seed search on Bedrock 26.70.3: results
 
 December 10, 2026 · branch `seed-search/bedrock-26.70` (worktree
-`/Users/lucasraicu/Downloads/minecraft-seed-search-26.70`, from `main` at `c219719`) ·
+`${HOME}/Downloads/minecraft-seed-search-26.70`, from `main` at `c219719`) ·
 plan: [PLAN.md](PLAN.md)
 
 ## Answer
@@ -342,7 +342,7 @@ Indices 0–20M, private OpenMP builds, 34 threads, same settings:
   - 1.26.70.3 `495b0440…0fb`.
   - Both images come from one Dockerfile; only the BDS folder differs.
 - Runtime, worlds, reports, logs and the ledger (839 MB) are in
-  `/Users/lucasraicu/Downloads/minecraft-bedrock-26.70-seedcheck/`, outside Git.
+  `${HOME}/Downloads/minecraft-bedrock-26.70-seedcheck/`, outside Git.
 - The flat live test worlds were never used as evidence.
 
 ## 9. Limits
@@ -383,9 +383,9 @@ process. On the iMac, build under the shared heavy-job lock.
 `runs/bedrock-26.70/openmp/PROVENANCE.md`)
 
 ```sh
-cd /Users/lucasraicu/Downloads/minecraft-seed-search-26.70
+cd ${HOME}/Downloads/minecraft-seed-search-26.70
 export PYTHONPATH=src SEED_SEARCH_BEDROCK_PROFILE=26.70
-export PYTHON=/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python
+export PYTHON=${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python
 export SEED_SEARCH_OPENMP_PREFIX="$PWD/runs/bedrock-26.70/openmp/install"
 export ARCHFLAGS="-arch $(uname -m)"
 "$PYTHON" native/build.py

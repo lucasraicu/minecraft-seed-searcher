@@ -2,7 +2,7 @@
   "status": "FAILED",
   "exit": 1,
   "seconds": 1.1559125280473381,
-  "source": "/Users/lucasraicu/Downloads/minecraft-catalog-serial-20261024/candidate",
+  "source": "${HOME}/Downloads/minecraft-catalog-serial-20261024/candidate",
   "files": [
     "tests/catalog/test_serial_costs.py"
   ]

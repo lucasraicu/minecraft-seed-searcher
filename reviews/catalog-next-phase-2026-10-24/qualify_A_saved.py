@@ -1,10 +1,10 @@
 import json,sys,copy
 from pathlib import Path
-BASE=Path('/Users/lucasraicu/Downloads/minecraft-catalog-next-20261024');sys.path.insert(0,str(BASE/'candidate/src'))
+BASE=(Path.home() / 'Downloads/minecraft-catalog-next-20261024');sys.path.insert(0,str(BASE/'candidate/src'))
 from seed_search.catalog.checkpoint_store import Writer,read,clone
 from seed_search.catalog.store import AutomationStore
 from seed_search.catalog.registry import digest
-OLD=Path('/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023')
+OLD=(Path.home() / 'Downloads/minecraft-cpu-steps123-20261023')
 if __name__=='__main__':
  rows=[];old=AutomationStore(OLD/'catalog-copy');cases=json.loads((OLD/'cohort.json').read_text())['cases']
  for i,case in enumerate(cases):

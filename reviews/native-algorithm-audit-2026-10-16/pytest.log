@@ -18,7 +18,7 @@
 =================================== FAILURES ===================================
 ____________ test_billion_seed_compact_cli_checkpoints_and_resumes _____________
 
-tmp_path = PosixPath('/private/var/folders/kl/z67x30p92kz9m4ypbt8580tw0000gp/T/pytest-of-lucasraicu/pytest-277/test_billion_seed_compact_cli_0')
+tmp_path = PosixPath('${TMPDIR}/pytest-of-legacy-user/pytest-277/test_billion_seed_compact_cli_0')
 
     def test_billion_seed_compact_cli_checkpoints_and_resumes(tmp_path):
         import subprocess
@@ -39,7 +39,7 @@ E                                {compatibility,doctor,benchmark,baseline,search
 E             __main__.py: error: max_misses must be an integer in 0–0
 E
 E           assert 2 == 0
-E            +  where 2 = CompletedProcess(args=['/Users/lucasraicu/Downloads/minecraft-seed-searcher/.venv/bin/python', '-m', 'seed_search', '-...rify-terrain,verify-realm,verify-biomes,verify-caves} ...\n__main__.py: error: max_misses must be an integer in 0–0\n').returncode
+E            +  where 2 = CompletedProcess(args=['${HOME}/Downloads/minecraft-seed-searcher/.venv/bin/python', '-m', 'seed_search', '-...rify-terrain,verify-realm,verify-biomes,verify-caves} ...\n__main__.py: error: max_misses must be an integer in 0–0\n').returncode
 
 tests/test_web_disk_preview.py:67: AssertionError
 =========================== short test summary info ============================

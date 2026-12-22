@@ -1,9 +1,9 @@
 [core_check] Starting validation...
-[core_check] tsconfig: /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tsconfig.core.json
+[core_check] tsconfig: ${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tsconfig.core.json
 [core_check] Running strict TypeScript type checking...
 [core_check] TypeScript strict type check PASSED (0 errors).
 [core_check] Compiling with esbuild...
-[core_check] Compilation succeeded -> /Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated
+[core_check] Compilation succeeded -> ${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated
 [core_check] Running unit tests...
 [core_check] Found 9 test files:
   - bank_safety_test.js
@@ -30,7 +30,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
   
   + undefined
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Test.start (node:internal/test_runner/test:702:17)
@@ -54,7 +54,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
     
     + undefined
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Test.start (node:internal/test_runner/test:702:17)
@@ -85,7 +85,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
   
   + undefined
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -107,7 +107,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
     
     + undefined
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -136,7 +136,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
   
   + 'PENDING'
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -163,7 +163,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
   
   + undefined
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -183,7 +183,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
     
     + 'PENDING'
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -203,7 +203,7 @@ Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
     
     + undefined
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -228,7 +228,7 @@ false !== true
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -247,7 +247,7 @@ false !== true
     
     false !== true
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -274,7 +274,7 @@ false !== true
   
   + undefined
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -301,7 +301,7 @@ false !== true
   
   + undefined
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -321,7 +321,7 @@ false !== true
     
     + undefined
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -341,7 +341,7 @@ false !== true
     
     + undefined
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -368,7 +368,7 @@ false !== true
   
   + 'PENDING'
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -388,7 +388,7 @@ false !== true
     
     + 'PENDING'
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -415,7 +415,7 @@ false !== true
   
   + undefined
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -440,7 +440,7 @@ false !== true
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -460,7 +460,7 @@ false !== true
     
     + undefined
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -479,7 +479,7 @@ false !== true
     
     false !== true
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -506,7 +506,7 @@ false !== true
   
   + 'CLAIMED'
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -526,7 +526,7 @@ false !== true
     
     + 'CLAIMED'
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -553,7 +553,7 @@ false !== true
   
   + 'CLAIMED'
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -573,7 +573,7 @@ false !== true
     
     + 'CLAIMED'
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -600,7 +600,7 @@ false !== true
   
   + 'PENDING'
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -620,7 +620,7 @@ false !== true
     
     + 'PENDING'
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -647,7 +647,7 @@ false !== true
   
   + 'CLAIMED'
   - 'BLOCKED'
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -672,7 +672,7 @@ false !== true
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -692,7 +692,7 @@ false !== true
     
     + 'CLAIMED'
     - 'BLOCKED'
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:54:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -711,7 +711,7 @@ false !== true
     
     false !== true
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:55:14)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -736,7 +736,7 @@ false !== true
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:94:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:94:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -762,7 +762,7 @@ false !== true
     
     false !== true
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:94:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:94:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -790,7 +790,7 @@ true !== false
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Test.start (node:internal/test_runner/test:702:17)
@@ -813,7 +813,7 @@ true !== false
     
     true !== false
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Test.start (node:internal/test_runner/test:702:17)
@@ -842,7 +842,7 @@ true !== false
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -863,7 +863,7 @@ true !== false
     
     true !== false
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -890,7 +890,7 @@ true !== false
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -915,7 +915,7 @@ true !== false
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -934,7 +934,7 @@ true !== false
     
     true !== false
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -953,7 +953,7 @@ true !== false
     
     true !== false
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -978,7 +978,7 @@ true !== false
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -997,7 +997,7 @@ true !== false
     
     true !== false
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:110:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -1022,7 +1022,7 @@ true !== false
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:119:12)
+      at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:119:12)
       at Test.runInAsyncScope (node:async_hooks:206:9)
       at Test.run (node:internal/test_runner/test:796:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -1047,7 +1047,7 @@ true !== false
     
     true !== false
     
-        at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:119:12)
+        at TestContext.<anonymous> (file://${HOME}/Downloads/bank-codex-parallel-20261024/core/server-addons/economy/tests/core/.generated/tests/core/bank_safety_test.js:119:12)
         at Test.runInAsyncScope (node:async_hooks:206:9)
         at Test.run (node:internal/test_runner/test:796:25)
         at Suite.processPendingSubtests (node:internal/test_runner/test:526:18)

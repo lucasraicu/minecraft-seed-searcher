@@ -1,9 +1,9 @@
 {
   "container": "minecraft-civic-creative-test-20261028",
-  "root": "/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028",
+  "root": "${HOME}/Downloads/minecraft-civic-creative-test-20261028",
   "world": "Civic Creative Day Test",
   "oldContainer": "minecraft-civic-flat-test-20261028",
-  "oldRoot": "/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028",
+  "oldRoot": "${HOME}/Downloads/minecraft-civic-flat-test-20261028",
   "image": "sha256:cf479afd0ab8a8bb095f7aa71fd42064cf5ba7aff6c8a8f4f5503aac826511d8",
   "imageTag": "bedrock-verification-poc:1.26.52.3",
   "activePacks": [
@@ -1926,12 +1926,12 @@
   ],
   "oldRestartPolicy": "unless-stopped",
   "status": "RUNNING_VERIFIED_FOR_MANUAL_TESTING",
-  "previousWorldBackup": "/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028/backup-before-creative-world-switch-20261028",
+  "previousWorldBackup": "${HOME}/Downloads/minecraft-civic-flat-test-20261028/backup-before-creative-world-switch-20261028",
   "previousWorldBackupFiles": 4392,
   "oldCleanStopExit": 0,
   "oldStoppedWithRestartDisabled": true,
   "connectionUnchanged": {
-    "address": "ioans-imac-pro.tailf1f04e.ts.net",
+    "address": "endpoint-4.example.invalid",
     "port": 443,
     "requiresTailscale": true
   },
@@ -1941,7 +1941,7 @@
     7
   ],
   "installedFilesVerified": 1697,
-  "readyBackup": "/Users/lucasraicu/Downloads/minecraft-civic-creative-test-20261028/backup-ready-for-client-testing",
+  "readyBackup": "${HOME}/Downloads/minecraft-civic-creative-test-20261028/backup-ready-for-client-testing",
   "readyBackupFilesVerified": 4389,
   "finalStartupErrors": 0,
   "accountingHealthy": true,

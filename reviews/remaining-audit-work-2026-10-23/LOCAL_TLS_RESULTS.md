@@ -19,7 +19,7 @@ images and the verified SQLite3.54.1 runtime. No live service was restarted.
 - Backend had no published port; nginx alone published to127.0.0.1. Read-only roots,
   two-CPU/2GiB limits and128PID limits were verified. Owned resources were removed.
 
-Final receipt: `/Users/lucasraicu/Downloads/minecraft-remaining-audit-20261023/local-proxy-10/receipt.json`.
+Final receipt: `${HOME}/Downloads/minecraft-remaining-audit-20261023/local-proxy-10/receipt.json`.
 Prior passing receipt: same parent directory, `local-proxy-9/receipt.json`.
 Cumulative experiment usage425.466/600seconds, including failed attempts and setup;
 remaining budget must not be reset. Reproduction arguments are in the tool history;

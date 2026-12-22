@@ -50,7 +50,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 1 - verifies owner bed tap rejected and sleep observed emits once
           ---
           duration_ms: 3.323644
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:101:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:101:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -59,8 +59,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -71,7 +71,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 2 - rejects bedrock interaction as not a bed block
           ---
           duration_ms: 1.154925
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:151:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:151:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -80,8 +80,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -92,7 +92,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 3 - rejects claim member who is not owner
           ---
           duration_ms: 1.014027
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:168:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:168:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -101,8 +101,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -113,7 +113,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 4 - clears active candidates and stops polling when isStorageReady becomes false
           ---
           duration_ms: 1.142553
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:185:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:185:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -122,8 +122,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -134,7 +134,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 5 - clears candidate when player moves away or disconnects
           ---
           duration_ms: 2.149499
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:212:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:212:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -143,8 +143,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:90:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -156,7 +156,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
       ---
       duration_ms: 9.849213
       type: 'suite'
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:36:3'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:36:3'
       failureType: 'subtestsFailed'
       error: '5 subtests failed'
       code: 'ERR_TEST_FAILURE'
@@ -168,7 +168,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 1 - emits event preserving unrounded from 1024.1 coordinate with safe geometry
           ---
           duration_ms: 1.149175
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:263:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:263:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -177,8 +177,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -189,7 +189,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 2 - handles Nether repulsion with canonical dimension name
           ---
           duration_ms: 1.083548
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:297:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:297:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -198,8 +198,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -210,7 +210,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 3 - rejects teleport attempt if player is not at destination (validatedTP current ~ to)
           ---
           duration_ms: 1.000869
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:321:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:321:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -219,8 +219,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -231,7 +231,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 4 - rejects attempt if from was not outside, to was outside, or current loc is outside
           ---
           duration_ms: 0.997873
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:336:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:336:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -240,8 +240,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -252,7 +252,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
         not ok 5 - rejects invalid player or non-finite coordinate values
           ---
           duration_ms: 0.985447
-          location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:366:5'
+          location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:366:5'
           failureType: 'hookFailed'
           error: "Unexpected token ';'"
           code: 'ERR_TEST_FAILURE'
@@ -261,8 +261,8 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
             new Script (node:vm:117:7)
             createScript (node:vm:269:10)
             Object.runInContext (node:vm:300:10)
-            loadScriptInVm (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
-            TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
+            loadScriptInVm (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:31:6)
+            TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:258:17)
             TestHook.runInAsyncScope (node:async_hooks:206:9)
             TestHook.run (node:internal/test_runner/test:796:25)
             TestHook.run (node:internal/test_runner/test:1041:18)
@@ -274,7 +274,7 @@ ok 9 - getClaimAt correctly resolves dimension matches and objects
       ---
       duration_ms: 5.593554
       type: 'suite'
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:246:3'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:246:3'
       failureType: 'subtestsFailed'
       error: '5 subtests failed'
       code: 'ERR_TEST_FAILURE'
@@ -284,7 +284,7 @@ not ok 10 - ProducerJS Tests: milestone-bridge producers
   ---
   duration_ms: 17.439191
   type: 'suite'
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:35:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/tests/milestone_producers.test.js:35:1'
   failureType: 'subtestsFailed'
   error: '2 subtests failed'
   code: 'ERR_TEST_FAILURE'
@@ -307,7 +307,7 @@ ok 13 - wrong identity, code, expired pending request or failed result cannot em
 # [Claims] Storage head corrupted; freezing storage: SyntaxError: Unexpected token 'i', "invalid" is not valid JSON
 #     at JSON.parse (<anonymous>)
 #     at Object.loadAllData (database.js:205:29)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/landclaim/tests/protection.test.js:120:18)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.processPendingSubtests (node:internal/test_runner/test:526:18)
@@ -503,9 +503,9 @@ ok 50 - main border cannot be disabled, enlarged or bypassed by a named area
 # [WorldBorder] Player player-1 still mounted; deferring teleport.
 # [WorldBorder] Player player-1 still mounted; deferring teleport.
 # [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
-#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
+#     at Object.createTickingArea (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
 #     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:166:34)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:35)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:35)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.start (node:internal/test_runner/test:702:17)
@@ -514,9 +514,9 @@ ok 50 - main border cannot be disabled, enlarged or bypassed by a named area
 #     at new Promise (<anonymous>)
 #     at new SafePromise (node:internal/per_context/primordials:450:29)
 # [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
-#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
+#     at Object.createTickingArea (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:352:23)
 #     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:166:34)
-#     at async TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:25)
+#     at async TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:365:25)
 #     at async Test.run (node:internal/test_runner/test:797:9)
 #     at async Promise.all (index 0)
 #     at async Suite.run (node:internal/test_runner/test:1135:7)
@@ -553,7 +553,7 @@ ok 52 - queue coalescing and capacity cap
     not ok 1 - blocks immediate safe return and sets failure cooldown when resolveRiding returns false
       ---
       duration_ms: 4.592923
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:222:5'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:222:5'
       failureType: 'testCodeFailure'
       error: |-
         Expected values to be strictly equal:
@@ -565,7 +565,7 @@ ok 52 - queue coalescing and capacity cap
       expected: 20
       operator: 'strictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:233:16)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:233:16)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
@@ -586,7 +586,7 @@ not ok 53 - riding check prevents teleportation
   ---
   duration_ms: 6.110789
   type: 'suite'
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:221:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:221:1'
   failureType: 'subtestsFailed'
   error: '1 subtest failed'
   code: 'ERR_TEST_FAILURE'

@@ -20,7 +20,7 @@ import uuid
 import zipfile
 
 GLOBAL_LOCK_PATH = "/tmp/bds_global_harness.lock"
-DEFAULT_BUDGET_PATH = "/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/budget.json"
+DEFAULT_BUDGET_PATH = "${HOME}/Downloads/minecraft-economy-tests-20261024/budget.json"
 DEFAULT_DOCKER_IMAGE = "bedrock-verification-poc:1.26.52.3"
 CONTAINER_OWNER_LABEL = "bds_bank_export"
 

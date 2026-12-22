@@ -20,7 +20,7 @@ Current installed update: **economy1.3.1 setup usability and gazebo**, user-appr
 | `verification/` | Build/source hashes, feature matrix,11freshnativePASSreceipts, budgets and offline logs |
 | `deployment/` | Promotion/rollback evidence and actual26.60.6server startup |
 
-The active server is **minecraft-framework-1.26.60.6-test-20261028**, external root `/Users/lucasraicu/Downloads/minecraft-framework-1.26.60.6-test-20261028`. Connect at **ioans-imac-pro.tailf1f04e.ts.net**, port **443**, Tailscale enabled. The endpoint now reports **1.26.60**, Creative. Noon and clear weather remain fixed. The server world is a copy; the previous1.26.52.3world and engine remain preserved and stopped.
+The active server is **minecraft-framework-1.26.60.6-test-20261028**, external root `${HOME}/Downloads/minecraft-framework-1.26.60.6-test-20261028`. Connect at **endpoint-4.example.invalid**, port **443**, Tailscale enabled. The endpoint now reports **1.26.60**, Creative. Noon and clear weather remain fixed. The server world is a copy; the previous1.26.52.3world and engine remain preserved and stopped.
 
 The Crown Ender Cache now awards **32EnderPearls as two16-stacks**. All24rewarddeliveries, physical stopped-world custody and duplicate/partial/failure recovery were tested freshly on1.26.60.6and bound to current source/image evidence. No old nativePASSwas relabeled. The original frozen version remains under `../1.26.52.3` with its original source/deployed discrepancy recorded.
 

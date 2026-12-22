@@ -2,7 +2,7 @@
   "campaign_id": "storage-native-profiling-2026-10-26",
   "cap_sec": 6000,
   "prior_used_sec": 1382.89,
-  "budget_path": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
+  "budget_path": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/budget.json",
   "budget_history": [
     {
       "timestamp": 1792954013.9486232,

@@ -4,12 +4,12 @@ Written by Claude Code on December 2, after requalification run 194. Target: Bed
 
 ## Where things are
 
-- **Candidate (authoritative):** `/Users/lraicu/minecraft-native/1.26.60.6/claude-post-device-149/server-framework/1.26.60.6`. Its release review directory is `source/reviews/competitive-survival-2026-10-28`. Its `NATIVE_APPROVAL.lraicu.json` is a symlink to the single shared ledger in the repository at `server-framework/1.26.60.6/source/reviews/client-polish-2026-11-30/native/NATIVE_APPROVAL.lraicu.json`. Keep that one ledger.
+- **Candidate (authoritative):** `${HOME}/minecraft-native/1.26.60.6/claude-post-device-149/server-framework/1.26.60.6`. Its release review directory is `source/reviews/competitive-survival-2026-10-28`. Its `NATIVE_APPROVAL.operator-local.json` is a symlink to the single shared ledger in the repository at `server-framework/1.26.60.6/source/reviews/client-polish-2026-11-30/native/NATIVE_APPROVAL.operator-local.json`. Keep that one ledger.
 - **Snapshots (do not modify):**
   - `claude-post-device-149/qualified-161-snapshot`: the tree as qualified through run 161, before the Part 1 changes.
   - `claude-post-device-149/frozen-requal-170`: the frozen Part 1 source used for requalification.
   - `claude-post-device-149/compat-dists-before-170`: the previous compatibility archives.
-- **Integrated patches:** `claude-post-device-149/integrated-agent-{A,C,D}.patch`. Agent B's report is `/Users/lraicu/minecraft-native/1.26.60.6/claude-agent-B/out/RECONCILIATION.md`.
+- **Integrated patches:** `claude-post-device-149/integrated-agent-{A,C,D}.patch`. Agent B's report is `${HOME}/minecraft-native/1.26.60.6/claude-agent-B/out/RECONCILIATION.md`.
 - **The user's repository working tree** is still the frozen pre-device release plus their dirty edits. The candidate has not been reconciled into it yet; that happens after device acceptance.
 
 ## What Part 1 changed (owner-approved)
@@ -39,9 +39,9 @@ Written by Claude Code on December 2, after requalification run 194. Target: Bed
 |---|---|
 | Offline (frozen source) | typecheck, validate:pack, core, runtime 31 suites, bank 8/8, gameplay 740, packaging 21/21, compatibility 335. `check.mjs test` stops at `qualification_test.py` until the Economy bundle is rebuilt (stale generated gates). |
 | Arena (pre-change) | Runs 150–153 PASS. Superseded by requalification. |
-| Mounted wall persistence | 156 PASS. `FULL_WALL_PAIR.lraicu.json`: 64 IDs, pixel hashes and archive identical to 135. 154–155 failed on a restore-fixture artifact; `run.py` now inserts a 200-tick operator settle into the restored bundle (`WALL_RESTORE_FIXTURE_PATCH.lraicu.json`). |
-| Changed-tile refresh (flat world) | 165 PASS. `CHANGED_TILES_165.lraicu.json`: a real placement marked tile 14, TNT marked 49, a covered break did not mark 9. Two tiles redrawn in 60 s at y 292–300. Only those two tiles changed pixels; the other 62 are byte-identical and all pixels are opaque. 162–163 were fixture failures. **164 exposed a production defect:** an uncommissioned bank counted as maintenance and blocked the refresh. The controller now uses only the explicit operator switch, fixed before 165. |
-| Real terrain | 169 PASS. `TERRAIN_TILE_169.lraicu.json`: fresh default world from seed −9103892851552028103. One level-one tile, 16,384/16,384 pixels, 41.4 s for the `surveyMapTerrain` call only (fixture-area loading and map crafting happened before the timer), including first-time chunk generation. Hostiles within 160 blocks, sampled every 20 ticks: 5 before, peak 5, 0 after. 166–168 were fixture or world-setup failures. |
+| Mounted wall persistence | 156 PASS. `FULL_WALL_PAIR.operator-local.json`: 64 IDs, pixel hashes and archive identical to 135. 154–155 failed on a restore-fixture artifact; `run.py` now inserts a 200-tick operator settle into the restored bundle (`WALL_RESTORE_FIXTURE_PATCH.operator-local.json`). |
+| Changed-tile refresh (flat world) | 165 PASS. `CHANGED_TILES_165.operator-local.json`: a real placement marked tile 14, TNT marked 49, a covered break did not mark 9. Two tiles redrawn in 60 s at y 292–300. Only those two tiles changed pixels; the other 62 are byte-identical and all pixels are opaque. 162–163 were fixture failures. **164 exposed a production defect:** an uncommissioned bank counted as maintenance and blocked the refresh. The controller now uses only the explicit operator switch, fixed before 165. |
+| Real terrain | 169 PASS. `TERRAIN_TILE_169.operator-local.json`: fresh default world from seed −9103892851552028103. One level-one tile, 16,384/16,384 pixels, 41.4 s for the `surveyMapTerrain` call only (fixture-area loading and map crafting happened before the timer), including first-time chunk generation. Hostiles within 160 blocks, sampled every 20 ticks: 5 before, peak 5, 0 after. 166–168 were fixture or world-setup failures. |
 | Requalification on frozen source | 170–171 auction, 175 bank, 176–177 shelf, 178–179 stall, 180–181 policy, 182–183 counter-logout, 184–189 all five arena formats and restore, 190–194 height (prepare, fault capture/restore, capture, restore): all PASS. 172–174 PASS but superseded (they bound the old compatibility archives). |
 | Gates | `generate_competitive_qualification.py --check` passes. Qualified: teamLand, selfServe, arenaHeight, shelf, practice, policy. Closed until the market pair: catalog, cache, staffReserve. Bank gate qualified; the auction gate passed in the driver. |
 
@@ -52,7 +52,7 @@ Written by Claude Code on December 2, after requalification run 194. Target: Bed
 - **Economy rebuilt from the frozen source.** `check.mjs build` passed. `check.mjs package` rebuilt `economy/dist` (the November 30 archives were stale) and `verify:dist` passed. `generate_competitive_qualification.py --check` passes. `qualification_test.py` passes when run directly (33 tests OK in 324 s); `check.mjs test`'s fixed 240-second limit for it is too short, and every other suite there passed.
 - **18-pack stack prepared fresh.** `prepare_release_stack.py` → `RELEASE_STACK.json` sha256 `569ff770…`. The previous stack was moved to `claude-post-device-149/release-stack-before-170`. Spot checks: the Economy RP includes `ui/town_ui.json`, Economy has "Redraw changed tiles now", Land Claim has the depth notice, and Grave has the spawn guards.
 - **Release preflight** (`release_native.py capture`, no `--execute`) stops only on `Missing current native proof for catalog, cache, staffReserve`. That is expected until the market pair.
-- **Market bundles** rebuilt (`build_integrated.mjs competitive_market_capture|restore`). **Phone harness dry run passes** with bank backup 175 (`native-paired-backup-competitive-3bfbe12448`), LAN `10.45.160.57` (re-check on the day), `--tester ExultantSiren92` and the device-town allowlist.
+- **Market bundles** rebuilt (`build_integrated.mjs competitive_market_capture|restore`). **Phone harness dry run passes** with bank backup 175 (`native-paired-backup-competitive-3bfbe12448`), LAN `192.0.2.8` (re-check on the day), `--tester ExultantSiren92` and the device-town allowlist.
 - **Docs.** `CLIENT_CHECKLIST.md` gained a dated "Post-Part-1 build" section (switch-off menus first) and agent C's Part B rows. `RECONCILIATION_2026-12-02.md` was added. `AFTER_DEVICE_TESTING_TODO.md` has a status pointer. Existing text is unchanged.
 
 ## Next executable steps (phone session)
@@ -83,7 +83,7 @@ Written by Claude Code on December 2, after requalification run 194. Target: Bed
 - **Unverified on a device:** surveyor visibility, night-skip, Spectator mode as an alternative, every custom layout, claim notices on the HUD, and non-operator `scriptevent` from the card button.
 - **Repository files changed by Claude Code** (unrelated user edits preserved):
   - `CODEX_HANDOFF.md`, the shared ledger, and the map and mounted-wall `RESULT_*` files 154–169 in the repository review directory.
-  - Under `.../native/map-surveyor/`: `run.py`, `full_wall_fixture.js`, `changed_tiles_fixture.js`, `changed_tiles_audit.py`, `terrain_tile.js`, `zoom_audit.py`, `FULL_WALL_PAIR.lraicu.json`, `CHANGED_TILES_165.lraicu.json`, `TERRAIN_TILE_169.lraicu.json`, `WALL_RESTORE_FIXTURE_PATCH.lraicu.json`.
+  - Under `.../native/map-surveyor/`: `run.py`, `full_wall_fixture.js`, `changed_tiles_fixture.js`, `changed_tiles_audit.py`, `terrain_tile.js`, `zoom_audit.py`, `FULL_WALL_PAIR.operator-local.json`, `CHANGED_TILES_165.operator-local.json`, `TERRAIN_TILE_169.operator-local.json`, `WALL_RESTORE_FIXTURE_PATCH.operator-local.json`.
   - Drivers in `claude-post-device-149/`: `town-release-resume-150.py`, `town-exact-mounted-restart-retry.py`, `town-changed-tiles-test.py`, `town-terrain-tile-test.py`, `town-requalify-170.py`.
 
 ## Custom-menu off switch (owner decision, December 2)

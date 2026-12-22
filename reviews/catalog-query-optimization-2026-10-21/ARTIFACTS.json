@@ -1,6 +1,6 @@
 {
   "revision": "catalog-query-optimization-evidence-v1",
-  "external_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/query-optimization-20261021",
+  "external_root": "${HOME}/.local/share/antigravity-worker-mcp/query-optimization-20261021",
   "external_files": {
     "profile_queries.py": {
       "sha256": "435855e4c642dc1ee119ef7c14bdfd34a60144a4650d0edb387772b6da6e8db2",

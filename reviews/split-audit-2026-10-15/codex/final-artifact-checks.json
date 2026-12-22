@@ -9,25 +9,25 @@
     },
     {
       "patch": "dark-gate.patch",
-      "base": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+      "base": "${HOME}/Downloads/minecraft-seed-searcher",
       "applies": true,
       "error": ""
     },
     {
       "patch": "lazy-no-surface-init.patch",
-      "base": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+      "base": "${HOME}/Downloads/minecraft-seed-searcher",
       "applies": true,
       "error": ""
     },
     {
       "patch": "lazy.patch",
-      "base": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+      "base": "${HOME}/Downloads/minecraft-seed-searcher",
       "applies": true,
       "error": ""
     },
     {
       "patch": "no-surface-init.patch",
-      "base": "/Users/lucasraicu/Downloads/minecraft-seed-searcher",
+      "base": "${HOME}/Downloads/minecraft-seed-searcher",
       "applies": true,
       "error": ""
     }

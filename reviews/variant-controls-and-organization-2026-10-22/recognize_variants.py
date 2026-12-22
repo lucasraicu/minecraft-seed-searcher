@@ -134,6 +134,6 @@ def static_checks(templates):
     return count
 
 if __name__=='__main__':
-    path=Path('/Users/lucasraicu/.local/share/antigravity-worker-mcp/variant-controls-approved-20261022/templates.json')
+    path=(Path.home() / '.local/share/antigravity-worker-mcp/variant-controls-approved-20261022/templates.json')
     templates={r['path']:r for r in json.loads(path.read_text())}
     print(json.dumps(dict(static_signature_checks=static_checks(templates))))

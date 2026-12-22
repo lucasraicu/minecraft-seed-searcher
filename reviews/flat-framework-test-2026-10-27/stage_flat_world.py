@@ -2,8 +2,8 @@
 from pathlib import Path
 import hashlib,importlib.util,io,json,shutil,struct,subprocess,uuid,zipfile
 ROOT=Path(__file__).resolve().parents[2]
-OLD=Path('/Users/lucasraicu/Downloads/minecraft-economy-mobile-test-20261024/server')
-OUT=Path('/Users/lucasraicu/Downloads/minecraft-framework-flat-test-20261027')
+OLD=(Path.home() / 'Downloads/minecraft-economy-mobile-test-20261024/server')
+OUT=(Path.home() / 'Downloads/minecraft-framework-flat-test-20261027')
 IMAGE='bedrock-verification-poc:1.26.52.3'
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def module(name,path):
@@ -31,6 +31,10 @@ def archive(data,label):
 def version(value):return [int(n) for n in value.split('.')] if isinstance(value,str) else value
 
 def main():
+ import os,ipaddress
+ endpoint=ipaddress.IPv4Address(os.environ['CT_LEGACY_TEST_IP'])
+ if endpoint.is_unspecified or endpoint.is_multicast or endpoint.is_loopback:
+  raise ValueError("Set CT_LEGACY_TEST_IP to a dedicated test interface")
  if OUT.exists() or OUT.is_relative_to(OLD) or OLD.is_relative_to(OUT):raise SystemExit('Refuse existing/overlapping target')
  old_world=OLD/'worlds/Bedrock level'
  old_watch={str(p.relative_to(OLD)):sha(p) for p in [old_world/'level.dat',old_world/'world_behavior_packs.json',old_world/'world_resource_packs.json',OLD/'permissions.json',OLD/'allowlist.json',OLD/'server.properties']}
@@ -74,12 +78,12 @@ def main():
    target=destination/safe(name);target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
   staged.append({'category':category,'uuid':uid,'name':item['manifest']['header'].get('name'),'version':version(item['manifest']['header']['version']),'source':item['source'],'fileCount':len(item['files']),'treeSha256':hashlib.sha256(json.dumps({n:hashlib.sha256(d).hexdigest() for n,d in sorted(item['files'].items())},sort_keys=True,separators=(',',':')).encode()).hexdigest()})
  world=server/'worlds/Flat Framework Test';world.mkdir(parents=True)
- base=Path('/Users/lucasraicu/Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat');raw=base.read_bytes();name,tags=nbt.NBTReader(raw[8:]).parse_root()
+ base=(Path.home() / 'Downloads/minecraft-economy-tests-20261024/bank-layout-probe-1/worlds/Bedrock level/level.dat');raw=base.read_bytes();name,tags=nbt.NBTReader(raw[8:]).parse_root()
  tags.update({'Generator':(3,2),'LevelName':(8,'Flat Framework Test'),'SpawnX':(3,0),'SpawnY':(3,4),'SpawnZ':(3,0),'RandomSeed':(4,12345),'commandsEnabled':(1,1),'GameType':(3,0),'Time':(4,0),'currentTick':(4,0),'dodaylightcycle':(1,1)})
  writer=nbt.NBTWriter();writer.write_tag(10,name,tags);payload=writer.buf.getvalue();(world/'level.dat').write_bytes(struct.pack('<II',10,len(payload))+payload);(world/'levelname.txt').write_text('Flat Framework Test')
  for category,filename in [('behavior_packs','world_behavior_packs.json'),('resource_packs','world_resource_packs.json')]:
   (world/filename).write_text(json.dumps(active[category],indent=2)+'\n')
- props=(OLD/'server.properties').read_text().splitlines();overrides={'server-name':'Current Framework Flat Test','level-name':'Flat Framework Test','level-seed':'12345','allow-cheats':'true','online-mode':'true','allow-list':'true','gamemode':'survival','transport':'nethernet','server-port':'19144','server-udp-ports':'100.108.91.84:19134-19143:19134-19143','texturepack-required':'true'}
+ props=(OLD/'server.properties').read_text().splitlines();overrides={'server-name':'Current Framework Flat Test','level-name':'Flat Framework Test','level-seed':'12345','allow-cheats':'true','online-mode':'true','allow-list':'true','gamemode':'survival','transport':'nethernet','server-port':'19144','server-udp-ports':str(endpoint)+':19134-19143:19134-19143','texturepack-required':'true'}
  existing={line.split('=',1)[0]:line.split('=',1)[1] for line in props if '=' in line and not line.startswith('#')};existing.update(overrides);(server/'server.properties').write_text('\n'.join(k+'='+v for k,v in existing.items())+'\n')
  assert all(sha(OLD/n)==h for n,h in old_watch.items()),'Old world/config changed'
  summary={'status':'STAGED_NOT_STARTED','newRoot':str(OUT),'oldRootUntouched':str(OLD),'oldWatchedFiles':old_watch,'image':IMAGE,'world':'Flat Framework Test','generator':2,'flatLayers':json.loads(tags['FlatWorldLayers'][1]),'spawn':[0,4,0],'seed':12345,'economyMainSha256':receipt['mainSha256'],'activePacks':staged,'testOnlySilentPrototypeInstalled':True,'silentPrototypeDefaultEnabled':False,'operatorsCopied':len(json.loads((server/'permissions.json').read_text())),'manualClientSessionSeparateFromAutomatedCampaign':True,'originalWorldStateCopied':False,'liveDeployment':False,'limitations':['Services still require valid operator placement/registration/commissioning','Silent Stalker automatic license activation remains unqualified; manual events only','Flat terrain height and connectivity require startup readback; not yet claimed']}

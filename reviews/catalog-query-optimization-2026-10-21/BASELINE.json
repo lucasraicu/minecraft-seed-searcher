@@ -58,5 +58,5 @@
   "primary_native_sha256": "beb32b857a4818c3f9e426f2408a98a5aa54da8eaafd59d30c782dd0e23dedd0",
   "project_code_changed": false,
   "diagnosis": "completed; implementation not started",
-  "external_root": "/Users/lucasraicu/.local/share/antigravity-worker-mcp/query-optimization-20261021"
+  "external_root": "${HOME}/.local/share/antigravity-worker-mcp/query-optimization-20261021"
 }

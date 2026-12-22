@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess,time,shutil,json,zipfile,hashlib
 REPORT=Path(__file__).resolve().parent;ROOT=REPORT.parents[1]
-SERVER=Path('/Users/lucasraicu/Downloads/minecraft-civic-flat-test-20261028/server');BACKUP=SERVER.parent/'backup-before-alias-refresh';NAME='minecraft-civic-flat-test-20261028'
+SERVER=(Path.home() / 'Downloads/minecraft-civic-flat-test-20261028/server');BACKUP=SERVER.parent/'backup-before-alias-refresh';NAME='minecraft-civic-flat-test-20261028'
 def run(*args):return subprocess.check_output(args,text=True).strip()
 assert not BACKUP.exists()
 policy=run('docker','inspect','--format','{{.HostConfig.RestartPolicy.Name}}',NAME);run('docker','update','--restart=no',NAME)

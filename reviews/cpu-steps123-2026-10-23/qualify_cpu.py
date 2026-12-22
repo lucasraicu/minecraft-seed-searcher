@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import time
 
-BASE = Path('/Users/lucasraicu/Downloads/minecraft-cpu-steps123-20261023')
+BASE = (Path.home() / 'Downloads/minecraft-cpu-steps123-20261023')
 sys.path.insert(0, str(BASE/'candidate/src'))
 from seed_search.catalog.store import AutomationStore
 from seed_search.catalog.summaries import summarize_v3 as original

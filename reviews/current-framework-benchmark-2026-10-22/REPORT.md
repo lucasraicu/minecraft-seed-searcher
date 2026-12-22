@@ -141,6 +141,6 @@ No worker remains active or quota/authentication pause occurred.
 Evidence: [summary](SUMMARY.json),[personal trials](personal-results.json),
 [active trials](active-results.json),[receipt audit](RECEIPT_AUDIT.json),
 [resources](RESOURCES.json),[artifact map](ARTIFACTS.json). Raw isolated outputs stay
-in `/Users/lucasraicu/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022`.
+in `${HOME}/.local/share/antigravity-worker-mcp/current-framework-benchmark-20261022`.
 These are short fixed-cohort comparisons, not sustained thermal, fleet, full-heap,
 public-scale or universal seed-population throughput guarantees.

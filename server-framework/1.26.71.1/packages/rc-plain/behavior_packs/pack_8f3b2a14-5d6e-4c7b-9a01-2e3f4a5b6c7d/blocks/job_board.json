@@ -1,0 +1,304 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "economy:job_board",
+      "menu_category": {
+        "category": "construction"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180.0
+        }
+      },
+      "states": {
+        "economy:screen_edge": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_0",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_1",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_2",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_3",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_4",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 5",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_5",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 6",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_6",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_7",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_8",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_9",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_10",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_11",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_12",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_13",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_14",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('economy:screen_edge') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "economy_screen_15",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ],
+    "components": {
+      "minecraft:geometry": "geometry.bank_board",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "economy_screen_0",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          7
+        ],
+        "size": [
+          16,
+          16,
+          1
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          7
+        ],
+        "size": [
+          16,
+          16,
+          1
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3
+      },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:flammable": false,
+      "minecraft:map_color": "#4a423b"
+    }
+  }
+}

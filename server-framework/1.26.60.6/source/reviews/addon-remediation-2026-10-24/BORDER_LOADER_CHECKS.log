@@ -2,9 +2,9 @@ TAP version 13
 # [WorldBorder] Safe return queue full (20). Request dropped to prevent unbounded queue.
 # [WorldBorder] Player player-1 still mounted; deferring teleport.
 # [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
-#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:351:23)
+#     at Object.createTickingArea (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:351:23)
 #     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:165:34)
-#     at TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:364:35)
+#     at TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:364:35)
 #     at Test.runInAsyncScope (node:async_hooks:206:9)
 #     at Test.run (node:internal/test_runner/test:796:25)
 #     at Test.start (node:internal/test_runner/test:702:17)
@@ -13,9 +13,9 @@ TAP version 13
 #     at new Promise (<anonymous>)
 #     at new SafePromise (node:internal/per_context/primordials:450:29)
 # [WorldBorder] Error during chunk load/safe teleport: Error: Async network/engine timeout during ticking area load
-#     at Object.createTickingArea (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:351:23)
+#     at Object.createTickingArea (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:351:23)
 #     at Object.processSinglePlayerSafeReturn (evalmachine.<anonymous>:165:34)
-#     at async TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:364:25)
+#     at async TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:364:25)
 #     at async Test.run (node:internal/test_runner/test:797:9)
 #     at async Promise.all (index 0)
 #     at async Suite.run (node:internal/test_runner/test:1135:7)
@@ -27,7 +27,7 @@ TAP version 13
     not ok 1 - clamps 1024 size to 1021 with margin 3 and handles edge bounds
       ---
       duration_ms: 4.828135
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:143:5'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:143:5'
       failureType: 'testCodeFailure'
       error: |-
         Values have same structure but are not reference-equal:
@@ -47,7 +47,7 @@ TAP version 13
         z: 500
       operator: 'deepStrictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:148:16)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:148:16)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
@@ -63,7 +63,7 @@ not ok 1 - safe-teleport-loader geometry clamping
   ---
   duration_ms: 6.388149
   type: 'suite'
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:142:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:142:1'
   failureType: 'subtestsFailed'
   error: '1 subtest failed'
   code: 'ERR_TEST_FAILURE'
@@ -102,7 +102,7 @@ ok 3 - riding check prevents teleportation
     not ok 1 - provides world spawn fallback only for Overworld returns and passes null in Nether
       ---
       duration_ms: 1.265444
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:269:5'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:269:5'
       failureType: 'testCodeFailure'
       error: |-
         Values have same structure but are not reference-equal:
@@ -125,7 +125,7 @@ ok 3 - riding check prevents teleportation
         z: 34
       operator: 'deepStrictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:285:16)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:285:16)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
@@ -141,7 +141,7 @@ not ok 4 - Overworld spawn fallback only
   ---
   duration_ms: 1.417748
   type: 'suite'
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:268:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:268:1'
   failureType: 'subtestsFailed'
   error: '1 subtest failed'
   code: 'ERR_TEST_FAILURE'
@@ -197,7 +197,7 @@ ok 7 - stale border config and dimension change cancellations
     not ok 1 - scans downwards from top bound in Overworld and from 110 in Nether
       ---
       duration_ms: 1.16064
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:490:5'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:490:5'
       failureType: 'testCodeFailure'
       error: |-
         Values have same structure but are not reference-equal:
@@ -220,7 +220,7 @@ ok 7 - stale border config and dimension change cancellations
         z: 0.5
       operator: 'deepStrictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:503:16)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:503:16)
         Test.runInAsyncScope (node:async_hooks:206:9)
         Test.run (node:internal/test_runner/test:796:25)
         Test.start (node:internal/test_runner/test:702:17)
@@ -236,7 +236,7 @@ not ok 8 - terrain scanning and boundary search
   ---
   duration_ms: 1.273191
   type: 'suite'
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:489:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:489:1'
   failureType: 'subtestsFailed'
   error: '1 subtest failed'
   code: 'ERR_TEST_FAILURE'
@@ -246,7 +246,7 @@ not ok 8 - terrain scanning and boundary search
     not ok 1 - processes queued requests, sets failure cooldowns on failed returns, and prevents re-entrant loops
       ---
       duration_ms: 1.210403
-      location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:515:5'
+      location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:515:5'
       failureType: 'testCodeFailure'
       error: |-
         Expected values to be strictly equal:
@@ -258,7 +258,7 @@ not ok 8 - terrain scanning and boundary search
       expected: 20
       operator: 'strictEqual'
       stack: |-
-        TestContext.<anonymous> (file:///Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:532:16)
+        TestContext.<anonymous> (file://${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:532:16)
         async Test.run (node:internal/test_runner/test:797:9)
         async Promise.all (index 0)
         async Suite.run (node:internal/test_runner/test:1135:7)
@@ -269,7 +269,7 @@ not ok 9 - queue processing and cooldown lifecycle
   ---
   duration_ms: 1.427006
   type: 'suite'
-  location: '/Users/lucasraicu/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:514:1'
+  location: '${HOME}/Downloads/minecraft-seed-searcher/server-addons/compatibility/vendor/worldborder/tests/safe_teleport_loader.test.js:514:1'
   failureType: 'subtestsFailed'
   error: '1 subtest failed'
   code: 'ERR_TEST_FAILURE'

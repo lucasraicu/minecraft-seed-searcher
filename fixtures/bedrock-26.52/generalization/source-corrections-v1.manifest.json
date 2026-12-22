@@ -1,20 +1,20 @@
 {
   "revision": "source-corrections-v1",
   "archive": "source-corrections-v1.tar.gz",
-  "archive_bytes": 68633,
-  "archive_sha256": "19d26c5021deabc09499ab0c0f5d1ef955b46cdd91ec8d5f8c674df1b6642513",
+  "archive_bytes": 68608,
+  "archive_sha256": "0c273e9afad08c3aef3b931b518de524b3f3ffb91bddcd9d79ee4313ff52a702",
   "files": {
     "b-heldout-frozen.json": {
       "bytes": 140347,
       "sha256": "5728b55b71527251489855c407653f5f4bf364b5813ab96d652480b3373e0120"
     },
     "b_targeted_runner.py": {
-      "bytes": 15558,
-      "sha256": "977d623dfeedabf760f14be88127b0caa518f4276ca21a2be3f7f993a3123962"
+      "bytes": 15550,
+      "sha256": "eb6730b4dd6b64d19ab0e8faff5ca2f646288e3b7262e1fe7fd5a980ac004099"
     },
     "run_b_heldout.py": {
-      "bytes": 4734,
-      "sha256": "6a1fdeda4beb40d851f6d1b2da183cfc4a780557f1ab132e2e43d6440a68d4be"
+      "bytes": 4726,
+      "sha256": "af6cc45e90219ad1ec82790638231064226c59079ff60b188c0d0446ca7126fd"
     },
     "analyze_b_heldout.py": {
       "bytes": 2025,
@@ -34,15 +34,15 @@
     },
     "ledger.json": {
       "bytes": 2409,
-      "sha256": "33ebba3e9be6de6ea2fce961f13ea5ff53e984cca67a6580fc5c5c3b9b8877aa"
+      "sha256": "e0d7345e809aa67d591ca424ce7964246dc9c0aafbdc3715856cb5052a527391"
     },
     "controls.json": {
       "bytes": 834,
-      "sha256": "b0277d16766e987b6571f423b33b43beccea08b79011531a5945b470d9e318dc"
+      "sha256": "d539f779ce59398394046938a9484336a939049302917afc66d25c21c54b5017"
     },
     "pass-00/report.json": {
       "bytes": 26503,
-      "sha256": "33eb9cb3ebaf09ba6058746f059ab98850b24630ef827d39064872db89013486"
+      "sha256": "43ffe3b7d7799450e01e50a932bb93de6e42c9a37ea298ba116b7148561db18b"
     },
     "pass-00/console.log": {
       "bytes": 8364,
@@ -58,7 +58,7 @@
     },
     "pass-01/report.json": {
       "bytes": 17856,
-      "sha256": "fb6e517b9abce6c4589a91409b9695f52706cad9136404ddf88109b07ec7fb47"
+      "sha256": "afc81c66dcd2cc926225267d6f70bdb7d0c8aa45563a0b106fe413299ddb71e1"
     },
     "pass-01/console.log": {
       "bytes": 5063,
@@ -74,7 +74,7 @@
     },
     "pass-02/report.json": {
       "bytes": 26309,
-      "sha256": "bee9aafef093a6b4b2ed592aa208f4e00dcac53e1a7cbae8a71081c32ea8bd69"
+      "sha256": "cdc17df9538bdfa42e599ee048f05d610c47e66052fc72415d2eb1f053ef6b04"
     },
     "pass-02/console.log": {
       "bytes": 8272,
@@ -90,7 +90,7 @@
     },
     "pass-03/report.json": {
       "bytes": 17861,
-      "sha256": "563417b9df394b49da1b23db78e69e799ea651ac9b3fa5a66972cd87f627b66e"
+      "sha256": "6184749792a243a11319b60f36f6c2aacdaef5e15e81aa304ea15a8b5c1176ca"
     },
     "pass-03/console.log": {
       "bytes": 5098,
@@ -106,7 +106,7 @@
     },
     "pass-04/report.json": {
       "bytes": 25439,
-      "sha256": "d83915603ec818070132d150eafcfc3bd04a5aeeebdb25d9096f87ff8c87745b"
+      "sha256": "40362de15a72f44a299c2400ba8fa9a50d7c183d0adfaf46a524b8bc84529682"
     },
     "pass-04/console.log": {
       "bytes": 8350,
@@ -122,7 +122,7 @@
     },
     "pass-05/report.json": {
       "bytes": 17600,
-      "sha256": "bac5950551c4e4aab92ddd8b3282617bb1cfe7456152d3ffc4acc741d4781cb2"
+      "sha256": "6dfc2436cb9097493874dcac3c4a180f3838ebb27a0fdd9f6a0772f238995d4f"
     },
     "pass-05/console.log": {
       "bytes": 5093,
@@ -138,7 +138,7 @@
     },
     "pass-06/report.json": {
       "bytes": 25262,
-      "sha256": "8192df87aeeb74b44aae1c9b6416458d8caacf8c7ee89900d092cd30f6b1bfa9"
+      "sha256": "a83f35d03561cbbb094d5b03ab16c982c03863d2bcb1a03a6aa8a05d0c10d4fa"
     },
     "pass-06/console.log": {
       "bytes": 8279,
@@ -154,7 +154,7 @@
     },
     "pass-07/report.json": {
       "bytes": 17944,
-      "sha256": "91d6d0e3f09d1dd6574e1cd81de2bf7f0883f43184ef288e6df014efc008c4d0"
+      "sha256": "0634e308834faf561109ee4a36e9075b3b92b6d2b6938b2bf1e2124570932c2b"
     },
     "pass-07/console.log": {
       "bytes": 5283,

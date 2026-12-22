@@ -184,7 +184,7 @@
   "qualificationScriptSha256": "595a751d5f0d8d9950815883c2a5b7c2765d650d32d9dfb4ea321c90fde11c09",
   "baseLevelDatSha256": "e6b07dcaafd6acf3530a76e561513b21841d9bb88fe3f33c27091c3868a4f729",
   "liveWorldModified": false,
-  "scratchPath": "/Users/lucasraicu/Downloads/minecraft-all-systems-qualification-20261025/remodeled-1",
+  "scratchPath": "${HOME}/Downloads/minecraft-all-systems-qualification-20261025/remodeled-1",
   "headlessGeometryStatus": "FAIL",
   "mapDataQualified": false,
   "mapDataStatus": "UNQUALIFIED"
